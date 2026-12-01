@@ -230,6 +230,9 @@ install-done = Task completed successfully.
 apk-package = Package:
 apk-unreadable = Warning: the .apk file could not be analyzed.
 apk-incompatible = Warning: this app declares a minimum SDK level the camera may not provide.
+apk-icon-non-bitmap = Refusing to install: this app's launcher icon is not a bitmap image ({ $paths }). Sony's own launcher crashes every time it tries to show such an icon, which puts the camera into a boot loop with no USB mode left to recover through.
+apk-icon-non-bitmap-hint = To install anyway, run the same command again with --allow-non-bitmap-icon.
+apk-icon-unresolved = Note: the launcher icon could not be fully checked (no resource table, or a style rather than a plain file). This does not necessarily mean a problem.
 apk-unsigned = Warning: the .apk file carries no signature.
 
 # Community apps
@@ -519,11 +522,14 @@ tweak-rec-limit = Record video without a time limit
 tweak-rec-limit-4k = Record 4K video without a time limit
 tweak-language = Show all menu languages
 tweak-language-note = Sony cameras only show the menu languages common in their sales region; this tweak brings the others the firmware holds into the menu. The camera shows only the languages its firmware knows, so fewer may appear than are enabled here. A DSC-RX1RM2, for example, shows 33 of the 35. The picker at the top of this window is separate: it changes the language of this program only, never the camera's.
+tweak-language-note-chinese-confirmed = Sony cameras only show the menu languages common in their sales region; this tweak brings the others the firmware holds into the menu. The camera shows only the languages its firmware knows, so fewer may appear than are enabled here. A DSC-RX1RM2, for example, shows 33 of the 35. The picker at the top of this window is separate: it changes the language of this program only, never the camera's. This camera was checked and already has the two Chinese menu fonts Japanese-region firmware often lacks, so enabling every language here will not reboot it.
 tweak-pal-ntsc = Enable PAL / NTSC selector and warning
 tweak-pal-ntsc-mode = Video system (PAL / NTSC)
 tweak-pal-ntsc-pal = PAL
 tweak-pal-ntsc-ntsc = NTSC
 tweak-pal-ntsc-note = After the video system is changed, the camera requires the memory card to be formatted. Back up everything on it first — photos, videos, LUTs. Simplest is to take the card out before switching.
+tweak-pal-ntsc-xr = Enable PAL / NTSC selector and warning (newer bodies)
+tweak-pal-ntsc-xr-note = A separate setting from the one above, used instead of it on newer BIONZ XR bodies (for example the A7 IV, a7S III, FX3 or ZV-E1). It does not change the video system itself — use “Video system (PAL / NTSC)” for that.
 tweaks-set-malformed = Expected --set ID=VALUE, got: { $arg }
 tweaks-set-unknown-value = Unknown value "{ $value }". Expected one of: { $options }
 tweaks-set-not-a-choice = { $id } is a switch, not a choice. Use --enable or --disable.
@@ -563,6 +569,8 @@ tweaks-rollback-unsaved = The current values could not be saved for undoing, so 
 tweaks-image-saved = The backup image from before the change was saved: { $path }
 tweaks-whole-image-hint = To write the change through the complete backup image instead, run the same command again with --whole-image. The image from before the change is saved first.
 tweaks-whole-image-confirm = Write the change through the complete backup image? The camera refused it as a single value. The whole image is written back with the change; the image from before the change is saved on this computer first.
+btn-install-anyway = Install anyway
+apk-icon-non-bitmap-confirm = Install anyway? Sony's launcher crashes every time it tries to show this icon, which puts the camera into a boot loop with no USB mode left to recover through. Only continue if you can fix or replace the icon, or recover the camera some other way.
 btn-whole-image = Write complete backup
 tweaks-undo-none = There are no saved values for this camera.
 tweaks-undo-confirm = Write the saved values back to the camera? This undoes every change written one setting at a time since they were saved.

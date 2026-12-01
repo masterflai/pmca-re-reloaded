@@ -6,6 +6,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-01
+
+### Added
+
+- A `palNtscSelectorXR` tweak unlocks the PAL/NTSC selector on BIONZ XR
+  bodies, independent of the older selector already supported.
+- Installing an app now inspects the APK's launcher icon before opening the
+  camera. A non-bitmap icon (which has crashed the launcher on some bodies)
+  stops the install with a clear explanation and an explicit override; an
+  icon that could not be resolved is only a notice, and installs continue.
+- The batch install list retries a per-row icon warning without stopping
+  the rest of the list, re-downloading the app and asking to continue only
+  for that row.
+
+### Fixed
+
+- A camera whose firmware already carries both Chinese menu fonts (common
+  outside Japan) no longer shows the "may reboot" caution before unlocking
+  every language; a note explains why, instead of the warning silently
+  disappearing.
+
 ## [1.16.0] - 2026-11-25
 
 ### Added
@@ -1159,6 +1180,7 @@ and Linux.
 - **Device list** in the app with the functions each known model supports,
   plus community reports for further models.
 
+[1.17.0]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.15.1...v1.16.0
 [1.15.1]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.15.0...v1.15.1
 [1.15.0]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.14.1...v1.15.0

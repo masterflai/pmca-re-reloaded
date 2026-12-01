@@ -23,8 +23,9 @@ enum Kind {
     ///
     /// Stored like a boolean but meant as a choice between two equal
     /// alternatives, so it renders as the system's name rather than as
-    /// on/off. Separate from `palNtscSelector`, which only reveals the menu
-    /// entry the camera's own firmware would use to write this byte.
+    /// on/off. Separate from `palNtscSelector`/`palNtscSelectorXR`, which only
+    /// reveal the menu entry the camera's own firmware would use to write
+    /// this byte.
     PalNtsc,
     /// Recording limit as `hours, minutes, seconds`.
     RecLimit,
@@ -48,6 +49,8 @@ const TWEAKS: &[Def] = &[
     Def { id: "language", prop: "language", kind: Kind::Language, models: &[] },
     Def { id: "palNtscSelector", prop: "palNtscSelector", kind: Kind::Boolean, models: &[] },
     Def { id: "palNtsc", prop: "palNtsc", kind: Kind::PalNtsc, models: &[] },
+    // BIONZ XR bodies: same menu entry as `palNtscSelector`, different property.
+    Def { id: "palNtscSelectorXR", prop: "palNtscSelectorXR", kind: Kind::Boolean, models: &[] },
     Def { id: "usbAppInstaller", prop: "usbAppInstaller", kind: Kind::Boolean, models: &[] },
     // The id is unmapped elsewhere and may mean something else on other bodies.
     Def {
@@ -477,8 +480,29 @@ mod tests {
         // The sample image has no `language` property, so it must be skipped.
         assert_eq!(
             ids,
-            vec!["recLimit", "recLimit4k", "palNtscSelector", "palNtsc", "usbAppInstaller"]
+            vec![
+                "recLimit",
+                "recLimit4k",
+                "palNtscSelector",
+                "palNtsc",
+                "palNtscSelectorXR",
+                "usbAppInstaller"
+            ]
         );
+    }
+
+    #[test]
+    fn the_xr_selector_is_independent_of_the_older_one() {
+        // BIONZ XR bodies drop 0x0107_0148 but still expose 0x0107_04fd, so both
+        // selector tweaks can coexist in the fixture without implying a real
+        // camera would ever expose both.
+        let mut p = patch();
+        let t = list(&p).into_iter().find(|t| t.id == "palNtscSelectorXR").unwrap();
+        assert!(!t.enabled);
+        assert_eq!(t.presentation, Presentation::Toggle);
+        set_enabled(&mut p, "palNtscSelectorXR", true, false).unwrap();
+        assert_eq!(p.read("palNtscSelectorXR").unwrap(), vec![1]);
+        assert_eq!(p.read("palNtscSelector").unwrap(), vec![0]);
     }
 
     #[test]

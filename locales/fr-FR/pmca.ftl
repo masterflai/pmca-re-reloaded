@@ -221,6 +221,9 @@ install-done = Tâche terminée avec succès.
 apk-package = Paquet :
 apk-unreadable = Avertissement : le fichier .apk n'a pas pu être analysé.
 apk-incompatible = Avertissement : cette application exige un niveau de SDK que l'appareil photo ne fournit peut-être pas.
+apk-icon-non-bitmap = Installation refusée : l'icône de lancement de cette application n'est pas une image bitmap ({ $paths }). Le lanceur de Sony plante à chaque fois qu'il tente d'afficher une telle icône, ce qui met l'appareil dans une boucle de redémarrage sans aucun mode USB pour le récupérer.
+apk-icon-non-bitmap-hint = Pour installer quand même, relancez la même commande avec --allow-non-bitmap-icon.
+apk-icon-unresolved = Remarque : l'icône de lancement n'a pas pu être entièrement vérifiée (pas de table de ressources, ou un style au lieu d'un simple fichier). Cela ne signifie pas forcément un problème.
 apk-unsigned = Avertissement : le fichier .apk ne comporte aucune signature.
 
 # Applications communautaires
@@ -506,12 +509,15 @@ install-drop-hint = Déposez ici un fichier .apk
 tweak-rec-limit = Enregistrer des vidéos sans limite de durée
 tweak-rec-limit-4k = Enregistrer des vidéos 4K sans limite de durée
 tweak-language = Afficher toutes les langues du menu
-tweak-language-note = Les appareils Sony n'affichent que les langues de menu de leur région de vente ; ce réglage ajoute au menu les autres langues que contient le firmware. L’appareil n’affiche que les langues que son firmware connaît ; il peut donc en apparaître moins que celles activées ici. Un DSC-RX1RM2, par exemple, en affiche 33 sur 35. Le sélecteur en haut de cette fenêtre est distinct : il change uniquement la langue de ce programme, jamais celle de l'appareil.
+tweak-language-note = Les appareils Sony n'affichent que les langues de menu de leur région de vente  ; ce réglage ajoute au menu les autres langues que contient le firmware. L’appareil n’affiche que les langues que son firmware connaît  ; il peut donc en apparaître moins que celles activées ici. Un DSC-RX1RM2, par exemple, en affiche 33 sur 35. Le sélecteur en haut de cette fenêtre est distinct  : il change uniquement la langue de ce programme, jamais celle de l'appareil.
+tweak-language-note-chinese-confirmed = Les appareils Sony n'affichent que les langues de menu de leur région de vente  ; ce réglage ajoute au menu les autres langues que contient le firmware. L’appareil n’affiche que les langues que son firmware connaît  ; il peut donc en apparaître moins que celles activées ici. Un DSC-RX1RM2, par exemple, en affiche 33 sur 35. Le sélecteur en haut de cette fenêtre est distinct  : il change uniquement la langue de ce programme, jamais celle de l'appareil. Cet appareil a été vérifié et possède déjà les deux polices de menu chinoises qui manquent souvent au firmware de la région japonaise  ; activer toutes les langues ici ne le redémarrera donc pas.
 tweak-pal-ntsc = Activer le sélecteur PAL / NTSC et l'avertissement
 tweak-pal-ntsc-mode = Système vidéo (PAL / NTSC)
 tweak-pal-ntsc-pal = PAL
 tweak-pal-ntsc-ntsc = NTSC
 tweak-pal-ntsc-note = Après un changement de système vidéo, l'appareil exige le formatage de la carte mémoire. Sauvegardez d'abord tout son contenu : photos, vidéos, LUT. Le plus simple est de retirer la carte avant de basculer.
+tweak-pal-ntsc-xr = Activer le sélecteur PAL / NTSC et l'avertissement (modèles récents)
+tweak-pal-ntsc-xr-note = Un réglage distinct du précédent, utilisé à sa place sur les boîtiers BIONZ XR récents (par exemple l'A7 IV, l'a7S III, le FX3 ou le ZV-E1). Il ne change pas le système vidéo lui-même — utilisez « Système vidéo (PAL / NTSC) » pour cela.
 tweaks-set-malformed = --set ID=VALEUR attendu, reçu : { $arg }
 tweaks-set-unknown-value = Valeur inconnue « { $value } ». Valeurs attendues : { $options }
 tweaks-set-not-a-choice = { $id } est un interrupteur, pas un choix. Utilisez --enable ou --disable.
@@ -551,6 +557,8 @@ tweaks-rollback-unsaved = Les valeurs actuelles n'ont pas pu être enregistrées
 tweaks-image-saved = L'image de sauvegarde d'avant la modification a été enregistrée : { $path }
 tweaks-whole-image-hint = Pour écrire plutôt la modification via l'image de sauvegarde complète, relancez la même commande avec --whole-image. L'image d'avant la modification est enregistrée au préalable.
 tweaks-whole-image-confirm = Écrire la modification via l'image de sauvegarde complète ? L'appareil l'a refusée en tant que valeur isolée. L'image complète est réécrite avec la modification ; l'image d'avant la modification est d'abord enregistrée sur cet ordinateur.
+btn-install-anyway = Installer quand même
+apk-icon-non-bitmap-confirm = Installer quand même ? Le lanceur de Sony plante à chaque fois qu'il tente d'afficher cette icône, ce qui met l'appareil dans une boucle de redémarrage sans aucun mode USB pour le récupérer. Ne continuez que si vous pouvez corriger ou remplacer l'icône, ou récupérer l'appareil d'une autre façon.
 btn-whole-image = Écrire la sauvegarde complète
 tweaks-undo-none = Aucune valeur enregistrée n'existe pour cet appareil.
 tweaks-undo-confirm = Réécrire les valeurs enregistrées dans l'appareil ? Cela annule toutes les modifications écrites réglage par réglage depuis leur enregistrement.

@@ -133,6 +133,7 @@ pub(crate) fn install_command(
     source: Option<&str>,
     out_path: Option<&std::path::Path>,
     cert: Option<&std::path::Path>,
+    allow_non_bitmap_icon: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let cert = match cert {
         Some(path) => Some(resolve_data_file(path)?),
@@ -159,11 +160,20 @@ pub(crate) fn install_command(
         (None, None) => None,
     };
 
-    let request = pmca_app::InstallRequest { apk, cert: cert.as_deref() };
+    let request = pmca_app::InstallRequest { apk, cert: cert.as_deref(), allow_non_bitmap_icon };
     if request.apk.is_some() {
         warn_unsupported(l, pmca_app::devices::Capability::Apps);
     }
-    let outcome = pmca_app::install_app(l, &request, &mut sink)?;
+    let outcome = match pmca_app::install_app(l, &request, &mut sink) {
+        Ok(outcome) => outcome,
+        // The refusal installs nothing, so pointing at the override is safe;
+        // using it stays the user's decision. The message is already
+        // localized, so it can carry the hint.
+        Err(e) if e.recovery() == Some(pmca_app::RECOVERY_ALLOW_NON_BITMAP_ICON) => {
+            return Err(format!("{e}\n{}", l.tr("apk-icon-non-bitmap-hint")).into());
+        }
+        Err(e) => return Err(e.into()),
+    };
 
     if let Some(device) = outcome.device {
         if let (Some(path), Some(raw)) = (out_path, outcome.raw.as_ref()) {

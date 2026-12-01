@@ -371,6 +371,8 @@ pub struct ApkSummary {
     pub signed: bool,
     /// Whether the declared minimum SDK level fits the cameras' Android build.
     pub compatible: bool,
+    /// Launcher-icon boot-loop risk (`ma1co/Sony-PMCA-RE#760`).
+    pub icon_risk: IconRisk,
 }
 
 /// Highest Android SDK level the PMCA cameras provide.
@@ -387,6 +389,52 @@ impl From<pmca_apk::ApkInfo> for ApkSummary {
             min_sdk_version: a.min_sdk_version,
             signed: a.signed,
             compatible,
+            // Overwritten by `ApkSummary::read`, which alone has the raw
+            // bytes a second check against `resources.arsc` needs; a bare
+            // `ApkInfo` has nothing to tell this from `Unresolved`.
+            icon_risk: IconRisk::Unresolved,
+        }
+    }
+}
+
+impl ApkSummary {
+    /// Inspect a complete APK: identity, compatibility and the launcher-icon
+    /// risk together.
+    ///
+    /// Takes the raw archive rather than an already-parsed [`pmca_apk::ApkInfo`]
+    /// because the icon check reads `resources.arsc` as a second pass over the
+    /// same bytes — something a plain manifest parse has no reason to do.
+    pub fn read(data: &[u8]) -> Option<Self> {
+        let info = pmca_apk::read(data).ok()?;
+        let icon_risk = pmca_apk::read_icon_risk(data).unwrap_or(pmca_apk::IconRisk::Unresolved);
+        Some(Self { icon_risk: icon_risk.into(), ..Self::from(info) })
+    }
+}
+
+/// How risky an APK's launcher icon is to install ([`ApkSummary::icon_risk`]).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", tag = "kind")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub enum IconRisk {
+    /// No icon issue found, or the manifest declares no custom icon.
+    Ok,
+    /// At least one launcher icon is confirmed not to be a bitmap PNG.
+    NonBitmap {
+        /// Resolved archive paths of the offending icon(s).
+        paths: Vec<String>,
+    },
+    /// At least one icon reference could not be checked (no resource table,
+    /// a style/array entry, an id missing from the table, …) and none of the
+    /// others were confirmed a problem.
+    Unresolved,
+}
+
+impl From<pmca_apk::IconRisk> for IconRisk {
+    fn from(r: pmca_apk::IconRisk) -> Self {
+        match r {
+            pmca_apk::IconRisk::Ok => IconRisk::Ok,
+            pmca_apk::IconRisk::NonBitmap(paths) => IconRisk::NonBitmap { paths },
+            pmca_apk::IconRisk::Unresolved => IconRisk::Unresolved,
         }
     }
 }
@@ -504,6 +552,7 @@ impl From<pmca_platform::tweaks::TweakStatus> for TweakState {
             "language" => "tweak-language",
             "palNtscSelector" => "tweak-pal-ntsc",
             "palNtsc" => "tweak-pal-ntsc-mode",
+            "palNtscSelectorXR" => "tweak-pal-ntsc-xr",
             "usbAppInstaller" => "tweak-usb-installer",
             "appMenu" => "tweak-app-menu",
             other => other,
@@ -523,9 +572,11 @@ impl From<pmca_platform::tweaks::TweakStatus> for TweakState {
         // this is a property of what the setting does, not of what this
         // particular body supports. `palNtscSelector` deliberately has none —
         // it only reveals a menu entry and writes no video system, so the
-        // camera never asks for the card there.
+        // camera never asks for the card there. `palNtscSelectorXR` gets one
+        // anyway, since it is easy to confuse with the older selector.
         let note_key = match t.id.as_str() {
             "palNtsc" => Some("tweak-pal-ntsc-note".to_string()),
+            "palNtscSelectorXR" => Some("tweak-pal-ntsc-xr-note".to_string()),
             "language" => Some("tweak-language-note".to_string()),
             "appMenu" => Some("tweak-app-menu-note".to_string()),
             _ => None,

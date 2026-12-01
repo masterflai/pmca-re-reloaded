@@ -221,6 +221,9 @@ install-done = Tarefa concluída com sucesso.
 apk-package = Pacote:
 apk-unreadable = Aviso: não foi possível analisar o arquivo .apk.
 apk-incompatible = Aviso: este aplicativo declara um nível mínimo de SDK que a câmera talvez não ofereça.
+apk-icon-non-bitmap = Instalação recusada: o ícone de inicialização deste app não é uma imagem bitmap ({ $paths }). O próprio launcher da Sony trava toda vez que tenta exibir esse ícone, o que coloca a câmera em um loop de reinicialização sem nenhum modo USB para recuperá-la.
+apk-icon-non-bitmap-hint = Para instalar mesmo assim, execute o mesmo comando novamente com --allow-non-bitmap-icon.
+apk-icon-unresolved = Observação: não foi possível verificar completamente o ícone de inicialização (sem tabela de recursos, ou é um estilo em vez de um arquivo simples). Isso não significa necessariamente um problema.
 apk-unsigned = Aviso: o arquivo .apk não possui assinatura.
 
 # Aplicativos da comunidade
@@ -507,11 +510,14 @@ tweak-rec-limit = Gravar vídeo sem limite de tempo
 tweak-rec-limit-4k = Gravar vídeo 4K sem limite de tempo
 tweak-language = Exibir todos os idiomas do menu
 tweak-language-note = As câmeras Sony mostram apenas os idiomas de menu da região de venda; este ajuste leva ao menu os demais que o firmware contém. A câmera mostra apenas os idiomas que o firmware dela conhece, então podem aparecer menos do que os ativados aqui. Uma DSC-RX1RM2, por exemplo, mostra 33 dos 35. O seletor no topo desta janela é separado: ele muda apenas o idioma deste programa, nunca o da câmera.
+tweak-language-note-chinese-confirmed = As câmeras Sony mostram apenas os idiomas de menu da região de venda; este ajuste leva ao menu os demais que o firmware contém. A câmera mostra apenas os idiomas que o firmware dela conhece, então podem aparecer menos do que os ativados aqui. Uma DSC-RX1RM2, por exemplo, mostra 33 dos 35. O seletor no topo desta janela é separado: ele muda apenas o idioma deste programa, nunca o da câmera. Esta câmera foi verificada e já possui as duas fontes de menu chinesas que costumam faltar no firmware da região japonesa, portanto ativar todos os idiomas aqui não vai reiniciá-la.
 tweak-pal-ntsc = Ativar o seletor PAL / NTSC e o aviso
 tweak-pal-ntsc-mode = Sistema de vídeo (PAL / NTSC)
 tweak-pal-ntsc-pal = PAL
 tweak-pal-ntsc-ntsc = NTSC
 tweak-pal-ntsc-note = Depois de mudar o sistema de vídeo, a câmera exige a formatação do cartão de memória. Faça antes uma cópia de tudo: fotos, vídeos, LUTs. O mais simples é retirar o cartão antes de trocar.
+tweak-pal-ntsc-xr = Ativar o seletor PAL / NTSC e o aviso (modelos mais recentes)
+tweak-pal-ntsc-xr-note = Uma configuração separada da anterior, usada em seu lugar em corpos BIONZ XR mais recentes (por exemplo, A7 IV, a7S III, FX3 ou ZV-E1). Não altera o sistema de vídeo em si — use "Sistema de vídeo (PAL / NTSC)" para isso.
 tweaks-set-malformed = Esperado --set ID=VALOR, recebido: { $arg }
 tweaks-set-unknown-value = Valor desconhecido "{ $value }". Esperado um de: { $options }
 tweaks-set-not-a-choice = { $id } é um interruptor, não uma escolha. Use --enable ou --disable.
@@ -551,6 +557,8 @@ tweaks-rollback-unsaved = Não foi possível salvar os valores atuais para desfa
 tweaks-image-saved = A imagem do backup anterior à alteração foi salva: { $path }
 tweaks-whole-image-hint = Para gravar a alteração pela imagem completa do backup, execute o mesmo comando novamente com --whole-image. A imagem anterior à alteração é salva antes.
 tweaks-whole-image-confirm = Gravar a alteração pela imagem completa do backup? A câmera a recusou como valor individual. A imagem inteira é gravada de volta com a alteração; antes, a imagem anterior à alteração é salva neste computador.
+btn-install-anyway = Instalar mesmo assim
+apk-icon-non-bitmap-confirm = Instalar mesmo assim? O launcher da Sony trava toda vez que tenta exibir esse ícone, o que coloca a câmera em um loop de reinicialização sem nenhum modo USB para recuperá-la. Continue somente se puder corrigir ou substituir o ícone, ou recuperar a câmera de outra forma.
 btn-whole-image = Gravar backup completo
 tweaks-undo-none = Não há valores salvos para esta câmera.
 tweaks-undo-confirm = Gravar de volta na câmera os valores salvos? Isso desfaz todas as alterações gravadas uma a uma desde que foram salvos.

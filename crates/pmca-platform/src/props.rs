@@ -43,6 +43,10 @@ pub const PROPERTIES: &[PropDef] = &[
     PropDef { name: "recLimit4k", base: 0x003c_04b6, count: 1, part_size: 2 },
     PropDef { name: "palNtscSelector", base: 0x0107_0148, count: 1, part_size: 1 },
     PropDef { name: "palNtsc", base: 0x0107_04fd, count: 1, part_size: 1 },
+    // BIONZ XR bodies (A7 IV, a7S III, FX3, ZV-E1 confirmed) drop 0x0107_0148 and
+    // gate the same menu entry on this property instead; independent of `palNtsc`,
+    // which still holds the value itself. Reported in ma1co/Sony-PMCA-RE#756.
+    PropDef { name: "palNtscSelectorXR", base: 0x02cf_0004, count: 1, part_size: 1 },
     PropDef { name: "language", base: 0x010d_008f, count: 35, part_size: 1 },
     PropDef { name: "usbAppInstaller", base: 0x0164_0001, count: 1, part_size: 1 },
     // Issue #7: NEX-6 firmware 1.03 adds the Application menu only when this reads 1.

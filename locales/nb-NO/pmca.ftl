@@ -221,6 +221,9 @@ install-done = Oppgaven ble fullført.
 apk-package = Pakke:
 apk-unreadable = Advarsel: .apk-filen kunne ikke analyseres.
 apk-incompatible = Advarsel: denne appen krever et minste SDK-nivå som kameraet kanskje ikke tilbyr.
+apk-icon-non-bitmap = Nekter å installere: dette appens oppstartsikon er ikke et bitmapbilde ({ $paths }). Sonys egen launcher krasjer hver gang den prøver å vise et slikt ikon, noe som setter kameraet i en omstartsløkke uten noen USB-modus å redde det gjennom.
+apk-icon-non-bitmap-hint = For å installere likevel, kjør samme kommando igjen med --allow-non-bitmap-icon.
+apk-icon-unresolved = Merk: oppstartsikonet kunne ikke sjekkes fullt ut (ingen ressurstabell, eller en stil i stedet for en vanlig fil). Dette betyr ikke nødvendigvis et problem.
 apk-unsigned = Advarsel: .apk-filen har ingen signatur.
 
 # Apper fra fellesskapet
@@ -507,11 +510,14 @@ tweak-rec-limit = Videoopptak uten tidsgrense
 tweak-rec-limit-4k = 4K-videoopptak uten tidsgrense
 tweak-language = Vis alle menyspråk
 tweak-language-note = Sony-kameraer viser bare menyspråkene i salgsregionen sin; denne tilpasningen henter de andre språkene fra fastvaren inn i menyen. Kameraet viser bare språkene fastvaren kjenner, så det kan vises færre enn det som er slått på her. Et DSC-RX1RM2 viser for eksempel 33 av de 35. Språkvalget øverst i dette vinduet er noe annet: Det endrer bare språket i dette programmet, aldri kameraets.
+tweak-language-note-chinese-confirmed = Sony-kameraer viser bare menyspråkene i salgsregionen sin; denne tilpasningen henter de andre språkene fra fastvaren inn i menyen. Kameraet viser bare språkene fastvaren kjenner, så det kan vises færre enn det som er slått på her. Et DSC-RX1RM2 viser for eksempel 33 av de 35. Språkvalget øverst i dette vinduet er noe annet: Det endrer bare språket i dette programmet, aldri kameraets. Dette kameraet er sjekket og har allerede begge de kinesiske menyskriftene som japansk regionalt fastvare ofte mangler, så det å slå på alle språk her vil ikke starte det på nytt.
 tweak-pal-ntsc = Slå på PAL/NTSC-valg og advarsel
 tweak-pal-ntsc-mode = Videosystem (PAL / NTSC)
 tweak-pal-ntsc-pal = PAL
 tweak-pal-ntsc-ntsc = NTSC
 tweak-pal-ntsc-note = Etter et bytte av videosystem krever kameraet at minnekortet formateres. Ta først sikkerhetskopi av alt — bilder, videoer, LUT-er. Enklest er å ta ut kortet før du bytter.
+tweak-pal-ntsc-xr = Slå på PAL/NTSC-valg og advarsel (nyere modeller)
+tweak-pal-ntsc-xr-note = En egen innstilling atskilt fra den over, brukt i stedet på nyere BIONZ XR-modeller (for eksempel A7 IV, a7S III, FX3 eller ZV-E1). Den endrer ikke selve videosystemet — bruk «Videosystem (PAL / NTSC)» til det.
 tweaks-set-malformed = Forventet --set ID=VERDI, fikk: { $arg }
 tweaks-set-unknown-value = Ukjent verdi «{ $value }». Forventet en av: { $options }
 tweaks-set-not-a-choice = { $id } er en bryter, ikke et valg. Bruk --enable eller --disable.
@@ -551,6 +557,8 @@ tweaks-rollback-unsaved = De gjeldende verdiene kunne ikke lagres for angring; i
 tweaks-image-saved = Sikkerhetskopibildet fra før endringen er lagret: { $path }
 tweaks-whole-image-hint = Kjør den samme kommandoen på nytt med --whole-image for i stedet å skrive endringen via hele sikkerhetskopibildet. Bildet fra før endringen lagres først.
 tweaks-whole-image-confirm = Skrive endringen via hele sikkerhetskopibildet? Kameraet avviste den som enkeltverdi. Hele bildet skrives tilbake med endringen; bildet fra før endringen lagres først på denne datamaskinen.
+btn-install-anyway = Installer likevel
+apk-icon-non-bitmap-confirm = Installer likevel? Sonys launcher krasjer hver gang den prøver å vise dette ikonet, noe som setter kameraet i en omstartsløkke uten noen USB-modus å redde det gjennom. Fortsett bare hvis du kan fikse eller erstatte ikonet, eller redde kameraet på en annen måte.
 btn-whole-image = Skriv hele sikkerhetskopien
 tweaks-undo-none = Det finnes ingen lagrede verdier for dette kameraet.
 tweaks-undo-confirm = Skrive de lagrede verdiene tilbake til kameraet? Det angrer alle endringer som er skrevet én om gangen siden de ble lagret.
