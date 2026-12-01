@@ -20,7 +20,7 @@ use pmca_usb::nusb_backend::NusbBackend;
 use pmca_usb::senser_camera::SenserCamera;
 
 use crate::direct;
-use crate::dto::{ProgressEvent, ProgressKind, TweakChange, TweakReport};
+use crate::dto::{ProgressEvent, ProgressKind, TweakChange, TweakReport, TweakState};
 use crate::service_mode::{leave_service_mode, open_service_camera};
 use crate::{Error, ProgressSink, Result};
 
@@ -167,11 +167,13 @@ impl TweakSession {
     pub fn read(&mut self, l: &Localizer, sink: &mut dyn ProgressSink) -> Result<TweakReport> {
         match self.path() {
             BackupPath::Image => {
-                download(&mut self.cam, l, sink).map(|patch| report(&patch, false))
+                let patch = download(&mut self.cam, l, sink)?;
+                Ok(report(&mut self.cam, &patch, false))
             }
             BackupPath::Direct(region) => {
                 sink.emit(ProgressEvent::step(ProgressKind::Info, l.tr("tweaks-reading")));
-                let listed = report(&direct::read(&mut self.cam, &region)?, true);
+                let patch = direct::read(&mut self.cam, &region)?;
+                let listed = report(&mut self.cam, &patch, true);
                 Ok(TweakReport { direct_forced: self.direct_forced, ..listed })
             }
         }
@@ -204,13 +206,9 @@ impl TweakSession {
             BackupPath::Direct(region) => {
                 let mut patch = direct::read(&mut self.cam, &region)?;
                 for change in changes {
-                    tweaks::set_enabled(
-                        &mut patch,
-                        &change.id,
-                        change.enabled,
-                        change.accept_caution,
-                    )
-                    .map_err(|e| Error::Operation(e.to_string()))?;
+                    let accept_caution = accept_caution_for(&mut self.cam, change);
+                    tweaks::set_enabled(&mut patch, &change.id, change.enabled, accept_caution)
+                        .map_err(|e| Error::Operation(e.to_string()))?;
                 }
                 let writes = patch.writes();
                 if !writes.is_empty() {
@@ -311,15 +309,60 @@ pub fn with_session<T>(
 }
 
 /// Turn the camera's settings into the report every entry point returns.
-fn report(settings: &impl Settings, direct: bool) -> TweakReport {
+fn report(
+    cam: &mut SenserCamera<NusbBackend>,
+    settings: &impl Settings,
+    direct: bool,
+) -> TweakReport {
     let key = direct::camera_key(settings);
+    let mut tweaks: Vec<TweakState> = tweaks::list(settings).into_iter().map(Into::into).collect();
+    // The caution exists only because the toolkit cannot tell, from the
+    // backup alone, whether this specific body would reboot on Chinese
+    // (ma1co/Sony-PMCA-RE#769). Once a live read-only check rules that out,
+    // it is no longer something to accept — it is just a fact worth stating.
+    if let Some(t) = tweaks.iter_mut().find(|t| t.id == "language")
+        && t.caution_key.is_some()
+        && chinese_fonts_confirmed(cam)
+    {
+        t.caution_key = None;
+        t.note_key = Some("tweak-language-note-chinese-confirmed".to_string());
+    }
     TweakReport {
         properties: pmca_platform::identity::list(settings).into_iter().map(Into::into).collect(),
-        tweaks: tweaks::list(settings).into_iter().map(Into::into).collect(),
+        tweaks,
         direct,
         direct_forced: false,
         can_undo: direct::rollback_dir().is_some_and(|dir| direct::load(&dir, &key).is_some()),
     }
+}
+
+/// Paths of the two Chinese menu fonts Japanese-region firmware normally
+/// lacks (ma1co/Sony-PMCA-RE#769): confirmed present, enabling them does not
+/// reboot the camera when the language menu scrolls past them.
+const CHINESE_FONT_PATHS: [&str; 2] =
+    ["/tmp/images/MYingHeiC-GB18030-SJ_wIcon.ltt", "/tmp/images/MYingHeiC-Big5-SJ_wIcon.ltt"];
+
+/// Whether this camera already has both Chinese menu fonts, checked read-only
+/// over the open service-mode session.
+///
+/// Conservative on purpose: the exact failure a missing file produces has
+/// never been confirmed on hardware, so any read that does not cleanly
+/// succeed with data is treated the same as "missing" — never promoted to
+/// "confirmed present" on a guess.
+fn chinese_fonts_confirmed(cam: &mut SenserCamera<NusbBackend>) -> bool {
+    CHINESE_FONT_PATHS
+        .iter()
+        .all(|path| cam.read_file_buffered(path).is_ok_and(|data| !data.is_empty()))
+}
+
+/// The `accept_caution` to actually write for one change: the user's own
+/// answer, or an override when the camera has just confirmed enabling it is
+/// safe anyway (ma1co/Sony-PMCA-RE#769).
+fn accept_caution_for(cam: &mut SenserCamera<NusbBackend>, change: &TweakChange) -> bool {
+    if change.accept_caution || change.id != "language" || !change.enabled {
+        return change.accept_caution;
+    }
+    chinese_fonts_confirmed(cam)
 }
 
 /// Write single properties and translate a failure into what the user can do.
@@ -389,7 +432,8 @@ fn apply_to_open_camera(
     let mut patch = download(cam, l, sink)?;
 
     for change in changes {
-        tweaks::set_enabled(&mut patch, &change.id, change.enabled, change.accept_caution)
+        let accept_caution = accept_caution_for(cam, change);
+        tweaks::set_enabled(&mut patch, &change.id, change.enabled, accept_caution)
             .map_err(|e| Error::Operation(e.to_string()))?;
     }
 
@@ -432,7 +476,7 @@ fn apply_to_open_camera(
     sink.emit(ProgressEvent::step(ProgressKind::Done, l.tr("tweaks-done")));
 
     let patch = download(cam, l, sink)?;
-    Ok(report(&patch, false))
+    Ok(report(cam, &patch, false))
 }
 
 /// How many images taken before a whole-image write are kept per camera.

@@ -221,6 +221,9 @@ install-done = Zadanie zakończone pomyślnie.
 apk-package = Pakiet:
 apk-unreadable = Ostrzeżenie: nie udało się przeanalizować pliku .apk.
 apk-incompatible = Ostrzeżenie: ta aplikacja wymaga minimalnego poziomu SDK, którego aparat może nie zapewniać.
+apk-icon-non-bitmap = Odmowa instalacji: ikona uruchamiająca tej aplikacji nie jest obrazem bitmapowym ({ $paths }). Własny launcher Sony zawiesza się za każdym razem, gdy próbuje pokazać taką ikonę, co wprowadza aparat w pętlę restartów bez żadnego trybu USB pozwalającego go uratować.
+apk-icon-non-bitmap-hint = Aby mimo to zainstalować, uruchom tę samą komendę ponownie z --allow-non-bitmap-icon.
+apk-icon-unresolved = Uwaga: nie udało się w pełni sprawdzić ikony uruchamiającej (brak tabeli zasobów albo jest to styl zamiast zwykłego pliku). Niekoniecznie oznacza to problem.
 apk-unsigned = Ostrzeżenie: plik .apk nie zawiera podpisu.
 
 # Aplikacje społeczności
@@ -507,11 +510,14 @@ tweak-rec-limit = Nagrywanie wideo bez limitu czasu
 tweak-rec-limit-4k = Nagrywanie wideo 4K bez limitu czasu
 tweak-language = Pokaż wszystkie języki menu
 tweak-language-note = Aparaty Sony pokazują tylko języki menu swojego regionu sprzedaży; ta modyfikacja dodaje do menu pozostałe języki zawarte w oprogramowaniu. Aparat pokazuje tylko języki znane jego oprogramowaniu, więc może ich być mniej, niż włączono tutaj. Na przykład DSC-RX1RM2 pokazuje 33 z 35. Wybór języka u góry tego okna to coś innego: zmienia tylko język tego programu, nigdy język aparatu.
+tweak-language-note-chinese-confirmed = Aparaty Sony pokazują tylko języki menu swojego regionu sprzedaży; ta modyfikacja dodaje do menu pozostałe języki zawarte w oprogramowaniu. Aparat pokazuje tylko języki znane jego oprogramowaniu, więc może ich być mniej, niż włączono tutaj. Na przykład DSC-RX1RM2 pokazuje 33 z 35. Wybór języka u góry tego okna to coś innego: zmienia tylko język tego programu, nigdy język aparatu. Ten aparat został sprawdzony i ma już obie chińskie czcionki menu, których często brakuje w regionalnym oprogramowaniu na rynek japoński, więc włączenie tu wszystkich języków nie spowoduje restartu.
 tweak-pal-ntsc = Włącz przełącznik PAL / NTSC i ostrzeżenie
 tweak-pal-ntsc-mode = System wideo (PAL / NTSC)
 tweak-pal-ntsc-pal = PAL
 tweak-pal-ntsc-ntsc = NTSC
 tweak-pal-ntsc-note = Po zmianie systemu wideo aparat wymaga sformatowania karty pamięci. Najpierw wykonaj kopię zapasową wszystkiego — zdjęć, filmów, plików LUT. Najprościej jest wyjąć kartę przed przełączeniem.
+tweak-pal-ntsc-xr = Włącz przełącznik PAL / NTSC i ostrzeżenie (nowsze modele)
+tweak-pal-ntsc-xr-note = Ustawienie oddzielne od powyższego, używane zamiast niego w nowszych aparatach BIONZ XR (np. A7 IV, a7S III, FX3 lub ZV-E1). Samo nie zmienia systemu wideo — do tego służy „System wideo (PAL / NTSC)”.
 tweaks-set-malformed = Oczekiwano --set ID=WARTOŚĆ, otrzymano: { $arg }
 tweaks-set-unknown-value = Nieznana wartość „{ $value }”. Oczekiwano jednej z: { $options }
 tweaks-set-not-a-choice = { $id } to przełącznik, a nie wybór. Użyj --enable lub --disable.
@@ -551,6 +557,8 @@ tweaks-rollback-unsaved = Nie udało się zapisać bieżących wartości do cofn
 tweaks-image-saved = Obraz kopii zapasowej sprzed zmiany został zapisany: { $path }
 tweaks-whole-image-hint = Aby zamiast tego zapisać zmianę przez pełny obraz kopii zapasowej, uruchom to samo polecenie ponownie z --whole-image. Obraz sprzed zmiany zostanie najpierw zapisany.
 tweaks-whole-image-confirm = Zapisać zmianę przez pełny obraz kopii zapasowej? Aparat odrzucił ją jako pojedynczą wartość. Cały obraz zostanie zapisany z powrotem wraz ze zmianą; obraz sprzed zmiany zostanie najpierw zapisany na tym komputerze.
+btn-install-anyway = Zainstaluj mimo to
+apk-icon-non-bitmap-confirm = Zainstalować mimo to? Launcher Sony zawiesza się za każdym razem, gdy próbuje pokazać tę ikonę, co wprowadza aparat w pętlę restartów bez żadnego trybu USB pozwalającego go uratować. Kontynuuj tylko wtedy, gdy możesz naprawić lub zastąpić ikonę albo uratować aparat w inny sposób.
 btn-whole-image = Zapisz pełną kopię
 tweaks-undo-none = Dla tego aparatu nie ma zapisanych wartości.
 tweaks-undo-confirm = Zapisać zachowane wartości z powrotem w aparacie? Cofnie to wszystkie zmiany zapisane pojedynczo od chwili ich zachowania.

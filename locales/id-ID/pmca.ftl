@@ -221,6 +221,9 @@ install-done = Tugas berhasil diselesaikan.
 apk-package = Paket:
 apk-unreadable = Peringatan: berkas .apk tidak dapat dianalisis.
 apk-incompatible = Peringatan: aplikasi ini menyatakan level SDK minimum yang mungkin tidak disediakan kamera.
+apk-icon-non-bitmap = Menolak memasang: ikon peluncur aplikasi ini bukan gambar bitmap ({ $paths }). Peluncur milik Sony sendiri selalu macet setiap kali mencoba menampilkan ikon seperti ini, sehingga kamera masuk ke loop boot ulang tanpa mode USB apa pun untuk memulihkannya.
+apk-icon-non-bitmap-hint = Untuk tetap memasang, jalankan perintah yang sama lagi dengan --allow-non-bitmap-icon.
+apk-icon-unresolved = Catatan: ikon peluncur tidak dapat diperiksa sepenuhnya (tidak ada tabel sumber daya, atau berupa gaya alih-alih berkas biasa). Ini tidak selalu berarti ada masalah.
 apk-unsigned = Peringatan: berkas .apk tidak memiliki tanda tangan.
 
 # Aplikasi komunitas
@@ -507,11 +510,14 @@ tweak-rec-limit = Rekam video tanpa batas waktu
 tweak-rec-limit-4k = Rekam video 4K tanpa batas waktu
 tweak-language = Tampilkan semua bahasa menu
 tweak-language-note = Kamera Sony hanya menampilkan bahasa menu yang umum di wilayah penjualannya; penyesuaian ini membawa bahasa lain yang ada di firmware ke menu. Kamera hanya menampilkan bahasa yang dikenal firmware-nya, jadi yang muncul bisa lebih sedikit daripada yang diaktifkan di sini. DSC-RX1RM2, misalnya, menampilkan 33 dari 35. Pilihan bahasa di bagian atas jendela ini terpisah: pilihan itu hanya mengubah bahasa program ini, tidak pernah bahasa kamera.
+tweak-language-note-chinese-confirmed = Kamera Sony hanya menampilkan bahasa menu yang umum di wilayah penjualannya; penyesuaian ini membawa bahasa lain yang ada di firmware ke menu. Kamera hanya menampilkan bahasa yang dikenal firmware-nya, jadi yang muncul bisa lebih sedikit daripada yang diaktifkan di sini. DSC-RX1RM2, misalnya, menampilkan 33 dari 35. Pilihan bahasa di bagian atas jendela ini terpisah: pilihan itu hanya mengubah bahasa program ini, tidak pernah bahasa kamera. Kamera ini telah diperiksa dan sudah memiliki kedua font menu Tiongkok yang sering tidak dimiliki firmware wilayah Jepang, jadi mengaktifkan semua bahasa di sini tidak akan membuatnya restart.
 tweak-pal-ntsc = Aktifkan pemilih PAL / NTSC dan peringatannya
 tweak-pal-ntsc-mode = Sistem video (PAL / NTSC)
 tweak-pal-ntsc-pal = PAL
 tweak-pal-ntsc-ntsc = NTSC
 tweak-pal-ntsc-note = Setelah sistem video diubah, kamera meminta kartu memori diformat. Cadangkan dulu seluruh isinya — foto, video, LUT. Paling mudah adalah mengeluarkan kartu sebelum beralih.
+tweak-pal-ntsc-xr = Aktifkan pemilih PAL / NTSC dan peringatannya (model lebih baru)
+tweak-pal-ntsc-xr-note = Pengaturan terpisah dari yang di atas, digunakan sebagai gantinya pada bodi BIONZ XR yang lebih baru (misalnya A7 IV, a7S III, FX3, atau ZV-E1). Tidak mengubah sistem video itu sendiri — gunakan "Sistem video (PAL / NTSC)" untuk itu.
 tweaks-set-malformed = Diharapkan --set ID=NILAI, diterima: { $arg }
 tweaks-set-unknown-value = Nilai tidak dikenal "{ $value }". Diharapkan salah satu dari: { $options }
 tweaks-set-not-a-choice = { $id } adalah sakelar, bukan pilihan. Gunakan --enable atau --disable.
@@ -551,6 +557,8 @@ tweaks-rollback-unsaved = Nilai saat ini tidak dapat disimpan untuk pembatalan; 
 tweaks-image-saved = Citra cadangan dari sebelum perubahan telah disimpan: { $path }
 tweaks-whole-image-hint = Untuk menulis perubahan melalui citra cadangan lengkap, jalankan lagi perintah yang sama dengan --whole-image. Citra dari sebelum perubahan disimpan terlebih dahulu.
 tweaks-whole-image-confirm = Tulis perubahan melalui citra cadangan lengkap? Kamera menolaknya sebagai nilai tunggal. Seluruh citra ditulis kembali bersama perubahan; citra dari sebelum perubahan disimpan terlebih dahulu di komputer ini.
+btn-install-anyway = Tetap pasang
+apk-icon-non-bitmap-confirm = Tetap pasang? Peluncur Sony selalu macet setiap kali mencoba menampilkan ikon ini, sehingga kamera masuk ke loop boot ulang tanpa mode USB apa pun untuk memulihkannya. Lanjutkan hanya jika Anda bisa memperbaiki atau mengganti ikon, atau memulihkan kamera dengan cara lain.
 btn-whole-image = Tulis cadangan lengkap
 tweaks-undo-none = Tidak ada nilai tersimpan untuk kamera ini.
 tweaks-undo-confirm = Tulis kembali nilai yang tersimpan ke kamera? Ini membatalkan semua perubahan yang ditulis satu per satu sejak nilai tersebut disimpan.

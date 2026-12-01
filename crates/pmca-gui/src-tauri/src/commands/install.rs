@@ -197,11 +197,16 @@ pub(crate) async fn install_app(
     app: AppHandle,
     apk: Option<String>,
     series: Option<bool>,
+    allow_non_bitmap_icon: Option<bool>,
 ) -> Result<InstallOutcome, CommandError> {
     with_camera(app, move |app, state| {
         let localizer = state.localizer()?;
         let apk_path = apk.as_deref().map(Path::new);
-        let request = InstallRequest { apk: apk_path.map(ApkSource::File), cert: None };
+        let request = InstallRequest {
+            apk: apk_path.map(ApkSource::File),
+            cert: None,
+            allow_non_bitmap_icon: allow_non_bitmap_icon.unwrap_or(false),
+        };
         let mut sink = progress(app);
         if series == Some(true) {
             return in_series(state, |series| series.install(&localizer, &request, &mut sink));
@@ -307,6 +312,7 @@ pub(crate) async fn install_downloaded_app(
     app: AppHandle,
     source: String,
     package: String,
+    allow_non_bitmap_icon: Option<bool>,
 ) -> Result<InstallOutcome, CommandError> {
     with_camera(app, move |app, state| {
         let localizer = state.localizer()?;
@@ -316,7 +322,11 @@ pub(crate) async fn install_downloaded_app(
             .map_err(CommandError::internal)?
             .remove(&download_key(&source, &package))
             .ok_or_else(|| CommandError::internal(format!("{package} has not been downloaded")))?;
-        let request = InstallRequest { apk: Some(ApkSource::Bytes(&data)), cert: None };
+        let request = InstallRequest {
+            apk: Some(ApkSource::Bytes(&data)),
+            cert: None,
+            allow_non_bitmap_icon: allow_non_bitmap_icon.unwrap_or(false),
+        };
         let mut sink = progress(app);
         in_series(state, |series| series.install(&localizer, &request, &mut sink))
     })

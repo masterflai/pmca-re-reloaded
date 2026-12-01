@@ -209,6 +209,9 @@ const RECOVERY_START_DRIVER_HELPER = "start-driver-helper";
 /** Offered when the camera refused a single value but may take the whole image. */
 export const RECOVERY_WHOLE_IMAGE = "whole-image";
 
+/** Offered when an install was refused over a confirmed non-bitmap launcher icon. */
+export const RECOVERY_ALLOW_NON_BITMAP_ICON = "allow-non-bitmap-icon";
+
 /** Offered when an operation needs key material the user has not imported yet. */
 const RECOVERY_IMPORT_KEYS = "import-keys";
 

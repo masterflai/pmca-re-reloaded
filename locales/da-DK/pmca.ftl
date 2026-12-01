@@ -220,6 +220,9 @@ install-done = Opgaven blev fuldført.
 apk-package = Pakke:
 apk-unreadable = Advarsel: .apk-filen kunne ikke analyseres.
 apk-incompatible = Advarsel: denne app kræver et SDK-niveau, som kameraet måske ikke tilbyder.
+apk-icon-non-bitmap = Nægter at installere: denne apps genvejsikon er ikke et bitmapbillede ({ $paths }). Sonys egen launcher går ned, hver gang den forsøger at vise sådan et ikon, hvilket sætter kameraet i et genstart-loop uden nogen USB-tilstand at redde det igennem.
+apk-icon-non-bitmap-hint = For at installere alligevel, kør den samme kommando igen med --allow-non-bitmap-icon.
+apk-icon-unresolved = Bemærk: genvejsikonet kunne ikke tjekkes fuldt ud (ingen ressourcetabel, eller en stil i stedet for en almindelig fil). Det betyder ikke nødvendigvis et problem.
 apk-unsigned = Advarsel: .apk-filen har ingen signatur.
 
 # Community-apps
@@ -506,11 +509,14 @@ tweak-rec-limit = Videooptagelse uden tidsgrænse
 tweak-rec-limit-4k = 4K-videooptagelse uden tidsgrænse
 tweak-language = Vis alle menusprog
 tweak-language-note = Sony-kameraer viser kun menusprogene fra deres salgsregion; denne tilpasning henter de øvrige sprog fra firmwaren ind i menuen. Kameraet viser kun de sprog, dets firmware kender, så der kan vises færre, end der er slået til her. Et DSC-RX1RM2 viser for eksempel 33 af de 35. Sprogvalget øverst i dette vindue er adskilt fra det: Det ændrer kun sproget i dette program, aldrig kameraets.
+tweak-language-note-chinese-confirmed = Sony-kameraer viser kun menusprogene fra deres salgsregion; denne tilpasning henter de øvrige sprog fra firmwaren ind i menuen. Kameraet viser kun de sprog, dets firmware kender, så der kan vises færre, end der er slået til her. Et DSC-RX1RM2 viser for eksempel 33 af de 35. Sprogvalget øverst i dette vindue er adskilt fra det: Det ændrer kun sproget i dette program, aldrig kameraets. Dette kamera er blevet tjekket og har allerede de to kinesiske menuskrifttyper, som japansk regional firmware ofte mangler, så aktivering af alle sprog her vil ikke genstarte det.
 tweak-pal-ntsc = Aktivér PAL/NTSC-vælgeren og advarslen
 tweak-pal-ntsc-mode = Videosystem (PAL / NTSC)
 tweak-pal-ntsc-pal = PAL
 tweak-pal-ntsc-ntsc = NTSC
 tweak-pal-ntsc-note = Efter et skift af videosystem kræver kameraet, at hukommelseskortet formateres. Tag først en sikkerhedskopi af alt — billeder, videoer, LUT-filer. Nemmest er det at tage kortet ud inden skiftet.
+tweak-pal-ntsc-xr = Aktivér PAL/NTSC-vælgeren og advarslen (nyere modeller)
+tweak-pal-ntsc-xr-note = En separat indstilling fra den ovenfor, som bruges i stedet på nyere BIONZ XR-modeller (for eksempel A7 IV, a7S III, FX3 eller ZV-E1). Den ændrer ikke selve videosystemet — brug "Videosystem (PAL / NTSC)" til det.
 tweaks-set-malformed = Forventede --set ID=VÆRDI, fik: { $arg }
 tweaks-set-unknown-value = Ukendt værdi „{ $value }“. Forventede en af: { $options }
 tweaks-set-not-a-choice = { $id } er en kontakt, ikke et valg. Brug --enable eller --disable.
@@ -550,6 +556,8 @@ tweaks-rollback-unsaved = De aktuelle værdier kunne ikke gemmes til fortrydelse
 tweaks-image-saved = Backup-billedet fra før ændringen er gemt: { $path }
 tweaks-whole-image-hint = Kør den samme kommando igen med --whole-image for i stedet at skrive ændringen via hele backup-billedet. Billedet fra før ændringen gemmes først.
 tweaks-whole-image-confirm = Skriv ændringen via hele backup-billedet? Kameraet afviste den som enkelt værdi. Hele billedet skrives tilbage med ændringen; billedet fra før ændringen gemmes først på denne computer.
+btn-install-anyway = Installer alligevel
+apk-icon-non-bitmap-confirm = Installer alligevel? Sonys launcher går ned, hver gang den forsøger at vise dette ikon, hvilket sætter kameraet i et genstart-loop uden nogen USB-tilstand at redde det igennem. Fortsæt kun, hvis du kan rette eller erstatte ikonet, eller redde kameraet på en anden måde.
 btn-whole-image = Skriv hele backuppen
 tweaks-undo-none = Der er ingen gemte værdier for dette kamera.
 tweaks-undo-confirm = Skriv de gemte værdier tilbage til kameraet? Det fortryder alle ændringer, der er skrevet én ad gangen, siden de blev gemt.

@@ -221,6 +221,9 @@ install-done = Görev başarıyla tamamlandı.
 apk-package = Paket:
 apk-unreadable = Uyarı: .apk dosyası çözümlenemedi.
 apk-incompatible = Uyarı: bu uygulama, kameranın sağlayamayabileceği bir en düşük SDK düzeyi bildiriyor.
+apk-icon-non-bitmap = Kurulum reddediliyor: bu uygulamanın başlatıcı simgesi bir bit eşlem görüntü değil ({ $paths }). Sony'nin kendi başlatıcısı böyle bir simgeyi göstermeye çalıştığında her seferinde çöküyor ve bu da kamerayı kurtarılabilecek hiçbir USB modu kalmayan bir yeniden başlatma döngüsüne sokuyor.
+apk-icon-non-bitmap-hint = Yine de kurmak için aynı komutu --allow-non-bitmap-icon ile tekrar çalıştırın.
+apk-icon-unresolved = Not: başlatıcı simgesi tam olarak denetlenemedi (kaynak tablosu yok ya da düz bir dosya yerine bir stil). Bu mutlaka bir sorun olduğu anlamına gelmez.
 apk-unsigned = Uyarı: .apk dosyasında imza yok.
 
 # Topluluk uygulamaları
@@ -507,11 +510,14 @@ tweak-rec-limit = Süre sınırı olmadan video kaydı
 tweak-rec-limit-4k = Süre sınırı olmadan 4K video kaydı
 tweak-language = Tüm menü dillerini göster
 tweak-language-note = Sony kameralar yalnızca satış bölgelerinin menü dillerini gösterir; bu ince ayar, ürün yazılımında bulunan diğer dilleri menüye getirir. Kamera yalnızca ürün yazılımının tanıdığı dilleri gösterir; bu yüzden burada etkinleştirilenlerden daha azı görünebilir. Örneğin bir DSC-RX1RM2, 35 dilin 33'ünü gösterir. Bu pencerenin üstündeki dil seçimi bundan ayrıdır: yalnızca bu programın dilini değiştirir, kameranınkini asla.
+tweak-language-note-chinese-confirmed = Sony kameralar yalnızca satış bölgelerinin menü dillerini gösterir; bu ince ayar, ürün yazılımında bulunan diğer dilleri menüye getirir. Kamera yalnızca ürün yazılımının tanıdığı dilleri gösterir; bu yüzden burada etkinleştirilenlerden daha azı görünebilir. Örneğin bir DSC-RX1RM2, 35 dilin 33'ünü gösterir. Bu pencerenin üstündeki dil seçimi bundan ayrıdır: yalnızca bu programın dilini değiştirir, kameranınkini asla. Bu kamera kontrol edildi ve Japonya bölgesi ürün yazılımında sıkça eksik olan iki Çince menü yazı tipine zaten sahip, bu yüzden buradaki tüm dilleri etkinleştirmek kamerayı yeniden başlatmayacak.
 tweak-pal-ntsc = PAL / NTSC seçicisini ve uyarısını etkinleştir
 tweak-pal-ntsc-mode = Video sistemi (PAL / NTSC)
 tweak-pal-ntsc-pal = PAL
 tweak-pal-ntsc-ntsc = NTSC
 tweak-pal-ntsc-note = Video sistemi değiştirildikten sonra kamera hafıza kartının biçimlendirilmesini ister. Önce içindeki her şeyi yedekleyin — fotoğraflar, videolar, LUT dosyaları. En kolayı, geçişten önce kartı çıkarmaktır.
+tweak-pal-ntsc-xr = PAL / NTSC seçicisini ve uyarısını etkinleştir (daha yeni gövdeler)
+tweak-pal-ntsc-xr-note = Yukarıdakinden ayrı bir ayar olup daha yeni BIONZ XR gövdelerinde (örneğin A7 IV, a7S III, FX3 veya ZV-E1) onun yerine kullanılır. Video sistemini kendisi değiştirmez — bunun için "Video sistemi (PAL / NTSC)" seçeneğini kullanın.
 tweaks-set-malformed = --set ID=DEĞER bekleniyordu, alınan: { $arg }
 tweaks-set-unknown-value = Bilinmeyen değer "{ $value }". Beklenen değerlerden biri: { $options }
 tweaks-set-not-a-choice = { $id } bir seçim değil, bir anahtardır. --enable veya --disable kullanın.
@@ -551,6 +557,8 @@ tweaks-rollback-unsaved = Geçerli değerler geri alma için kaydedilemedi; hiç
 tweaks-image-saved = Değişiklikten önceki yedek görüntüsü kaydedildi: { $path }
 tweaks-whole-image-hint = Değişikliği bunun yerine tam yedek görüntüsü üzerinden yazmak için aynı komutu --whole-image ile yeniden çalıştırın. Değişiklikten önceki görüntü önce kaydedilir.
 tweaks-whole-image-confirm = Değişiklik tam yedek görüntüsü üzerinden yazılsın mı? Kamera bunu tek değer olarak reddetti. Görüntünün tamamı değişiklikle birlikte geri yazılır; değişiklikten önceki görüntü önce bu bilgisayara kaydedilir.
+btn-install-anyway = Yine de kur
+apk-icon-non-bitmap-confirm = Yine de kurulsun mu? Sony'nin başlatıcısı bu simgeyi göstermeye çalıştığında her seferinde çöküyor ve bu da kamerayı kurtarılabilecek hiçbir USB modu kalmayan bir yeniden başlatma döngüsüne sokuyor. Yalnızca simgeyi düzeltebiliyor veya değiştirebiliyorsanız ya da kamerayı başka bir şekilde kurtarabiliyorsanız devam edin.
 btn-whole-image = Tam yedeği yaz
 tweaks-undo-none = Bu kamera için kayıtlı değer yok.
 tweaks-undo-confirm = Kayıtlı değerler kameraya geri yazılsın mı? Bu, kaydedildikleri andan bu yana tek tek yazılan tüm değişiklikleri geri alır.

@@ -217,6 +217,12 @@ enum Command {
         /// throwaway pair. Only useful for decrypting a capture.
         #[arg(long, value_name = "FILE")]
         cert: Option<PathBuf>,
+        /// Install even though the APK's launcher icon is confirmed not to be
+        /// a bitmap PNG. Sony's launcher crashes on every boot when it tries
+        /// to show such an icon, which boot-loops the camera with no USB mode
+        /// left to recover through — pass this only once you understand that.
+        #[arg(long)]
+        allow_non_bitmap_icon: bool,
     },
     /// List the apps your sources offer, or back up the camera's apps.
     Apps {
@@ -957,7 +963,7 @@ fn run(cmd: &Command, l: &Localizer) -> Result<(), Box<dyn std::error::Error>> {
         Command::Updatershell { model, fdat_file, fdat_dir, flash } => {
             updatershell_command(l, model.as_deref(), fdat_file.as_deref(), fdat_dir, *flash)?;
         }
-        Command::Install { apk, app, source, out, cert } => {
+        Command::Install { apk, app, source, out, cert, allow_non_bitmap_icon } => {
             install_command(
                 l,
                 apk.as_deref(),
@@ -965,6 +971,7 @@ fn run(cmd: &Command, l: &Localizer) -> Result<(), Box<dyn std::error::Error>> {
                 source.as_deref(),
                 out.as_deref(),
                 cert.as_deref(),
+                *allow_non_bitmap_icon,
             )?;
         }
         Command::Apps { action: None | Some(AppsAction::List) } => {

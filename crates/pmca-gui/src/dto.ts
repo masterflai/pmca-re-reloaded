@@ -42,6 +42,7 @@ export type { Support } from "./bindings/Support";
 export type { CommunityApp } from "./bindings/CommunityApp";
 export type { CommunityList } from "./bindings/CommunityList";
 export type { FirmwareOutcome } from "./bindings/FirmwareOutcome";
+export type { IconRisk } from "./bindings/IconRisk";
 export type { InstallOutcome } from "./bindings/InstallOutcome";
 export type { InstalledDevice } from "./bindings/InstalledDevice";
 export type { KeyClassStatus } from "./bindings/KeyClassStatus";

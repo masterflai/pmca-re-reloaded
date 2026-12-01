@@ -223,6 +223,9 @@ install-done = Taak succesvol afgerond.
 apk-package = Pakket:
 apk-unreadable = Waarschuwing: het .apk-bestand kon niet worden geanalyseerd.
 apk-incompatible = Waarschuwing: deze app vraagt een minimaal SDK-niveau dat de camera mogelijk niet biedt.
+apk-icon-non-bitmap = Installatie geweigerd: het opstartpictogram van deze app is geen bitmapafbeelding ({ $paths }). Sony's eigen launcher crasht elke keer als hij zo'n pictogram probeert te tonen, waardoor de camera in een herstartlus terechtkomt zonder enige USB-modus om haar nog te redden.
+apk-icon-non-bitmap-hint = Om toch te installeren, voer hetzelfde commando opnieuw uit met --allow-non-bitmap-icon.
+apk-icon-unresolved = Opmerking: het opstartpictogram kon niet volledig worden gecontroleerd (geen resourcetabel, of een stijl in plaats van een gewoon bestand). Dit betekent niet per se een probleem.
 apk-unsigned = Waarschuwing: het .apk-bestand bevat geen handtekening.
 
 # Apps van de gemeenschap
@@ -509,11 +512,14 @@ tweak-rec-limit = Video opnemen zonder tijdslimiet
 tweak-rec-limit-4k = 4K-video opnemen zonder tijdslimiet
 tweak-language = Alle menutalen weergeven
 tweak-language-note = Sony-camera's tonen alleen de menutalen van hun verkoopregio; deze aanpassing haalt de overige talen uit de firmware naar het menu. De camera toont alleen de talen die zijn firmware kent, dus er kunnen er minder verschijnen dan hier zijn ingeschakeld. Een DSC-RX1RM2 toont er bijvoorbeeld 33 van de 35. De keuzelijst boven in dit venster staat daar los van: die wijzigt alleen de taal van dit programma, nooit die van de camera.
+tweak-language-note-chinese-confirmed = Sony-camera's tonen alleen de menutalen van hun verkoopregio; deze aanpassing haalt de overige talen uit de firmware naar het menu. De camera toont alleen de talen die zijn firmware kent, dus er kunnen er minder verschijnen dan hier zijn ingeschakeld. Een DSC-RX1RM2 toont er bijvoorbeeld 33 van de 35. De keuzelijst boven in dit venster staat daar los van: die wijzigt alleen de taal van dit programma, nooit die van de camera. Deze camera is gecontroleerd en heeft de twee Chinese menulettertypen al, die Japanse regiofirmware vaak mist, dus het inschakelen van alle talen hier zal hem niet herstarten.
 tweak-pal-ntsc = PAL/NTSC-keuze en waarschuwing inschakelen
 tweak-pal-ntsc-mode = Videosysteem (PAL / NTSC)
 tweak-pal-ntsc-pal = PAL
 tweak-pal-ntsc-ntsc = NTSC
 tweak-pal-ntsc-note = Na het wijzigen van het videosysteem vraagt de camera om de geheugenkaart te formatteren. Maak eerst een back-up van alles — foto's, video's, LUT's. Het eenvoudigst is de kaart eruit te halen voordat u omschakelt.
+tweak-pal-ntsc-xr = PAL/NTSC-keuze en waarschuwing inschakelen (nieuwere modellen)
+tweak-pal-ntsc-xr-note = Een aparte instelling ten opzichte van die hierboven, gebruikt in plaats daarvan op nieuwere BIONZ XR-modellen (bijvoorbeeld de A7 IV, a7S III, FX3 of ZV-E1). Verandert het videosysteem zelf niet — gebruik daarvoor "Videosysteem (PAL / NTSC)".
 tweaks-set-malformed = --set ID=WAARDE verwacht, ontvangen: { $arg }
 tweaks-set-unknown-value = Onbekende waarde "{ $value }". Verwacht werd een van: { $options }
 tweaks-set-not-a-choice = { $id } is een schakelaar, geen keuze. Gebruik --enable of --disable.
@@ -553,6 +559,8 @@ tweaks-rollback-unsaved = De huidige waarden konden niet worden bewaard om onged
 tweaks-image-saved = De back-upimage van vóór de wijziging is opgeslagen: { $path }
 tweaks-whole-image-hint = Voer dezelfde opdracht opnieuw uit met --whole-image om de wijziging in plaats daarvan via de volledige back-upimage te schrijven. De image van vóór de wijziging wordt eerst bewaard.
 tweaks-whole-image-confirm = De wijziging via de volledige back-upimage schrijven? De camera weigerde haar als losse waarde. De hele image wordt met de wijziging teruggeschreven; de image van vóór de wijziging wordt eerst op deze computer bewaard.
+btn-install-anyway = Toch installeren
+apk-icon-non-bitmap-confirm = Toch installeren? Sony's launcher crasht elke keer als hij dit pictogram probeert te tonen, waardoor de camera in een herstartlus terechtkomt zonder enige USB-modus om haar nog te redden. Ga alleen door als u het pictogram kunt herstellen of vervangen, of de camera op een andere manier kunt redden.
 btn-whole-image = Volledige back-up schrijven
 tweaks-undo-none = Voor deze camera zijn geen bewaarde waarden aanwezig.
 tweaks-undo-confirm = De bewaarde waarden terugschrijven naar de camera? Dit maakt alle afzonderlijk geschreven wijzigingen sinds het bewaren ongedaan.

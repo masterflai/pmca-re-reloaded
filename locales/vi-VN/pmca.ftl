@@ -230,6 +230,9 @@ install-done = Tác vụ đã hoàn tất thành công.
 apk-package = Gói:
 apk-unreadable = Cảnh báo: không thể phân tích tệp .apk.
 apk-incompatible = Cảnh báo: ứng dụng này khai báo mức SDK tối thiểu mà máy ảnh có thể không đáp ứng.
+apk-icon-non-bitmap = Từ chối cài đặt: biểu tượng trình khởi chạy của ứng dụng này không phải là ảnh bitmap ({ $paths }). Trình khởi chạy của chính Sony sẽ gặp sự cố mỗi khi cố hiển thị biểu tượng như vậy, khiến máy ảnh rơi vào vòng lặp khởi động lại mà không còn chế độ USB nào để khôi phục.
+apk-icon-non-bitmap-hint = Để vẫn cài đặt, hãy chạy lại cùng lệnh đó với --allow-non-bitmap-icon.
+apk-icon-unresolved = Lưu ý: không thể kiểm tra đầy đủ biểu tượng trình khởi chạy (không có bảng tài nguyên, hoặc đó là một kiểu dáng thay vì tệp thông thường). Điều này không nhất thiết có nghĩa là có vấn đề.
 apk-unsigned = Cảnh báo: tệp .apk không có chữ ký.
 
 # Ứng dụng cộng đồng
@@ -519,11 +522,14 @@ tweak-rec-limit = Quay video không giới hạn thời gian
 tweak-rec-limit-4k = Quay video 4K không giới hạn thời gian
 tweak-language = Hiển thị tất cả ngôn ngữ menu
 tweak-language-note = Máy ảnh Sony chỉ hiển thị các ngôn ngữ menu của khu vực bán hàng; tinh chỉnh này đưa các ngôn ngữ khác có trong phần sụn vào menu. Máy ảnh chỉ hiển thị các ngôn ngữ mà phần sụn của nó biết, nên số ngôn ngữ xuất hiện có thể ít hơn số được bật ở đây. Ví dụ, DSC-RX1RM2 hiển thị 33 trong số 35 ngôn ngữ. Lựa chọn ngôn ngữ ở đầu cửa sổ này là việc khác: nó chỉ đổi ngôn ngữ của chương trình này, không bao giờ đổi ngôn ngữ của máy ảnh.
+tweak-language-note-chinese-confirmed = Máy ảnh Sony chỉ hiển thị các ngôn ngữ menu của khu vực bán hàng; tinh chỉnh này đưa các ngôn ngữ khác có trong phần sụn vào menu. Máy ảnh chỉ hiển thị các ngôn ngữ mà phần sụn của nó biết, nên số ngôn ngữ xuất hiện có thể ít hơn số được bật ở đây. Ví dụ, DSC-RX1RM2 hiển thị 33 trong số 35 ngôn ngữ. Lựa chọn ngôn ngữ ở đầu cửa sổ này là việc khác: nó chỉ đổi ngôn ngữ của chương trình này, không bao giờ đổi ngôn ngữ của máy ảnh. Máy ảnh này đã được kiểm tra và đã có sẵn cả hai phông chữ menu tiếng Trung thường bị thiếu trong phần sụn khu vực Nhật Bản, nên việc bật tất cả ngôn ngữ ở đây sẽ không làm nó khởi động lại.
 tweak-pal-ntsc = Bật bộ chọn và cảnh báo PAL / NTSC
 tweak-pal-ntsc-mode = Hệ video (PAL / NTSC)
 tweak-pal-ntsc-pal = PAL
 tweak-pal-ntsc-ntsc = NTSC
 tweak-pal-ntsc-note = Sau khi thay đổi hệ video, máy ảnh yêu cầu định dạng thẻ nhớ. Hãy sao lưu mọi thứ trên thẻ trước — ảnh, video, LUT. Cách đơn giản nhất là tháo thẻ ra trước khi chuyển đổi.
+tweak-pal-ntsc-xr = Bật bộ chọn và cảnh báo PAL / NTSC (dòng máy mới hơn)
+tweak-pal-ntsc-xr-note = Một cài đặt riêng biệt so với cài đặt ở trên, được dùng thay thế trên các thân máy BIONZ XR mới hơn (ví dụ A7 IV, a7S III, FX3 hoặc ZV-E1). Bản thân nó không thay đổi hệ video — hãy dùng "Hệ video (PAL / NTSC)" cho việc đó.
 tweaks-set-malformed = Cần --set ID=VALUE, nhận được: { $arg }
 tweaks-set-unknown-value = Giá trị không xác định "{ $value }". Cần một trong các giá trị: { $options }
 tweaks-set-not-a-choice = { $id } là công tắc, không phải lựa chọn. Hãy dùng --enable hoặc --disable.
@@ -563,6 +569,8 @@ tweaks-rollback-unsaved = Không thể lưu các giá trị hiện tại để h
 tweaks-image-saved = Đã lưu ảnh sao lưu từ trước khi thay đổi: { $path }
 tweaks-whole-image-hint = Để ghi thay đổi thông qua toàn bộ ảnh sao lưu, hãy chạy lại cùng lệnh với --whole-image. Ảnh từ trước khi thay đổi sẽ được lưu trước.
 tweaks-whole-image-confirm = Ghi thay đổi thông qua toàn bộ ảnh sao lưu? Máy ảnh đã từ chối khi ghi dưới dạng một giá trị riêng lẻ. Toàn bộ ảnh sẽ được ghi lại kèm theo thay đổi; ảnh từ trước khi thay đổi sẽ được lưu trên máy tính này trước.
+btn-install-anyway = Vẫn cài đặt
+apk-icon-non-bitmap-confirm = Vẫn cài đặt chứ? Trình khởi chạy của Sony sẽ gặp sự cố mỗi khi cố hiển thị biểu tượng này, khiến máy ảnh rơi vào vòng lặp khởi động lại mà không còn chế độ USB nào để khôi phục. Chỉ tiếp tục nếu bạn có thể sửa hoặc thay biểu tượng, hoặc khôi phục máy ảnh bằng cách khác.
 btn-whole-image = Ghi toàn bộ bản sao lưu
 tweaks-undo-none = Không có giá trị nào được lưu cho máy ảnh này.
 tweaks-undo-confirm = Ghi các giá trị đã lưu trở lại máy ảnh? Thao tác này hoàn tác mọi thay đổi được ghi theo từng cài đặt kể từ khi các giá trị được lưu.

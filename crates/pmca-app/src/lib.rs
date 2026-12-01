@@ -158,6 +158,15 @@ pub enum Error {
     /// the key import instead of only printing the reason.
     #[error("{0}")]
     MissingKeys(String),
+    /// An APK's launcher icon is confirmed not to be a bitmap PNG, which
+    /// crashes Sony's launcher (`ScalarALauncher`) on every boot and leaves
+    /// the camera in a boot loop with no USB mode left to recover through
+    /// (`ma1co/Sony-PMCA-RE#760`).
+    ///
+    /// Kept apart from [`Error::Operation`] so a front-end can offer
+    /// installing anyway instead of only printing the reason.
+    #[error("{0}")]
+    NonBitmapIcon(String),
 }
 
 /// Recovery action identifier for a camera stuck in MTP mode.
@@ -180,6 +189,10 @@ pub const RECOVERY_WHOLE_IMAGE: &str = "whole-image";
 /// has not supplied yet; see [`Error::recovery`].
 pub const RECOVERY_IMPORT_KEYS: &str = "import-keys";
 
+/// Recovery action identifier for an install refused over a confirmed
+/// non-bitmap launcher icon; see [`Error::recovery`].
+pub const RECOVERY_ALLOW_NON_BITMAP_ICON: &str = "allow-non-bitmap-icon";
+
 impl Error {
     /// A stable identifier for this kind of failure.
     ///
@@ -199,6 +212,7 @@ impl Error {
             Error::NeedsElevation(_) => "needs-elevation",
             Error::WrongMode { .. } => "wrong-mode",
             Error::MissingKeys(_) => "missing-keys",
+            Error::NonBitmapIcon(_) => "non-bitmap-icon",
         }
     }
 
@@ -214,6 +228,7 @@ impl Error {
             Error::NeedsElevation(_) => None,
             Error::WrongMode { mode, .. } => Some(mode.id().to_string()),
             Error::MissingKeys(_) => None,
+            Error::NonBitmapIcon(_) => None,
         }
     }
 
@@ -231,6 +246,7 @@ impl Error {
             Error::DirectRefused(_) => Some(RECOVERY_WHOLE_IMAGE),
             Error::MissingKeys(_) => Some(RECOVERY_IMPORT_KEYS),
             Error::Usb(pmca_usb::Error::MissingKeys) => Some(RECOVERY_IMPORT_KEYS),
+            Error::NonBitmapIcon(_) => Some(RECOVERY_ALLOW_NON_BITMAP_ICON),
             _ => None,
         }
     }
@@ -308,6 +324,9 @@ pub struct InstallRequest<'a> {
     /// PEM file holding the certificate + key the local HTTPS server presents.
     /// `None` — the normal case — has the server generate both at start-up.
     pub cert: Option<&'a Path>,
+    /// The user's answer to a confirmed non-bitmap launcher icon
+    /// ([`Error::NonBitmapIcon`]); ignored where there was nothing to answer.
+    pub allow_non_bitmap_icon: bool,
 }
 
 /// Install an application on the attached camera.
@@ -396,6 +415,37 @@ fn run_install_task(
     // Checked before the camera switches, which it would otherwise do for nothing.
     require_install_keys(l, request.apk.is_some())?;
 
+    // Read and inspect the APK before touching the camera: a confirmed
+    // non-bitmap launcher icon crashes Sony's launcher on every boot
+    // (ma1co/Sony-PMCA-RE#760), which is cheaper to refuse here than after a
+    // mode switch that would otherwise happen for nothing.
+    let apk = match request.apk {
+        Some(source) => {
+            let data = match source {
+                ApkSource::File(path) => std::fs::read(path)?,
+                ApkSource::Bytes(data) => data.to_vec(),
+            };
+            // Inspecting the archive is advisory beyond the icon check: an APK
+            // the parser cannot read at all may still install, so a failure
+            // only suppresses the report.
+            let summary = ApkSummary::read(&data);
+            if let Some(summary) = &summary {
+                if let dto::IconRisk::NonBitmap { paths } = &summary.icon_risk
+                    && !request.allow_non_bitmap_icon
+                {
+                    return Err(Error::NonBitmapIcon(
+                        l.tr_args("apk-icon-non-bitmap", &[("paths", &paths.join(", "))]),
+                    ));
+                }
+                report_apk(l, summary, sink);
+            } else {
+                sink.emit(ProgressEvent::step(ProgressKind::Info, l.tr("apk-unreadable")));
+            }
+            Some((data, summary))
+        }
+        None => None,
+    };
+
     // 1. Obtain an app-install proxy connection, switching modes if needed.
     let camera = discovery::find_single_camera()?;
     let mut app = match camera.mode {
@@ -413,20 +463,8 @@ fn run_install_task(
     // 2. Start the local HTTPS market server the camera will talk to.
     let mut server =
         TlsMarketServer::bind("127.0.0.1:0".parse().expect("valid literal"), request.cert)?;
-    let apk_summary = match request.apk {
-        Some(source) => {
-            let data = match source {
-                ApkSource::File(path) => std::fs::read(path)?,
-                ApkSource::Bytes(data) => data.to_vec(),
-            };
-            // Inspecting the archive is advisory: an APK the parser cannot read
-            // may still install, so a failure only suppresses the report.
-            let summary = pmca_apk::read(&data).ok().map(ApkSummary::from);
-            if let Some(summary) = &summary {
-                report_apk(l, summary, sink);
-            } else {
-                sink.emit(ProgressEvent::step(ProgressKind::Info, l.tr("apk-unreadable")));
-            }
+    let apk_summary = match apk {
+        Some((data, summary)) => {
             server.set_apk(data);
             summary
         }
@@ -501,6 +539,11 @@ fn report_apk(l: &Localizer, summary: &ApkSummary, sink: &mut dyn ProgressSink) 
     }
     if !summary.signed {
         sink.emit(ProgressEvent::step(ProgressKind::Info, l.tr("apk-unsigned")));
+    }
+    // A confirmed non-bitmap icon already stopped the install before this
+    // runs; only the "could not be checked" case reaches here.
+    if summary.icon_risk == dto::IconRisk::Unresolved {
+        sink.emit(ProgressEvent::step(ProgressKind::Info, l.tr("apk-icon-unresolved")));
     }
 }
 

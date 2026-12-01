@@ -220,6 +220,9 @@ install-done = 任务已成功完成。
 apk-package = 软件包：
 apk-unreadable = 警告：无法分析该 .apk 文件。
 apk-incompatible = 警告：此应用声明的最低 SDK 版本可能高于相机所提供的版本。
+apk-icon-non-bitmap = 拒绝安装：此应用的启动器图标不是位图图像（{ $paths }）。Sony 自带的启动器每次尝试显示这种图标都会崩溃，导致相机陷入没有任何 USB 模式可供恢复的重启循环。
+apk-icon-non-bitmap-hint = 如仍要安装，请再次运行相同命令并加上 --allow-non-bitmap-icon。
+apk-icon-unresolved = 提示：未能完全检查启动器图标（没有资源表，或者是样式而非普通文件）。这并不一定意味着有问题。
 apk-unsigned = 警告：该 .apk 文件没有签名。
 
 # 社区应用
@@ -502,11 +505,14 @@ tweak-rec-limit = 无时长限制录制视频
 tweak-rec-limit-4k = 无时长限制录制 4K 视频
 tweak-language = 显示所有菜单语言
 tweak-language-note = 索尼相机只显示其销售地区的菜单语言；此调整会把固件中包含的其他语言加入菜单。相机只显示其固件支持的语言，因此显示的语言可能少于此处启用的数量。例如 DSC-RX1RM2 在 35 种中显示 33 种。窗口顶部的语言选择与此无关：它只更改本程序的语言，不会更改相机的语言。
+tweak-language-note-chinese-confirmed = 索尼相机只显示其销售地区的菜单语言；此调整会把固件中包含的其他语言加入菜单。相机只显示其固件支持的语言，因此显示的语言可能少于此处启用的数量。例如 DSC-RX1RM2 在 35 种中显示 33 种。窗口顶部的语言选择与此无关：它只更改本程序的语言，不会更改相机的语言。此相机已经过检查，已经具备日本地区固件中常缺失的两种中文菜单字体，因此在此启用所有语言不会导致其重启。
 tweak-pal-ntsc = 启用 PAL / NTSC 选择器与警告
 tweak-pal-ntsc-mode = 视频制式（PAL / NTSC）
 tweak-pal-ntsc-pal = PAL
 tweak-pal-ntsc-ntsc = NTSC
 tweak-pal-ntsc-note = 切换视频制式后，相机会要求格式化存储卡。请先备份卡上的全部内容——照片、视频、LUT。最简单的做法是在切换前把卡取出。
+tweak-pal-ntsc-xr = 启用 PAL / NTSC 选择器与警告（较新机身）
+tweak-pal-ntsc-xr-note = 与上面的设置是独立的两个设置；较新的 BIONZ XR 机身（例如 A7 IV、a7S III、FX3 或 ZV-E1）改用这一个。它本身不会改变视频制式——如需更改请使用“视频制式（PAL / NTSC）”。
 tweaks-set-malformed = 需要 --set ID=VALUE，收到：{ $arg }
 tweaks-set-unknown-value = 未知的值“{ $value }”。应为下列之一：{ $options }
 tweaks-set-not-a-choice = { $id } 是开关，不是选项。请使用 --enable 或 --disable。
@@ -546,6 +552,8 @@ tweaks-rollback-unsaved = 无法保存当前值以供撤销，因此没有任何
 tweaks-image-saved = 已保存更改前的备份映像：{ $path }
 tweaks-whole-image-hint = 若要改为通过完整备份映像写入更改，请加上 --whole-image 再次运行同一命令。更改前的映像会先被保存。
 tweaks-whole-image-confirm = 要通过完整备份映像写入更改吗？相机拒绝了以单个值写入。整个映像将连同更改一起写回；更改前的映像会先保存在这台电脑上。
+btn-install-anyway = 仍要安装
+apk-icon-non-bitmap-confirm = 仍要安装吗？Sony 的启动器每次尝试显示此图标都会崩溃，导致相机陷入没有任何 USB 模式可供恢复的重启循环。只有在您能修复或替换该图标，或能以其他方式恢复相机时才继续。
 btn-whole-image = 写入完整备份
 tweaks-undo-none = 这台相机没有已保存的值。
 tweaks-undo-confirm = 要把保存的值写回相机吗？这会撤销自保存以来逐项写入的所有更改。

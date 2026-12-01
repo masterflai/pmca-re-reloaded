@@ -230,6 +230,9 @@ install-done = 작업이 완료되었습니다.
 apk-package = 패키지:
 apk-unreadable = 경고: .apk 파일을 분석할 수 없습니다.
 apk-incompatible = 경고: 이 앱은 카메라가 제공하지 않을 수 있는 최소 SDK 수준을 선언합니다.
+apk-icon-non-bitmap = 설치를 거부함: 이 앱의 런체 아이콘이 비트맵 이미지가 아닙니다 ({ $paths }). Sony 자체 런처는 이런 아이콘을 표시하려할 때마다 충돌하며, 이로 인해 카메라가 복구할 USB 모드가 전혀 없는 재부팅 루프에 빠집니다.
+apk-icon-non-bitmap-hint = 그래도 설치하려면 동일한 명령을 --allow-non-bitmap-icon과 함께 다시 실행하세요.
+apk-icon-unresolved = 참고: 런처 아이콘을 완전히 확인할 수 없었습니다(리소스 테이블이 없거나 일반 파일이 아닌 스타일). 반드시 문제가 있다는 뜻은 아닙니다.
 apk-unsigned = 경고: .apk 파일에 서명이 없습니다.
 
 # 커뮤니티 앱
@@ -519,11 +522,14 @@ tweak-rec-limit = 시간 제한 없이 동영상 녹화
 tweak-rec-limit-4k = 시간 제한 없이 4K 동영상 녹화
 tweak-language = 모든 메뉴 언어 표시
 tweak-language-note = Sony 카메라는 판매 지역의 메뉴 언어만 표시합니다. 이 트윅은 펌웨어에 들어 있는 다른 언어를 메뉴에 추가합니다. 카메라는 펌웨어가 알고 있는 언어만 표시하므로, 여기서 활성화한 것보다 적게 나타날 수 있습니다. 예를 들어 DSC-RX1RM2는 35개 중 33개를 표시합니다. 이 창 위쪽의 언어 선택은 이와 별개입니다. 이 프로그램의 언어만 바꾸며 카메라의 언어는 바꾸지 않습니다.
+tweak-language-note-chinese-confirmed = Sony 카메라는 판매 지역의 메뉴 언어만 표시합니다. 이 트윅은 펌웨어에 들어 있는 다른 언어를 메뉴에 추가합니다. 카메라는 펌웨어가 알고 있는 언어만 표시하므로, 여기서 활성화한 것보다 적게 나타날 수 있습니다. 예를 들어 DSC-RX1RM2는 35개 중 33개를 표시합니다. 이 창 위쪽의 언어 선택은 이와 별개입니다. 이 프로그램의 언어만 바꾸며 카메라의 언어는 바꾸지 않습니다. 이 카메라는 확인되었으며 일본 지역 펌웨어에 흔히 빠져 있는 두 개의 중국어 메뉴 글꼴을 이미 가지고 있으므로, 여기서 모든 언어를 활성화해도 재부팅되지 않습니다.
 tweak-pal-ntsc = PAL / NTSC 선택 및 경고 활성화
 tweak-pal-ntsc-mode = 비디오 시스템 (PAL / NTSC)
 tweak-pal-ntsc-pal = PAL
 tweak-pal-ntsc-ntsc = NTSC
 tweak-pal-ntsc-note = 비디오 시스템을 변경하면 카메라에서 메모리 카드를 포맷해야 합니다. 먼저 카드에 있는 사진, 동영상, LUT 등 모든 것을 백업하십시오. 가장 간단한 방법은 전환하기 전에 카드를 빼 두는 것입니다.
+tweak-pal-ntsc-xr = PAL / NTSC 선택 및 경고 활성화 (최신 바디)
+tweak-pal-ntsc-xr-note = 위 설정과는 별개로, A7 IV, a7S III, FX3, ZV-E1 등 최신 BIONZ XR 바디에서는 이 설정이 대신 사용됩니다. 이 설정 자체는 비디오 시스템을 변경하지 않습니다 — 이를 위해서는 "비디오 시스템 (PAL / NTSC)"을 사용하세요.
 tweaks-set-malformed = --set ID=VALUE 형식이 필요하지만 다음을 받았습니다: { $arg }
 tweaks-set-unknown-value = 알 수 없는 값 "{ $value }". 다음 중 하나여야 합니다: { $options }
 tweaks-set-not-a-choice = { $id }은(는) 선택 항목이 아니라 스위치입니다. --enable 또는 --disable을 사용하십시오.
@@ -563,6 +569,8 @@ tweaks-rollback-unsaved = 되돌리기용으로 현재 값을 저장할 수 없�
 tweaks-image-saved = 변경 전의 백업 이미지를 저장했습니다: { $path }
 tweaks-whole-image-hint = 대신 전체 백업 이미지를 통해 변경 사항을 기록하려면 같은 명령을 --whole-image 옵션과 함께 다시 실행하십시오. 변경 전 이미지가 먼저 저장됩니다.
 tweaks-whole-image-confirm = 전체 백업 이미지를 통해 변경 사항을 기록하시겠습니까? 카메라가 단일 값으로는 변경을 거부했습니다. 변경 사항이 포함된 전체 이미지가 다시 기록되며, 변경 전 이미지는 먼저 이 컴퓨터에 저장됩니다.
+btn-install-anyway = 그래도 설치
+apk-icon-non-bitmap-confirm = 그래도 설치하시겠습니까? Sony 런처는 이 아이콘을 표시하려 할 때마다 충돌하며, 이로 인해 카메라가 복구할 USB 모드가 전혀 없는 재부팅 루프에 빠집니다. 아이콘을 수정하거나 교체할 수 있거나 다른 방법으로 카메라를 복구할 수 있는 경우에만 계속하세요.
 btn-whole-image = 전체 백업 기록
 tweaks-undo-none = 이 카메라에 대해 저장된 값이 없습니다.
 tweaks-undo-confirm = 저장된 값을 카메라에 다시 기록하시겠습니까? 값을 저장한 이후 설정을 하나씩 기록한 모든 변경이 취소됩니다.

@@ -221,6 +221,9 @@ install-done = Úloha byla úspěšně dokončena.
 apk-package = Balíček:
 apk-unreadable = Upozornění: soubor .apk se nepodařilo analyzovat.
 apk-incompatible = Upozornění: tato aplikace vyžaduje minimální úroveň SDK, kterou fotoaparát nemusí poskytovat.
+apk-icon-non-bitmap = Instalace odmítnuta: ikona spouštěče této aplikace není rastrový obrázek ({ $paths }). Sonyho vlastní spouštěč při každém pokusu o zobrazení takové ikony spadne, což uvede fotoaparát do smyčky restartů bez jakéhokoli USB režimu, přes který by šel zachránit.
+apk-icon-non-bitmap-hint = Pro instalaci i přesto spusťte stejný příkaz znovu s --allow-non-bitmap-icon.
+apk-icon-unresolved = Poznámka: ikonu spouštěče se nepodařilo úplně ověřit (chybí tabulka zdrojů, nebo jde o styl místo prostého souboru). To nutně neznamená problém.
 apk-unsigned = Upozornění: soubor .apk neobsahuje žádný podpis.
 
 # Komunitní aplikace
@@ -507,11 +510,14 @@ tweak-rec-limit = Videozáznam bez časového omezení
 tweak-rec-limit-4k = Videozáznam ve 4K bez časového omezení
 tweak-language = Zobrazit všechny jazyky nabídky
 tweak-language-note = Fotoaparáty Sony zobrazují jen jazyky menu své prodejní oblasti; tato úprava přidá do menu ostatní jazyky, které firmware obsahuje. Fotoaparát zobrazuje jen jazyky, které zná jeho firmware, takže se jich může objevit méně, než je zde zapnuto. Například DSC-RX1RM2 jich zobrazí 33 z 35. Výběr jazyka nahoře v tomto okně je na tom nezávislý: mění jen jazyk tohoto programu, nikdy jazyk fotoaparátu.
+tweak-language-note-chinese-confirmed = Fotoaparáty Sony zobrazují jen jazyky menu své prodejní oblasti; tato úprava přidá do menu ostatní jazyky, které firmware obsahuje. Fotoaparát zobrazuje jen jazyky, které zná jeho firmware, takže se jich může objevit méně, než je zde zapnuto. Například DSC-RX1RM2 jich zobrazí 33 z 35. Výběr jazyka nahoře v tomto okně je na tom nezávislý: mění jen jazyk tohoto programu, nikdy jazyk fotoaparátu. Tento fotoaparát byl zkontrolován a již má obě čínská písma pro menu, která japonskému regionálnímu firmwaru často chybí, takže zapnutí všech jazyků zde ho nerestartuje.
 tweak-pal-ntsc = Povolit přepínač PAL / NTSC a upozornění
 tweak-pal-ntsc-mode = Videosystém (PAL / NTSC)
 tweak-pal-ntsc-pal = PAL
 tweak-pal-ntsc-ntsc = NTSC
 tweak-pal-ntsc-note = Po změně videosystému fotoaparát vyžaduje naformátování paměťové karty. Nejprve vše zazálohujte — fotografie, videa, LUT. Nejjednodušší je kartu před přepnutím vyjmout.
+tweak-pal-ntsc-xr = Povolit přepínač PAL / NTSC a upozornění (novější fotoaparáty)
+tweak-pal-ntsc-xr-note = Samostatné nastavení od toho výše, používané místo něj u novějších fotoaparátů BIONZ XR (například A7 IV, a7S III, FX3 nebo ZV-E1). Samo o sobě nemění videosystém — k tomu použijte „Videosystém (PAL / NTSC)“.
 tweaks-set-malformed = Očekáváno --set ID=HODNOTA, obdrženo: { $arg }
 tweaks-set-unknown-value = Neznámá hodnota „{ $value }“. Očekávána jedna z: { $options }
 tweaks-set-not-a-choice = { $id } je přepínač, ne volba. Použijte --enable nebo --disable.
@@ -551,6 +557,8 @@ tweaks-rollback-unsaved = Aktuální hodnoty nebylo možné uložit pro vrácen�
 tweaks-image-saved = Obraz zálohy z doby před změnou byl uložen: { $path }
 tweaks-whole-image-hint = Chcete-li změnu zapsat místo toho přes celý obraz zálohy, spusťte stejný příkaz znovu s --whole-image. Obraz z doby před změnou se nejprve uloží.
 tweaks-whole-image-confirm = Zapsat změnu přes celý obraz zálohy? Fotoaparát ji jako jednotlivou hodnotu odmítl. Celý obraz se zapíše zpět i se změnou; obraz z doby před změnou se nejprve uloží v tomto počítači.
+btn-install-anyway = Přesto nainstalovat
+apk-icon-non-bitmap-confirm = Přesto nainstalovat? Sonyho spouštěč při každém pokusu o zobrazení této ikony spadne, což uvede fotoaparát do smyčky restartů bez jakéhokoli USB režimu, přes který by šel zachránit. Pokračujte jen pokud dokážete ikonu opravit nebo nahradit, nebo fotoaparát zachránit jiným způsobem.
 btn-whole-image = Zapsat celou zálohu
 tweaks-undo-none = Pro tento fotoaparát nejsou uloženy žádné hodnoty.
 tweaks-undo-confirm = Zapsat uložené hodnoty zpět do fotoaparátu? Tím se vrátí všechny změny zapsané jednotlivě od jejich uložení.

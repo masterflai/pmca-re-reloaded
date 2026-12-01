@@ -4,8 +4,10 @@ import { invoke } from "@tauri-apps/api/core";
 import {
   card,
   chosen,
+  confirmed,
   fieldList,
   make,
+  RECOVERY_ALLOW_NON_BITMAP_ICON,
   showBusy,
   showDone,
   showError,
@@ -23,7 +25,7 @@ import type {
   InstalledDevice,
   SourcesState,
 } from "../dto";
-import { currentLocale, errorText, tr, trFill } from "../i18n";
+import { currentLocale, errorText, isCommandError, tr, trFill } from "../i18n";
 import { cardAppBackup } from "./app-backup";
 import { capableDevices, lowRiskCheck } from "./camera";
 import { deviceToggle } from "./network";
@@ -58,6 +60,47 @@ export function viewInstall(host: HTMLElement): void {
 
   const install = make("button", { className: "primary", i18n: "btn-install-file" });
   const appDevices = capableDevices("apps", "devices-note");
+
+  /** Run the install task, offering the non-bitmap-icon override below a refusal. */
+  const runInstall = async (apk: string, allowNonBitmapIcon: boolean): Promise<void> => {
+    try {
+      showBusy(status, tr("install-starting"));
+      const outcome = await invoke<InstallOutcome>("install_app", {
+        apk: apk === "" ? null : apk,
+        allowNonBitmapIcon,
+      });
+      showOutcome(outcome);
+      const apps = cameraApps(outcome);
+      if (apps) showInstalled(apps);
+    } catch (e) {
+      showError(status, e);
+      if (isCommandError(e) && e.recovery === RECOVERY_ALLOW_NON_BITMAP_ICON) {
+        offerNonBitmapOverride(apk);
+      }
+    }
+  };
+
+  /**
+   * Offer installing anyway below a non-bitmap-icon refusal.
+   *
+   * Never taken on its own: the refusal installed nothing, and the override
+   * recreates the exact crash Sony's launcher has, so it needs a click and a
+   * confirmation of its own.
+   */
+  function offerNonBitmapOverride(apk: string): void {
+    const button = make("button", { i18n: "btn-install-anyway" });
+    button.addEventListener("click", async () => {
+      if (!(await confirmed(tr("apk-icon-non-bitmap-confirm"), tr("btn-install-anyway")))) return;
+      lock(true);
+      try {
+        await runInstall(apk, true);
+      } finally {
+        lock(false);
+      }
+    });
+    status.after(make("div", { className: "recovery" }, button));
+  }
+
   install.addEventListener("click", async () => {
     lock(true);
     details.replaceChildren();
@@ -65,15 +108,7 @@ export function viewInstall(host: HTMLElement): void {
       const apk = apkFile.path();
       // Without a file the camera is only served an empty task: nothing to check.
       if (apk !== "" && !(await lowRiskCheck(status, "apps"))) return;
-      showBusy(status, tr("install-starting"));
-      const outcome = await invoke<InstallOutcome>("install_app", {
-        apk: apk === "" ? null : apk,
-      });
-      showOutcome(outcome);
-      const apps = cameraApps(outcome);
-      if (apps) showInstalled(apps);
-    } catch (e) {
-      showError(status, e);
+      await runInstall(apk, false);
     } finally {
       lock(false);
     }
@@ -408,13 +443,25 @@ export function viewInstall(host: HTMLElement): void {
     stop.textContent = tr("btn-store-stopping");
   });
 
+  /** Run the install task for one already-downloaded row. */
+  const installDownloadedApp = (row: StoreRow, allowNonBitmapIcon: boolean) =>
+    withProgressTarget(row.status, () =>
+      invoke<InstallOutcome>("install_downloaded_app", {
+        source: row.app.source,
+        package: row.app.package,
+        allowNonBitmapIcon,
+      }),
+    );
+
   /**
    * Install the given apps one after the other.
    *
    * Every app is downloaded before the camera is touched, so a network failure
    * cannot leave it stranded in app-install mode. A failed download only costs
    * that app; a failure on the camera stops the run, because the next app
-   * would meet the same camera in the same state.
+   * would meet the same camera in the same state. A refused non-bitmap icon is
+   * the one exception: it is caught before the camera is touched, so it costs
+   * only its own row.
    */
   const runBatch = async (selected: StoreRow[]): Promise<void> => {
     lock(true);
@@ -507,12 +554,32 @@ export function viewInstall(host: HTMLElement): void {
         }
         current = row;
         showBusy(row.status, tr("install-starting"));
-        const outcome = await withProgressTarget(row.status, () =>
-          invoke<InstallOutcome>("install_downloaded_app", {
-            source: row.app.source,
-            package: row.app.package,
-          }),
-        );
+        let outcome: InstallOutcome;
+        try {
+          outcome = await installDownloadedApp(row, false);
+        } catch (e) {
+          // Refused over the icon alone: the camera was never touched, so this
+          // row can be retried or skipped without stopping the rest of the
+          // batch, unlike every other failure here.
+          if (!(isCommandError(e) && e.recovery === RECOVERY_ALLOW_NON_BITMAP_ICON)) throw e;
+          showError(row.status, e);
+          if (!(await confirmed(tr("apk-icon-non-bitmap-confirm"), tr("btn-install-anyway")))) {
+            current = null;
+            row.result = "failed";
+            continue;
+          }
+          // The backend drops the cached bytes on every outcome, so retrying
+          // needs a fresh download before the camera can be handed the APK.
+          showBusy(row.status, tr("store-loading"));
+          await withProgressTarget(row.status, () =>
+            invoke<DownloadedApp>("download_community_app", {
+              source: row.app.source,
+              package: row.app.package,
+            }),
+          );
+          showBusy(row.status, tr("install-starting"));
+          outcome = await installDownloadedApp(row, true);
+        }
         current = null;
         row.result = "done";
         device = outcome.device ?? device;

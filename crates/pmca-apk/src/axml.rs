@@ -22,8 +22,13 @@ const RES_XML_RESOURCE_MAP_TYPE: u16 = 0x0180;
 
 /// Names for attribute ids, for manifests whose name strings were blanked.
 /// Android looks attributes up by id only, so obfuscators may strip the names.
-const ATTRIBUTE_IDS: [(u32, &str); 3] =
-    [(0x0101_021b, "versionCode"), (0x0101_021c, "versionName"), (0x0101_020c, "minSdkVersion")];
+const ATTRIBUTE_IDS: [(u32, &str); 5] = [
+    (0x0101_021b, "versionCode"),
+    (0x0101_021c, "versionName"),
+    (0x0101_020c, "minSdkVersion"),
+    (0x0101_0002, "icon"),
+    (0x0101_0001, "label"),
+];
 
 /// String-pool flag marking the entries as (modified) UTF-8 rather than UTF-16.
 const UTF8_FLAG: u32 = 1 << 8;
@@ -36,6 +41,8 @@ const TYPE_INT_DEC: u8 = 0x10;
 const TYPE_INT_HEX: u8 = 0x11;
 /// `Res_value::TYPE_INT_BOOLEAN`.
 const TYPE_INT_BOOLEAN: u8 = 0x12;
+/// `Res_value::TYPE_REFERENCE` — a resource id, e.g. `android:icon="@drawable/foo"`.
+const TYPE_REFERENCE: u8 = 0x01;
 
 /// Sentinel used by Android for "no string".
 const NO_STRING: u32 = 0xffff_ffff;
@@ -52,6 +59,8 @@ pub enum Value {
     Int(u32),
     /// A boolean.
     Bool(bool),
+    /// A reference to a resource table entry, resolved through `resources.arsc`.
+    Reference(u32),
     /// A value of a type this decoder does not interpret; the raw 32-bit
     /// payload is preserved.
     Raw(u32),
@@ -71,6 +80,14 @@ impl Value {
         match self {
             Value::Int(i) => Some(*i),
             Value::Bool(b) => Some(u32::from(*b)),
+            _ => None,
+        }
+    }
+
+    /// The resource id, if this value is a reference.
+    pub fn as_reference(&self) -> Option<u32> {
+        match self {
+            Value::Reference(id) => Some(*id),
             _ => None,
         }
     }
@@ -144,7 +161,7 @@ pub fn parse(data: &[u8]) -> Result<Vec<Element>> {
 }
 
 /// Decode the document's string pool.
-fn parse_string_pool(chunk: &[u8]) -> Result<Vec<String>> {
+pub(crate) fn parse_string_pool(chunk: &[u8]) -> Result<Vec<String>> {
     let header_size = u16le(chunk, 2)? as usize;
     let count = u32le(chunk, 8)? as usize;
     let flags = u32le(chunk, 16)?;
@@ -259,6 +276,7 @@ fn parse_start_element(chunk: &[u8], pool: &[String], resource_ids: &[u32]) -> R
             ),
             TYPE_INT_DEC | TYPE_INT_HEX => Value::Int(data),
             TYPE_INT_BOOLEAN => Value::Bool(data != 0),
+            TYPE_REFERENCE => Value::Reference(data),
             _ => Value::Raw(data),
         };
         attributes.push(Attribute { name: name.to_string(), value });
@@ -282,14 +300,14 @@ fn string_at(pool: &[String], index: u32) -> Option<&str> {
 }
 
 /// Bounds-checked little-endian `u16`.
-fn u16le(data: &[u8], off: usize) -> Result<u16> {
+pub(crate) fn u16le(data: &[u8], off: usize) -> Result<u16> {
     let end = off.checked_add(2).ok_or(Error::Axml("offset overflow"))?;
     let b = data.get(off..end).ok_or(Error::Axml("truncated u16"))?;
     Ok(u16::from_le_bytes([b[0], b[1]]))
 }
 
 /// Bounds-checked little-endian `u32`.
-fn u32le(data: &[u8], off: usize) -> Result<u32> {
+pub(crate) fn u32le(data: &[u8], off: usize) -> Result<u32> {
     let end = off.checked_add(4).ok_or(Error::Axml("offset overflow"))?;
     let b = data.get(off..end).ok_or(Error::Axml("truncated u32"))?;
     Ok(u32::from_le_bytes([b[0], b[1], b[2], b[3]]))

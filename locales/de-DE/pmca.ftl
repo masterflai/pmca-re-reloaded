@@ -227,6 +227,9 @@ install-done = Aufgabe erfolgreich abgeschlossen.
 apk-package = Paket:
 apk-unreadable = Warnung: Die .apk-Datei konnte nicht analysiert werden.
 apk-incompatible = Warnung: Diese App verlangt ein SDK-Level, das die Kamera möglicherweise nicht bietet.
+apk-icon-non-bitmap = Installation verweigert: Das Startsymbol dieser App ist kein Bitmap-Bild ({ $paths }). Sonys eigener Launcher stürzt jedes Mal ab, wenn er versucht, ein solches Symbol anzuzeigen, wodurch die Kamera in eine Neustartschleife ohne jeden rettenden USB-Modus gerät.
+apk-icon-non-bitmap-hint = Um trotzdem zu installieren, denselben Befehl erneut mit --allow-non-bitmap-icon ausführen.
+apk-icon-unresolved = Hinweis: Das Startsymbol konnte nicht vollständig geprüft werden (keine Ressourcentabelle oder ein Stil statt einer einfachen Datei). Das bedeutet nicht zwangsläufig ein Problem.
 apk-unsigned = Warnung: Die .apk-Datei enthält keine Signatur.
 
 # Community-Apps
@@ -513,11 +516,14 @@ tweak-rec-limit = Videoaufnahme ohne Zeitbegrenzung
 tweak-rec-limit-4k = 4K-Videoaufnahme ohne Zeitbegrenzung
 tweak-language = Alle Menüsprachen anzeigen
 tweak-language-note = Sony-Kameras zeigen nur die Menüsprachen ihrer Verkaufsregion; dieser Tweak holt die übrigen, die in der Firmware stecken, ins Menü. Die Kamera zeigt nur die Sprachen, die ihre Firmware kennt; es können also weniger erscheinen, als hier freigeschaltet sind. Eine DSC-RX1RM2 zeigt zum Beispiel 33 der 35. Die Sprachauswahl oben im Fenster ist davon getrennt: Sie ändert nur die Sprache dieses Programms, nie die der Kamera.
+tweak-language-note-chinese-confirmed = Sony-Kameras zeigen nur die Menüsprachen ihrer Verkaufsregion; dieser Tweak holt die übrigen, die in der Firmware stecken, ins Menü. Die Kamera zeigt nur die Sprachen, die ihre Firmware kennt; es können also weniger erscheinen, als hier freigeschaltet sind. Eine DSC-RX1RM2 zeigt zum Beispiel 33 der 35. Die Sprachauswahl oben im Fenster ist davon getrennt: Sie ändert nur die Sprache dieses Programms, nie die der Kamera. Diese Kamera wurde geprüft und besitzt bereits die beiden chinesischen Menüschriftarten, die japanischer Regions-Firmware oft fehlen; das Aktivieren aller Sprachen hier führt daher zu keinem Neustart.
 tweak-pal-ntsc = PAL/NTSC-Auswahl und Warnung aktivieren
 tweak-pal-ntsc-mode = Videosystem (PAL / NTSC)
 tweak-pal-ntsc-pal = PAL
 tweak-pal-ntsc-ntsc = NTSC
 tweak-pal-ntsc-note = Nach dem Wechsel des Videosystems verlangt die Kamera, die Speicherkarte zu formatieren. Sichern Sie vorher alle Daten — Bilder, Videos, LUTs. Am einfachsten ist es, die Karte vor dem Umschalten zu entnehmen.
+tweak-pal-ntsc-xr = PAL/NTSC-Auswahl und Warnung aktivieren (neuere Modelle)
+tweak-pal-ntsc-xr-note = Eine von der obigen Einstellung getrennte Einstellung, die bei neueren BIONZ-XR-Modellen (z. B. A7 IV, a7S III, FX3 oder ZV-E1) stattdessen verwendet wird. Ändert das Videosystem selbst nicht — dafür „Videosystem (PAL / NTSC)“ verwenden.
 tweaks-set-malformed = Erwartet wurde --set ID=WERT, erhalten: { $arg }
 tweaks-set-unknown-value = Unbekannter Wert „{ $value }“. Erwartet wird einer von: { $options }
 tweaks-set-not-a-choice = { $id } ist ein Schalter, keine Auswahl. Bitte --enable oder --disable verwenden.
@@ -557,6 +563,8 @@ tweaks-rollback-unsaved = Die aktuellen Werte konnten nicht zum Zurücknehmen ge
 tweaks-image-saved = Das Backup-Abbild von vor der Änderung wurde gespeichert: { $path }
 tweaks-whole-image-hint = Um die Änderung stattdessen über das ganze Backup-Abbild zu schreiben, denselben Befehl mit --whole-image erneut ausführen. Das Abbild von vor der Änderung wird vorher gesichert.
 tweaks-whole-image-confirm = Die Änderung über das ganze Backup-Abbild schreiben? Die Kamera hat sie als Einzelwert abgelehnt. Dabei wird das ganze Abbild mit der Änderung zurückgeschrieben; das Abbild von vor der Änderung wird vorher auf diesem Computer gesichert.
+btn-install-anyway = Trotzdem installieren
+apk-icon-non-bitmap-confirm = Trotzdem installieren? Sonys Launcher stürzt jedes Mal ab, wenn er versucht, dieses Symbol anzuzeigen, wodurch die Kamera in eine Neustartschleife ohne jeden rettenden USB-Modus gerät. Nur fortfahren, wenn das Symbol repariert oder ersetzt werden kann oder die Kamera anderweitig gerettet werden kann.
 btn-whole-image = Ganzes Backup schreiben
 tweaks-undo-none = Für diese Kamera sind keine gesicherten Werte vorhanden.
 tweaks-undo-confirm = Die gesicherten Werte auf die Kamera zurückschreiben? Damit werden alle einzeln geschriebenen Änderungen seit der Sicherung zurückgenommen.

@@ -230,6 +230,9 @@ install-done = 工作已成功完成。
 apk-package = 套件：
 apk-unreadable = 警告：無法分析此 .apk 檔案。
 apk-incompatible = 警告：此應用程式宣告的最低 SDK 等級，相機可能無法提供。
+apk-icon-non-bitmap = 拒絕安裝：此應用程式的啟動器圖示不是點陣圖（{ $paths }）。Sony 自己的啟動器每次嘗試顯示這種圖示都會當機，導致相機陷入沒有任何 USB 模式可供救援的重開機迴圈。
+apk-icon-non-bitmap-hint = 若仍要安裝，請再次執行相同指令並加上 --allow-non-bitmap-icon。
+apk-icon-unresolved = 附註：無法完整檢查啟動器圖示（沒有資源表，或者是樣式而非一般檔案）。這不一定代表有問題。
 apk-unsigned = 警告：此 .apk 檔案沒有簽章。
 
 # 社群應用程式
@@ -519,11 +522,14 @@ tweak-rec-limit = 錄製影片時不受時間限制
 tweak-rec-limit-4k = 錄製 4K 影片時不受時間限制
 tweak-language = 顯示所有選單語言
 tweak-language-note = Sony 相機只會顯示其銷售地區的選單語言；此調整會將韌體中的其他語言加入選單。相機只會顯示其韌體認得的語言，因此出現的語言可能比這裡啟用的少。例如 DSC-RX1RM2 會顯示 35 種中的 33 種。視窗頂端的語言選擇與此無關：它只會變更本程式的語言，絕不會變更相機的語言。
+tweak-language-note-chinese-confirmed = Sony 相機只會顯示其銷售地區的選單語言；此調整會將韌體中的其他語言加入選單。相機只會顯示其韌體認得的語言，因此出現的語言可能比這裡啟用的少。例如 DSC-RX1RM2 會顯示 35 種中的 33 種。視窗頂端的語言選擇與此無關：它只會變更本程式的語言，絕不會變更相機的語言。此相機已經過檢查，已經具備日本地區韌體中常缺少的兩種中文選單字型，因此在這裡啟用所有語言不會導致它重新啟動。
 tweak-pal-ntsc = 啟用 PAL / NTSC 選擇器與警告
 tweak-pal-ntsc-mode = 視訊系統（PAL / NTSC）
 tweak-pal-ntsc-pal = PAL
 tweak-pal-ntsc-ntsc = NTSC
 tweak-pal-ntsc-note = 變更視訊系統後，相機會要求格式化記憶卡。請先備份卡上的所有內容——相片、影片、LUT。最簡單的做法是在切換前取出記憶卡。
+tweak-pal-ntsc-xr = 啟用 PAL / NTSC 選擇器與警告（較新機身）
+tweak-pal-ntsc-xr-note = 與上面的設定是分開的兩個設定；較新的 BIONZ XR 機身（例如 A7 IV、a7S III、FX3 或 ZV-E1）會改用這一個。它本身不會改變視訊系統——若要更改請使用「視訊系統（PAL / NTSC）」。
 tweaks-set-malformed = 預期格式為 --set ID=VALUE，但收到：{ $arg }
 tweaks-set-unknown-value = 未知的值「{ $value }」。預期為下列其中之一：{ $options }
 tweaks-set-not-a-choice = { $id } 是開關，而不是選項。請使用 --enable 或 --disable。
@@ -563,6 +569,8 @@ tweaks-rollback-unsaved = 無法儲存目前的值以供復原，因此未變更
 tweaks-image-saved = 變更前的備份映像已儲存：{ $path }
 tweaks-whole-image-hint = 若要改為透過完整的備份映像寫入變更，請加上 --whole-image 再次執行相同的命令。系統會先儲存變更前的映像。
 tweaks-whole-image-confirm = 要透過完整的備份映像寫入變更嗎？相機拒絕以單一值寫入。整個映像會連同變更一起寫回；變更前的映像會先儲存在這部電腦上。
+btn-install-anyway = 仍要安裝
+apk-icon-non-bitmap-confirm = 仍要安裝嗎？Sony 的啟動器每次嘗試顯示這個圖示都會當機，導致相機陷入沒有任何 USB 模式可供救援的重開機迴圈。只有在你能修復或替換圖示，或能以其他方式救回相機時才繼續。
 btn-whole-image = 寫入完整備份
 tweaks-undo-none = 這台相機沒有已儲存的值。
 tweaks-undo-confirm = 要將已儲存的值寫回相機嗎？這會復原自儲存以來逐一寫入的每項變更。

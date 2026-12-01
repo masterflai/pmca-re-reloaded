@@ -221,6 +221,9 @@ install-done = Zadatak je uspješno dovršen.
 apk-package = Paket:
 apk-unreadable = Upozorenje: .apk datoteku nije bilo moguće analizirati.
 apk-incompatible = Upozorenje: ova aplikacija zahtijeva najnižu razinu SDK-a koju fotoaparat možda ne nudi.
+apk-icon-non-bitmap = Instalacija odbijena: ikona pokretača ove aplikacije nije rasterska slika ({ $paths }). Sonyjev vlastiti pokretač sruši se svaki put kad pokuša prikazati takvu ikonu, što fotoaparat stavlja u petlju ponovnog pokretanja bez ijednog USB načina rada preko kojeg bi se mogao spasiti.
+apk-icon-non-bitmap-hint = Za instalaciju unatoč tome, pokrenite istu naredbu ponovno s --allow-non-bitmap-icon.
+apk-icon-unresolved = Napomena: ikona pokretača nije se mogla u potpunosti provjeriti (nema tablice resursa ili je riječ o stilu umjesto običnoj datoteci). To ne znači nužno problem.
 apk-unsigned = Upozorenje: .apk datoteka nema potpis.
 
 # Aplikacije zajednice
@@ -507,11 +510,14 @@ tweak-rec-limit = Videosnimanje bez vremenskog ograničenja
 tweak-rec-limit-4k = 4K videosnimanje bez vremenskog ograničenja
 tweak-language = Prikaži sve jezike izbornika
 tweak-language-note = Sonyjevi fotoaparati prikazuju samo jezike izbornika svoje prodajne regije; ova prilagodba u izbornik dodaje ostale jezike iz firmvera. Fotoaparat prikazuje samo jezike koje poznaje njegov firmver, pa ih se može pojaviti manje nego što je ovdje uključeno. DSC-RX1RM2 na primjer prikazuje 33 od 35. Odabir jezika na vrhu ovog prozora je zaseban: mijenja samo jezik ovog programa, nikad jezik fotoaparata.
+tweak-language-note-chinese-confirmed = Sonyjevi fotoaparati prikazuju samo jezike izbornika svoje prodajne regije; ova prilagodba u izbornik dodaje ostale jezike iz firmvera. Fotoaparat prikazuje samo jezike koje poznaje njegov firmver, pa ih se može pojaviti manje nego što je ovdje uključeno. DSC-RX1RM2 na primjer prikazuje 33 od 35. Odabir jezika na vrhu ovog prozora je zaseban: mijenja samo jezik ovog programa, nikad jezik fotoaparata. Ovaj je fotoaparat provjeren i već ima oba kineska izbornika fonta koja japanskom regionalnom firmveru često nedostaju, pa uključivanje svih jezika ovdje neće uzrokovati ponovno pokretanje.
 tweak-pal-ntsc = Omogući odabir PAL / NTSC i upozorenje
 tweak-pal-ntsc-mode = Videosustav (PAL / NTSC)
 tweak-pal-ntsc-pal = PAL
 tweak-pal-ntsc-ntsc = NTSC
 tweak-pal-ntsc-note = Nakon promjene videosustava fotoaparat traži formatiranje memorijske kartice. Prvo sve sigurnosno kopirajte — fotografije, videozapise, LUT-ove. Najjednostavnije je karticu izvaditi prije promjene.
+tweak-pal-ntsc-xr = Omogući odabir PAL / NTSC i upozorenje (noviji modeli)
+tweak-pal-ntsc-xr-note = Zasebna postavka od one iznad, koja se umjesto nje koristi na novijim BIONZ XR tijelima (npr. A7 IV, a7S III, FX3 ili ZV-E1). Sama ne mijenja videosustav — za to koristite „Videosustav (PAL / NTSC)“.
 tweaks-set-malformed = Očekivano --set ID=VRIJEDNOST, primljeno: { $arg }
 tweaks-set-unknown-value = Nepoznata vrijednost „{ $value }“. Očekivana je jedna od: { $options }
 tweaks-set-not-a-choice = { $id } je prekidač, a ne izbor. Upotrijebite --enable ili --disable.
@@ -551,6 +557,8 @@ tweaks-rollback-unsaved = Trenutne vrijednosti nije bilo moguće spremiti za pon
 tweaks-image-saved = Slika sigurnosne kopije od prije promjene spremljena je: { $path }
 tweaks-whole-image-hint = Da biste promjenu umjesto toga zapisali preko cijele slike sigurnosne kopije, ponovno pokrenite istu naredbu s --whole-image. Slika od prije promjene najprije se sprema.
 tweaks-whole-image-confirm = Zapisati promjenu preko cijele slike sigurnosne kopije? Fotoaparat ju je odbio kao pojedinačnu vrijednost. Cijela slika zapisuje se natrag s promjenom; slika od prije promjene najprije se sprema na ovom računalu.
+btn-install-anyway = Instaliraj unatoč tome
+apk-icon-non-bitmap-confirm = Instalirati unatoč tome? Sonyjev pokretač sruši se svaki put kad pokuša prikazati ovu ikonu, što fotoaparat stavlja u petlju ponovnog pokretanja bez ijednog USB načina rada preko kojeg bi se mogao spasiti. Nastavite samo ako možete popraviti ili zamijeniti ikonu, ili fotoaparat spasiti na drugi način.
 btn-whole-image = Zapiši cijelu kopiju
 tweaks-undo-none = Za ovaj fotoaparat nema spremljenih vrijednosti.
 tweaks-undo-confirm = Zapisati spremljene vrijednosti natrag u fotoaparat? Time se poništavaju sve promjene zapisane jedna po jedna od trenutka spremanja.
