@@ -11,9 +11,11 @@ import {
   showErrorKey,
   statusLine,
 } from "../dom";
-import { browseButton, registerDragDrop, setFileDrop } from "../drop";
+import { browseButton, LIBRARY_ANY, libraryButton, registerDragDrop, setFileDrop } from "../drop";
+import type { LibraryKind } from "../bindings/LibraryKind";
 import type { ToolOutcome } from "../dto";
 import { tr } from "../i18n";
+import { riskAction } from "../risk";
 import { pluginToolCards } from "./plugins";
 
 /**
@@ -61,6 +63,19 @@ export function viewTools(host: HTMLElement): void {
       inputPath.value = path;
     },
   );
+  const LIBRARY_KINDS: Record<string, LibraryKind[]> = {
+    apk2spk: ["apk"],
+    spk2apk: ["spk"],
+    "print-backup": ["backup"],
+    "print-usagelog": ["usagelog"],
+    "guess-firmware": ["firmware"],
+  };
+  const fromLibrary = libraryButton(
+    () => LIBRARY_KINDS[operation.value] ?? LIBRARY_ANY,
+    (path) => {
+      inputPath.value = path;
+    },
+  );
 
   // Drop suffixes per file kind; an empty string matches any name, for "any".
   const INPUT_SUFFIX: Record<string, string[]> = {
@@ -83,7 +98,7 @@ export function viewTools(host: HTMLElement): void {
     "div",
     { className: "dropzone tools-drop" },
     make("span", { className: "hint", i18n: "tools-drop-hint" }),
-    make("div", { className: "row" }, browseInput, inputPath),
+    make("div", { className: "row" }, browseInput, fromLibrary, inputPath),
   );
   void registerDragDrop(dropzone);
 
@@ -160,7 +175,7 @@ export function viewTools(host: HTMLElement): void {
       make("label", { className: "field-label", i18n: "tools-input" }),
       dropzone,
       outputField,
-      make("div", { className: "row" }, runButton),
+      make("div", { className: "row" }, riskAction("file-tool", runButton)),
       status,
       report,
     ),

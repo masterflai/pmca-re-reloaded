@@ -27,43 +27,92 @@ use crate::updater::{UpdaterOutcome, UpdaterSession};
 pub enum Request {
     CameraInfo,
     TweaksRead,
-    TweaksApply { changes: Vec<TweakChange> },
-    TweaksApplyWholeImage { changes: Vec<TweakChange> },
+    TweaksApply {
+        changes: Vec<TweakChange>,
+    },
+    TweaksApplyWholeImage {
+        changes: Vec<TweakChange>,
+    },
     TweaksUndo,
     TweaksClose,
     ServiceOpen,
-    ServiceRun { line: String },
+    ServiceRun {
+        line: String,
+    },
     ServiceClose,
-    ServiceSetTerminal { enable: bool },
+    ServiceSetTerminal {
+        enable: bool,
+    },
     ServiceReadTerminal,
-    ServiceWriteTerminal { data: Vec<u8> },
+    ServiceWriteTerminal {
+        data: Vec<u8>,
+    },
     AnalysisState,
-    AnalysisStart { setting: String, values: Vec<String>, write_test: bool },
+    AnalysisStart {
+        setting: String,
+        values: Vec<String>,
+        write_test: bool,
+    },
     AnalysisSnapshot,
     AnalysisWrite,
-    AnalysisMenu { observed: String },
+    AnalysisMenu {
+        observed: String,
+    },
     AnalysisRestore,
     AnalysisCrossCheck,
     AnalysisReportJson,
     AnalysisDiscard,
     AnalysisRestorePending,
     ReferenceState,
-    ReferenceStart { entries: Vec<ReferenceEntry> },
+    ReferenceStart {
+        entries: Vec<ReferenceEntry>,
+    },
     ReferenceCheck,
-    ReferenceWrite { index: usize, variant: usize },
-    ReferenceMenu { observed: String },
+    ReferenceWrite {
+        index: usize,
+        variant: usize,
+    },
+    ReferenceMenu {
+        observed: String,
+    },
     ReferenceRestore,
     ReferenceDiscard,
-    BackupSave { path: PathBuf },
-    BackupRestore { path: PathBuf },
-    CompareDumpCamera { folder: PathBuf, include_sensitive: bool, keep_image: bool },
-    FirmwareFlash { file: PathBuf, flash: bool, confirm: bool, reflash: bool },
+    BackupSave {
+        path: PathBuf,
+    },
+    BackupRestore {
+        path: PathBuf,
+        #[serde(default)]
+        allow_other_camera: bool,
+    },
+    CompareDumpCamera {
+        folder: PathBuf,
+        include_sensitive: bool,
+        keep_image: bool,
+    },
+    FirmwareFlash {
+        file: PathBuf,
+        flash: bool,
+        confirm: bool,
+        reflash: bool,
+    },
     FirmwareRestoreVersion,
-    FirmwareSetVersion { version: String },
-    UpdaterOpen { fdat_file: Option<PathBuf>, fdat_dir: PathBuf, flash: bool },
-    UpdaterRun { line: String },
+    FirmwareSetVersion {
+        version: String,
+    },
+    UpdaterOpen {
+        fdat_file: Option<PathBuf>,
+        fdat_dir: PathBuf,
+        flash: bool,
+    },
+    UpdaterRun {
+        line: String,
+    },
     UpdaterClose,
-    AppsBackup { fdat_dir: PathBuf, confirm: bool },
+    AppsBackup {
+        fdat_dir: PathBuf,
+        confirm: bool,
+    },
 }
 
 /// A request with the window's current language.
@@ -291,7 +340,9 @@ fn run(
             json(())
         }
         Request::BackupSave { path } => json(crate::backup::save(l, sink, &path)?),
-        Request::BackupRestore { path } => json(crate::backup::restore(l, sink, &path)?),
+        Request::BackupRestore { path, allow_other_camera } => {
+            json(crate::backup::restore(l, sink, &path, allow_other_camera)?)
+        }
         Request::CompareDumpCamera { folder, include_sensitive, keep_image } => {
             let privacy = crate::compare::Privacy::including(include_sensitive);
             json(crate::compare::dump_camera(l, sink, &folder, privacy, keep_image)?)

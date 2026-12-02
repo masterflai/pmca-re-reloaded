@@ -5,12 +5,12 @@ import type { BackupRestoreOutcome } from "../bindings/BackupRestoreOutcome";
 import type { BackupSaveOutcome } from "../bindings/BackupSaveOutcome";
 import type { DumpSummary } from "../bindings/DumpSummary";
 import {
-  accessBadge,
   card,
   clearStatusState,
   confirmed,
   connectingText,
   make,
+  RECOVERY_ALLOW_OTHER_CAMERA,
   showBusy,
   showDone,
   showError,
@@ -19,8 +19,9 @@ import {
   withProgressTarget,
 } from "../dom";
 import { filePicker } from "../drop";
-import { tr, trFill } from "../i18n";
+import { isCommandError, tr, trFill } from "../i18n";
 import { sensitiveNotice } from "../privacy";
+import { askRisk, riskAction } from "../risk";
 import { layoutMap } from "./image-map";
 
 export function viewBackup(host: HTMLElement): void {
@@ -39,7 +40,7 @@ export function viewBackup(host: HTMLElement): void {
   );
 }
 
-/** Save the whole backup image to a file the user picks. */
+/** Save the whole backup image into the library. */
 function createCard(): HTMLElement {
   const status = statusLine();
   const mapHost = make("div");
@@ -73,7 +74,7 @@ function createCard(): HTMLElement {
     make("p", { i18n: "backup-create-intro" }),
     make("p", { className: "warning", i18n: "sensitive-backup-complete" }),
     sensitiveNotice(),
-    make("div", { className: "row" }, accessBadge("read"), button),
+    make("div", { className: "row" }, riskAction("backup-save", button)),
     status,
     mapHost,
   );
@@ -90,18 +91,39 @@ function restoreCard(): HTMLElement {
       showErrorKey(status, "backup-restore-no-file");
       return;
     }
-    // Two confirmations: writing a whole image is the most invasive thing the
-    // program does, and the second asks after the risk has been named.
-    if (!(await confirmed(trFill("backup-restore-confirm", { path }), tr("btn-backup-restore")))) {
+    // Writing a whole image is the most invasive thing the program does.
+    const message = `${trFill("backup-restore-confirm", { path })}\n\n${tr("backup-restore-confirm-2")}`;
+    if (
+      !(await askRisk("backup-restore", {
+        message,
+        ok: tr("btn-backup-restore"),
+        checks: ["risk-check-backup-own"],
+      }))
+    ) {
       return;
     }
-    if (!(await confirmed(tr("backup-restore-confirm-2"), tr("btn-backup-restore")))) return;
     button.disabled = true;
+    const restore = (allowOtherCamera: boolean) =>
+      withProgressTarget(status, () =>
+        invoke<BackupRestoreOutcome>("backup_restore", { path, allowOtherCamera }),
+      );
     try {
       showBusy(status, connectingText());
-      const outcome = await withProgressTarget(status, () =>
-        invoke<BackupRestoreOutcome>("backup_restore", { path }),
-      );
+      let outcome: BackupRestoreOutcome;
+      try {
+        outcome = await restore(false);
+      } catch (e) {
+        // Another body or region: nothing was written, and the message is the
+        // whole warning. Going on stays the user's decision.
+        if (!(isCommandError(e) && e.recovery === RECOVERY_ALLOW_OTHER_CAMERA)) throw e;
+        if (!(await confirmed(e.message, tr("btn-backup-restore-anyway")))) {
+          clearStatusState(status);
+          status.textContent = "";
+          return;
+        }
+        showBusy(status, connectingText());
+        outcome = await restore(true);
+      }
       showDone(status, trFill("backup-restored-done", { bytes: outcome.bytes }));
       if (outcome.safetyCopy !== null) {
         status.append(
@@ -123,7 +145,7 @@ function restoreCard(): HTMLElement {
     make("p", { i18n: "backup-restore-intro" }),
     make("p", { className: "warning", i18n: "backup-restore-warning" }),
     file.element,
-    make("div", { className: "row" }, accessBadge("write"), button),
+    make("div", { className: "row" }, riskAction("backup-restore", button)),
     status,
   );
 }

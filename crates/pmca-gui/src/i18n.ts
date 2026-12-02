@@ -220,6 +220,12 @@ export async function applyLocale(locale: Locale): Promise<void> {
   await invoke("set_locale", { locale }).catch(() => undefined);
 }
 
+/** Where the browser's own name is not the one speakers look for. */
+const LABEL_OVERRIDES: Record<string, string> = {
+  "en-US": "English",
+  "id-ID": "Bahasa Indonesia",
+};
+
 /**
  * Name a locale in its own language, so the list stays readable to someone who
  * cannot read the language the app currently happens to be in. `Intl` knows the
@@ -227,6 +233,8 @@ export async function applyLocale(locale: Locale): Promise<void> {
  * to update.
  */
 export function localeLabel(locale: Locale): string {
+  const override = LABEL_OVERRIDES[locale];
+  if (override) return override;
   try {
     const name = new Intl.DisplayNames([locale], { type: "language" }).of(locale);
     if (name) return `${name[0].toLocaleUpperCase(locale)}${name.slice(1)}`;
@@ -234,4 +242,12 @@ export function localeLabel(locale: Locale): string {
     /* fall through to the bare tag */
   }
   return locale;
+}
+
+/** The same order whatever language is on screen: by name, one script after another. */
+const labelOrder = new Intl.Collator("en", { sensitivity: "base" });
+
+/** `locales` sorted by their own names. */
+export function sortedLocales(locales: readonly Locale[]): Locale[] {
+  return [...locales].sort((a, b) => labelOrder.compare(localeLabel(a), localeLabel(b)));
 }

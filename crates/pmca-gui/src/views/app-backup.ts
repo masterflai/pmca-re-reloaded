@@ -3,7 +3,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import {
   card,
-  confirmed,
   make,
   showBusy,
   showDone,
@@ -14,6 +13,7 @@ import {
 } from "../dom";
 import type { AppBackupOutcome } from "../dto";
 import { tr, trFill } from "../i18n";
+import { askRisk, riskAction } from "../risk";
 import { IN_APP_INSTALL_MODE, identifyModel, supportText } from "./camera";
 
 /**
@@ -35,7 +35,7 @@ export function cardAppBackup(): HTMLElement {
       const model = await identifyModel(status, "updater");
       if (model === undefined || model === IN_APP_INSTALL_MODE) return;
       const question = `${await supportText(model, "updater")}\n\n${tr("app-backup-confirm")}`;
-      if (!(await confirmed(question, tr("btn-confirm-app-backup")))) {
+      if (!(await askRisk("app-backup", { message: question, ok: tr("btn-confirm-app-backup"), model }))) {
         showStatus(status, tr("app-backup-cancelled"));
         return;
       }
@@ -62,7 +62,7 @@ export function cardAppBackup(): HTMLElement {
     make("p", { i18n: "app-backup-intro" }),
     make("p", { className: "hint", i18n: "app-backup-own-camera" }),
     targetFolder(status),
-    make("div", { className: "row" }, backup),
+    make("div", { className: "row" }, riskAction("app-backup", backup)),
     status,
     result,
     make("p", { className: "hint", i18n: "app-backup-restore-hint" }),

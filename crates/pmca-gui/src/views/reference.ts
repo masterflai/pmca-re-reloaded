@@ -8,7 +8,6 @@ import {
   accessBadge,
   card,
   clearStatusState,
-  confirmed,
   connectingText,
   make,
   showBusy,
@@ -19,6 +18,7 @@ import {
 } from "../dom";
 import { tr, trFill } from "../i18n";
 import { openSettings, writeTestsAllowed } from "../preferences";
+import { askRisk, riskAction } from "../risk";
 import { fwNameLabel } from "./names";
 
 /** Says that the settings lock write tests, with the way to the switch. */
@@ -251,7 +251,7 @@ function referenceForm(status: HTMLElement, render: RefRender, state: ReferenceS
     make("p", { className: "hint", i18n: "reference-id-hint" }),
     list,
     make("div", { className: "row" }, addEntry),
-    make("div", { className: "row" }, check),
+    make("div", { className: "row" }, riskAction("reference-check", check)),
   ];
 }
 
@@ -323,7 +323,7 @@ function resultRow(
   if (r.writable && writeTestsAllowed) {
     const button = make("button", { i18n: "btn-reference-write" });
     button.addEventListener("click", () => startWriteTest(index, state, status, render));
-    actions.append(accessBadge("write"), " ", button);
+    actions.append(riskAction("reference-write", button));
   } else if (r.writable) {
     actions.append(make("span", { className: "hint", i18n: "reference-write-locked-short" }));
   } else if (r.writeRefusal !== null) {
@@ -332,7 +332,7 @@ function resultRow(
   return make("tr", {}, make("th", { className: "mono addr", textContent: r.id }), cell, actions);
 }
 
-/** Write one finding's other value, after two confirmations. */
+/** Write one finding's other value, after the confirmation. */
 async function startWriteTest(
   index: number,
   state: ReferenceState,
@@ -348,8 +348,8 @@ async function startWriteTest(
     setting: entry.label,
     label: chosen.label,
   });
-  if (!(await confirmed(question, tr("btn-reference-write")))) return;
-  if (!(await confirmed(tr("reference-write-confirm-2"), tr("btn-reference-write")))) return;
+  const message = `${question}\n\n${tr("reference-write-confirm-2")}`;
+  if (!(await askRisk("reference-write", { message, ok: tr("btn-reference-write") }))) return;
   try {
     showBusy(status, connectingText());
     const next = await withProgressTarget(status, () =>
@@ -398,7 +398,7 @@ function referenceWritePanel(state: ReferenceState, status: HTMLElement, render:
     nodes.push(
       make("p", { textContent: trFill("reference-menu-was", { observed: w.menuAfterWrite }) }),
       make("p", { i18n: "reference-restore-intro" }),
-      make("div", { className: "row" }, accessBadge("write"), button),
+      make("div", { className: "row" }, riskAction("reference-write", button)),
     );
   } else if (w.menuAfterRestore === null) {
     nodes.push(...menuQuestion(status, render, true));

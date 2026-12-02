@@ -4,7 +4,6 @@ import { invoke } from "@tauri-apps/api/core";
 import {
   card,
   chosen,
-  confirmed,
   fieldList,
   make,
   RECOVERY_ALLOW_NON_BITMAP_ICON,
@@ -16,7 +15,7 @@ import {
   statusLine,
   withProgressTarget,
 } from "../dom";
-import { filePicker } from "../drop";
+import { filePicker, setFileDrop } from "../drop";
 import type {
   CommunityApp,
   CommunityList,
@@ -26,12 +25,21 @@ import type {
   SourcesState,
 } from "../dto";
 import { currentLocale, errorText, isCommandError, tr, trFill } from "../i18n";
+import { askRisk, riskAction } from "../risk";
 import { cardAppBackup } from "./app-backup";
 import { capableDevices, lowRiskCheck } from "./camera";
 import { deviceToggle } from "./network";
 import { disclosure, entryDetails, sourceRepo, sourceSearch, starsBadge } from "./sources";
 
-export function viewInstall(host: HTMLElement): void {
+/** The dangerous override's question: installing anyway can boot-loop the camera. */
+function confirmUnsafeIcon(): Promise<boolean> {
+  return askRisk("app-install-unsafe-icon", {
+    message: tr("apk-icon-non-bitmap-confirm"),
+    ok: tr("btn-install-anyway"),
+  });
+}
+
+export function viewInstall(host: HTMLElement, part: "store" | "file" = "store"): void {
   const status = statusLine();
   const details = make("div");
 
@@ -90,7 +98,7 @@ export function viewInstall(host: HTMLElement): void {
   function offerNonBitmapOverride(apk: string): void {
     const button = make("button", { i18n: "btn-install-anyway" });
     button.addEventListener("click", async () => {
-      if (!(await confirmed(tr("apk-icon-non-bitmap-confirm"), tr("btn-install-anyway")))) return;
+      if (!(await confirmUnsafeIcon())) return;
       lock(true);
       try {
         await runInstall(apk, true);
@@ -98,14 +106,16 @@ export function viewInstall(host: HTMLElement): void {
         lock(false);
       }
     });
-    status.after(make("div", { className: "recovery" }, button));
+    status.after(make("div", { className: "recovery" }, riskAction("app-install-unsafe-icon", button)));
   }
 
   install.addEventListener("click", async () => {
+    const apk = apkFile.path();
+    const question = { message: tr("risk-install-confirm"), ok: tr("btn-install-file") };
+    if (apk !== "" && !(await askRisk("app-install", question))) return;
     lock(true);
     details.replaceChildren();
     try {
-      const apk = apkFile.path();
       // Without a file the camera is only served an empty task: nothing to check.
       if (apk !== "" && !(await lowRiskCheck(status, "apps"))) return;
       await runInstall(apk, false);
@@ -563,7 +573,7 @@ export function viewInstall(host: HTMLElement): void {
           // batch, unlike every other failure here.
           if (!(isCommandError(e) && e.recovery === RECOVERY_ALLOW_NON_BITMAP_ICON)) throw e;
           showError(row.status, e);
-          if (!(await confirmed(tr("apk-icon-non-bitmap-confirm"), tr("btn-install-anyway")))) {
+          if (!(await confirmUnsafeIcon())) {
             current = null;
             row.result = "failed";
             continue;
@@ -635,6 +645,8 @@ export function viewInstall(host: HTMLElement): void {
   };
 
   installSelected.addEventListener("click", async () => {
+    const question = { message: tr("risk-install-confirm"), ok: tr("btn-install-selected") };
+    if (!(await askRisk("app-install", question))) return;
     lock(true);
     storeDetails.replaceChildren();
     const go = await lowRiskCheck(storeStatus, "apps");
@@ -642,37 +654,50 @@ export function viewInstall(host: HTMLElement): void {
     if (go) void runBatch(rows.filter((row) => row.app.installable && row.check.checked));
   });
 
-  retry.addEventListener("click", () => {
+  retry.addEventListener("click", async () => {
+    const question = { message: tr("risk-install-confirm"), ok: tr("btn-store-retry") };
+    if (!(await askRisk("app-install", question))) return;
     const again = rows.filter((row) => row.result === "failed" || row.result === "not-run");
     for (const row of rows) row.check.checked = again.includes(row);
     void runBatch(again);
   });
 
+  if (part === "store") {
+    // The file card is built but not shown; its picker must not take dropped files.
+    setFileDrop(null);
+    host.append(
+      card(
+        make("h2", { i18n: "store-heading" }),
+        make("p", { className: "hint", i18n: "store-sources-hint" }),
+        make("div", { className: "row" }, loadCommunity, riskAction("camera-info", sync), search.button),
+        search.status,
+        search.results,
+        storeStatus,
+        storeDetails,
+        filterBlock,
+        make("div", { className: "store-list" }, table),
+        make("div", { className: "row" }, riskAction("app-install", installSelected), stop, retry),
+      ),
+    );
+    return;
+  }
   host.append(
-    card(
-      make("h2", { i18n: "store-heading" }),
-      make("p", { className: "hint", i18n: "store-sources-hint" }),
-      make("div", { className: "row" }, loadCommunity, sync, search.button),
-      search.status,
-      search.results,
-      storeStatus,
-      storeDetails,
-      filterBlock,
-      make("div", { className: "store-list" }, table),
-      make("div", { className: "row" }, installSelected, stop, retry),
-    ),
     card(
       make("h2", { i18n: "install-file-heading" }),
       officialNotice,
       make("label", { className: "field-label", i18n: "install-apk-path" }),
       apkFile.element,
-      make("div", { className: "row" }, install, deviceToggle(appDevices)),
+      make("div", { className: "row" }, riskAction("app-install", install), deviceToggle(appDevices)),
       status,
       details,
       appDevices,
     ),
-    cardAppBackup(),
   );
+}
+
+/** Backing up the installed apps, a page of its own. */
+export function viewAppBackup(host: HTMLElement): void {
+  host.append(cardAppBackup());
 }
 
 /** Installed apps by package, with the `versionName` the camera reports. */

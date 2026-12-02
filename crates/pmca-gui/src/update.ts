@@ -8,7 +8,7 @@ import { listen } from "@tauri-apps/api/event";
 import { fieldList, make, showBusy, showDone, showError, showStatus, statusLine } from "./dom";
 import type { AvailableUpdate } from "./dto";
 import { tr, trFill } from "./i18n";
-import { setUpdateCheck, updateCheckOn } from "./preferences";
+import { openSettings, setUpdateCheck, updateCheckOn } from "./preferences";
 
 const TOGGLE_NAME = "update-check";
 
@@ -203,9 +203,7 @@ function startupChoice(): HTMLElement {
   });
 
   const settings = make("button", { type: "button", className: "link-button", i18n: "btn-open-settings" });
-  settings.addEventListener("click", () => {
-    document.querySelector<HTMLElement>('.nav-item[data-view="settings"]')?.click();
-  });
+  settings.addEventListener("click", openSettings);
 
   return make(
     "div",

@@ -21,7 +21,7 @@ use std::process::ExitCode;
 use std::sync::mpsc::{Receiver, TryRecvError};
 use std::sync::{Mutex, OnceLock};
 
-use clap::{Parser, Subcommand};
+use clap::{Parser, Subcommand, ValueEnum};
 use pmca_app::tools::ToolRequest;
 use pmca_i18n::Localizer;
 
@@ -45,6 +45,11 @@ struct Cli {
     /// UI language (BCP-47, e.g. `de-DE`). Defaults to the system locale.
     #[arg(long, global = true)]
     lang: Option<String>,
+
+    /// Answer a change's question with yes (for scripts). A dangerous step
+    /// still asks for the model name.
+    #[arg(long, short = 'y', global = true)]
+    yes: bool,
 
     #[command(subcommand)]
     command: Command,
@@ -291,7 +296,8 @@ enum Command {
     ///
     /// Without `--enable` / `--disable` / `--set` the current state is printed
     /// and the camera is not modified. Changing a tweak rewrites the camera's
-    /// backup memory and therefore requires `--confirm`.
+    /// backup memory and therefore asks first; `--confirm` or `--yes` answers
+    /// for you. Writing through the whole image asks for the model name.
     ///
     /// Tweaks go through service mode: set the camera's USB connection mode to
     /// Auto, and choose Mass Storage (MSC) when it asks after a session.
@@ -313,7 +319,7 @@ enum Command {
         /// "enabled" would name nothing: `--set palNtsc=PAL`.
         #[arg(long, value_name = "ID=VALUE")]
         set: Vec<String>,
-        /// Confirm writing the changes to the camera.
+        /// Answer the question before writing with yes.
         #[arg(long)]
         confirm: bool,
         /// Also enable settings the toolkit leaves off by default because
@@ -325,12 +331,12 @@ enum Command {
         #[arg(long)]
         accept_caution: bool,
         /// Write back the values saved before the first per-property change
-        /// (cameras whose backup cannot be read in one piece). Needs `--confirm`.
+        /// (cameras whose backup cannot be read in one piece).
         #[arg(long, conflicts_with_all = ["enable", "disable", "set"])]
         undo: bool,
         /// Write the changes through the whole backup image, for a camera that
         /// refuses them one value at a time. The image read beforehand is
-        /// saved first. Needs `--confirm`.
+        /// saved first. Asks for the model name.
         #[arg(long, conflicts_with = "undo")]
         whole_image: bool,
     },
@@ -367,12 +373,14 @@ enum Command {
     ///
     /// `Backup.bin` is the camera's raw settings memory, not a firmware `.dat`.
     /// Saving only reads; restoring overwrites the settings memory and needs
-    /// `--confirm` and the confirmation word. A backup can only be written back
-    /// to the camera it came from.
+    /// `--confirm` and the model name. A backup of another model is never
+    /// written; one of another camera or another region of the same model
+    /// only with `--other-camera`.
     #[command(group(clap::ArgGroup::new("backup_action").required(true).args(["save", "restore"])))]
     Backup {
-        /// Save the camera's backup image to this file.
-        #[arg(long, value_name = "FILE")]
+        /// Save the camera's backup image to this file; without a file it goes
+        /// into the library.
+        #[arg(long, value_name = "FILE", num_args = 0..=1, default_missing_value = "library:")]
         save: Option<PathBuf>,
         /// Write this backup image back to the camera. Needs `--confirm`.
         #[arg(long, value_name = "FILE", requires = "confirm")]
@@ -380,6 +388,11 @@ enum Command {
         /// Confirm the destructive restore.
         #[arg(long)]
         confirm: bool,
+        /// Restore a backup read from another camera or another region of the
+        /// same model. Another camera's serial number is replaced by this
+        /// camera's own; another region is written as it is.
+        #[arg(long, requires = "restore")]
+        other_camera: bool,
     },
     /// Upload GPS assist data to the connected camera.
     ///
@@ -421,15 +434,15 @@ enum Command {
     /// Flash an official firmware image (`.dat`) onto the camera.
     ///
     /// This overwrites the camera's firmware. The image is validated
-    /// non-destructively first; writing it requires both `--flash` and
-    /// `--confirm`.
+    /// non-destructively first; writing it requires `--flash` and the model
+    /// name typed at the prompt.
     Firmware {
         /// The firmware `.dat` file to flash (omit for --restore-version / --set-version).
         file: Option<PathBuf>,
         /// Perform the destructive switch-to-updater and firmware write.
         #[arg(long)]
         flash: bool,
-        /// Confirm that the camera's firmware may be overwritten.
+        /// Accepted for older scripts; the model name is asked for regardless.
         #[arg(long)]
         confirm: bool,
         /// Re-flash the same (or a lower) version in two steps: raise the image's
@@ -468,18 +481,25 @@ enum Command {
         #[command(subcommand)]
         action: PluginsAction,
     },
+    /// The library: one folder for firmware, settings files, backups, apps,
+    /// memory images, logs and key files.
+    ///
+    /// Read from the folder on every call; there is no index. Other commands
+    /// take `library:<id|name>` instead of a path, and `--save library:` or
+    /// `--out library:` saves into it.
+    Files {
+        #[command(subcommand)]
+        action: FilesAction,
+    },
     /// Download and install a newer release of this program.
     ///
     /// Checks GitHub for a newer version and, with your go-ahead, downloads the
     /// build for this platform, verifies its signature against a key compiled
     /// into the program, and replaces the running executable. Only the
     /// downloadable archive builds update themselves: a copy installed by a
-    /// package manager is left to that manager. Never runs on its own.
-    Update {
-        /// Install without the interactive confirmation (for scripts).
-        #[arg(long)]
-        yes: bool,
-    },
+    /// package manager is left to that manager. Never runs on its own; `--yes`
+    /// installs without the interactive confirmation.
+    Update,
 }
 
 /// Operations on local Sony warm-boot RAM images (no camera connection).
@@ -517,6 +537,207 @@ enum WbiAction {
         #[arg(long)]
         out: Option<PathBuf>,
     },
+}
+
+/// What [`Command::Files`] should do.
+#[derive(Subcommand)]
+enum FilesAction {
+    /// List the files, with the columns of their kind.
+    List {
+        /// Only this group: firmware, camset, backup, apps, memory, logs, keys, other.
+        #[arg(long)]
+        tab: Option<String>,
+        /// Only files that name this model.
+        #[arg(long)]
+        model: Option<String>,
+        /// Only files whose name or path contains this text.
+        #[arg(long)]
+        find: Option<String>,
+        /// Print the stable JSON schema instead of a table. Never holds a serial number.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Show everything a file says about itself.
+    Info {
+        /// The file's id, or its name or path when that is unique.
+        query: String,
+        /// Print JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Print a file's absolute path, on one line.
+    Path {
+        /// The file's id, or its name or path when that is unique.
+        query: String,
+    },
+    /// List the kinds of file the library recognises.
+    Kinds {
+        /// Print JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Copy a file into the folder of its kind; a folder is copied with its
+    /// sub-folders, skipping files the library already holds. A `.sha256`
+    /// file next to a file is checked against it.
+    Import {
+        file: PathBuf,
+        /// Import a file even though the `.sha256` next to it disagrees.
+        #[arg(long)]
+        force: bool,
+    },
+    /// Copy a file out of the library. Key files are not handed out.
+    Export {
+        /// The file's id, or its name or path when that is unique.
+        query: String,
+        /// The folder to copy it to.
+        folder: PathBuf,
+        /// Write a `<name>.sha256` next to it, as `sha256sum` does.
+        #[arg(long)]
+        sha256: bool,
+    },
+    /// Move files of the library to the system's recycle bin. Asks first.
+    Delete {
+        /// The files' ids, or their names or paths where those are unique.
+        #[arg(required = true)]
+        query: Vec<String>,
+        /// Lift the write protection of protected files first.
+        #[arg(long)]
+        unprotect: bool,
+    },
+    /// Read files again, every byte, and report changes and damage.
+    Verify {
+        /// The files' ids, or their names or paths; all files when none.
+        query: Vec<String>,
+        /// Print JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Take a changed file's content as its new baseline. Asks first.
+    Accept {
+        /// The file's id, or its name or path when that is unique.
+        query: String,
+    },
+    /// Show, set or clear the note of a file.
+    Note {
+        /// The file's id, or its name or path when that is unique.
+        query: String,
+        /// The new note.
+        #[arg(conflicts_with = "clear")]
+        text: Option<String>,
+        /// Remove the note.
+        #[arg(long)]
+        clear: bool,
+    },
+    /// Add a tag to a file, or remove one.
+    Tag {
+        /// The file's id, or its name or path when that is unique.
+        query: String,
+        /// add or remove.
+        op: TagOp,
+        /// The tag.
+        tag: String,
+    },
+    /// List the memory cards the computer sees, those in a camera first.
+    Cards,
+    /// Write a camera update file to a memory card as BODYDATA.DAT, for the
+    /// camera to install from its Version menu. Asks first.
+    ToCard {
+        /// The update file's id, or its name or path when that is unique.
+        query: String,
+        /// The card's top folder; the card in the connected camera when left out.
+        #[arg(long)]
+        target: Option<PathBuf>,
+        /// Replace a BODYDATA.DAT with other content.
+        #[arg(long)]
+        overwrite: bool,
+    },
+    /// Show or set a document's label: general, manual, service-manual,
+    /// changelog or a word of your own.
+    Category {
+        /// The document's id, or its name or path when that is unique.
+        query: String,
+        /// The new label.
+        #[arg(conflicts_with = "clear")]
+        label: Option<String>,
+        /// Remove the label; the suggested one counts again.
+        #[arg(long)]
+        clear: bool,
+    },
+    /// Write-protect files, or lift it with --off. Protected files are
+    /// neither renamed nor deleted by the library.
+    Protect {
+        /// The files' ids, or their names or paths where those are unique.
+        #[arg(required = true)]
+        query: Vec<String>,
+        /// Lift the protection.
+        #[arg(long)]
+        off: bool,
+    },
+    /// Show or switch write-protecting firmware and backups as they come in.
+    AutoProtect {
+        /// on or off; shows the setting when left out.
+        state: Option<Switch>,
+    },
+    /// Suggest backups to remove: per camera all but the newest. Files with a
+    /// note or tags are kept. Removes them only with --delete, after asking.
+    Cleanup {
+        /// How many backups to keep per camera.
+        #[arg(long, default_value_t = 3)]
+        keep: usize,
+        /// Move the suggested backups to the recycle bin.
+        #[arg(long)]
+        delete: bool,
+        /// Print JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Give a file a new name in its folder. Its id changes with it.
+    Rename {
+        /// The file's id, or its name or path when that is unique.
+        query: String,
+        /// The new file name.
+        name: String,
+    },
+    /// List groups of files with identical content, oldest first.
+    Duplicates {
+        /// Print JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Show the library folder, or choose another.
+    Location {
+        /// Use this folder from now on.
+        #[arg(long, conflicts_with = "reset")]
+        set: Option<PathBuf>,
+        /// Return to the default folder.
+        #[arg(long)]
+        reset: bool,
+        /// What becomes of the files in the current folder; needed when it holds any.
+        #[arg(long, value_enum)]
+        files: Option<FilesTransfer>,
+    },
+}
+
+/// What [`FilesAction::Location`] does with the files of the old folder.
+#[derive(Clone, Copy, ValueEnum)]
+enum FilesTransfer {
+    Move,
+    Copy,
+    Leave,
+}
+
+/// What [`FilesAction::Tag`] does with the tag.
+#[derive(Clone, Copy, ValueEnum)]
+enum TagOp {
+    Add,
+    Remove,
+}
+
+/// A setting switched on or off.
+#[derive(Clone, Copy, ValueEnum)]
+enum Switch {
+    On,
+    Off,
 }
 
 /// What [`Command::Plugins`] should do.
@@ -605,7 +826,7 @@ enum AppsAction {
         /// Directory holding the bundled updater firmware images.
         #[arg(long, default_value = "updatershell/bodyfs")]
         fdat_dir: PathBuf,
-        /// Confirm the restart into updater mode and the payload write.
+        /// Accepted for older scripts; the model name is asked for regardless.
         #[arg(long)]
         confirm: bool,
     },
@@ -732,6 +953,17 @@ fn structured_error(
 }
 
 fn main() -> ExitCode {
+    // Clap's derived parser for this many commands outgrows the 1 MiB main
+    // stack of an unoptimised Windows build; the work runs on a roomier thread.
+    std::thread::Builder::new()
+        .stack_size(16 * 1024 * 1024)
+        .spawn(run_main)
+        .ok()
+        .and_then(|worker| worker.join().ok())
+        .unwrap_or(ExitCode::FAILURE)
+}
+
+fn run_main() -> ExitCode {
     // Started by this very program as its elevated driver helper: no command
     // line parsing, no console output, just the helper loop.
     let raw: Vec<String> = std::env::args().skip(1).collect();
@@ -803,10 +1035,21 @@ fn main() -> ExitCode {
         }
     }
 
-    match run(&cli.command, &l) {
+    match command_gate(&cli.command, cli.yes).map_or(Ok(()), |gate| pass_gate(&l, &gate)) {
+        Ok(()) => {}
+        Err(e) => {
+            eprintln!("{}: {e}", l.tr("cli-error-prefix"));
+            return ExitCode::FAILURE;
+        }
+    }
+
+    match run(&cli.command, cli.yes, &l) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("{}: {}", l.tr("cli-error-prefix"), error_text(e.as_ref(), &l));
+            if let Some(failed) = e.downcast_ref::<LookupFailed>() {
+                return ExitCode::from(failed.code);
+            }
             if e.downcast_ref::<pmca_app::Error>().and_then(pmca_app::Error::recovery)
                 == Some(pmca_app::RECOVERY_SWITCH_TO_MASS_STORAGE)
             {
@@ -850,7 +1093,8 @@ fn uses_camera(cmd: &Command) -> bool {
         | Command::Sources { .. }
         | Command::Projects { .. }
         | Command::Driver { .. }
-        | Command::Update { .. }
+        | Command::Update
+        | Command::Files { .. }
         | Command::Keys { .. } => false,
         // Spelled out, so a new plugin action has to decide as well.
         Command::Plugins { action } => match action {
@@ -868,7 +1112,81 @@ fn uses_camera(cmd: &Command) -> bool {
     }
 }
 
-fn run(cmd: &Command, l: &Localizer) -> Result<(), Box<dyn std::error::Error>> {
+/// What `cmd` would change, so the risk gate can ask before it runs; `None`
+/// for a command that only reads or stays on this computer.
+fn command_gate(cmd: &Command, yes: bool) -> Option<Gate> {
+    use pmca_app::risk::Action;
+    let gate = |action, warning, confirmed| Gate { action, warning, confirmed, asks_itself: false };
+    match cmd {
+        Command::Install { allow_non_bitmap_icon: true, .. } => {
+            Some(gate(Action::AppInstallUnsafeIcon, Some("apk-icon-non-bitmap-confirm"), yes))
+        }
+        Command::Install { apk, app, .. } if apk.is_some() || app.is_some() => {
+            Some(gate(Action::AppInstall, Some("risk-install-confirm"), yes))
+        }
+        Command::Updatershell { flash: true, .. } => {
+            Some(gate(Action::UpdaterShell, Some("updater-confirm"), yes))
+        }
+        Command::Serviceshell => Some(gate(Action::ServiceShell, Some("service-warning"), yes)),
+        Command::Tweaks { undo: true, confirm, .. } => {
+            Some(gate(Action::TweaksUndo, Some("tweaks-undo-confirm"), yes || *confirm))
+        }
+        Command::Tweaks { enable, disable, set, confirm, whole_image, .. }
+            if !(enable.is_empty() && disable.is_empty() && set.is_empty()) =>
+        {
+            let (action, warning) = if *whole_image {
+                (Action::TweaksWholeImage, "tweaks-whole-image-confirm")
+            } else {
+                (Action::TweaksApply, "tweaks-warning")
+            };
+            Some(gate(action, Some(warning), yes || *confirm))
+        }
+        // The analysis asks for its confirmation word itself, at the moment of writing.
+        Command::Analyze { write_test, restore, .. } if *write_test || *restore => Some(Gate {
+            action: Action::AnalysisWrite,
+            warning: None,
+            confirmed: false,
+            asks_itself: true,
+        }),
+        Command::Backup { restore: Some(_), .. } => {
+            Some(gate(Action::BackupRestore, Some("backup-restore-warning"), yes))
+        }
+        Command::Gps { .. } => Some(gate(Action::GpsUpload, Some("risk-gps-confirm"), yes)),
+        Command::Wifi { write: Some(_), .. } => {
+            Some(gate(Action::WifiSave, Some("wifi-confirm"), yes))
+        }
+        Command::Stream { write: Some(_), .. } => {
+            Some(gate(Action::StreamSave, Some("stream-confirm"), yes))
+        }
+        Command::Firmware { restore_version, set_version, .. }
+            if *restore_version || set_version.is_some() =>
+        {
+            Some(gate(Action::FirmwareSetVersion, Some("firmware-set-version-hint"), yes))
+        }
+        Command::Firmware { flash: true, .. } => {
+            Some(gate(Action::FirmwareFlash, Some("firmware-warning"), yes))
+        }
+        Command::Apps { action: Some(AppsAction::Backup { .. }) } => {
+            Some(gate(Action::AppBackup, Some("app-backup-confirm"), yes))
+        }
+        Command::Files { action: FilesAction::Delete { .. } }
+        | Command::Files { action: FilesAction::Cleanup { delete: true, .. } } => {
+            Some(gate(Action::LibraryDelete, Some("library-delete-warning"), yes))
+        }
+        Command::Files { action: FilesAction::Accept { .. } } => {
+            Some(gate(Action::LibraryAccept, Some("library-accept-warning"), yes))
+        }
+        Command::Files { action: FilesAction::ToCard { .. } } => {
+            Some(gate(Action::CardWrite, Some("card-warning"), yes))
+        }
+        _ => None,
+    }
+}
+
+fn run(cmd: &Command, yes: bool, l: &Localizer) -> Result<(), Box<dyn std::error::Error>> {
+    // `library:<id|name>` stands for a file of the library wherever a file is read.
+    let input = |path: &PathBuf| input_path(l, path);
+    let input_opt = |path: &Option<PathBuf>| path.as_ref().map(input).transpose();
     match cmd {
         Command::License { third_party } => {
             license_command(l, *third_party);
@@ -889,12 +1207,12 @@ fn run(cmd: &Command, l: &Localizer) -> Result<(), Box<dyn std::error::Error>> {
             wbi_command(l, action)?;
         }
         Command::PrintBackup { file } => {
-            tool_command(l, ToolRequest::PrintBackup { input: file.clone() })?;
+            tool_command(l, ToolRequest::PrintBackup { input: input(file)? })?;
         }
         Command::DumpBackup { file, out, include_sensitive } => {
             dump_backup_command(
                 l,
-                file,
+                &input(file)?,
                 out,
                 pmca_app::compare::Privacy::including(*include_sensitive),
             )?;
@@ -914,7 +1232,7 @@ fn run(cmd: &Command, l: &Localizer) -> Result<(), Box<dyn std::error::Error>> {
         } => {
             compare_backups_command(
                 l,
-                files,
+                &files.iter().map(input).collect::<Result<Vec<_>, _>>()?,
                 out.as_deref(),
                 include.as_deref(),
                 *only_writable,
@@ -929,20 +1247,20 @@ fn run(cmd: &Command, l: &Localizer) -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::Privacy => privacy_command(l),
         Command::PrintUsageLog { file } => {
-            tool_command(l, ToolRequest::PrintUsageLog { input: file.clone() })?;
+            tool_command(l, ToolRequest::PrintUsageLog { input: input(file)? })?;
         }
         Command::PrintCamset { file, against, backup } => {
             tool_command(
                 l,
                 ToolRequest::PrintCamset {
-                    input: file.clone(),
-                    against: against.clone(),
-                    backup: backup.clone(),
+                    input: input(file)?,
+                    against: input_opt(against)?,
+                    backup: input_opt(backup)?,
                 },
             )?;
         }
         Command::GuessFirmware { file } => {
-            tool_command(l, ToolRequest::GuessFirmware { input: file.clone() })?;
+            tool_command(l, ToolRequest::GuessFirmware { input: input(file)? })?;
         }
         Command::XpdChecksum { file } => {
             tool_command(l, ToolRequest::XpdChecksum { input: file.clone() })?;
@@ -958,12 +1276,26 @@ fn run(cmd: &Command, l: &Localizer) -> Result<(), Box<dyn std::error::Error>> {
             pmca_app::switch_to_mass_storage(l, &mut sink)?;
         }
         Command::UsageLog { out } => {
+            let name = format!("Usagelog_{}.bin", pmca_app::library::stamp());
+            let out_spec = out.as_ref();
+            let out = out
+                .as_ref()
+                .map(|p| output_path(l, p, pmca_app::library::Tab::Logs, &name))
+                .transpose()?;
             usage_log_command(l, out.as_deref())?;
+            if let (Some(spec), Some(path)) = (out_spec, &out)
+                && pmca_app::library::is_save_target(spec)
+                && path.exists()
+            {
+                pmca_app::library::saved(path, true)?;
+            }
         }
         Command::Updatershell { model, fdat_file, fdat_dir, flash } => {
+            let fdat_file = input_opt(fdat_file)?;
             updatershell_command(l, model.as_deref(), fdat_file.as_deref(), fdat_dir, *flash)?;
         }
         Command::Install { apk, app, source, out, cert, allow_non_bitmap_icon } => {
+            let apk = input_opt(apk)?;
             install_command(
                 l,
                 apk.as_deref(),
@@ -977,8 +1309,8 @@ fn run(cmd: &Command, l: &Localizer) -> Result<(), Box<dyn std::error::Error>> {
         Command::Apps { action: None | Some(AppsAction::List) } => {
             apps_command(l)?;
         }
-        Command::Apps { action: Some(AppsAction::Backup { out, fdat_dir, confirm }) } => {
-            apps_backup_command(l, out.as_deref(), fdat_dir, *confirm)?;
+        Command::Apps { action: Some(AppsAction::Backup { out, fdat_dir, .. }) } => {
+            apps_backup_command(l, out.as_deref(), fdat_dir, true)?;
         }
         Command::Sources { action } => {
             sources_command(l, action)?;
@@ -998,16 +1330,19 @@ fn run(cmd: &Command, l: &Localizer) -> Result<(), Box<dyn std::error::Error>> {
         Command::Plugins { action } => {
             plugins_command(l, action)?;
         }
-        Command::Update { yes } => {
-            update_command(l, *yes)?;
+        Command::Files { action } => {
+            files_command(l, action)?;
         }
-        Command::Tweaks { enable, disable, set, confirm, accept_caution, undo, whole_image } => {
+        Command::Update => {
+            update_command(l, yes)?;
+        }
+        Command::Tweaks { enable, disable, set, accept_caution, undo, whole_image, .. } => {
             let write = match (undo, whole_image) {
                 (true, _) => TweakWrite::Undo,
                 (_, true) => TweakWrite::WholeImage,
                 _ => TweakWrite::Default,
             };
-            tweaks_command(l, enable, disable, set, *confirm, *accept_caution, write)?;
+            tweaks_command(l, enable, disable, set, *accept_caution, write)?;
         }
         Command::Analyze { setting, values, write_test, out, restore } => {
             if *restore {
@@ -1017,8 +1352,20 @@ fn run(cmd: &Command, l: &Localizer) -> Result<(), Box<dyn std::error::Error>> {
                 analyze_command(l, setting, values, *write_test, out.as_deref())?;
             }
         }
-        Command::Backup { save, restore, confirm } => {
-            backup_command(l, save.as_deref(), restore.as_deref(), *confirm)?;
+        Command::Backup { save, restore, other_camera, .. } => {
+            let name = format!("Backup_{}.bin", pmca_app::library::stamp());
+            let save_spec = save.as_ref();
+            let save = save
+                .as_ref()
+                .map(|p| output_path(l, p, pmca_app::library::Tab::Backup, &name))
+                .transpose()?;
+            let restore = input_opt(restore)?;
+            backup_command(l, save.as_deref(), restore.as_deref(), *other_camera)?;
+            if let (Some(spec), Some(path)) = (save_spec, &save)
+                && pmca_app::library::is_save_target(spec)
+            {
+                pmca_app::library::saved(path, true)?;
+            }
         }
         Command::Gps { file } => {
             gps_command(l, file.as_deref())?;
@@ -1029,12 +1376,12 @@ fn run(cmd: &Command, l: &Localizer) -> Result<(), Box<dyn std::error::Error>> {
         Command::Stream { write, out } => {
             stream_command(l, write.as_deref(), out.as_deref())?;
         }
-        Command::Firmware { file, flash, confirm, reflash, restore_version, set_version } => {
+        Command::Firmware { file, flash, reflash, restore_version, set_version, .. } => {
+            let file = input_opt(file)?;
             firmware_command(
                 l,
                 file.as_deref(),
                 *flash,
-                *confirm,
                 *reflash,
                 *restore_version,
                 set_version.as_deref(),

@@ -276,6 +276,16 @@ pub fn complete() -> bool {
     missing_classes().is_empty()
 }
 
+/// The key `bytes` are, by length and digest, without loading it.
+#[must_use]
+pub fn identify(bytes: &[u8]) -> Option<KeyId> {
+    if !LENGTHS.contains(&bytes.len()) {
+        return None;
+    }
+    let digest: [u8; 32] = Sha256::digest(bytes).into();
+    ALL.into_iter().find(|id| id.length() == bytes.len() && id.digest() == digest)
+}
+
 /// Store `bytes` if their digest matches a known key. Returns the key it was.
 ///
 /// A key already present is left as it is and its id is still returned, so a

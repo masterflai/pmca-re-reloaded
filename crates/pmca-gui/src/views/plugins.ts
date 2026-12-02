@@ -14,7 +14,7 @@ import {
   showStatus,
   statusLine,
 } from "../dom";
-import { browseButton } from "../drop";
+import { browseButton, LIBRARY_ANY, libraryButton } from "../drop";
 import type {
   CommunityApp,
   CommunityList,
@@ -25,6 +25,7 @@ import type {
   PluginToolResult,
 } from "../dto";
 import { tr, trFill } from "../i18n";
+import { riskAction } from "../risk";
 import { detailsLine, entryDetails, starsBadge } from "./sources";
 
 /** The translated lines saying what a plugin may do. */
@@ -325,6 +326,9 @@ function toolCard(tools: PluginEntry[]): HTMLElement {
       inputPath.value = path;
     },
   );
+  const fromLibrary = libraryButton(LIBRARY_ANY, (path) => {
+    inputPath.value = path;
+  });
 
   const run = make("button", { className: "primary", i18n: "btn-service-run" });
   run.addEventListener("click", async () => {
@@ -358,8 +362,8 @@ function toolCard(tools: PluginEntry[]): HTMLElement {
     make("label", { className: "field-label", i18n: "tools-operation" }),
     select,
     hint,
-    make("div", { className: "row" }, browse, inputPath),
-    make("div", { className: "row" }, run),
+    make("div", { className: "row" }, browse, fromLibrary, inputPath),
+    make("div", { className: "row" }, riskAction("file-tool", run)),
     status,
     report,
   );
@@ -399,7 +403,7 @@ function diagnosticCard(diagnostics: PluginEntry[]): HTMLElement {
     make("p", { i18n: "plugin-tools-hint" }),
     select,
     hint,
-    make("div", { className: "row" }, run),
+    make("div", { className: "row" }, riskAction("diagnose", run)),
     status,
     report,
   );

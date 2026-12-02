@@ -4,7 +4,6 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import {
   card,
-  confirmed,
   connectingText,
   driverAdvice,
   make,
@@ -13,43 +12,12 @@ import {
   showError,
   showStatus,
   statusLine,
-  tabs,
 } from "../dom";
-import { appendPickedPath, browseButton } from "../drop";
+import { appendPickedPath, browseButton, LIBRARY_ANY, libraryButton } from "../drop";
 import { PROGRESS_EVENT, type ProgressPayload, type ShellOutcome } from "../dto";
 import { errorText, tr } from "../i18n";
 import { advancedMode } from "../preferences";
-
-/**
- * The combined shell page: service mode and the updater shell as two tabs.
- *
- * Switching tabs ends the other tab's session, so the camera never stays in a
- * mode behind a hidden tab; `renderView` ends both when the page is left.
- */
-export function viewShells(host: HTMLElement): void {
-  host.append(
-    tabs(
-      [
-        {
-          id: "service",
-          labelKey: "nav-service",
-          subKey: "shell-tab-service-sub",
-          render: viewService,
-        },
-        {
-          id: "updater",
-          labelKey: "nav-updater",
-          subKey: "shell-tab-updater-sub",
-          render: viewUpdater,
-        },
-      ],
-      (id) => {
-        if (id !== "service") void invoke("service_close").catch(() => undefined);
-        if (id !== "updater") void invoke("updater_close").catch(() => undefined);
-      },
-    ),
-  );
-}
+import { askRisk, riskAction } from "../risk";
 
 /**
  * The service page.
@@ -285,6 +253,9 @@ function cardServiceShell(): HTMLElement {
   };
 
   connect.addEventListener("click", async () => {
+    if (!(await askRisk("service-shell", { message: tr("service-warning"), ok: tr("btn-service-open") }))) {
+      return;
+    }
     connect.disabled = true;
     showBusy(status, connectingText());
     try {
@@ -416,10 +387,11 @@ function cardServiceShell(): HTMLElement {
   );
   browse.dataset.i18n = "btn-service-browse";
   browse.textContent = tr("btn-service-browse");
+  const fromLibrary = libraryButton(LIBRARY_ANY, (path) => appendPickedPath(input, status, path));
 
   return card(
     make("h2", { i18n: "nav-service" }),
-    make("div", { className: "row" }, connect, disconnect),
+    make("div", { className: "row" }, riskAction("service-shell", connect), disconnect),
     output,
     make(
       "div",
@@ -427,6 +399,7 @@ function cardServiceShell(): HTMLElement {
       make("label", { i18n: "service-command-label" }),
       input,
       browse,
+      fromLibrary,
       run,
     ),
     make("h3", { i18n: "service-terminal-heading" }),
@@ -538,7 +511,7 @@ function cardUpdaterShell(): HTMLElement {
   connect.addEventListener("click", async () => {
     // Getting here costs a reboot and a write, so it is asked for once, in
     // plain words, before anything touches the camera.
-    if (!(await confirmed(tr("updater-confirm"), tr("btn-confirm-updater")))) {
+    if (!(await askRisk("updater-shell", { message: tr("updater-confirm"), ok: tr("btn-confirm-updater") }))) {
       showStatus(status, tr("updater-cancelled"));
       return;
     }
@@ -625,6 +598,10 @@ function cardUpdaterShell(): HTMLElement {
       showStatus(status, path);
     },
   );
+  const fdatFromLibrary = libraryButton(["firmware"], (path) => {
+    fdatInput.value = path;
+    showStatus(status, path);
+  });
 
   const browse = browseButton(
     status,
@@ -633,12 +610,13 @@ function cardUpdaterShell(): HTMLElement {
   );
   browse.dataset.i18n = "btn-service-browse";
   browse.textContent = tr("btn-service-browse");
+  const fromLibrary = libraryButton(LIBRARY_ANY, (path) => appendPickedPath(input, status, path));
 
   return card(
     make("h2", { i18n: "nav-updater" }),
     make("label", { i18n: "updater-fdat-label" }),
-    make("div", { className: "row" }, browseFdat, fdatInput),
-    make("div", { className: "row" }, connect, disconnect),
+    make("div", { className: "row" }, browseFdat, fdatFromLibrary, fdatInput),
+    make("div", { className: "row" }, riskAction("updater-shell", connect), disconnect),
     output,
     make(
       "div",
@@ -646,6 +624,7 @@ function cardUpdaterShell(): HTMLElement {
       make("label", { i18n: "service-command-label" }),
       input,
       browse,
+      fromLibrary,
       run,
     ),
     status,

@@ -6,6 +6,112 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-02
+
+### Added
+
+- A library: one folder for firmware and updaters, settings files (CAMSET),
+  backups, apps, memory images, logs and key files. Every file is recognised
+  by its own bytes (only the first 64 KiB of a large file are read), and a
+  listing never contains a serial number; of a key file only its name, size
+  and checksum are shown, and it cannot be exported.
+  Console: `pmca-console files list|info|path|kinds|import|export|delete|rename|duplicates|verify|accept|note|tag|category|cards|to-card|protect|auto-protect|cleanup|location`
+  with `--json` (schema 2) and exit codes 1 (not found) and 2 (ambiguous).
+  Commands that read a file take `library:<id|name>` instead of a path, and
+  `backup --save library:` and `usage-log --out library:` save into it.
+  Window: the Library area is always there; it lists,
+  filters, imports (also by dropping a file), exports and deletes, and file
+  pickers offer "From the library…". A whole folder can be imported with its
+  sub-folders (`files import <folder>`, "Import folder…" or by dropping it);
+  files the library already holds are skipped. Deleting moves files to the
+  recycle bin. Several files can be selected to export or delete them at once,
+  a file can be renamed, "Find duplicates" selects every copy but the oldest,
+  and a backup, firmware or app opens straight in the page that uses it.
+  An index in the library folder (`.pmca-index.json`) remembers each file's
+  SHA-256, so a file changed since it came in is marked, and "Check all
+  files" reads every byte again. Backups, settings files, firmware headers
+  and apps are also checked against their format's own checksums. 111
+  official Sony firmware and updater files are recognised by their hash,
+  with model and version. Files can carry a note and tags, firmware and
+  backups are write-protected as they come in (switchable), a `.sha256` file
+  can be exported with a file and one next to an imported file is checked.
+  The list sorts by any column, groups by model, filters by tag or by
+  changed files, follows changes made outside the program by itself, shows
+  a file in its folder, compares two selected backups directly, suggests
+  older backups to clean up, and says why a file was not recognised.
+  Documents (Markdown, text, PDF and office files) are their own kind with a
+  type: general, operating manual, service manual, changelog or a word of your
+  own, suggested from the name and set with one click (`files category`). A
+  changelog belongs to the model in its first heading, and the firmware of
+  that model shows it. The newest official firmware per model and
+  intermediate versions are marked, identical content under two names is
+  flagged at once, files for the connected camera are highlighted and can be
+  filtered, firmware and backups that came in unprotected can be protected in
+  one step, list and detail sit side by side, times are shown in local time,
+  each tab shows its total size, and the list works with the keyboard.
+- Official Sony firmware is now known for Windows, macOS and memory card
+  (203 files), with its release date, a short list of what the update
+  changes (written for this project, in every language the window speaks)
+  and a link to Sony's download page. The firmware tab filters by platform,
+  and an updater for another operating system says so.
+- "Copy to memory card" writes a camera update as `BODYDATA.DAT` to the card
+  in the connected camera (slot 1), switching the camera to mass storage
+  first if needed, or to a folder of your choice; the copy is read back and
+  checked. Console: `files cards` and `files to-card <id> [--target <folder>]`.
+- Camera actions are greyed out while no camera is connected, and say why.
+- Choosing another library folder asks what becomes of the files in the
+  current one: move or copy them, with their notes, tags and checksums, or
+  leave them where they are. Console: `files location --set <folder>
+  --files move|copy|leave`. "From the library…" is also offered in the file
+  tools, the service and updater shells, plugin tools and when reopening a
+  memory image.
+- What PMCA reads from the camera goes into the library: the window's
+  "Save backup" and "Save usage log", and the safety copy taken before a
+  whole-image write or a restore (`Before-change_<model>_<time>.bin`).
+  Safety copies earlier versions kept in the data folder, named with the
+  serial number, move into the library once. Such files carry the badge
+  "Original from camera" for as long as their bytes are unchanged.
+  `backup --save` without a file saves into the library.
+- Backups show their model and a short code for the camera body, the same
+  for every backup of that body. It is an HMAC of model and serial number
+  with a random key that stays on this computer; the serial number is
+  neither shown nor stored, and cannot be recovered from the code.
+
+### Changed
+
+- Restoring a backup from another camera or another region of the same
+  model is no longer refused outright: a warning says what comes with it
+  (the other camera's settings and identity data; the other region and the
+  values that depend on it, on some models wireless settings), and only
+  after it is confirmed (console: `--other-camera`) is the image written.
+  An image of another camera gets the connected camera's own serial number
+  first. A backup of another model is still never written.
+- The language lists (header and translation editor) are sorted by each
+
+  language's own name, the same way whatever language is shown; English is
+  listed as "English" and Indonesian as "Bahasa Indonesia".
+- The window is organised by what you want to do with the camera: the rail
+  lists the areas Overview, Applications, Camera settings, Back up and check,
+  Workshop, Help and Settings, and each area shows its pages as tabs. Pages
+  that collected several topics are split (access points and live streaming,
+  app from file and app backup, service and updater shell, general settings
+  and translation, the help texts of the welcome page); every page is still
+  there. A camera card at the top of the rail shows the connection and opens
+  the camera info; returning to an area opens the tab last used there.
+- Every action now carries one of three risk levels, in the window and in
+  the console alike: ● safe (only reads, or stays on this computer),
+  ▲ changes (asks once; can be taken back) and ■ dangerous (can leave the
+  camera unusable or overwrite data for good). The level comes from one
+  shared table and replaces the old read/write badges. Dangerous steps
+  (firmware flash, setting the reported version, restoring a backup,
+  whole-image tweaks, the service and updater shells, the app backup and
+  installing despite a non-bitmap icon) need a checklist and the model name
+  typed before their button becomes active.
+- Console: commands that change the camera ask `[y/N]` first; `--yes` (or a
+  command's own `--confirm`) answers for scripts. Dangerous commands ask for
+  the model name and cannot be skipped. `update --yes` is now the global
+  `--yes`.
+
 ## [1.17.0] - 2026-12-01
 
 ### Added
@@ -1180,6 +1286,7 @@ and Linux.
 - **Device list** in the app with the functions each known model supports,
   plus community reports for further models.
 
+[1.18.0]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.17.0...v1.18.0
 [1.17.0]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.15.1...v1.16.0
 [1.15.1]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.15.0...v1.15.1

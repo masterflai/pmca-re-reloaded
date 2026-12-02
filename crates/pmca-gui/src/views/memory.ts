@@ -12,11 +12,9 @@ import type {
   OwnName,
 } from "../dto";
 import {
-  accessBadge,
   cameraAnswers,
   card,
   clearStatusState,
-  confirmed,
   make,
   showBusy,
   showDone,
@@ -26,9 +24,10 @@ import {
   told,
   withProgressTarget,
 } from "../dom";
-import { filePicker } from "../drop";
+import { filePicker, libraryButton } from "../drop";
 import { tr, trFill } from "../i18n";
 import { hiddenValue, includeSwitch, revealSensitive, revealSwitch, sensitiveNotice, shownMark } from "../privacy";
+import { askRisk, riskAction } from "../risk";
 import { layoutMap, linksExplanation } from "./image-map";
 import { fetchNames, fwNameLabel, tablesText } from "./names";
 import { addReferenceEntry } from "./reference";
@@ -146,11 +145,11 @@ export function viewMemory(host: HTMLElement, actions: MemoryActions): void {
   host.append(
     card(
       make("h2", { i18n: "memory-heading" }),
-      make("p", {}, accessBadge("read"), " ", make("span", { i18n: "memory-intro" })),
+      make("p", { i18n: "memory-intro" }),
       make("label", { className: "field-label", i18n: "compare-source-question" }),
       ...radios,
       filePanel,
-      make("div", { className: "cmp-spaced" }, open),
+      make("div", { className: "cmp-spaced" }, riskAction("backup-dump", open)),
       status,
     ),
     result,
@@ -215,6 +214,9 @@ function memoryResult(info: MemoryInfo, actions: MemoryActions, reopen: Reopen):
     } catch (e) {
       showError(status, e);
     }
+  });
+  const reopenFromLibrary = libraryButton(["backup"], (path) => {
+    reopen(path, true, false).catch((e: unknown) => showError(status, e));
   });
 
   const search = make("input", { type: "search", className: "path-input" });
@@ -286,7 +288,7 @@ function memoryResult(info: MemoryInfo, actions: MemoryActions, reopen: Reopen):
   });
   clearOwn.addEventListener("click", async () => {
     const message = trFill("memory-own-clear-confirm", { count: ownCount, model: c.model ?? "?" });
-    if (!(await confirmed(message, tr("btn-memory-own-clear-ok")))) return;
+    if (!(await askRisk("memory-clear-own", { message, ok: tr("btn-memory-own-clear-ok") }))) return;
     try {
       const count = await invoke<number>("memory_clear_own");
       ownCount = 0;
@@ -336,7 +338,7 @@ function memoryResult(info: MemoryInfo, actions: MemoryActions, reopen: Reopen):
   }
 
   return [
-    card(...head, make("div", { className: "row memory-actions" }, reread, reopenFile), status),
+    card(...head, make("div", { className: "row memory-actions" }, riskAction("backup-dump", reread), reopenFile, reopenFromLibrary), status),
     card(mapHost, linksExplanation()),
     card(
       ...privacy,
@@ -345,7 +347,7 @@ function memoryResult(info: MemoryInfo, actions: MemoryActions, reopen: Reopen):
       make("label", { className: "field-label", i18n: "memory-display" }),
       display,
       make("div", { className: "row memory-filters" }, ...filters),
-      make("div", { className: "row memory-actions" }, csv, exportNames, clearOwn),
+      make("div", { className: "row memory-actions" }, csv, exportNames, riskAction("memory-clear-own", clearOwn)),
       csvInclude.element,
       listStatus,
       count,

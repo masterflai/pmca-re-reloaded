@@ -482,9 +482,19 @@ fn apply_to_open_camera(
 /// How many images taken before a whole-image write are kept per camera.
 const IMAGES_KEPT: usize = 5;
 
-/// Save the image a whole-image write starts from, next to the per-property
-/// rollback records, and drop the oldest beyond [`IMAGES_KEPT`].
+/// Save the image a whole-image write starts from.
+///
+/// It goes into the library's backup folder, marked as read from the camera,
+/// where the user sees and manages it. Only when the library folder cannot be
+/// written does it go next to the per-property rollback records, where the
+/// oldest beyond [`IMAGES_KEPT`] are dropped.
 pub(crate) fn save_original(patch: &BackupPatch) -> std::io::Result<std::path::PathBuf> {
+    let model = crate::backup::model_name(patch);
+    if let Some(path) =
+        crate::library::keep_from_camera(crate::library::SAFETY_PREFIX, &model, patch.original())
+    {
+        return Ok(path);
+    }
     let dir = direct::rollback_dir().ok_or_else(|| std::io::Error::other("no user data folder"))?;
     std::fs::create_dir_all(&dir)?;
     let prefix = format!("{}-", direct::camera_key(patch));

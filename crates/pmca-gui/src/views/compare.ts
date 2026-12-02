@@ -18,6 +18,7 @@ import {
 import { filePicker } from "../drop";
 import { tr, trFill } from "../i18n";
 import { hiddenValue, includeSwitch, revealSensitive, revealSwitch, sensitiveNotice, shownMark } from "../privacy";
+import { riskAction } from "../risk";
 import { compareMap, layoutMap, type ByteRange } from "./image-map";
 import { fwNameLabel } from "./names";
 
@@ -62,6 +63,14 @@ interface Entry {
 
 /** Which of the three ways the add form is currently set to. */
 type Source = "camera" | "image" | "dump";
+
+/** Backup images handed over by the library, taken in when the page opens. */
+let presetImages: string[] = [];
+
+/** Open the comparison with these backup images already in its list. */
+export function presetCompareImages(paths: string[]): void {
+  presetImages = [...paths];
+}
 
 export function viewCompare(host: HTMLElement): void {
   const entries: Entry[] = [];
@@ -251,12 +260,39 @@ export function viewCompare(host: HTMLElement): void {
   });
 
   // Offered up front so that adding a camera never opens a dialog unasked.
-  void invoke<string | null>("compare_default_folder").then((dir) => {
+  const defaultFolder = invoke<string | null>("compare_default_folder").then((dir) => {
     if (folder === null && dir !== null) {
       folder = dir;
       folderPath.textContent = dir;
     }
   });
+
+  const handedOver = presetImages;
+  presetImages = [];
+  if (handedOver.length > 0) {
+    void (async () => {
+      await defaultFolder.catch(() => undefined);
+      try {
+        const target = await folderFor();
+        if (target === null) return;
+        for (const input of handedOver) {
+          showBusy(status, tr("msg-working"));
+          const summary = await invoke<DumpSummary>("compare_dump", {
+            input,
+            folder: target,
+            includeSensitive: dumpInclude.checked(),
+          });
+          labelField.value = input.split(/[\\/]/).pop() ?? nextLabel();
+          accept(summary, summary.path, "compare-source-image");
+        }
+        showDone(status, trFill("compare-preset-done", { count: handedOver.length }));
+      } catch (e) {
+        showError(status, e);
+      } finally {
+        refresh();
+      }
+    })();
+  }
 
   addButton.addEventListener("click", async () => {
     if (source === null) return;
@@ -381,7 +417,7 @@ export function viewCompare(host: HTMLElement): void {
       make("label", { className: "field-label", i18n: "compare-source-question" }),
       ...radios,
       panels,
-      make("div", { className: "cmp-spaced" }, addButton),
+      make("div", { className: "cmp-spaced" }, riskAction("backup-dump", addButton)),
 
       rule(),
 
@@ -391,7 +427,7 @@ export function viewCompare(host: HTMLElement): void {
       alignRow,
       tuningHelp(),
 
-      make("div", { className: "cmp-spaced" }, runButton),
+      make("div", { className: "cmp-spaced" }, riskAction("file-tool", runButton)),
       status,
       results,
     ),

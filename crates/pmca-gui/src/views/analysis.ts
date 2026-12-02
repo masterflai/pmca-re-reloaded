@@ -26,6 +26,7 @@ import { refreshElevation, type DriverRights } from "../elevation";
 import { tr, trFill } from "../i18n";
 import { hostPlatform } from "../platform";
 import { writeTestsAllowed } from "../preferences";
+import { riskAction } from "../risk";
 import { viewCompare } from "./compare";
 import { viewMemory } from "./memory";
 import { fetchNames, fwNameLabel, namesLine } from "./names";
@@ -106,6 +107,11 @@ type FindMode = "discover" | "reference";
 /** The analysis on screen; kept for the session so leaving the page does not lose the place. */
 let currentMode: Mode | null = null;
 let findMode: FindMode | null = null;
+
+/** Make the next opening of the analysis page show the comparison. */
+export function openCompareNext(): void {
+  currentMode = "compare";
+}
 
 /**
  * The analysis page: three analyses to choose from, then only the chosen one.
@@ -314,7 +320,7 @@ function pendingRestoreCard(): HTMLElement {
   });
   return card(
     make("div", { className: "notice-block" }, make("p", { i18n: "analysis-pending" })),
-    make("div", { className: "row" }, accessBadge("write"), button),
+    make("div", { className: "row" }, riskAction("analysis-write", button)),
     status,
   );
 }
@@ -396,7 +402,7 @@ function analysisForm(status: HTMLElement, render: AnalysisRender): Node[] {
       make("span", { i18n: "analysis-write-option" }),
     ),
     ...(writeTestsAllowed ? [] : [make("p", {}, writeLockedNote())]),
-    make("div", { className: "row" }, start),
+    make("div", { className: "row" }, riskAction("analysis-read", start)),
   ];
 }
 
@@ -419,7 +425,7 @@ function analysisCrossCheck(
     analysisButton(button, status, render, "analysis_cross_check");
     nodes.push(
       instructionBox(tr("analysis-cross-do")),
-      make("div", { className: "row" }, accessBadge("read"), button),
+      make("div", { className: "row" }, riskAction("analysis-read", button)),
     );
   }
   return nodes;
@@ -624,7 +630,7 @@ function analysisRunNodes(
         className: "warning",
         textContent: trFill("analysis-reading", { index: state.taken + 1, total: state.total }),
       }),
-      make("div", { className: "row" }, accessBadge("read"), read, analysisNewButton(status, render, true)),
+      make("div", { className: "row" }, riskAction("analysis-read", read), analysisNewButton(status, render, true)),
     );
     return nodes;
   }
@@ -666,7 +672,7 @@ function analysisRunNodes(
       analysisWriteSkipped = true;
       render(state);
     });
-    nodes.push(make("div", { className: "row" }, accessBadge("write"), write, skip));
+    nodes.push(make("div", { className: "row" }, riskAction("analysis-write", write), skip));
     return nodes;
   }
 
@@ -686,7 +692,7 @@ function analysisRunNodes(
     );
     const restore = make("button", { className: "primary", i18n: "btn-analysis-restore" });
     analysisButton(restore, status, render, "analysis_restore");
-    nodes.push(make("div", { className: "row" }, accessBadge("write"), restore));
+    nodes.push(make("div", { className: "row" }, riskAction("analysis-write", restore)));
     return nodes;
   }
 

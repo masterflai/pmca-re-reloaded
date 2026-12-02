@@ -3,6 +3,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { make, showError, showErrorKey } from "./dom";
+import type { LibraryKind } from "./bindings/LibraryKind";
+import { libraryKindsFor, pickFromLibrary } from "./views/library";
 
 // ---------------------------------------------------------------------------
 // Dropping a file onto the window
@@ -92,6 +94,47 @@ interface FilePicker {
   path: () => string;
 }
 
+/** Every library kind but key files, for pickers that take any file. */
+export const LIBRARY_ANY: LibraryKind[] = [
+  "firmware",
+  "updater",
+  "spk",
+  "camset",
+  "backup",
+  "apk",
+  "wbi",
+  "usagelog",
+  "log",
+  "document",
+  "unknown",
+];
+
+/**
+ * A "From the library…" button handing the chosen file's path to `accept`.
+ *
+ * `kinds` may be a function for a page whose input kind changes; it is read on
+ * every click.
+ */
+export function libraryButton(
+  kinds: LibraryKind[] | (() => LibraryKind[]),
+  accept: (path: string) => void,
+): HTMLButtonElement {
+  const button = make("button", { i18n: "btn-from-library" });
+  button.addEventListener("click", async () => {
+    const path = await pickFromLibrary(typeof kinds === "function" ? kinds() : kinds);
+    if (path !== null) accept(path);
+  });
+  return button;
+}
+
+/** A path to put into the next file picker of a kind, set when a page is opened with a file. */
+let preset: { kind: string; path: string } | null = null;
+
+/** Hand `path` to the next file picker of `kind` that is built. */
+export function presetFilePicker(kind: string, path: string): void {
+  preset = { kind, path };
+}
+
 /**
  * One box to choose a file with: drop it onto the window, or pick it with the
  * dialog.
@@ -135,8 +178,15 @@ export function filePicker(
   );
   remove.addEventListener("click", () => choose(""));
 
-  zone.append(browse, hint, shown, remove);
+  zone.append(browse);
+  const kinds = libraryKindsFor(kind);
+  if (kinds.length > 0) zone.append(libraryButton(kinds, choose));
+  zone.append(hint, shown, remove);
   choose("");
+  if (preset?.kind === kind) {
+    choose(preset.path);
+    preset = null;
+  }
   fileDrop = { suffixes, accept: choose };
   void registerDragDrop(zone);
   return { element: zone, path: () => chosen };

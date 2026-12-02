@@ -2,9 +2,12 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import type { Access } from "./bindings/Access";
+import type { Risk } from "./bindings/Risk";
 import { refreshElevation } from "./elevation";
 import { errorText, isCommandError, tr } from "./i18n";
 import { hostPlatform } from "./platform";
+import { riskAction } from "./risk";
+import { showView } from "./areas";
 
 // ---------------------------------------------------------------------------
 // Small DOM helpers
@@ -30,63 +33,20 @@ export function card(...children: (Node | string)[]): HTMLElement {
   return make("div", { className: "card" }, ...children);
 }
 
-/** One tab of a {@link tabs} bar. */
-export interface TabItem {
-  /** Stable identifier, reported to `onSwitch`. */
-  id: string;
-  /** Catalogue key for the tab's label. */
-  labelKey: string;
-  /** Catalogue key for a one-line subtitle under the label, if any. */
-  subKey?: string;
-  /** Fill the panel for this tab; called every time the tab is shown. */
-  render: (panel: HTMLElement) => void;
+/** Symbol and word of a risk level; colour never stands alone. */
+export function riskBadge(risk: Risk): HTMLElement {
+  return make("span", { className: `risk-badge risk-${risk}`, i18n: `risk-${risk}` });
 }
 
 /**
- * A row of tabs over a panel, for pages that hold two or more related things.
- *
- * The panel is rebuilt on every switch, so a tab's `render` starts from an
- * empty panel each time; `onSwitch` runs after, for a view that has to release
- * a resource the outgoing tab held (a camera session, say).
+ * A step's badge: reading and work on this computer are safe, writing is a
+ * change; what the user does on the camera keeps a neutral badge of its own.
  */
-export function tabs(items: TabItem[], onSwitch?: (id: string) => void): HTMLElement {
-  const bar = make("div", { className: "tabbar" });
-  const panel = make("div", { className: "tabpanel" });
-  const buttons = new Map<string, HTMLButtonElement>();
-  const show = (id: string): void => {
-    for (const [key, button] of buttons) button.classList.toggle("active", key === id);
-    panel.replaceChildren();
-    items.find((item) => item.id === id)?.render(panel);
-    onSwitch?.(id);
-  };
-  for (const item of items) {
-    const button = make("button", { className: "tab" }, make("span", { className: "tab-label", i18n: item.labelKey }));
-    if (item.subKey) button.append(make("span", { className: "tab-sub", i18n: item.subKey }));
-    button.addEventListener("click", () => show(item.id));
-    buttons.set(item.id, button);
-    bar.append(button);
-  }
-  const container = make("div", { className: "tabs" }, bar, panel);
-  if (items.length > 0) show(items[0].id);
-  return container;
-}
-
-/** A badge saying what a step does to the camera: read, write, user, local. */
 export function accessBadge(access: Access): HTMLElement {
-  return make("span", {
-    className: `access-badge access-${access}`,
-    i18n: `analysis-access-${access}`,
-  });
-}
-
-/**
- * A button that changes the camera, preceded by the write badge.
- *
- * The badge sits beside the button rather than inside it, because translating
- * the button replaces its whole text. It disappears with a hidden button.
- */
-export function writing(button: HTMLElement): HTMLElement {
-  return make("span", { className: "write-action" }, accessBadge("write"), button);
+  if (access === "user") {
+    return make("span", { className: "access-badge access-user", i18n: "analysis-access-user" });
+  }
+  return riskBadge(access === "write" ? "change" : "safe");
 }
 
 /**
@@ -212,6 +172,9 @@ export const RECOVERY_WHOLE_IMAGE = "whole-image";
 /** Offered when an install was refused over a confirmed non-bitmap launcher icon. */
 export const RECOVERY_ALLOW_NON_BITMAP_ICON = "allow-non-bitmap-icon";
 
+/** Offered when a restore was refused because the image is of another camera body. */
+export const RECOVERY_ALLOW_OTHER_CAMERA = "allow-other-camera";
+
 /** Offered when an operation needs key material the user has not imported yet. */
 const RECOVERY_IMPORT_KEYS = "import-keys";
 
@@ -239,9 +202,7 @@ function renderRecovery(target: HTMLElement, error: unknown, retry?: () => void)
   if (error.recovery === RECOVERY_IMPORT_KEYS) {
     const button = make("button", { i18n: "btn-import-keys" });
     // The import lives on the welcome page; send the user there.
-    button.addEventListener("click", () => {
-      document.querySelector<HTMLElement>('[data-view="welcome"]')?.click();
-    });
+    button.addEventListener("click", () => showView("welcome"));
     target.after(
       make(
         "div",
@@ -291,7 +252,7 @@ function renderRecovery(target: HTMLElement, error: unknown, retry?: () => void)
     make(
       "div",
       { className: "recovery" },
-      button,
+      riskAction("mass-storage", button),
       make("p", { className: "hint", i18n: "mode-switch-hint" }),
     ),
   );
