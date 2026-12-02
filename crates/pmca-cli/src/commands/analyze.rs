@@ -3,16 +3,15 @@
 use crate::*;
 
 /// The tag in front of every step, so reading and writing are told apart at a
-/// glance.
+/// glance: the risk level, or the neutral tag for what the user does.
 pub(crate) fn access_tag(l: &Localizer, access: pmca_app::analysis::Access) -> String {
     use pmca_app::analysis::Access;
-    let key = match access {
-        Access::Read => "analysis-access-read",
-        Access::Write => "analysis-access-write",
-        Access::User => "analysis-access-user",
-        Access::Local => "analysis-access-local",
-    };
-    format!("[{}]", l.tr(key))
+    use pmca_app::risk::Risk;
+    match access {
+        Access::Read | Access::Local => risk_tag(l, Risk::Safe),
+        Access::Write => risk_tag(l, Risk::Change),
+        Access::User => format!("[{}]", l.tr("analysis-access-user")),
+    }
 }
 
 /// Print instructions framed, so they stand out from the progress lines.

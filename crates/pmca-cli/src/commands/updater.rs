@@ -47,13 +47,12 @@ pub(crate) fn updatershell_command(
 /// Flash an official firmware image onto the connected camera.
 ///
 /// This overwrites the camera's firmware and is the most destructive operation
-/// the tool offers, so it needs both `--flash` and `--confirm`. The actual work
-/// lives in [`pmca_app::firmware`], shared with the GUI.
+/// the tool offers, so it needs `--flash`, and the risk gate has asked for the
+/// model name. The actual work lives in [`pmca_app::firmware`], shared with the GUI.
 pub(crate) fn firmware_command(
     l: &Localizer,
     file: Option<&std::path::Path>,
     flash: bool,
-    confirm: bool,
     reflash: bool,
     restore_version: bool,
     set_version: Option<&str>,
@@ -72,8 +71,11 @@ pub(crate) fn firmware_command(
 
     let file = file.ok_or_else(|| l.tr("firmware-file-required"))?;
 
-    // On stderr so it stays visible even when the run is being logged.
-    eprintln!("{}", l.tr("firmware-warning"));
+    // On stderr so it stays visible even when the run is being logged; the
+    // risk gate has already shown the warning before a flash.
+    if !flash {
+        eprintln!("{}", l.tr("firmware-warning"));
+    }
     eprintln!("{}", l.tr("firmware-untested"));
     // Point out an earlier re-flash that never got its version restored.
     if let Some(version) = pmca_app::firmware::pending_version() {
@@ -82,7 +84,7 @@ pub(crate) fn firmware_command(
     warn_unsupported(l, pmca_app::devices::Capability::Updater);
     pmca_app::firmware::flash_firmware(
         l,
-        &pmca_app::firmware::FlashRequest { file, flash, confirm, reflash },
+        &pmca_app::firmware::FlashRequest { file, flash, confirm: flash, reflash },
         &mut sink,
     )?;
     Ok(())

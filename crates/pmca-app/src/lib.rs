@@ -21,6 +21,7 @@ pub mod analysis;
 pub mod app_backup;
 pub mod backup;
 pub mod broker;
+pub mod card;
 pub mod compare;
 pub mod devices;
 mod direct;
@@ -30,6 +31,7 @@ pub mod elevated;
 pub mod fdat;
 pub mod firmware;
 pub mod keys;
+pub mod library;
 pub mod memory;
 pub mod names;
 pub mod network;
@@ -39,6 +41,7 @@ pub mod plugins;
 pub mod projects;
 pub mod proxy;
 pub mod report;
+pub mod risk;
 pub mod sensitive;
 pub mod service;
 pub mod service_mode;
@@ -167,6 +170,14 @@ pub enum Error {
     /// installing anyway instead of only printing the reason.
     #[error("{0}")]
     NonBitmapIcon(String),
+    /// A backup image of the same model but another camera body was about to
+    /// be restored.
+    ///
+    /// Kept apart from [`Error::Operation`] so a front-end can show the
+    /// warning and offer restoring anyway, with this camera's own serial
+    /// number written into the image.
+    #[error("{0}")]
+    OtherCamera(String),
 }
 
 /// Recovery action identifier for a camera stuck in MTP mode.
@@ -193,6 +204,10 @@ pub const RECOVERY_IMPORT_KEYS: &str = "import-keys";
 /// non-bitmap launcher icon; see [`Error::recovery`].
 pub const RECOVERY_ALLOW_NON_BITMAP_ICON: &str = "allow-non-bitmap-icon";
 
+/// Recovery action identifier for a restore refused because the backup image
+/// was read from another camera of the same model; see [`Error::recovery`].
+pub const RECOVERY_ALLOW_OTHER_CAMERA: &str = "allow-other-camera";
+
 impl Error {
     /// A stable identifier for this kind of failure.
     ///
@@ -213,6 +228,7 @@ impl Error {
             Error::WrongMode { .. } => "wrong-mode",
             Error::MissingKeys(_) => "missing-keys",
             Error::NonBitmapIcon(_) => "non-bitmap-icon",
+            Error::OtherCamera(_) => "other-camera",
         }
     }
 
@@ -228,7 +244,7 @@ impl Error {
             Error::NeedsElevation(_) => None,
             Error::WrongMode { mode, .. } => Some(mode.id().to_string()),
             Error::MissingKeys(_) => None,
-            Error::NonBitmapIcon(_) => None,
+            Error::NonBitmapIcon(_) | Error::OtherCamera(_) => None,
         }
     }
 
@@ -247,6 +263,7 @@ impl Error {
             Error::MissingKeys(_) => Some(RECOVERY_IMPORT_KEYS),
             Error::Usb(pmca_usb::Error::MissingKeys) => Some(RECOVERY_IMPORT_KEYS),
             Error::NonBitmapIcon(_) => Some(RECOVERY_ALLOW_NON_BITMAP_ICON),
+            Error::OtherCamera(_) => Some(RECOVERY_ALLOW_OTHER_CAMERA),
             _ => None,
         }
     }

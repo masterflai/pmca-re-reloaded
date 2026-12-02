@@ -329,19 +329,21 @@ mod tests {
 
     #[test]
     fn every_page_in_the_navigation_is_described_on_the_welcome_page() {
-        // The welcome page builds its map from the rail and shows `welcome-where-<view>` per page.
+        // The help page builds its map from the page list and shows `welcome-where-<view>` per page.
         let html = include_str!("../../pmca-gui/index.html");
         let ids = message_ids(&locale_source(DEFAULT_LOCALE).expect("default catalogue"));
-        let views: Vec<&str> = html
-            .split("data-view=\"")
-            .skip(1)
-            .filter_map(|rest| rest.split('"').next())
-            .filter(|view| *view != "welcome")
-            .collect();
-        assert!(views.len() > 10, "the rail was not found in index.html");
+        let views: Vec<&str> =
+            html.split("data-view=\"").skip(1).filter_map(|rest| rest.split('"').next()).collect();
+        assert!(views.len() > 10, "the page list was not found in index.html");
         for view in views {
             let key = format!("welcome-where-{view}");
             assert!(ids.contains(&key), "{key} is missing");
+        }
+        // Tab labels and area names come from the same page.
+        for marker in ["data-label=\"", "data-i18n=\""] {
+            for key in html.split(marker).skip(1).filter_map(|rest| rest.split('"').next()) {
+                assert!(ids.contains(&key.to_string()), "{key} is missing");
+            }
         }
     }
 

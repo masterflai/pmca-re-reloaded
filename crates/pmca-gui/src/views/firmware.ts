@@ -3,7 +3,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import {
   card,
-  chosen,
   connectingText,
   fieldList,
   make,
@@ -13,11 +12,11 @@ import {
   showErrorKey,
   showStatus,
   statusLine,
-  writing,
 } from "../dom";
 import { filePicker } from "../drop";
 import type { FirmwareOutcome } from "../dto";
 import { tr, trFill } from "../i18n";
+import { askRisk, riskAction } from "../risk";
 import { IN_APP_INSTALL_MODE, capableDevices, identifyModel, supportText } from "./camera";
 import { deviceToggle } from "./network";
 
@@ -31,6 +30,8 @@ function pendingRestoreCard(version: string, onDone: () => void): HTMLElement {
   const status = statusLine();
   const button = make("button", { className: "primary", i18n: "btn-firmware-restore-version" });
   button.addEventListener("click", async () => {
+    const message = trFill("firmware-reflash-pending", { version });
+    if (!(await askRisk("firmware-set-version", { message, ok: tr("btn-firmware-restore-version") }))) return;
     button.disabled = true;
     try {
       showBusy(status, connectingText());
@@ -48,7 +49,7 @@ function pendingRestoreCard(version: string, onDone: () => void): HTMLElement {
       { className: "notice-block" },
       make("p", { textContent: trFill("firmware-reflash-pending", { version }) }),
     ),
-    make("div", { className: "row" }, button),
+    make("div", { className: "row" }, riskAction("firmware-set-version", button)),
     status,
   );
 }
@@ -67,6 +68,8 @@ function setVersionCard(onDone: () => void): HTMLElement {
   button.addEventListener("click", async () => {
     const version = input.value.trim();
     if (version === "") return;
+    const message = `${tr("firmware-set-version-hint")}\n\n${version}`;
+    if (!(await askRisk("firmware-set-version", { message, ok: tr("btn-firmware-set-version") }))) return;
     button.disabled = true;
     try {
       showBusy(status, connectingText());
@@ -82,7 +85,7 @@ function setVersionCard(onDone: () => void): HTMLElement {
   return card(
     make("p", { className: "field-label", i18n: "firmware-set-version-label" }),
     make("p", { className: "hint", i18n: "firmware-set-version-hint" }),
-    make("div", { className: "row" }, input, writing(button)),
+    make("div", { className: "row" }, input, riskAction("firmware-set-version", button)),
     status,
   );
 }
@@ -185,7 +188,14 @@ export function viewFirmware(host: HTMLElement): void {
       `${preview.currentVersion} \u2192 ${preview.newVersion}`,
       tr("firmware-own-device"),
     ].join("\n\n");
-    if (!(await chosen(question, tr("btn-firmware-accept"), tr("btn-cancel"), true))) {
+    if (
+      !(await askRisk("firmware-flash", {
+        message: question,
+        ok: tr("btn-firmware-accept"),
+        checks: ["risk-check-battery", "risk-check-file-model"],
+        model,
+      }))
+    ) {
       showStatus(status, tr("firmware-cancelled"));
       return;
     }
@@ -214,7 +224,13 @@ export function viewFirmware(host: HTMLElement): void {
       datFile.element,
       reflashField,
       reflashInfo,
-      make("div", { className: "row" }, check, writing(flash), deviceToggle(devices)),
+      make(
+        "div",
+        { className: "row" },
+        riskAction("firmware-check", check),
+        riskAction("firmware-flash", flash),
+        deviceToggle(devices),
+      ),
       status,
       details,
       devices,

@@ -142,24 +142,20 @@ pub(crate) async fn read_usage_log(app: AppHandle) -> Result<UsageLogView, Comma
     .await
 }
 
-/// Ask where the camera's usage log should go, then write it.
+/// Write the camera's usage log into the library's log folder.
 ///
 /// Writes the complete log last read by [`read_usage_log`]; without one, the
-/// camera is read now. The save dialog is opened here so the window never
-/// supplies a path to write to; `None` when it was dismissed, in which case
-/// the camera is not touched.
+/// camera is read now. The file is marked as read from the camera.
 #[tauri::command]
 pub(crate) async fn save_usage_log(
     app: AppHandle,
-    window: Window,
 ) -> Result<Option<UsageLogOutcome>, CommandError> {
-    let dialog_app = app.clone();
-    let chosen = in_background(move || {
-        let state = dialog_app.state::<AppState>();
-        ask_save_path(&dialog_app, &window, state.inner(), "usage-log", "Usagelog.bin")
-    })
-    .await?;
-    let Some(path) = chosen else { return Ok(None) };
+    let path = {
+        let state = app.state::<AppState>();
+        let l = state.localizer()?;
+        let name = format!("Usagelog_{}.bin", pmca_app::library::stamp());
+        pmca_app::library::save_target(&l, pmca_app::library::Tab::Logs, &name)?
+    };
     let read = app.state::<AppState>().usage_log.lock().map_err(CommandError::internal)?.clone();
     let log = match read {
         Some(log) => log,
@@ -167,6 +163,7 @@ pub(crate) async fn save_usage_log(
     };
     in_background(move || {
         std::fs::write(&path, &log)?;
+        pmca_app::library::saved(&path, true)?;
         Ok(Some(UsageLogOutcome { path: absolute_display(&path), bytes: log.len() }))
     })
     .await

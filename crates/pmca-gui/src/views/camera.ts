@@ -27,6 +27,7 @@ import type {
 } from "../dto";
 import { currentLocale, isCommandError, modeName, tr, trFill } from "../i18n";
 import { rememberCameraModel } from "../nav";
+import { riskAction } from "../risk";
 import { markCell } from "./network";
 import { pluginText } from "./plugins";
 import { drawReport, paperFor, saveReport, type ReportFormat } from "./shutter-report";
@@ -80,7 +81,7 @@ export function viewCameraInfo(host: HTMLElement): void {
     card(
       make("h2", { i18n: "info-heading" }),
       make("p", { i18n: "info-intro" }),
-      make("div", { className: "row" }, button),
+      make("div", { className: "row" }, riskAction("camera-info", button)),
       status,
       details,
     ),
@@ -474,7 +475,7 @@ function cardShutterCount(connected: () => ConnectedCamera): HTMLElement {
     make("p", { i18n: "shutter-hint" }),
     make("p", { className: "hint", i18n: "shutter-source" }),
     photo.element,
-    make("div", { className: "row" }, read),
+    make("div", { className: "row" }, riskAction("file-tool", read)),
     status,
     details,
   );

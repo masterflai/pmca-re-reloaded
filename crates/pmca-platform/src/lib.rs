@@ -261,6 +261,25 @@ fn images(buf: &[u8]) -> Result<Images<'_>> {
     Ok(out)
 }
 
+/// A copy of `image` with the named setting replaced; attributes, header flags
+/// and every other byte stay as they are, and the checksum is renewed.
+pub fn replace_setting(image: &[u8], name: &str, data: &[u8]) -> Result<Vec<u8>> {
+    let def = props::find(name).ok_or_else(|| Error::Unknown(name.to_string()))?;
+    if data.len() != def.size() {
+        return Err(Error::Size {
+            name: name.to_string(),
+            expected: def.size(),
+            actual: data.len(),
+        });
+    }
+    let mut file = BackupFile::new(image.to_vec())?;
+    for (i, id) in def.ids().enumerate() {
+        file.set_property(id, &data[i * def.part_size..(i + 1) * def.part_size])?;
+    }
+    file.update_checksum();
+    Ok(file.into_inner())
+}
+
 /// The properties the camera kept its own value in while a whole image was
 /// written back, as `(image, id)` with the first image numbered 1.
 ///
@@ -446,6 +465,17 @@ mod tests {
             .filter(|(i, _)| !(0x20..0x24).contains(i))
             .fold(0u32, |acc, (_, &b)| acc.wrapping_add(b as u32));
         buf[0x20..0x24].copy_from_slice(&sum.to_le_bytes());
+    }
+
+    #[test]
+    fn a_replaced_setting_keeps_everything_else() {
+        let image = sample_image();
+        let changed = replace_setting(&image, "serialNumber", &[9, 8, 7, 6]).unwrap();
+        let patch = BackupPatch::new(changed.clone()).unwrap();
+        assert_eq!(patch.read("serialNumber").unwrap(), vec![9, 8, 7, 6]);
+        assert_eq!(patch.region(), BackupPatch::new(image.clone()).unwrap().region());
+        assert_eq!(changed.len(), image.len());
+        assert!(replace_setting(&image, "serialNumber", &[1]).is_err());
     }
 
     #[test]

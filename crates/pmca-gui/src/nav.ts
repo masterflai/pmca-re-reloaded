@@ -1,10 +1,10 @@
-/** The navigation rail around the views: pinning, the overlay, Ctrl+B, the page title and the camera status. */
+/** The navigation rail: pinning, the overlay, Ctrl+B and the camera card. */
 
 import { invoke } from "@tauri-apps/api/core";
 import type { CameraPresence } from "./dto";
 import { currentLocale, tr, trFill } from "./i18n";
 import { hostPlatform } from "./platform";
-import { expandNavGroup } from "./preferences";
+import { refreshCameraHints } from "./risk";
 
 // ---------------------------------------------------------------------------
 // Pinning and the overlay
@@ -128,20 +128,8 @@ export function setupNav(): void {
     if (open && !sticky && !rail.contains(next) && !rail.matches(":hover")) setOpen(false);
   });
 
-  // A group icon clicked while closed opens the rail on that group rather than folding it.
-  rail.addEventListener(
-    "click",
-    (event) => {
-      const section = (event.target as Element).closest<HTMLElement>(".nav-section");
-      if (!section || open || isPinned()) return;
-      event.stopPropagation();
-      setOpen(true, true);
-      expandNavGroup(section.dataset.group ?? "");
-    },
-    true,
-  );
   rail.addEventListener("click", (event) => {
-    if ((event.target as Element).closest(".nav-item")) setOpen(false);
+    if ((event.target as Element).closest(".nav-item, .camera-card")) setOpen(false);
   });
 
   document.addEventListener("pointerdown", (event) => {
@@ -172,38 +160,7 @@ export function setupNav(): void {
 }
 
 // ---------------------------------------------------------------------------
-// Where the user is
-// ---------------------------------------------------------------------------
-
-/** Name the open page in the header and mark its group in the rail. */
-export function showLocation(view: string): void {
-  const item = document.querySelector<HTMLElement>(`.nav-item[data-view="${view}"]`);
-  const group = item?.dataset.group;
-  let groupKey: string | undefined;
-  for (const section of document.querySelectorAll<HTMLElement>(".nav-section")) {
-    const mine = section.dataset.group === group;
-    section.classList.toggle("has-active", mine);
-    if (mine) groupKey = section.querySelector<HTMLElement>(".nav-label")?.dataset.i18n;
-  }
-  setCrumb("#crumb-group", groupKey);
-  setCrumb("#crumb-page", item?.querySelector<HTMLElement>(".nav-label")?.dataset.i18n ?? "app-title");
-}
-
-/** Fill one part of the header; the key stays on it so a language change follows. */
-function setCrumb(selector: string, key: string | undefined): void {
-  const part = document.querySelector<HTMLElement>(selector);
-  if (!part) return;
-  part.hidden = key === undefined;
-  if (key === undefined) {
-    delete part.dataset.i18n;
-    return;
-  }
-  part.dataset.i18n = key;
-  part.textContent = tr(key);
-}
-
-// ---------------------------------------------------------------------------
-// Camera status
+// Camera card
 // ---------------------------------------------------------------------------
 
 /** Often enough to follow a plug or unplug; the check opens no device. */
@@ -218,6 +175,11 @@ export function rememberCameraModel(model: string | null): void {
   cameraModel = model;
   presence = "connected";
   renderCameraStatus();
+}
+
+/** The model last read in this session, `null` when none is known. */
+export function currentCameraModel(): string | null {
+  return cameraModel;
 }
 
 async function pollCameraPresence(): Promise<void> {
@@ -236,9 +198,13 @@ async function pollCameraPresence(): Promise<void> {
 }
 
 function renderCameraStatus(): void {
+  // Camera actions grey themselves out while nothing is on the bus (see risk.ts).
+  document.body.dataset.camera = presence;
+  refreshCameraHints();
   const box = document.querySelector<HTMLElement>("#camera-status");
   const text = document.querySelector<HTMLElement>("#camera-status-text");
-  if (!box || !text) return;
+  const hint = document.querySelector<HTMLElement>("#camera-status-hint");
+  if (!box || !text || !hint) return;
   box.dataset.state = presence;
   text.textContent =
     presence === "connected"
@@ -246,8 +212,9 @@ function renderCameraStatus(): void {
         ? trFill("nav-camera-model", { model: cameraModel })
         : tr("nav-camera-connected")
       : tr(presence === "waiting" ? "nav-camera-waiting" : "nav-camera-none");
+  hint.textContent = tr(presence === "connected" ? "nav-camera-open-info" : "nav-camera-none-hint");
   // Closed to icons, the dot is all that shows; the tooltip says what it means.
-  box.title = text.textContent;
+  box.title = `${text.textContent} – ${hint.textContent}`;
 }
 
 /** Re-render the texts built here rather than from a `data-i18n` key. */

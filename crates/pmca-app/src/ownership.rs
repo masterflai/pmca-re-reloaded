@@ -32,13 +32,18 @@ impl Drop for OwnershipGuard {
     }
 }
 
-/// Make everything under the user's data folder belong to the invoking user.
+/// Make everything under the user's data folder, and a library folder chosen
+/// elsewhere, belong to the invoking user.
 pub fn return_user_data() {
     #[cfg(unix)]
-    if let (Some(uid), Some(gid)) = invoking_user()
-        && let Some(dir) = pmca_i18n::catalog::user_data_dir()
-    {
-        give(&dir, uid, gid);
+    if let (Some(uid), Some(gid)) = invoking_user() {
+        if let Some(dir) = pmca_i18n::catalog::user_data_dir() {
+            give(&dir, uid, gid);
+        }
+        // Safety copies taken before a write go into the library.
+        if let Some(dir) = crate::library::chosen_dir() {
+            give(&dir, uid, gid);
+        }
     }
 }
 

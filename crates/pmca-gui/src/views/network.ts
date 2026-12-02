@@ -1,27 +1,24 @@
-/** Network page (Wi-Fi and streaming) and the GPS page, split out below. */
+/** Wi-Fi and streaming pages and the GPS page. */
 
 import { invoke } from "@tauri-apps/api/core";
-import {
-  card,
-  confirmed,
-  make,
-  showBusy,
-  showDone,
-  showError,
-  showStatus,
-  statusLine,
-  writing,
-} from "../dom";
+import { card, make, showBusy, showDone, showError, showStatus, statusLine } from "../dom";
 import { browseButton, registerDragDrop, setFileDrop } from "../drop";
 import type { GpsModel, StreamingSettings, WifiAccessPoint } from "../dto";
 import { tr } from "../i18n";
+import { askRisk, riskAction } from "../risk";
 import { deviceLists, lowRiskCheck } from "./camera";
 
-export function viewNetwork(host: HTMLElement): void {
-  host.append(cardWifi(), cardStreaming());
+/** Access points for live streaming. */
+export function viewWifi(host: HTMLElement): void {
+  host.append(cardWifi());
 }
 
-/** GPS assist data, its own page under Applications. */
+/** Live-streaming settings. */
+export function viewStreaming(host: HTMLElement): void {
+  host.append(cardStreaming());
+}
+
+/** GPS assist data. */
 export function viewGps(host: HTMLElement): void {
   host.append(cardGps());
 }
@@ -123,6 +120,7 @@ function cardGps(): HTMLElement {
 
   const run = make("button", { className: "primary", i18n: "btn-update-gps" });
   run.addEventListener("click", async () => {
+    if (!(await askRisk("gps-upload", { message: tr("risk-gps-confirm"), ok: tr("btn-update-gps") }))) return;
     run.disabled = true;
     try {
       if (!(await lowRiskCheck(status, "gps"))) return;
@@ -156,7 +154,7 @@ function cardGps(): HTMLElement {
     make("h2", { i18n: "gps-heading" }),
     make("p", { i18n: "gps-intro" }),
     zone,
-    make("div", { className: "row" }, writing(run), deviceToggle(devices)),
+    make("div", { className: "row" }, riskAction("gps-upload", run), deviceToggle(devices)),
     status,
     devices,
   );
@@ -235,7 +233,7 @@ function cardWifi(): HTMLElement {
   });
 
   save.addEventListener("click", async () => {
-    if (!(await confirmed(tr("wifi-confirm"), tr("btn-confirm-wifi")))) return;
+    if (!(await askRisk("wifi-save", { message: tr("wifi-confirm"), ok: tr("btn-confirm-wifi") }))) return;
     save.disabled = true;
     load.disabled = true;
     showBusy(status, tr("wifi-writing"));
@@ -261,9 +259,9 @@ function cardWifi(): HTMLElement {
       "div",
       { className: "row" },
       make("label", { className: "app-entry" }, multi, make("span", { i18n: "wifi-multi" })),
-      load,
+      riskAction("wifi-read", load),
       add,
-      writing(save),
+      riskAction("wifi-save", save),
     ),
     status,
     list,
@@ -309,7 +307,7 @@ function cardStreaming(): HTMLElement {
       showError(status, `${tr("stream-invalid-json")} ${String(e)}`);
       return;
     }
-    if (!(await confirmed(tr("stream-confirm"), tr("btn-confirm-stream")))) return;
+    if (!(await askRisk("stream-save", { message: tr("stream-confirm"), ok: tr("btn-confirm-stream") }))) return;
     save.disabled = true;
     load.disabled = true;
     showBusy(status, tr("stream-writing"));
@@ -328,7 +326,7 @@ function cardStreaming(): HTMLElement {
   return card(
     make("h2", { i18n: "stream-heading" }),
     make("p", { className: "warning", i18n: "net-secret-warning" }),
-    make("div", { className: "row" }, load, writing(save)),
+    make("div", { className: "row" }, riskAction("stream-read", load), riskAction("stream-save", save)),
     status,
     editor,
   );

@@ -16,6 +16,7 @@ import {
 import type { UsageLogEntry, UsageLogOutcome, UsageLogView } from "../dto";
 import { isCommandError, tr, trFill } from "../i18n";
 import { hostPlatform } from "../platform";
+import { riskAction } from "../risk";
 
 export function viewDiagnose(host: HTMLElement): void {
   host.append(
@@ -73,7 +74,7 @@ function cardServiceDiagnosis(): HTMLElement {
   return card(
     make("h2", { i18n: "diagnose-services-heading" }),
     make("p", { i18n: "diagnose-services-hint" }),
-    button,
+    make("div", { className: "row" }, riskAction("diagnose", button)),
     status,
     result,
   );
@@ -177,7 +178,7 @@ function cardUsageLog(): HTMLElement {
   return card(
     make("h2", { i18n: "usage-log-heading" }),
     make("p", { i18n: "usage-log-hint" }),
-    make("div", { className: "row" }, read, save),
+    make("div", { className: "row" }, riskAction("usage-log", read), riskAction("usage-log", save)),
     status,
     make("div", { className: "row" }, toggle),
     info,

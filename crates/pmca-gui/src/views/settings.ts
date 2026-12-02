@@ -21,6 +21,7 @@ import {
   catalogs,
   currentLocale,
   localeLabel,
+  sortedLocales,
   tr,
   type Locale,
 } from "../i18n";
@@ -34,22 +35,41 @@ import {
 } from "../preferences";
 import { syncUpdateToggles } from "../update";
 
+/** General settings: the update notification, advanced mode and write tests. */
+export function viewSettings(host: HTMLElement): void {
+  host.append(cardUpdateCheck(), cardLibrary(), cardAdvancedMode(), cardWriteTests());
+}
+
+/** The library's write protection for files as they come in. */
+function cardLibrary(): HTMLElement {
+  const protect = make("input", { type: "checkbox", checked: true });
+  const status = statusLine();
+  void invoke<boolean>("library_auto_protect").then((on) => (protect.checked = on));
+  protect.addEventListener("change", async () => {
+    try {
+      protect.checked = await invoke<boolean>("library_set_auto_protect", { on: protect.checked });
+      showDone(status, tr(protect.checked ? "library-auto-protect-on" : "library-auto-protect-off"));
+    } catch (e) {
+      showError(status, e);
+    }
+  });
+  return card(
+    make("h2", { i18n: "settings-library-heading" }),
+    make("p", { i18n: "settings-library-purpose" }),
+    make("label", { className: "row" }, protect, make("span", { i18n: "library-auto-protect-label" })),
+    make("p", { className: "hint", i18n: "library-auto-protect-hint" }),
+    status,
+  );
+}
+
 /**
- * Settings: everything about the *content* of a translation.
+ * The translation editor: everything about the *content* of a translation.
  *
  * The language of the window itself is chosen in the header, next to the theme
  * switch, because it is a preference rather than a setting to be administered.
- * What is left for this view is correcting a translation, which is a different
- * activity: it concerns one language at a time and not necessarily the one
- * currently on screen.
  */
-export function viewSettings(host: HTMLElement): void {
-  host.append(
-    cardTranslationEditor(),
-    cardUpdateCheck(),
-    cardAdvancedMode(),
-    cardWriteTests(),
-  );
+export function viewTranslation(host: HTMLElement): void {
+  host.append(cardTranslationEditor());
 }
 
 /** Opt in to hearing about new releases at start. */
@@ -174,7 +194,7 @@ function cardTranslationEditor(): HTMLElement {
   const report = make("div", { className: "catalog-report" });
 
   const select = make("select");
-  for (const l of LOCALES) {
+  for (const l of sortedLocales(LOCALES)) {
     const option = document.createElement("option");
     option.value = l;
     option.textContent = localeLabel(l);

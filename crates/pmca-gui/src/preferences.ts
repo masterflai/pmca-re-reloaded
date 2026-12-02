@@ -3,6 +3,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { tr } from "./i18n";
+import { showView } from "./areas";
 
 // ---------------------------------------------------------------------------
 // Advanced mode
@@ -46,6 +47,8 @@ export function setAdvancedMode(on: boolean): void {
   } catch {
     /* the choice still applies to this session */
   }
+  // The workshop entry shows a lock while advanced mode is off.
+  document.dispatchEvent(new Event("pmca-advanced"));
 }
 
 // ---------------------------------------------------------------------------
@@ -73,70 +76,9 @@ export async function setWriteTests(on: boolean): Promise<void> {
   writeTestsAllowed = on;
 }
 
-/** Open the settings page, where write tests are allowed. */
+/** Open the general settings, where write tests are allowed. */
 export function openSettings(): void {
-  document.querySelector<HTMLElement>('.nav-item[data-view="settings"]')?.click();
-}
-
-// ---------------------------------------------------------------------------
-// Collapsible navigation groups
-// ---------------------------------------------------------------------------
-
-// The one open group. Replaces `pmca.nav.groups`, whose list of folded groups
-// could not tell a group added later from one the user had opened.
-const NAV_OPEN_KEY = "pmca.nav.open";
-const NAV_GROUPS = ["camera", "apps", "maintenance"];
-
-/** Groups that are folded shut; all of them until the user opens one. */
-let collapsedGroups = readCollapsedGroups();
-
-function readCollapsedGroups(): Set<string> {
-  try {
-    const open = localStorage.getItem(NAV_OPEN_KEY);
-    return new Set(NAV_GROUPS.filter((g) => g !== open));
-  } catch {
-    return new Set(NAV_GROUPS);
-  }
-}
-
-function saveCollapsedGroups(): void {
-  const open = NAV_GROUPS.find((g) => !collapsedGroups.has(g));
-  try {
-    if (open) localStorage.setItem(NAV_OPEN_KEY, open);
-    else localStorage.removeItem(NAV_OPEN_KEY);
-  } catch {
-    /* the choice still applies to this session */
-  }
-}
-
-/** Fold a group open or shut and remember it. Opening one closes the others. */
-export function toggleNavGroup(group: string): void {
-  collapsedGroups = collapsedGroups.has(group)
-    ? new Set(NAV_GROUPS.filter((g) => g !== group))
-    : new Set(NAV_GROUPS);
-  saveCollapsedGroups();
-  applyNav();
-}
-
-/** Open the group a view lives in and close the others. */
-export function expandNavGroup(group: string): void {
-  if (!group || !collapsedGroups.has(group)) return;
-  collapsedGroups = new Set(NAV_GROUPS.filter((g) => g !== group));
-  saveCollapsedGroups();
-  applyNav();
-}
-
-/** Show or hide every navigation entry from its group's folded state. */
-export function applyNav(): void {
-  for (const group of NAV_GROUPS) {
-    const folded = collapsedGroups.has(group);
-    document
-      .querySelector<HTMLElement>(`.nav-section[data-group="${group}"]`)
-      ?.classList.toggle("collapsed", folded);
-    for (const item of document.querySelectorAll<HTMLElement>(`.nav-item[data-group="${group}"]`)) {
-      item.hidden = folded;
-    }
-  }
+  showView("general");
 }
 
 // ---------------------------------------------------------------------------

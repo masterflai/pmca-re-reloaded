@@ -23,6 +23,9 @@ zip.workspace = true
 # Runs plugin tools and diagnostics in a sandbox. An interpreter rather than a
 # JIT: no generated machine code, and no WebAssembly text parser in a release.
 wasmi = { version = "2", default-features = false, features = ["std", "validate", "stable", "auto-dispatch"] }
+# Deleting from the library moves files to the system's recycle bin, so it can be undone.
+# Multithreaded COM, as the WPD backend initialises it on the same worker threads.
+trash = { version = "5", default-features = false, features = ["coinit_multithreaded", "freedesktop"] }
 
 [dev-dependencies]
 # The plugin tests write their small WebAssembly modules as text.

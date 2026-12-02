@@ -12,11 +12,11 @@ import {
   showError,
   showStatus,
   statusLine,
-  writing,
   type TweakWrite,
 } from "../dom";
 import type { TweakReport } from "../dto";
 import { isCommandError, tr } from "../i18n";
+import { askRisk, riskAction } from "../risk";
 
 export function viewTweaks(host: HTMLElement): void {
   const status = statusLine();
@@ -192,7 +192,7 @@ export function viewTweaks(host: HTMLElement): void {
   apply.addEventListener("click", async () => {
     // Writing the backup memory is destructive, so it requires an explicit
     // confirmation in addition to the warning shown above the list.
-    if (!(await confirmed(tr("tweaks-warning"), tr("btn-confirm-tweaks")))) return;
+    if (!(await askRisk("tweaks-apply", { message: tr("tweaks-warning"), ok: tr("btn-confirm-tweaks") }))) return;
     const changes = [...pending].map(([id, change]) => ({ id, ...change }));
     await write("apply_tweaks", changes);
   });
@@ -223,14 +223,15 @@ export function viewTweaks(host: HTMLElement): void {
   function offerWholeImage(changes: TweakWrite[]): void {
     const button = make("button", { i18n: "btn-whole-image" });
     button.addEventListener("click", async () => {
-      if (!(await confirmed(tr("tweaks-whole-image-confirm"), tr("btn-whole-image")))) return;
+      const question = { message: tr("tweaks-whole-image-confirm"), ok: tr("btn-whole-image") };
+      if (!(await askRisk("tweaks-whole-image", question))) return;
       await write("apply_tweaks_whole_image", changes);
     });
-    status.after(make("div", { className: "recovery" }, writing(button)));
+    status.after(make("div", { className: "recovery" }, riskAction("tweaks-whole-image", button)));
   }
 
   undo.addEventListener("click", async () => {
-    if (!(await confirmed(tr("tweaks-undo-confirm"), tr("btn-undo-tweaks")))) return;
+    if (!(await askRisk("tweaks-undo", { message: tr("tweaks-undo-confirm"), ok: tr("btn-undo-tweaks") }))) return;
     undo.disabled = true;
     apply.disabled = true;
     load.disabled = true;
@@ -251,7 +252,13 @@ export function viewTweaks(host: HTMLElement): void {
       make("p", { className: "warning", i18n: "tweaks-warning" }),
       make("p", { className: "hint", i18n: "usb-mode-advice" }),
       tweaksExplanation(),
-      make("div", { className: "row" }, load, writing(apply), writing(undo)),
+      make(
+        "div",
+        { className: "row" },
+        riskAction("tweaks-read", load),
+        riskAction("tweaks-apply", apply),
+        riskAction("tweaks-undo", undo),
+      ),
       status,
       directHint,
       identity,

@@ -15,8 +15,10 @@
 //!
 //! # Safety of the write path
 //!
-//! Restoring reuses the tweak layer's guard: the image is refused unless it
-//! came from the very camera that is connected (same model and serial), the
+//! Restoring reuses the tweak layer's guard: an image of another model is
+//! refused, an image of another body or another region of the same model is
+//! written only after the user confirmed a warning, and an image of another
+//! body then carries the connected camera's own serial number; the
 //! current image is saved as a safety copy first, and after the write the image
 //! is read back and compared before it is persisted to flash. Until that last
 //! step nothing has left the camera's memory, so a write that fails part way
@@ -106,15 +108,19 @@ pub(crate) fn read_whole_image(l: &Localizer, sink: &mut dyn ProgressSink) -> Re
 
 /// Write the backup image in `path` back to the connected camera.
 ///
-/// Refused unless the image came from the connected camera. The current image
-/// is saved first, the written image is read back and compared, and only then
-/// is it persisted to flash.
+/// An image of another model is refused outright. An image of another body or
+/// another region of the same model is refused with [`Error::OtherCamera`]
+/// unless `allow_other_camera` is set; an image of another body then gets the
+/// connected camera's own serial number first, so the camera keeps its
+/// identity. The current image is saved first, the written image is read back
+/// and compared, and only then is it persisted to flash.
 pub fn restore(
     l: &Localizer,
     sink: &mut dyn ProgressSink,
     path: &Path,
+    allow_other_camera: bool,
 ) -> Result<BackupRestoreOutcome> {
-    let image = std::fs::read(path)?;
+    let mut image = std::fs::read(path)?;
     let patch = BackupPatch::new(image.clone()).map_err(|e| Error::Operation(e.to_string()))?;
     let file_key = direct::camera_key(&patch);
 
@@ -124,13 +130,8 @@ pub fn restore(
         Error::Operation(l.tr_arg("tweaks-full-read-failed", "detail", &e.to_string()))
     })?;
     let current_patch = BackupPatch::new(current).map_err(|e| Error::Operation(e.to_string()))?;
-    if direct::camera_key(&current_patch) != file_key {
-        return Err(Error::Operation(l.tr_arg(
-            "backup-other-camera",
-            "model",
-            &model_name(&patch),
-        )));
-    }
+    let other_body = direct::camera_key(&current_patch) != file_key;
+    image = checked_image(l, &patch, &current_patch, image, other_body, allow_other_camera)?;
     let safety = tweaks::save_original(&current_patch).ok().map(|p| p.display().to_string());
 
     sink.emit(ProgressEvent::step(ProgressKind::Info, l.tr("tweaks-writing")));
@@ -173,8 +174,57 @@ pub fn restore(
     Ok(BackupRestoreOutcome { bytes: image.len(), safety_copy: safety })
 }
 
+/// The image to write, after checking where it came from.
+///
+/// Another model is never written. Another body or another region is the
+/// user's decision: without `allow` the refusal carries the warning to
+/// confirm. An image of another body is written with the connected camera's
+/// own serial number in place of the other body's; the region is the file's.
+fn checked_image(
+    l: &Localizer,
+    file: &BackupPatch,
+    current: &BackupPatch,
+    image: Vec<u8>,
+    other_body: bool,
+    allow: bool,
+) -> Result<Vec<u8>> {
+    let model = model_name(file);
+    if model != model_name(current) {
+        return Err(Error::Operation(l.tr_arg("backup-other-camera", "model", &model)));
+    }
+    let other_region = file.region() != current.region();
+    if !other_body && !other_region {
+        return Ok(image);
+    }
+    if !allow {
+        let mut warning = Vec::new();
+        if other_body {
+            warning.push(l.tr_arg("backup-other-body", "model", &model));
+        }
+        if other_region {
+            warning.push(l.tr_args(
+                "backup-other-region",
+                &[("file", file.region()), ("camera", current.region())],
+            ));
+        }
+        if other_body {
+            warning.push(l.tr("backup-other-body-warning"));
+        }
+        if other_region {
+            warning.push(l.tr("backup-other-region-warning"));
+        }
+        return Err(Error::OtherCamera(warning.join("\n\n")));
+    }
+    if !other_body {
+        return Ok(image);
+    }
+    let serial = current.read("serialNumber").map_err(|e| Error::Operation(e.to_string()))?;
+    pmca_platform::replace_setting(&image, "serialNumber", &serial)
+        .map_err(|e| Error::Operation(e.to_string()))
+}
+
 /// The model name an image names itself with, for a refusal message.
-fn model_name(patch: &BackupPatch) -> String {
+pub(crate) fn model_name(patch: &BackupPatch) -> String {
     pmca_platform::identity::list(patch)
         .iter()
         .find(|v| v.id == "modelName")

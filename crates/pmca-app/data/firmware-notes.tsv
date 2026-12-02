@@ -1,0 +1,114 @@
+# What changed in each official firmware, in this project's own words.
+# Columns: model, version, changes. A change is a code from the catalogue
+# (fw-note-<code>), optionally with a name or number after "=", which is shown
+# as it is (lens, accessory, format or version). Several changes are separated by ";".
+DSC-G3	2	dns
+DSC-HX20	1.01	serial-range
+DSC-HX400	2.10	smart-remote-startup
+DSC-HX5V	2	clock-gps
+DSC-HX60	2.10	smart-remote-startup
+DSC-QX10	3.00	nfc;iso;video-format=MP4 1920×1080 30p
+DSC-QX100	3.00	nfc;iso;video-format=MP4 1920×1080 30p
+DSC-RX0	3.01	fixes;stability
+DSC-RX0M2	3.10	stability
+DSC-RX10	2.00	video-format=XAVC S
+DSC-RX100	1.10	af-noise
+DSC-RX100M2	1.10	af-noise
+DSC-RX100M3	2.00	underwater=MPK-URX100A;stability
+DSC-RX100M4	2.00	underwater=MPK-URX100A;stability
+DSC-RX100M5	2.00	underwater=MPK-URX100A;stability
+DSC-RX100M7A	1.01	stability
+DSC-RX10M2	1.30	xavc-s-sdhc
+DSC-RX10M4	2.00	animal-eye-af;eye-af-half-press;stability
+DSC-WX220	2.00	stability
+DSC-WX350	2.00	stability
+DSLR-A230	1.10	not-stated
+DSLR-A330	1.10	not-stated
+DSLR-A380	1.10	not-stated
+DSLR-A700	04	not-stated
+DSLR-A850	2.00	shoot-without-lens;exposure-range
+DSLR-A900	2.00	shoot-without-lens;exposure-range
+FDR-AX100	3.10	xavc-s-sdhc
+FDR-AX33	1.10	xavc-s-sdhc
+FDR-AX43	1.02	settings-reset;recording-stability
+FDR-AX53	1.02	pan-tilt
+FDR-AX700	1.01	peaking;steadyshot;stability
+FDR-AXP33	1.10	xavc-s-sdhc
+FDR-X1000V	1.10	xavc-s-sdhc
+FDR-X3000	1.01	smartphone-power-on;stability
+HDR-AS10	2.00	recording-modes;wb-water;beep
+HDR-AS100V	2.00	photo-modes;live-streaming
+HDR-AS15	3.00	menu
+HDR-AS200V	2.00	remote-settings
+HDR-AS300	1.01	smartphone-power-on;stability
+HDR-AS30V	3.00	remote=RM-LVR1;flip-video;clock
+HDR-AS50	1.01	smartphone-power-on;stability
+HDR-AZ1	1.01	live-streaming
+HDR-CX900	3.00	xavc-s-copy;af
+ILCA-77M2	2.00	video-format=XAVC S
+ILCA-99M2	1.01	stability
+ILCE-1	4.00	staged=1.35 → 2.01
+ILCE-1M2	4.00	recognition-af;preset-focus
+ILCE-5000	1.10	smart-remote-startup
+ILCE-5100	3.10	lens-newer
+ILCE-6000	3.21	af
+ILCE-6100A	1.01	stability
+ILCE-6300	2.01	lens-support=SEL18135;stability
+ILCE-6400	2.00	animal-eye-af;remote=RMT-P1BT;stability
+ILCE-6400A	1.01	stability
+ILCE-6500	1.06	stability
+ILCE-6600	1.10	lens-adapter=LA-EA5
+ILCE-6700	2.00	lut;update-notice
+ILCE-7	3.20	lens-optimise=SEL70200GM
+ILCE-7C	2.03	stability
+ILCE-7CM2	2.01	battery-warning;usb-streaming;stability
+ILCE-7CR	2.01	battery-warning;usb-streaming;stability
+ILCE-7M2	4.01	stability
+ILCE-7M3	4.04	stability
+ILCE-7M4	6.02	staged=1.05;focus-bracketing;stability
+ILCE-7M5	2.00	audio=XLR-A4, 96 kHz/32-bit float;preset-focus
+ILCE-7R	3.20	lens-optimise=SEL70200GM
+ILCE-7RM2	4.01	stability
+ILCE-7RM3	3.10	external-flash
+ILCE-7RM4	1.20	lens-adapter=LA-EA5
+ILCE-7RM4A	1.13	stability
+ILCE-7RM5	4.00	display-layout;focus-area
+ILCE-7RM6	1.02	preset-focus;fixes
+ILCE-7S	3.20	lens-optimise=SEL70200GM
+ILCE-7SM2	3.01	stability
+ILCE-7SM3	5.01	staged=2.15 → 3.01
+ILCE-9	6.00	animal-eye-af;interval-shooting;remote=RMT-P1BT
+ILCE-9M2	3.20	settings-reset;ftp;stability
+ILCE-9M3	4.00	recognition-af;auto-subject;display-layout;preset-focus
+ILME-FX2	1.01	fixes
+ILME-FX3	7.02	staged=2.04 / 2.05
+ILME-FX30	6.01	staged=1.05
+ILME-FX3A	2.02	stability
+ILME-FX6	6.02	recording-stability
+NEX-3	05	lens-adapter=LA-EA2
+NEX-5	05	lens-adapter=LA-EA2
+NEX-5N	1.02	raw-format;bracketing;lens-support=SELP1650
+NEX-5R	1.03	fast-hybrid-af
+NEX-5T	1.01	fast-hybrid-af
+NEX-6	1.03	fast-hybrid-af
+NEX-7	1.03	lens-correction=SELP1650
+NEX-C3	02	lens-adapter=LA-EA2
+NEX-F3	1.01	lens-correction=SELP1650
+NEX-VG10	03	lens-adapter=LA-EA2;af
+RM-LVR1	2.00	clock;remote-settings
+RM-LVR2	2.00	loop-recording;remote-settings
+RM-LVR3	2.01	stability;mirroring
+SLT-A33	2.00	picture-effect;button-assign;menu
+SLT-A37	1.04	not-stated
+SLT-A55	2.00	picture-effect;button-assign;menu
+SLT-A57	1.04	not-stated
+SLT-A65	1.07	lens-correction;button-assign
+SLT-A77	1.07	lens-correction;button-assign
+SLT-A99	1.02	hdmi-output;lens-correction
+ZV-1	2.01	fixes;usb-streaming;stability
+ZV-1A	1.01	stability
+ZV-1F	2.01	wifi-security;display-layout;stability
+ZV-1M2	2.01	wifi-security;display-layout;stability
+ZV-E1	2.02	usb-streaming;wifi-security;stability
+ZV-E10	2.03	update-notice;wifi-security;stability
+ZV-E10M2	1.02	usb-streaming;update-notice;stability

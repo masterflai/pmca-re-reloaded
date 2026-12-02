@@ -208,10 +208,26 @@ so a mode switch can never overlap another operation.
 
 | Feature | Guard |
 |---|---|
-| Service and updater shell in the window | Settings → Advanced mode, with confirmation |
+| Service and updater shell in the window | Settings › General, advanced mode, with confirmation; the Workshop entry shows a lock while it is off |
 | Function analysis | Settings → Function analysis, off by default; write test needs a consent dialog and a second confirmation |
 | Whole-image tweak write | offered only after the camera refused single values, with its own confirmation |
-| Firmware flashing (CLI) | `--flash` and `--confirm` |
+| Firmware flashing (CLI) | `--flash` and the model name typed at the prompt |
+
+Every action that touches the camera or deletes a file has a risk level in
+`crates/pmca-app/src/risk.rs`: safe, change (asks once) or danger (checklist
+and model name). The window reads the same table through the generated
+`bindings/ActionRisk.ts`; the console's gate is `pmca-cli/src/commands/risk.rs`.
+
+The library (`crates/pmca-app/src/library.rs`) reads its folder on every
+listing, and a file's kind comes from its bytes through the parsers of
+`pmca-core`. An index in the folder (`.pmca-index.json`, `library/index.rs`)
+only remembers what a file cannot say itself: its SHA-256 when it came in and
+as last read, the result of its format's own checksums (`library/check.rs`),
+and the user's note and tags. The folder stays the truth about which files
+exist; an unreadable index is moved aside and rebuilt. Official Sony files are
+recognised by hash from `crates/pmca-app/data/known-firmware.tsv`
+(`library/known.rs`). The console's `files` command and the window's Library
+area are thin front-ends over it; `library:<id|name>` is resolved there too.
 
 ## 9. Where to start reading
 

@@ -454,6 +454,46 @@ and its [examples](crates/pmca-plugin-sdk/examples);
 with `--key` (a key made by `pmca-console plugins keygen`) it also signs it.
 An installed signed plugin is only replaced by a file signed with the same key.
 
+## Library
+
+The library is one folder for the files around a camera: firmware and
+updaters, settings files, backups, apps, memory images, logs and key files.
+Each file is recognised by its own content, and a listing never shows a
+serial number. An index in the folder remembers each file's checksum, so a
+change is noticed, plus your notes and tags; official Sony firmware is
+recognised with model and version. PMCA ships no firmware: it recognises
+files you downloaded from Sony by their checksum. What PMCA reads from the
+camera (backups, usage logs, the safety copy before a write) is kept here
+and marked "Original from camera" while it is unchanged. Backups show a
+short code per camera body, derived from the serial number with a key that
+stays on this computer. In the app it is the *Library* area; from the
+console:
+
+```
+pmca-console files list [--tab firmware|camset|backup|apps|memory|logs|keys|other] [--json]
+pmca-console files info <id|name>
+pmca-console files import <file|folder> [--force]
+pmca-console files export <id|name> <folder> [--sha256]
+pmca-console files verify [<id|name>...]
+pmca-console files note <id|name> [<text>|--clear]
+pmca-console files tag <id|name> add|remove <tag>
+pmca-console files category <id|name> [general|manual|service-manual|changelog|<own>|--clear]
+pmca-console files cards
+pmca-console files to-card <id|name> [--target <folder>]   # writes BODYDATA.DAT for the camera
+pmca-console files protect <id|name>... [--off]
+pmca-console files cleanup [--keep 3] [--delete]
+pmca-console files rename <id|name> <new name>
+pmca-console files duplicates
+pmca-console files delete <id|name>... [--unprotect]   # moves to the recycle bin
+pmca-console backup --restore library:<id|name> --confirm [--other-camera]
+pmca-console backup --save            # into the library
+```
+
+A backup of another model is never written to a camera. One read from
+another camera or another region of the same model is written only after a
+warning (`--other-camera` in the console); another camera's serial number is
+replaced by the connected camera's own.
+
 ## Safety
 
 What this program does was worked out by reverse engineering, and it goes
@@ -462,11 +502,13 @@ beyond what Sony intends for these cameras. It is built to be careful:
 * **Reading comes first.** Camera information, shutter count, usage log and the
   file tools never write to the camera.
 * **Every write is guarded.** Before the settings memory is changed, the
-  original is saved to your user profile; after writing, the program reads the
+  original is saved to the library; after writing, the program reads the
   memory back and compares it. An interrupted change can be rolled back.
-* **Writing is a decision.** Changes need confirmation, the expert shells are
-  hidden behind *Advanced mode*, and function analysis only writes when you
-  ask for its write test.
+* **Writing is a decision.** Every action shows its risk: ● safe, ▲ changes
+  something that can be taken back (asks once), ■ dangerous (a checklist and
+  the model name before it runs). The expert shells are hidden behind
+  *Advanced mode*, and function analysis only writes when you ask for its
+  write test.
 * **Tested.** The protocol logic is covered by an extensive automated test
   suite, and the core functions have been verified on real cameras, including
   firmware flashing. Not every model and not every function
@@ -497,7 +539,8 @@ WiFi names and passwords, FTP access or IPTC contact details.
   table calls network, account or owner data, and every value that reads as
   text, which means some harmless texts are replaced too.
 * **Some files always hold everything:** the backup file (`Backup.bin`) and the
-  image kept beside a dump, the reset copies in your user profile, saved WiFi
+  image kept beside a dump, the reset copies the program keeps and the safety
+  copies in the library, saved WiFi
   and streaming settings, the usage log (it records memory card serial
   numbers) and raw dumps from the service shell. Do not pass these on.
 

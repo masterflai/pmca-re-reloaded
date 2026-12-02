@@ -28,14 +28,13 @@ pub(crate) enum TweakWrite {
 
 /// List the connected camera's tweaks, or apply the requested changes.
 ///
-/// Applying a tweak rewrites the camera's backup memory, so the destructive
-/// path is gated behind an explicit `--confirm` after the warning is printed.
+/// Applying a tweak rewrites the camera's backup memory; the risk gate has
+/// asked before this runs.
 pub(crate) fn tweaks_command(
     l: &Localizer,
     enable: &[String],
     disable: &[String],
     set: &[String],
-    confirm: bool,
     accept_caution: bool,
     write: TweakWrite,
 ) -> Result<(), Box<dyn std::error::Error>> {
@@ -60,17 +59,10 @@ pub(crate) fn tweaks_command(
     }
 
     let report = if write == TweakWrite::Undo {
-        if !confirm {
-            return Err(l.tr("tweaks-confirm-required").into());
-        }
         pmca_app::tweaks::undo_tweaks(l, &mut sink)?
     } else if changes.is_empty() {
         pmca_app::tweaks::read_tweaks(l, &mut sink)?
     } else {
-        eprintln!("{}", l.tr("tweaks-warning"));
-        if !confirm {
-            return Err(l.tr("tweaks-confirm-required").into());
-        }
         let result = if write == TweakWrite::WholeImage {
             pmca_app::tweaks::apply_tweaks_whole_image(l, &changes, &mut sink)
         } else {
@@ -96,7 +88,7 @@ pub(crate) fn tweaks_command(
         println!("{}", l.tr("tweaks-direct-mode"));
     }
     if report.can_undo {
-        println!("{} (--undo --confirm)", l.tr("tweaks-undo-available"));
+        println!("{} (--undo)", l.tr("tweaks-undo-available"));
     }
 
     // The camera's identifying values come from the same backup image. They

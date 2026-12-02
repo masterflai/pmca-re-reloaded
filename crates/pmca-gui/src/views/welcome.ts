@@ -1,5 +1,6 @@
-/** Welcome page. */
+/** Welcome page and the help pages: is my camera supported, where to find what, your data. */
 
+import { areaList, showView } from "../areas";
 import { card, make } from "../dom";
 import { keyCard, keyStatus } from "../keys";
 import { hostPlatform } from "../platform";
@@ -20,32 +21,16 @@ export function viewWelcome(host: HTMLElement): void {
     make("h2", { i18n: "welcome-intro-heading" }),
     make("p", { i18n: "welcome-intro-body" }),
   );
+  const openInfo = make("button", { className: "primary", i18n: "nav-camera-open-info" });
+  openInfo.addEventListener("click", () => showView("info"));
   host.append(
     intro,
     card(
       make("h2", { i18n: "welcome-start-heading" }),
       make("p", { i18n: "welcome-start-body" }),
+      make("div", { className: "row" }, openInfo),
       make("p", { className: "hint", i18n: "usb-mode-advice" }),
       make("p", { className: "hint", i18n: welcomeDriverKey() }),
-    ),
-    cardCompatibility(),
-    card(
-      make("h2", { i18n: "welcome-where-heading" }),
-      welcomeMap(),
-      make("p", { className: "hint", i18n: "welcome-where-hint" }),
-    ),
-    card(
-      make("h2", { i18n: "welcome-privacy-heading" }),
-      make("p", { i18n: "about-privacy-body-1" }),
-      make("p", { i18n: "welcome-net-intro" }),
-      make(
-        "ul",
-        {},
-        ...["welcome-net-github", "welcome-net-downloads", "welcome-net-gps", "welcome-net-keys", "welcome-net-update"].map(
-          (key) => make("li", { i18n: key }),
-        ),
-      ),
-      make("p", { className: "hint", i18n: "welcome-privacy-where" }),
     ),
   );
 
@@ -64,21 +49,51 @@ export function viewWelcome(host: HTMLElement): void {
 }
 
 /** What to expect of a given camera, before anyone searches the full list. */
-function cardCompatibility(): HTMLElement {
+export function viewFit(host: HTMLElement): void {
   const open = make("button", { i18n: "btn-open-compat" });
-  open.addEventListener("click", () => {
-    document.querySelector<HTMLElement>('.nav-item[data-view="compat"]')?.click();
-  });
-  return card(
-    make("h2", { i18n: "welcome-compat-heading" }),
-    make(
-      "ul",
-      {},
-      ...["welcome-compat-info", "welcome-compat-apps", "welcome-compat-service"].map((key) =>
-        make("li", { i18n: key }),
+  open.addEventListener("click", () => showView("compat"));
+  host.append(
+    card(
+      make("h2", { i18n: "welcome-compat-heading" }),
+      make(
+        "ul",
+        {},
+        ...["welcome-compat-info", "welcome-compat-apps", "welcome-compat-service"].map((key) =>
+          make("li", { i18n: key }),
+        ),
       ),
+      make("div", { className: "row" }, open),
     ),
-    make("div", { className: "row" }, open),
+  );
+}
+
+/** Every area and page of the rail, each with what it is for. */
+export function viewWhere(host: HTMLElement): void {
+  host.append(
+    card(
+      make("h2", { i18n: "welcome-where-heading" }),
+      welcomeMap(),
+      make("p", { className: "hint", i18n: "welcome-where-hint" }),
+    ),
+  );
+}
+
+/** What leaves this computer, and when. */
+export function viewPrivacy(host: HTMLElement): void {
+  host.append(
+    card(
+      make("h2", { i18n: "welcome-privacy-heading" }),
+      make("p", { i18n: "about-privacy-body-1" }),
+      make("p", { i18n: "welcome-net-intro" }),
+      make(
+        "ul",
+        {},
+        ...["welcome-net-github", "welcome-net-downloads", "welcome-net-gps", "welcome-net-keys", "welcome-net-update"].map(
+          (key) => make("li", { i18n: key }),
+        ),
+      ),
+      make("p", { className: "hint", i18n: "welcome-privacy-where" }),
+    ),
   );
 }
 
@@ -100,50 +115,21 @@ function welcomeDriverKey(): string {
 }
 
 /**
- * The navigation rail restated, group by group, each page with what it is for.
+ * The rail restated, area by area, each page with what it is for.
  *
- * Read from the rail itself, so order, groups and the pages on offer (the
- * function analysis only once switched on) always match it. Each page needs
- * a `welcome-where-<view>` message; a test in pmca-i18n checks that.
+ * Read from the page list itself, so order and pages always match it. Each
+ * page needs a `welcome-where-<view>` message; a test in pmca-i18n checks that.
  */
 function welcomeMap(): HTMLElement {
   const map = make("div");
-  let list: HTMLElement | null = null;
-  let group: string | undefined;
-  let pastSpacer = false;
-  for (const entry of document.querySelectorAll<HTMLElement>(
-    ".nav-rail .nav-section, .nav-rail .nav-item, .nav-rail .nav-spacer",
-  )) {
-    if (entry.classList.contains("nav-spacer")) {
-      pastSpacer = true;
-      continue;
+  for (const { labelKey, pages } of areaList()) {
+    const list = make("dl", { className: "fields welcome-map" });
+    for (const page of pages) {
+      const name = make("button", { className: "link-button", i18n: page.labelKey });
+      name.addEventListener("click", () => showView(page.view));
+      list.append(make("dt", {}, name), make("dd", { i18n: `welcome-where-${page.view}` }));
     }
-    const label = entry.querySelector<HTMLElement>(".nav-label")?.dataset.i18n;
-    if (!label) continue;
-    if (entry.classList.contains("nav-section")) {
-      map.append(make("h3", { className: "welcome-map-group", i18n: label }));
-      list = null;
-      group = entry.dataset.group;
-      continue;
-    }
-    const view = entry.dataset.view;
-    if (!view || view === "welcome") continue;
-    // A page of its own between the groups is a main entry like them, not part of the rest below the spacer.
-    if (!entry.dataset.group && !pastSpacer) {
-      map.append(
-        make("h3", { className: "welcome-map-group", i18n: label }),
-        make("p", { className: "welcome-map-main", i18n: `welcome-where-${view}` }),
-      );
-      list = null;
-      group = undefined;
-      continue;
-    }
-    if (!list || entry.dataset.group !== group) {
-      group = entry.dataset.group;
-      list = make("dl", { className: group ? "fields welcome-map" : "fields welcome-map welcome-map-rest" });
-      map.append(list);
-    }
-    list.append(make("dt", { i18n: label }), make("dd", { i18n: `welcome-where-${view}` }));
+    map.append(make("h3", { className: "welcome-map-group", i18n: labelKey }), list);
   }
   return map;
 }

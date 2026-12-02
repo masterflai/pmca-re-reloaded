@@ -5,12 +5,12 @@ use crate::*;
 /// Save or restore the camera's whole backup image.
 ///
 /// Exactly one of `save`/`restore` is given (clap enforces it); `restore`
-/// additionally needs `--confirm` and asks for the confirmation word.
+/// additionally needs `--confirm`, and the risk gate has asked for the model.
 pub(crate) fn backup_command(
     l: &Localizer,
     save: Option<&std::path::Path>,
     restore: Option<&std::path::Path>,
-    confirm: bool,
+    other_camera: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let mut sink = |event: pmca_app::ProgressEvent| println!("{}", event.message);
     eprintln!("{}", l.tr("usb-mode-advice"));
@@ -24,14 +24,15 @@ pub(crate) fn backup_command(
             )
         );
     } else if let Some(path) = restore {
-        // `--confirm` is required by clap; the word is the second gate.
-        let _ = confirm;
-        eprintln!("{}", l.tr("backup-restore-warning"));
-        if !confirm_word(l) {
-            return Err(l.tr("analysis-write-declined").into());
-        }
-        let out =
-            pmca_app::backup::restore(l, &mut sink, path).map_err(|e| app_driver_hint(l, e))?;
+        let out = match pmca_app::backup::restore(l, &mut sink, path, other_camera) {
+            Ok(out) => out,
+            // Nothing was written; the message is the warning, the hint names
+            // the flag. Using it stays the user's decision.
+            Err(e) if e.recovery() == Some(pmca_app::RECOVERY_ALLOW_OTHER_CAMERA) => {
+                return Err(format!("{e}\n{}", l.tr("backup-other-body-hint")).into());
+            }
+            Err(e) => return Err(app_driver_hint(l, e)),
+        };
         println!("{}", l.tr_arg("backup-restored-done", "bytes", &out.bytes.to_string()));
         if let Some(copy) = &out.safety_copy {
             println!("{}", l.tr_arg("backup-safety-copy", "path", copy));

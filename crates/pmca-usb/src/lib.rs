@@ -53,6 +53,7 @@
 #![warn(missing_docs)]
 
 pub mod app_install;
+pub mod card_volume;
 pub mod command;
 #[cfg(feature = "hardware")]
 pub mod discovery;

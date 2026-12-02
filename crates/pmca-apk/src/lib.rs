@@ -97,6 +97,23 @@ pub fn read(data: &[u8]) -> Result<ApkInfo> {
     Ok(info)
 }
 
+/// Upper bound on everything [`check_archive`] decompresses.
+const MAX_ARCHIVE_CHECK_SIZE: u64 = 512 * 1024 * 1024;
+
+/// Decompress every entry, so the zip CRC of each one is checked.
+pub fn check_archive(data: &[u8]) -> Result<()> {
+    let mut archive = zip::ZipArchive::new(std::io::Cursor::new(data))?;
+    let mut budget = MAX_ARCHIVE_CHECK_SIZE;
+    for index in 0..archive.len() {
+        let entry = archive.by_index(index)?;
+        let read = std::io::copy(&mut entry.take(budget + 1), &mut std::io::sink())?;
+        budget = budget
+            .checked_sub(read)
+            .ok_or_else(|| Error::Zip("archive decompresses beyond the check limit".into()))?;
+    }
+    Ok(())
+}
+
 /// Read the metadata out of an already-extracted binary `AndroidManifest.xml`.
 pub fn read_manifest(manifest: &[u8]) -> Result<ApkInfo> {
     let elements = axml::parse(manifest)?;
