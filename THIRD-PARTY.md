@@ -2012,7 +2012,7 @@ in executable form must tell the recipients where its source is available
 
   > Copyright (c) 2014-2022 Steven Fackler, Yuki Okushi
 
-### pin-project-lite 0.2.18
+### pin-project-lite 0.2.19
 
 * Licence: `Apache-2.0 OR MIT`
 * Source: https://github.com/taiki-e/pin-project-lite
