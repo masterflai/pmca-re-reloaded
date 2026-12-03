@@ -1348,7 +1348,7 @@ export function viewLibrary(host: HTMLElement): void {
   const setWidth = (px: number): void => {
     const split = handle.parentElement;
     if (!split) return;
-    const max = Math.max(320, split.clientWidth * 0.7);
+    const max = Math.max(260, Math.min(split.clientWidth * 0.7, split.clientWidth - 480));
     const width = Math.round(Math.min(max, Math.max(260, px)));
     split.style.setProperty("--detail-width", `${width}px`);
     localStorage.setItem(WIDTH_KEY, String(width));

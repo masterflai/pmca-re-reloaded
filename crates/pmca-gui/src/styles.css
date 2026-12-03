@@ -2526,7 +2526,7 @@ rect.imgmap-selection {
    The handle between them sets the detail's width; `.below` stacks them. */
 .library-split {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 10px minmax(260px, var(--detail-width, 22rem));
+  grid-template-columns: minmax(0, 1fr) 10px clamp(260px, var(--detail-width, 22rem), calc(100% - 30rem));
   gap: 6px;
   align-items: start;
 }
@@ -2549,6 +2549,8 @@ rect.imgmap-selection {
 .library-split.below > .library-split-handle { display: none; }
 .library-split.below > .library-detail { position: static; max-height: none; }
 .library-split > .library-detail > .card { margin: 0; }
+/* The list never runs under the details; `clip` keeps the table header sticky, which `auto` would not. */
+.library-split > .card { min-width: 0; overflow-x: clip; }
 .library-detail .fields { grid-template-columns: max-content minmax(0, 1fr); }
 .library-detail dd,
 .library-detail .notice-block,
