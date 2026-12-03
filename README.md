@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>A desktop toolkit for Sony cameras — over plain USB, on Windows, macOS and Linux.</b><br>
-  Camera information, apps, firmware and the camera's settings memory, in one application.
+  Camera information, apps, firmware, backups and a library for all your camera files, in one application.
 </p>
 
 <p align="center">
@@ -21,6 +21,7 @@
   <a href="https://github.com/masterflai/pmca-re-reloaded/releases/latest"><b>Download</b></a> ·
   <a href="#getting-started">Getting started</a> ·
   <a href="#what-it-does">What it does</a> ·
+  <a href="#library">Library</a> ·
   <a href="#supported-devices">Supported devices</a> ·
   <a href="#publish-your-own-apps-and-plugins"><b>Publish apps &amp; plugins</b></a> ·
   <a href="#safety">Safety</a> ·
@@ -29,23 +30,23 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/app-install-dark.png">
-    <img src="docs/images/app-install-light.png" width="49%" alt="Apps page: apps from several sources in one list, three selected apps being installed one after another, the second at 64 percent">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/library-dark.png">
+    <img src="docs/images/library-light.png" width="49%" alt="Library: firmware, backups, a camera settings file, an app, a usage log and a changelog in one list; the official Windows updater for the connected ILCE-6000 is open beside it, marked as official, newest and for my camera">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/analysis-dark.png">
-    <img src="docs/images/analysis-light.png" width="49%" alt="Function analysis: a finished run for the menu setting Auto Pwr OFF Temp. with one candidate value that matches the menu unambiguously">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/library-firmware-dark.png">
+    <img src="docs/images/library-firmware-light.png" width="49%" alt="Library, firmware only, grouped by model: a Windows updater for the ILCE-6000, a macOS updater for the ILCE-7M3, and two memory-card updates for the ILCE-7M4, of which the intermediate version 1.05 is open and says to install it before 6.02">
   </picture>
 </p>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/memory-dark.png">
-    <img src="docs/images/memory-light.png" width="49%" alt="Memory view: a settings dump opened after the camera was read again, showing only the four values that changed since the reading before, one of them with the own name Auto Pwr OFF Temp. and the stored value High">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/app-install-dark.png">
+    <img src="docs/images/app-install-light.png" width="49%" alt="Applications area: apps from several sources in one list, three selected apps being installed one after another, the second at 64 percent">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/compare-dark.png">
-    <img src="docs/images/compare-light.png" width="49%" alt="Camera comparison: the settings memory of two cameras side by side, each property marked as the same, nearly the same, different, stored at a different length or missing">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/camera-info-dark.png">
+    <img src="docs/images/camera-info-light.png" width="49%" alt="Overview area: the camera card at the top of the menu and the camera info of a connected ILCE-6000 with example data">
   </picture>
 </p>
 
@@ -72,7 +73,8 @@ in Rust, and it needs neither Python nor extra driver tools.
 |---|---|
 | **One app, three systems** | A desktop app for Windows, macOS and Linux, plus `pmca-console` for scripts and experts. Both share the same core. |
 | **No driver hunting** | Most tasks use the drivers your system already has. Where raw USB is unavoidable, the program assigns the driver itself — no Zadig — and removes it again afterwards. |
-| **Safety net built in** | Every write to the settings memory is preceded by a saved copy, read back and compared, and can be rolled back. |
+| **Safety net built in** | Every write to the settings memory is preceded by a saved copy, read back and compared, and can be rolled back. Every action is marked as safe, changing or dangerous before you start it. |
+| **One place for camera files** | The library keeps firmware, backups, apps, logs and documents together, recognises Sony's official firmware files and notices when a file changes. [More](#library) |
 | **Your keys, not ours** | No Sony key material and no Sony firmware files ship with the program. Functions that need keys use material you import yourself. |
 | **Private by design** | No telemetry, no account. The network is used only by the features that obviously need it, and only when you use them. |
 | **Keeps itself current** | The desktop app updates itself through a signed, in-app updater; the command line does the same with `pmca-console update`. Each verifies the download against a key built into the program before installing it. |
@@ -85,18 +87,28 @@ in Rust, and it needs neither Python nor extra driver tools.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/demo-dark.gif">
-    <img src="docs/images/demo-light.gif" width="720" alt="Short demo: reading the camera info, loading the app list from several sources, installing three apps, opening a finished function analysis, choosing among the three analyses, looking at the memory after a second reading, comparing the settings memory of two cameras, and folding the navigation down to icons">
+    <img src="docs/images/demo-light.gif" width="720" alt="Short demo: reading the camera info, loading the app list from several sources, installing three apps, opening the library, and narrowing it to firmware grouped by model">
   </picture>
 </p>
+
+The menu on the left is sorted by what you want to do. A card at its top shows
+the connected camera; each area opens with tabs for its pages, and every action
+carries a mark — **safe** (only reads), **changes** (asks once) or **danger**
+(a checklist and the camera's model name before it runs).
+
+| Area | Pages |
+|---|---|
+| **Overview** | Welcome, camera info, camera compatibility |
+| **Applications** | Community apps, app from a file, back up apps, projects |
+| **Camera settings** | Tweaks, GPS, access points, live streaming |
+| **Back up and check** | Backup, analysis, file tools |
+| **Library** | Your camera files — see [Library](#library) |
+| **Workshop** | Firmware update, service shell, updater shell, diagnosis |
 
 **Camera information** — model, firmware version, serial number and USB mode at
 a glance, and what the compatibility list says about the model; plus the
 shutter count, read from any ARW, JPEG or HEIF photo the camera took. No keys
 and no driver change needed.
-
-**Diagnosis** — read-only help when something does not work: which Windows
-services keep the camera busy, and the camera's internal usage log, read and
-shown as numbers, and saved as a file if you like.
 
 **Apps** — Sony's PlayMemories store has been shut down; installing apps still
 works. Install an `.apk` file you have, or pick one from the
@@ -105,6 +117,20 @@ works. Install an `.apk` file you have, or pick one from the
 The apps installed on your camera can be backed up to your computer and
 installed again later, even once their source is gone. The backup restarts the
 camera into its update mode and only reads its app storage.
+
+**Settings memory** — read and change settings the camera has but does not show
+in its menu, such as the video recording limit, all menu languages or the
+PAL/NTSC video system. Each change is backed up, verified and reversible.
+
+**Backup** — save the camera's whole settings memory as one file, and write it
+back later. The file lands in the library, marked as read straight from the
+camera.
+
+**Library** — one folder for every file that belongs to your cameras, with
+official Sony firmware recognised by its checksum. See [Library](#library).
+
+**Network settings** — GPS assist data, and the access points and settings of
+the live-streaming feature.
 
 **Firmware** — check an official Sony firmware file against the connected camera
 and install it, or start the updater shell: the camera boots its update mode
@@ -116,34 +142,16 @@ with care. Re-flashing the same or an older version works in two steps — the
 image is accepted at a raised version, then the camera's real version is written
 back over service mode.*
 
-**Settings memory** — read and change settings the camera has but does not show
-in its menu, such as the video recording limit, all menu languages or the
-PAL/NTSC video system. Each change is backed up, verified and reversible.
-
-**Analysis** — one menu entry with three choices: look at the memory, find a
-setting, or compare cameras.
-
-**Memory view** — read the camera, or open a saved dump or backup image, and
-browse its whole settings memory by group, with the firmware's names where a
-plugin brings them and names of your own. The settings image is drawn to scale
-with a magnifier, and after a second reading only what changed can be shown.
-
-**Function analysis** *(experimental)* — find out in which value of the
-settings memory one of the camera's own menu settings is stored, and compare
-the finding with other cameras. Reading only, unless you ask for a write test.
-
-**Camera comparison** — write a camera's whole settings memory out as a readable
-JSON file, and lay two or more of those side by side. Every value is sorted
-into one of seven findings — the same everywhere, nearly the same, different,
-stored at a different length, apparently unused, missing on one camera, or
-known to change by itself — and the result can be exported with any
-combination of them. Works on saved files alone, so no camera need be
-connected.
-
-**Network settings** — GPS assist data, and the access points and settings of
-the live-streaming feature.
+**Diagnosis** — read-only help when something does not work: which Windows
+services keep the camera busy, and the camera's internal usage log, read and
+shown as numbers, and saved as a file if you like.
 
 **File tools** — inspect backup images, usage logs and firmware files offline.
+
+**Analysis** *(for the curious)* — tools for people who want to look inside the
+settings memory: browse it by group, find out where a menu setting is stored,
+or lay the memory of two cameras side by side. They work on saved files too,
+and only read unless you ask for a write test.
 
 **Expert shells** — the service shell and the updater shell give direct access
 to the camera's Linux system. Hidden behind an *Advanced mode* switch in the
@@ -152,6 +160,110 @@ app, so reaching them stays a deliberate step.
 **Updates itself** — the desktop app and `pmca-console` can fetch a newer
 release, check its signature against a key built into the program, and install
 it on your word — never on their own. See [Updating](#updating).
+
+## Library
+
+The library keeps every file that belongs to your cameras in one folder —
+firmware, backups, apps, logs and documents — and tells you what each file
+is, which camera it is for and whether it is still the file it was. In the app
+it is the *Library* area; the console calls it `files`.
+
+### What goes in
+
+Import single files or whole folders, or drop them onto the page. Each file
+is recognised by its content, not by its name, and sorted into a group:
+
+| Group | Holds |
+|---|---|
+| **Firmware** | Sony's updaters for Windows (`.exe`) and macOS (`.dmg`), and update files the camera installs from a memory card |
+| **CAMSET** | settings files saved through the camera's own menu |
+| **Backups** | complete settings backups, and the safety copies taken before a change |
+| **Apps** | camera apps (`.apk`) |
+| **Memory**, **Logs** | memory images, usage logs and other logs |
+| **Keys** | imported key files — shown with name, size and checksum only, never exported |
+| **Documents** | manuals, changelogs and notes, with a label you can choose |
+
+What the program reads from a camera lands here by itself: backups, usage logs
+and the safety copy taken before every write. Such files are marked
+*Original from camera* for as long as they stay unchanged. A backup shows a
+short code for the camera body instead of its serial number; the code comes
+from a key that never leaves this computer, and the serial number cannot be
+read back from it.
+
+### Firmware, recognised
+
+PMCA ships no firmware. Files you downloaded from Sony are recognised by their
+checksum and shown with model, version, release date and where they run —
+Windows updater, macOS updater, or memory card. Marks in the list tell you at a
+glance which file is *Official*, the *Newest* for its model, an *Intermediate*
+version, or for *My camera* — the one that is connected.
+
+The pictures at the top show the three cases:
+
+* an older body such as the α6000 is updated with Sony's Windows `.exe`;
+* the same kind of updater exists as a `.dmg` for macOS — on another system
+  the library says that it does not run there;
+* a newer body such as the α7 IV takes its update from a memory card, and some
+  versions need an intermediate version first. The library marks it and says
+  which version to install before which.
+
+For each official file the library sums up what the update changes, in this
+project's own words, and offers Sony's download page to copy. *Use for
+firmware update* opens the firmware page with the file already chosen; *Copy
+to memory card* writes a card update as `BODYDATA.DAT` to the card and reads it
+back to make sure it arrived intact.
+
+### Files you can trust
+
+* **Changes are noticed.** An index in the folder remembers every file's
+  checksum. A file whose content changed is flagged; you accept the new state
+  or go back to a copy you trust. *Check all files* reads everything again.
+* **Important files are write-protected.** Firmware, updaters and backups are
+  protected from the start, so they are not renamed or deleted by mistake.
+* **Nothing is lost by a click.** Deleting moves files to the recycle bin,
+  after asking. *Find duplicates* shows files with the same content, and for
+  backups a clean-up keeps the newest ones and offers the rest for removal.
+* **The folder is yours.** Files added, changed or removed outside the program
+  show up within a few seconds. A `.sha256` file next to an imported file is
+  checked on the way in, and one can be written next to every export. When you
+  move the library to another folder, you choose whether its files move, are
+  copied or stay where they are.
+
+### Finding and using files
+
+Search by name, note or tag; narrow the list to *Only for my camera*, to changed
+or damaged files, or to one platform; group it by model; and sort by any
+column. Every file can carry a note and tags. Wherever the program asks for a
+file — firmware, backup, app, usage log — *From the library…* offers the
+matching files, those for the connected camera first.
+
+### From the console
+
+```
+pmca-console files list [--tab firmware|camset|backup|apps|memory|logs|keys|other] [--json]
+pmca-console files info <id|name>
+pmca-console files import <file|folder> [--force]
+pmca-console files export <id|name> <folder> [--sha256]
+pmca-console files verify [<id|name>...]
+pmca-console files note <id|name> [<text>|--clear]
+pmca-console files tag <id|name> add|remove <tag>
+pmca-console files category <id|name> [general|manual|service-manual|changelog|<own>|--clear]
+pmca-console files cards
+pmca-console files to-card <id|name> [--target <folder>]   # writes BODYDATA.DAT for the camera
+pmca-console files protect <id|name>... [--off]
+pmca-console files cleanup [--keep 3] [--delete]
+pmca-console files rename <id|name> <new name>
+pmca-console files duplicates
+pmca-console files delete <id|name>... [--unprotect]   # moves to the recycle bin
+pmca-console backup --restore library:<id|name> --confirm [--other-camera]
+pmca-console backup --save            # into the library
+```
+
+Most commands that take a file also take `library:<id|name>`. A backup of
+another model is never written to a camera. One read from another camera or
+another region of the same model is written only after a warning
+(`--other-camera` in the console); another camera's serial number is replaced
+by the connected camera's own.
 
 ## Getting started
 
@@ -453,46 +565,6 @@ and its [examples](crates/pmca-plugin-sdk/examples);
 `pmca-console plugins pack <folder> <file>` builds and checks a plugin file;
 with `--key` (a key made by `pmca-console plugins keygen`) it also signs it.
 An installed signed plugin is only replaced by a file signed with the same key.
-
-## Library
-
-The library is one folder for the files around a camera: firmware and
-updaters, settings files, backups, apps, memory images, logs and key files.
-Each file is recognised by its own content, and a listing never shows a
-serial number. An index in the folder remembers each file's checksum, so a
-change is noticed, plus your notes and tags; official Sony firmware is
-recognised with model and version. PMCA ships no firmware: it recognises
-files you downloaded from Sony by their checksum. What PMCA reads from the
-camera (backups, usage logs, the safety copy before a write) is kept here
-and marked "Original from camera" while it is unchanged. Backups show a
-short code per camera body, derived from the serial number with a key that
-stays on this computer. In the app it is the *Library* area; from the
-console:
-
-```
-pmca-console files list [--tab firmware|camset|backup|apps|memory|logs|keys|other] [--json]
-pmca-console files info <id|name>
-pmca-console files import <file|folder> [--force]
-pmca-console files export <id|name> <folder> [--sha256]
-pmca-console files verify [<id|name>...]
-pmca-console files note <id|name> [<text>|--clear]
-pmca-console files tag <id|name> add|remove <tag>
-pmca-console files category <id|name> [general|manual|service-manual|changelog|<own>|--clear]
-pmca-console files cards
-pmca-console files to-card <id|name> [--target <folder>]   # writes BODYDATA.DAT for the camera
-pmca-console files protect <id|name>... [--off]
-pmca-console files cleanup [--keep 3] [--delete]
-pmca-console files rename <id|name> <new name>
-pmca-console files duplicates
-pmca-console files delete <id|name>... [--unprotect]   # moves to the recycle bin
-pmca-console backup --restore library:<id|name> --confirm [--other-camera]
-pmca-console backup --save            # into the library
-```
-
-A backup of another model is never written to a camera. One read from
-another camera or another region of the same model is written only after a
-warning (`--other-camera` in the console); another camera's serial number is
-replaced by the connected camera's own.
 
 ## Safety
 
