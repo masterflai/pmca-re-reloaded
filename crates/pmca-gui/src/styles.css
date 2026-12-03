@@ -2522,26 +2522,42 @@ rect.imgmap-selection {
 .library-cleanup { align-items: center; margin: 8px 0; }
 .library-changed { margin-bottom: 12px; }
 .library-detail h4 { margin: 16px 0 6px; }
-/* List and detail side by side; the detail stays in view while the list scrolls. */
+/* List and detail side by side; the detail stays in view while the list scrolls.
+   The handle between them sets the detail's width; `.below` stacks them. */
 .library-split {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 22rem);
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) 10px minmax(260px, var(--detail-width, 22rem));
+  gap: 6px;
   align-items: start;
 }
+.library-split-handle {
+  align-self: stretch;
+  min-height: 120px;
+  cursor: col-resize;
+  border-radius: 4px;
+  background: linear-gradient(var(--border), var(--border)) center / 2px 100% no-repeat;
+}
+.library-split-handle:hover,
+.library-split-handle:focus-visible { background-color: var(--surface-hover, rgba(127, 127, 127, 0.15)); }
 .library-split > .library-detail {
   position: sticky;
   top: 0;
   max-height: calc(100vh - 140px);
   overflow: auto;
 }
+.library-split.below { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.library-split.below > .library-split-handle { display: none; }
+.library-split.below > .library-detail { position: static; max-height: none; }
 .library-split > .library-detail > .card { margin: 0; }
 .library-detail .fields { grid-template-columns: max-content minmax(0, 1fr); }
 .library-detail dd,
 .library-detail .notice-block,
 .library-detail h3 { min-width: 0; overflow-wrap: anywhere; }
+/* A note under a value spans both columns instead of widening the label column. */
+.fields .fields-note { grid-column: 1 / -1; margin-top: -2px; }
 @media (max-width: 1000px) {
   .library-split { grid-template-columns: minmax(0, 1fr); }
+  .library-split > .library-split-handle { display: none; }
   .library-split > .library-detail { position: static; max-height: none; }
 }
 .library-top { align-items: center; gap: 8px; flex-wrap: wrap; }

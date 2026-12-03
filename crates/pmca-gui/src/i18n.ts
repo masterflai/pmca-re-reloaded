@@ -180,6 +180,9 @@ export function translateTree(root: ParentNode): void {
   root.querySelectorAll<HTMLElement>("[data-i18n-title]").forEach((el) => {
     el.title = tr(el.dataset.i18nTitle!);
   });
+  root.querySelectorAll<HTMLInputElement>("[data-i18n-placeholder]").forEach((el) => {
+    el.placeholder = tr(el.dataset.i18nPlaceholder!);
+  });
 }
 
 /**

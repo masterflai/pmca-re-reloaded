@@ -157,6 +157,11 @@ let onlyChanged = false;
 const SORT_KEY = "pmca.library.sort";
 const GROUP_KEY = "pmca.library.group";
 const SIDECAR_KEY = "pmca.library.sha256";
+/** `right` or `below` once the user chose; absent means decided by the number of files. */
+const PLACE_KEY = "pmca.library.detailPlace";
+const WIDTH_KEY = "pmca.library.detailWidth";
+/** Up to this many files the details go below the list unless the user chose otherwise. */
+const FEW_FILES = 20;
 
 interface Sort {
   column: string;
@@ -308,6 +313,7 @@ export function viewLibrary(host: HTMLElement): void {
   const chips = make("div", { className: "library-chips" });
   const search = make("input", { type: "search", className: "path-input" });
   search.placeholder = tr("library-search");
+  search.dataset.i18nPlaceholder = "library-search";
   const tableHost = make("div", { className: "library-table-host" });
   const detail = make("div", { className: "library-detail" });
   const findDuplicates = make("button", { i18n: "btn-library-duplicates" });
@@ -367,6 +373,7 @@ export function viewLibrary(host: HTMLElement): void {
       if (selected && !ids.has(selected)) selected = null;
       for (const id of [...checked]) if (!ids.has(id)) checked.delete(id);
       duplicateIds = new Set([...duplicateIds].filter((id) => ids.has(id)));
+      placeDetail();
       draw();
       void offerProtection();
     } catch (e) {
@@ -920,7 +927,7 @@ export function viewLibrary(host: HTMLElement): void {
       if (field === "sha256" || (field === "platform" && file.known)) continue;
       const value = metaValue(file, field);
       add(`library-field-${field}`, field === "platform" && value ? tr(`library-platform-${value}`) : value);
-      if (field === "camera" && value) pairs.append(make("dd", { className: "hint", i18n: "library-camera-hint" }));
+      if (field === "camera" && value) pairs.append(make("dd", { className: "hint fields-note", i18n: "library-camera-hint" }));
     }
     add("library-field-sha256", file.sha256);
     add("library-field-added", file.added ? localTime(file.added) : null);
@@ -975,6 +982,7 @@ export function viewLibrary(host: HTMLElement): void {
       }
       const own = make("input", { type: "text", className: "path-input library-tag-input", maxLength: 32 });
       own.placeholder = tr("library-category-own");
+      own.dataset.i18nPlaceholder = "library-category-own";
       own.setAttribute("aria-label", tr("library-category-own"));
       if (file.category && !CATEGORIES.includes(file.category)) own.value = file.category;
       own.addEventListener("keydown", (event) => {
@@ -1054,6 +1062,7 @@ export function viewLibrary(host: HTMLElement): void {
 
     const note = make("textarea", { className: "library-note", value: file.note ?? "", rows: 3, maxLength: 2000 });
     note.placeholder = tr("library-note-placeholder");
+    note.dataset.i18nPlaceholder = "library-note-placeholder";
     note.setAttribute("aria-label", tr("library-field-note"));
     const saveNote = make("button", { i18n: "btn-library-note-save" });
     saveNote.addEventListener("click", () =>
@@ -1079,6 +1088,7 @@ export function viewLibrary(host: HTMLElement): void {
     }
     const newTag = make("input", { type: "text", className: "path-input library-tag-input", maxLength: 32 });
     newTag.placeholder = tr("library-tag-add");
+    newTag.dataset.i18nPlaceholder = "library-tag-add";
     newTag.setAttribute("aria-label", tr("library-tag-add"));
     const addTag = make("button", { i18n: "btn-library-tag-add" });
     const doAddTag = (): void => {
@@ -1316,6 +1326,57 @@ export function viewLibrary(host: HTMLElement): void {
 
   const toggle = (input: HTMLInputElement, key: string): HTMLElement =>
     make("label", { className: "row library-toggle" }, input, make("span", { i18n: key }));
+
+  // Details beside the list or below it: the user's choice once made, else by the number of files.
+  const detailRight = make("input", { type: "checkbox" });
+  const handle = make("div", { className: "library-split-handle" });
+  handle.setAttribute("role", "separator");
+  handle.setAttribute("aria-orientation", "vertical");
+  handle.dataset.i18nTitle = "library-detail-resize";
+  handle.title = tr("library-detail-resize");
+  const placeDetail = (): void => {
+    const chosen = localStorage.getItem(PLACE_KEY);
+    const right = chosen ? chosen === "right" : (view?.listing.files.length ?? 0) > FEW_FILES;
+    detailRight.checked = right;
+    handle.parentElement?.classList.toggle("below", !right);
+  };
+  detailRight.addEventListener("change", () => {
+    localStorage.setItem(PLACE_KEY, detailRight.checked ? "right" : "below");
+    placeDetail();
+  });
+  const savedWidth = Number(localStorage.getItem(WIDTH_KEY));
+  const setWidth = (px: number): void => {
+    const split = handle.parentElement;
+    if (!split) return;
+    const max = Math.max(320, split.clientWidth * 0.7);
+    const width = Math.round(Math.min(max, Math.max(260, px)));
+    split.style.setProperty("--detail-width", `${width}px`);
+    localStorage.setItem(WIDTH_KEY, String(width));
+  };
+  handle.addEventListener("pointerdown", (down) => {
+    const split = handle.parentElement;
+    if (!split) return;
+    down.preventDefault();
+    handle.setPointerCapture(down.pointerId);
+    const right = split.getBoundingClientRect().right;
+    const move = (e: PointerEvent): void => setWidth(right - e.clientX);
+    const up = (): void => {
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", up);
+    };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", up);
+  });
+  handle.addEventListener("dblclick", () => {
+    localStorage.removeItem(WIDTH_KEY);
+    handle.parentElement?.style.removeProperty("--detail-width");
+  });
+  handle.tabIndex = 0;
+  handle.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    setWidth(detail.getBoundingClientRect().width + (e.key === "ArrowLeft" ? 24 : -24));
+  });
   mineOnly.addEventListener("change", () => {
     onlyMine = mineOnly.checked;
     draw();
@@ -1343,6 +1404,7 @@ export function viewLibrary(host: HTMLElement): void {
       toggle(groupBy, "library-group-by-model"),
       toggle(changedOnly, "library-only-changed"),
       toggle(sidecar, "library-sidecar-export"),
+      toggle(detailRight, "library-detail-right"),
     ),
     cleanupRow,
     bulkBar,
@@ -1354,8 +1416,10 @@ export function viewLibrary(host: HTMLElement): void {
       help,
       status,
     ),
-    make("div", { className: "library-split" }, listCard, detail),
+    make("div", { className: "library-split" }, listCard, handle, detail),
   );
+  if (savedWidth > 0) handle.parentElement?.style.setProperty("--detail-width", `${savedWidth}px`);
+  placeDetail();
   invoke<LibraryFolder>("library_folder").then(showFolder).catch(() => undefined);
   void load();
 
