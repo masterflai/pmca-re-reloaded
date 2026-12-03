@@ -19,4 +19,4 @@ columnBytes: number,
 /**
  * For each column, how many rows of each class begin in it.
  */
-columns: Array<{ [key in string]?: number }>, };
+columns: Array<{ [key in string]: number }>, };

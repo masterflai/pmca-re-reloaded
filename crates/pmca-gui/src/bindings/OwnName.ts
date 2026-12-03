@@ -19,4 +19,4 @@ evidence: string,
 /**
  * What the user saw on the camera for a stored value, by the value in decimal.
  */
-values: { [key in string]?: string }, };
+values: { [key in string]: string }, };
