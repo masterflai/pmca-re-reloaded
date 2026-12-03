@@ -832,7 +832,7 @@ checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "pmca-apk"
-version = "1.18.0"
+version = "1.18.1"
 dependencies = [
  "num-bigint",
  "sha1",
@@ -843,7 +843,7 @@ dependencies = [
 
 [[package]]
 name = "pmca-app"
-version = "1.18.0"
+version = "1.18.1"
 dependencies = [
  "pmca-apk",
  "pmca-core",
@@ -865,14 +865,14 @@ dependencies = [
 
 [[package]]
 name = "pmca-broker"
-version = "1.18.0"
+version = "1.18.1"
 dependencies = [
  "pmca-app",
 ]
 
 [[package]]
 name = "pmca-cli"
-version = "1.18.0"
+version = "1.18.1"
 dependencies = [
  "base64",
  "clap",
@@ -892,7 +892,7 @@ dependencies = [
 
 [[package]]
 name = "pmca-core"
-version = "1.18.0"
+version = "1.18.1"
 dependencies = [
  "aes",
  "cipher",
@@ -905,7 +905,7 @@ dependencies = [
 
 [[package]]
 name = "pmca-i18n"
-version = "1.18.0"
+version = "1.18.1"
 dependencies = [
  "fluent",
  "fluent-langneg",
@@ -916,7 +916,7 @@ dependencies = [
 
 [[package]]
 name = "pmca-market"
-version = "1.18.0"
+version = "1.18.1"
 dependencies = [
  "aes",
  "cbc",
@@ -936,7 +936,7 @@ dependencies = [
 
 [[package]]
 name = "pmca-platform"
-version = "1.18.0"
+version = "1.18.1"
 dependencies = [
  "pmca-core",
  "thiserror",
@@ -944,7 +944,7 @@ dependencies = [
 
 [[package]]
 name = "pmca-plugin-sdk"
-version = "1.18.0"
+version = "1.18.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -952,7 +952,7 @@ dependencies = [
 
 [[package]]
 name = "pmca-usb"
-version = "1.18.0"
+version = "1.18.1"
 dependencies = [
  "core-foundation-sys",
  "io-kit-sys",
