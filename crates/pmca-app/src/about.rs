@@ -41,9 +41,9 @@ pub const COPYRIGHT: &[&str] =
     &["Copyright (c) 2015 ma1co", "Copyright (c) 2017 ma1co", "Copyright (c) 2026 masterflai"];
 
 /// Everyone besides ma1co whose work is in here: the other contributors to
-/// Sony-PMCA-RE, then the authors of forks whose changes were carried over.
+/// Sony-PMCA-RE, then the authors of forks and findings that were carried over.
 pub const CONTRIBUTORS: &[&str] =
-    &["undingen", "paulbellamy", "kratz00", "mungewell", "LAK132", "0xPIT"];
+    &["undingen", "paulbellamy", "kratz00", "mungewell", "LAK132", "0xPIT", "SHop4R"];
 
 /// A heading and the paragraphs below it, all as catalogue keys.
 ///
