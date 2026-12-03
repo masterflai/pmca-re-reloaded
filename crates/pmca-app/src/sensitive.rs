@@ -139,7 +139,18 @@ pub struct Catalog {
     /// Heading of the files that always hold everything.
     pub complete_heading: String,
     /// The files that always hold everything.
-    pub complete: Vec<String>,
+    pub complete: Vec<CatalogFile>,
+}
+
+/// One kind of file that always holds everything.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub struct CatalogFile {
+    /// What the file is called.
+    pub label: String,
+    /// What it holds and why nothing in it is replaced.
+    pub detail: String,
 }
 
 /// One kind of value in the catalogue.
@@ -159,7 +170,7 @@ pub struct CatalogKind {
 #[must_use]
 pub fn catalog(l: &Localizer) -> Catalog {
     Catalog {
-        intro: ["sensitive-intro", "sensitive-uncertain", "sensitive-default"]
+        intro: ["sensitive-intro", "sensitive-default", "sensitive-uncertain"]
             .iter()
             .map(|k| l.tr(k))
             .collect(),
@@ -172,7 +183,10 @@ pub fn catalog(l: &Localizer) -> Catalog {
             })
             .collect(),
         complete_heading: l.tr("sensitive-full-heading"),
-        complete: ALWAYS_COMPLETE.iter().map(|k| l.tr(k)).collect(),
+        complete: ALWAYS_COMPLETE
+            .iter()
+            .map(|k| CatalogFile { label: l.tr(&format!("{k}-label")), detail: l.tr(k) })
+            .collect(),
     }
 }
 
@@ -389,8 +403,8 @@ mod tests {
             let texts = c
                 .intro
                 .iter()
-                .chain(&c.complete)
                 .chain([&c.complete_heading])
+                .chain(c.complete.iter().flat_map(|f| [&f.label, &f.detail]))
                 .chain(c.kinds.iter().flat_map(|k| [&k.label, &k.detail]));
             for text in texts {
                 assert!(!text.starts_with("sensitive-"), "{locale}: {text}");

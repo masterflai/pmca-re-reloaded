@@ -2322,12 +2322,25 @@ body[data-camera="none"] .risk-action[data-needs-camera] {
 
 .sensitive-notice summary {
   font-weight: 600;
+  color: var(--warning);
   cursor: pointer;
 }
 
+.sensitive-notice[open] > summary {
+  margin-bottom: 8px;
+}
+
 .sensitive-notice ul {
-  margin: 0.25rem 0 0.5rem;
+  margin: 6px 0 0;
   padding-left: 1.25rem;
+}
+
+.sensitive-notice li + li {
+  margin-top: 4px;
+}
+
+.sensitive-notice h4 {
+  margin: 12px 0 0;
 }
 
 .memory-dump {
