@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.19.0-rc.1] - 2026-12-03
+
+Pre-release for testing on macOS. It changes how the administrator helper
+talks to the window and hands files back to you after a step that needed your
+password; please try a backup, a camera image and the service shell, and
+report back.
+
 ### Added
 
 - Camera compatibility: "Find my camera" reads the connected camera (or uses
