@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Camera compatibility: "Find my camera" reads the connected camera (or uses
+  the one read earlier in this session) and shows only its entry, marked,
+  with a link to Camera info; a model without an entry says so and asks for
+  a report. A camera read earlier is marked as soon as the page opens, and
+  "Show all" brings the full list back.
+
 ## [1.18.2] - 2026-12-03
 
 ### Fixed

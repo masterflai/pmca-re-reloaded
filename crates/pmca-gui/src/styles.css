@@ -1306,6 +1306,11 @@ summary {
   font-weight: normal;
 }
 
+/* The row of the connected camera. */
+.device-table tbody tr.device-mine > * { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.device-table tbody tr.device-mine > th { font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
+.devices-search-row { margin-bottom: 4px; }
+
 .mark.yes {
   color: var(--success);
 }

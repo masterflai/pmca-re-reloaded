@@ -4,6 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import {
   card,
   chosen,
+  clearStatusState,
   connectingText,
   fieldList,
   make,
@@ -26,7 +27,8 @@ import type {
   Support,
 } from "../dto";
 import { currentLocale, isCommandError, modeName, tr, trFill } from "../i18n";
-import { rememberCameraModel } from "../nav";
+import { currentCameraModel, rememberCameraModel } from "../nav";
+import { showView } from "../areas";
 import { riskAction } from "../risk";
 import { markCell } from "./network";
 import { pluginText } from "./plugins";
@@ -93,6 +95,9 @@ export function viewCameraInfo(host: HTMLElement): void {
 export function viewCompatibility(host: HTMLElement): void {
   const search = make("input", { type: "search", className: "path-input" });
   const count = make("p", { className: "hint" });
+  const status = statusLine();
+  const findMine = make("button", { i18n: "btn-devices-find-mine" });
+  const showAll = make("button", { i18n: "btn-devices-show-all", hidden: true });
   const all = deviceLists();
   const devices = filledLater(
     all,
@@ -104,15 +109,74 @@ export function viewCompatibility(host: HTMLElement): void {
   const page = card(
     make("h2", { i18n: "docs-compatibility" }),
     make("label", { className: "field-label", i18n: "devices-search" }),
-    search,
+    make("div", { className: "row devices-search-row" }, search, riskAction("camera-info", findMine), showAll),
+    status,
     count,
     devices,
     more,
   );
 
-  const apply = (): void => filterDevices(page, normalized(search.value), count, moreNote);
+  const apply = (): void => {
+    filterDevices(page, normalized(search.value), count, moreNote);
+    showAll.hidden = search.value === "";
+  };
+  /** Mark the rows of `model`; the first one is scrolled into view. Whether any was found. */
+  const mark = (model: string | null): boolean => {
+    const key = model ? normalized(model) : "";
+    let first: HTMLElement | null = null;
+    for (const row of page.querySelectorAll<HTMLTableRowElement>("table.device-table tbody tr")) {
+      const mine = key !== "" && row.dataset.model === key;
+      row.classList.toggle("device-mine", mine);
+      if (mine && !first) first = row;
+    }
+    first?.scrollIntoView({ block: "center" });
+    return first !== null;
+  };
   search.addEventListener("input", apply);
-  all.then(apply).catch(() => undefined);
+  showAll.addEventListener("click", () => {
+    search.value = "";
+    apply();
+    clearStatusState(status);
+    status.textContent = "";
+  });
+  findMine.addEventListener("click", async () => {
+    findMine.disabled = true;
+    try {
+      let model = currentCameraModel();
+      if (!model) {
+        showBusy(status, connectingText());
+        const info = await invoke<CameraSummary>("get_camera_info");
+        rememberCameraModel(info.modelName);
+        model = info.modelName;
+      }
+      if (!model) {
+        showErrorKey(status, "devices-mine-no-model");
+        return;
+      }
+      search.value = model;
+      apply();
+      if (mark(model)) {
+        showStatus(status, trFill("devices-mine-found", { model }));
+        const open = make("button", { className: "link-button", i18n: "devices-open-info" });
+        open.addEventListener("click", () => showView("info"));
+        status.append(" ", open);
+      } else {
+        showStatus(status, trFill("devices-mine-unknown", { model }));
+      }
+    } catch (e) {
+      showError(status, e);
+    } finally {
+      findMine.disabled = false;
+    }
+  });
+  // A camera read earlier in this session is marked as soon as the lists are there.
+  all
+    .then(() => {
+      apply();
+      const model = currentCameraModel();
+      if (model && mark(model)) showStatus(status, trFill("devices-mine-marked", { model }));
+    })
+    .catch(() => undefined);
   page.append(pluginDevices(apply));
   host.append(page);
 }
@@ -384,6 +448,7 @@ function deviceRows(
         if (name.salesName) head.append(make("span", { className: "sales-name", textContent: name.salesName }));
         const row = make("tr", {}, head, ...cells);
         row.dataset.search = searchKeys(name);
+        row.dataset.model = normalized(name.model);
         return row;
       }),
     ),
