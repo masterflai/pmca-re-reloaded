@@ -36,7 +36,7 @@ present: number,
 /**
  * How many properties each subsystem holds, by subsystem.
  */
-subsystems: { [key in string]?: number }, 
+subsystems: { [key in string]: number }, 
 /**
  * What is claimed and what is not.
  */
