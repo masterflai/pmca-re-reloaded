@@ -50,13 +50,8 @@ pub(crate) async fn compare_dump_camera(
             let relayed = remote::call(
                 app,
                 state,
-                remote::Request::CompareDumpCamera {
-                    folder: folder.clone(),
-                    include_sensitive,
-                    keep_image,
-                },
+                remote::Request::CompareDumpCamera { folder, include_sensitive, keep_image },
             )?;
-            pmca_app::ownership::return_paths(&[folder]);
             serde_json::from_value(relayed).map_err(CommandError::internal)
         }
         #[cfg(not(target_os = "macos"))]

@@ -43,6 +43,14 @@ All notable changes to this project are documented here. The format follows
 - Plugin signatures refuse file names with control characters, so one set of
   signed files cannot be presented as another.
 
+### Fixed
+
+- macOS: a backup, a camera image and the safety copies taken before a write
+  belong to you as soon as the step is done, not only when the program
+  closes. Until then they belonged to the administrator account, so the
+  library could not protect a new backup and you could not delete or replace
+  such files.
+
 ## [1.18.2] - 2026-12-03
 
 ### Fixed

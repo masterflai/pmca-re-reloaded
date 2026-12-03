@@ -1,0 +1,33 @@
+# Weekly update pull requests, grouped so one week brings a few PRs rather
+# than one per package. Actions are pinned by commit with the version in a
+# comment; Dependabot updates both. After a Cargo update, run
+# tools/gen-third-party.ps1 and commit THIRD-PARTY.md, or the licence check in
+# CI stays red. Security updates come independently of this schedule.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # The root workspace and the GUI backend are separate Cargo workspaces.
+  - package-ecosystem: cargo
+    directories:
+      - /
+      - /crates/pmca-gui/src-tauri
+    schedule:
+      interval: weekly
+    groups:
+      cargo-minor:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /crates/pmca-gui
+    schedule:
+      interval: weekly
+    groups:
+      npm-minor:
+        update-types: [minor, patch]
