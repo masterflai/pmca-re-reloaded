@@ -130,7 +130,7 @@ footer { border-top: 1px solid var(--border); padding: 28px 0 48px; color: var(-
 <header class="hero">
   <img class="logo" src="images/icon.png" width="96" height="96" alt="PMCA-RE RELOADED logo">
   <h1>PMCA-RE RELOADED</h1>
-  <p class="tagline">A free desktop toolkit for Sony cameras over plain USB: camera information, shutter count, camera apps, firmware and the camera's settings memory, all in one application.</p>
+  <p class="tagline">A free desktop toolkit for Sony cameras over plain USB: camera information, shutter count, camera apps, firmware, the camera's settings memory and a library for all your camera files, in one application.</p>
   <div class="buttons">
     <a class="btn primary" href="https://github.com/masterflai/pmca-re-reloaded/releases/latest">Download</a>
     <a class="btn secondary" href="https://github.com/masterflai/pmca-re-reloaded">Source code on GitHub</a>
@@ -141,23 +141,23 @@ footer { border-top: 1px solid var(--border); padding: 28px 0 48px; color: var(-
     <figure style="margin:0">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="images/camera-info-dark.png">
-        <img src="images/camera-info-light.png" width="1920" height="1350" alt="Camera info page showing model, product code, serial number, firmware version and lens of a connected Sony camera (example data)">
+        <img src="images/camera-info-light.png" width="1920" height="1350" alt="Overview area: the camera card at the top of the menu and the camera info of a connected Sony camera with model, product code, serial number, firmware version and lens (example data)">
       </picture>
       <figcaption>Camera info: model, firmware, serial number, lens</figcaption>
     </figure>
     <figure style="margin:0">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="images/app-install-dark.png">
-        <img src="images/app-install-light.png" width="1920" height="1350" alt="Apps page installing three selected camera apps from several app sources" loading="lazy">
+        <img src="images/app-install-light.png" width="1920" height="1350" alt="Applications area installing three selected camera apps from several app sources" loading="lazy">
       </picture>
       <figcaption>Installing camera apps from the app sources</figcaption>
     </figure>
     <figure style="margin:0">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="images/compare-dark.png">
-        <img src="images/compare-light.png" width="1920" height="1350" alt="Camera comparison: two settings stores side by side, each property marked as the same, nearly the same, different, stored at a different length or missing (example data)" loading="lazy">
+        <source media="(prefers-color-scheme: dark)" srcset="images/library-dark.png">
+        <img src="images/library-light.png" width="1920" height="1350" alt="Library: official Sony firmware for Windows, macOS and memory card, backups, a camera settings file, an app, a usage log and a changelog in one list, the Windows updater for the connected camera open beside it (example data)" loading="lazy">
       </picture>
-      <figcaption>Comparing the settings memory of two cameras</figcaption>
+      <figcaption>The library: firmware, backups and more, recognised and checked</figcaption>
     </figure>
   </div>
 </header>
@@ -170,6 +170,7 @@ footer { border-top: 1px solid var(--border); padding: 28px 0 48px; color: var(-
     <div class="card"><h3>Install camera apps</h3><p>Sony's PlayMemories Camera Apps store is closed, but installing apps still works: install an <code>.apk</code> you have, for example <a href="https://github.com/ma1co/OpenMemories-Tweak">OpenMemories: Tweak</a>, or pick one from an app source. Installed apps can be backed up and restored.</p></div>
     <div class="card"><h3>Firmware</h3><p>Check an official Sony firmware file against the connected camera and install it, or start the updater shell without touching the installed firmware.</p></div>
     <div class="card"><h3>Hidden settings</h3><p>Change settings the camera has but does not show in its menu, such as the video recording limit (30-minute limit), all menu languages or PAL/NTSC. Every change is backed up, verified and reversible.</p></div>
+    <div class="card"><h3>Library</h3><p>One folder for firmware, backups, apps, logs and documents. Official Sony firmware is recognised by its checksum, with model, version, platform and any intermediate version it needs; changed files are noticed, and important ones are write-protected.</p></div>
     <div class="card"><h3>Compare settings memories</h3><p>Save a camera's whole settings memory as a readable JSON file and lay two or more side by side. Each value is marked as the same everywhere, nearly the same, different, apparently unused or missing on one camera &mdash; which is how a setting that one body has and another lacks becomes visible. Works on saved files alone.</p></div>
     <div class="card"><h3>Plugins and app sources</h3><p>Anyone can publish camera apps and plugins from their own GitHub repository. There is no store and no approval. Plugins run as sandboxed WebAssembly.</p></div>
     <div class="card"><h3>Updates itself</h3><p>The desktop app and <code>pmca-console</code> can fetch a newer release, check its signature against a key built into the program, and install it on your word &mdash; never on their own.</p></div>
