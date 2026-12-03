@@ -52,7 +52,7 @@ fluent = "0.17"
 # `unic-langid` to `icu_locid`, while `fluent` itself still speaks
 # `unic-langid`. Taking 0.14 would mean converting between two identifier types
 # for no gain.
-fluent-langneg = "0.13"
+fluent-langneg = "0.14"
 unic-langid = "0.9"
 rust-embed = { version = "8", features = ["interpolate-folder-path"] }
 clap = { version = "4", features = ["derive"] }
