@@ -8,7 +8,7 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -197,6 +197,10 @@ struct AppState {
     /// An application update downloaded and verified, waiting to be installed
     /// now or when the window closes. Holds no camera session.
     pending_update: Mutex<Option<PendingUpdate>>,
+    /// Places to write to that a dialog of this session returned to the
+    /// window. A command that writes where the window says accepts only these,
+    /// so a compromised webview cannot pick a destination of its own.
+    chosen: Mutex<HashSet<PathBuf>>,
     /// macOS: the elevated copy holding the service-mode work, once started.
     #[cfg(target_os = "macos")]
     broker: Mutex<Option<pmca_app::broker::Broker>>,
@@ -220,6 +224,7 @@ impl AppState {
             install_series: Mutex::new(None),
             camera: Mutex::new(false),
             pending_update: Mutex::new(None),
+            chosen: Mutex::new(HashSet::new()),
             #[cfg(target_os = "macos")]
             broker: Mutex::new(None),
         }
@@ -229,6 +234,22 @@ impl AppState {
     fn localizer(&self) -> Result<Localizer, CommandError> {
         let locale = self.locale.lock().map_err(CommandError::internal)?;
         Ok(Localizer::new(&locale))
+    }
+
+    /// Note a place a dialog returned to the window, as the window will send it back.
+    fn remember_chosen(&self, path: &str) -> Result<(), CommandError> {
+        self.chosen.lock().map_err(CommandError::internal)?.insert(PathBuf::from(path));
+        Ok(())
+    }
+
+    /// A place to write to as the window sent it, if a dialog returned it first.
+    fn chosen_path(&self, path: &str) -> Result<PathBuf, CommandError> {
+        let path = PathBuf::from(path);
+        if self.chosen.lock().map_err(CommandError::internal)?.contains(&path) {
+            Ok(path)
+        } else {
+            Err(CommandError::internal("the destination was not chosen in a dialog"))
+        }
     }
 
     /// Take the camera for one operation, running the start-up sweep first if

@@ -44,7 +44,7 @@ pub(crate) async fn compare_dump_camera(
     keep_image: bool,
 ) -> Result<pmca_app::compare::DumpSummary, CommandError> {
     with_camera(app, move |app, state| {
-        let folder = PathBuf::from(&folder);
+        let folder = state.chosen_path(&folder)?;
         #[cfg(target_os = "macos")]
         {
             let relayed = remote::call(
@@ -121,14 +121,26 @@ pub(crate) async fn compare_index(
 pub(crate) fn compare_pick_folder(
     app: AppHandle,
     window: Window,
+    state: State<'_, AppState>,
 ) -> Result<Option<String>, CommandError> {
-    Ok(app.dialog().file().set_parent(&window).blocking_pick_folder().map(|p| p.to_string()))
+    let picked =
+        app.dialog().file().set_parent(&window).blocking_pick_folder().map(|p| p.to_string());
+    if let Some(folder) = &picked {
+        state.remember_chosen(folder)?;
+    }
+    Ok(picked)
 }
 
 /// The folder the view offers before anyone has chosen one.
 #[tauri::command(async)]
-pub(crate) fn compare_default_folder() -> Option<String> {
-    pmca_app::compare::default_folder().map(|p| p.display().to_string())
+pub(crate) fn compare_default_folder(
+    state: State<'_, AppState>,
+) -> Result<Option<String>, CommandError> {
+    let folder = pmca_app::compare::default_folder().map(|p| p.display().to_string());
+    if let Some(folder) = &folder {
+        state.remember_chosen(folder)?;
+    }
+    Ok(folder)
 }
 
 /// Turn a backup image into a dump in `folder`.
@@ -142,10 +154,11 @@ pub(crate) async fn compare_dump(
     in_background(move || {
         let state = app.state::<AppState>();
         let localizer = state.localizer()?;
+        let folder = state.chosen_path(&folder)?;
         Ok(pmca_app::compare::dump_image_file(
             &localizer,
             &PathBuf::from(input),
-            &PathBuf::from(folder),
+            &folder,
             Privacy::including(include_sensitive),
         )?)
     })
@@ -205,6 +218,7 @@ pub(crate) async fn compare_export(
     in_background(move || {
         let state = app.state::<AppState>();
         let localizer = state.localizer()?;
+        let path = state.chosen_path(&path)?;
         let wanted = Privacy::including(include_sensitive.unwrap_or(false));
         let report = {
             let guard = state.comparison.lock().map_err(CommandError::internal)?;
@@ -227,7 +241,7 @@ pub(crate) async fn compare_export(
             only_switches,
         };
         let narrowed = report.filtered(&filter);
-        pmca_app::compare::save(&narrowed, &PathBuf::from(path))?;
+        pmca_app::compare::save(&narrowed, &path)?;
         Ok(narrowed.rows.len())
     })
     .await

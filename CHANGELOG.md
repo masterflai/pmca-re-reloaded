@@ -22,6 +22,27 @@ All notable changes to this project are documented here. The format follows
   introduction in a clearer order (what is replaced, how it is shown and
   exported, then why it cannot be exact).
 
+### Security
+
+- macOS: the administrator helper no longer gives a user files that were not
+  made for them. Handing files back after a run under `sudo` now changes the
+  owner only of what root itself created, only beneath your home folder or in
+  a folder you own, never a file with a second hard link, and never through a
+  link someone else could have placed. Before, another program running under
+  your account could have used this, while you entered your password, to take
+  over a system file such as `/etc/sudoers`.
+- macOS: the service and updater shells hand back only files a command
+  actually created, no longer every path named on its command line.
+- macOS: the administrator helper only talks to the window that started it.
+  It checks which process listens on the window's socket, and the window only
+  accepts root at the other end, so another program cannot take the
+  connection over while the password dialog is open.
+- The window can no longer choose where the converters, the camera image
+  export and the comparison export write: only a place picked in a dialog of
+  the same session is accepted.
+- Plugin signatures refuse file names with control characters, so one set of
+  signed files cannot be presented as another.
+
 ## [1.18.2] - 2026-12-03
 
 ### Fixed
