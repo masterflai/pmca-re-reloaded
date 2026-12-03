@@ -27,7 +27,6 @@ pub(crate) fn backup_save(
     let outcome: BackupSaveOutcome = {
         let relayed =
             remote::call(&app, &state, remote::Request::BackupSave { path: path.clone() })?;
-        pmca_app::ownership::return_paths(std::slice::from_ref(&path));
         serde_json::from_value(relayed).map_err(CommandError::internal)?
     };
     #[cfg(not(target_os = "macos"))]
@@ -58,7 +57,6 @@ pub(crate) async fn backup_restore(
                 state,
                 remote::Request::BackupRestore { path, allow_other_camera },
             )?;
-            pmca_app::ownership::return_user_data();
             serde_json::from_value(relayed).map_err(CommandError::internal)
         }
         #[cfg(not(target_os = "macos"))]

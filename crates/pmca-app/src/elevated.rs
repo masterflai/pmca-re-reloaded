@@ -340,13 +340,26 @@ fn run(
             discard_reference(&mut s.reference, l)?;
             json(())
         }
-        Request::BackupSave { path } => json(crate::backup::save(l, sink, &path)?),
+        Request::BackupSave { path } => {
+            let created = crate::ownership::NewPaths::note(vec![path.clone()]);
+            let outcome = crate::backup::save(l, sink, &path);
+            created.hand_back();
+            json(outcome?)
+        }
         Request::BackupRestore { path, allow_other_camera } => {
             json(crate::backup::restore(l, sink, &path, allow_other_camera)?)
         }
         Request::CompareDumpCamera { folder, include_sensitive, keep_image } => {
             let privacy = crate::compare::Privacy::including(include_sensitive);
-            json(crate::compare::dump_camera(l, sink, &folder, privacy, keep_image)?)
+            let created = crate::ownership::NewPaths::note(vec![folder.clone()]);
+            let outcome = crate::compare::dump_camera(l, sink, &folder, privacy, keep_image);
+            // Their names were new, so nothing that was there before is touched.
+            created.hand_back();
+            if let Ok(summary) = &outcome {
+                let written = std::iter::once(&summary.path).chain(&summary.image_path);
+                crate::ownership::return_paths(&written.map(PathBuf::from).collect::<Vec<_>>());
+            }
+            json(outcome?)
         }
         Request::FirmwareFlash { file, flash, confirm, reflash } => {
             let request = crate::firmware::FlashRequest { file: &file, flash, confirm, reflash };
@@ -380,8 +393,6 @@ fn run(
         Request::AppsBackup { fdat_dir, confirm } => {
             let request = crate::app_backup::BackupRequest { fdat_dir, out_dir: None, confirm };
             let outcome = crate::app_backup::backup_apps(l, &request, sink);
-            // Running as root; the backups belong to the user, wherever they went.
-            crate::ownership::return_user_data();
             if let Ok(outcome) = &outcome {
                 let folder = PathBuf::from(&outcome.folder);
                 let mut paths = vec![folder.clone()];
@@ -394,6 +405,23 @@ fn run(
             json(outcome?)
         }
     }
+}
+
+/// Whether a request only reads, as the service terminal's frequent polls do,
+/// so nothing it did needs handing back to the user.
+#[cfg_attr(not(unix), allow(dead_code))]
+fn writes_nothing(envelope: &Value) -> bool {
+    matches!(
+        envelope["request"]["op"].as_str(),
+        Some(
+            "camera-info"
+                | "service-read-terminal"
+                | "service-write-terminal"
+                | "service-set-terminal"
+                | "analysis-state"
+                | "reference-state"
+        )
+    )
 }
 
 /// Run as the broker: connect to the window's socket and answer its requests
@@ -412,7 +440,15 @@ pub fn serve_window(window: Option<crate::broker::WindowEnd>) -> i32 {
         let Ok(reader) = stream.try_clone() else { return 2 };
         let mut sessions = Sessions::default();
         crate::broker::serve(std::io::BufReader::new(reader), stream, |request, sink| {
-            dispatch(&mut sessions, request, sink)
+            let quiet = writes_nothing(&request);
+            let answer = dispatch(&mut sessions, request, sink);
+            // Running as root: what a request left in the data folder or the
+            // library (a backup, a dump, a safety copy) goes to the user now,
+            // since the window works with those files before the broker ends.
+            if !quiet {
+                crate::ownership::return_user_data();
+            }
+            answer
         });
         0
     }
@@ -581,6 +617,26 @@ pub fn updater_not_connected(localizer: &Localizer) -> RemoteError {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The names checked are the ones the window really sends.
+    #[test]
+    fn only_polls_and_reads_skip_handing_files_back() {
+        let wire = |request: Request| {
+            serde_json::to_value(Envelope { locale: "en-US".into(), request }).unwrap()
+        };
+        for quiet in [
+            Request::CameraInfo,
+            Request::ServiceReadTerminal,
+            Request::ServiceWriteTerminal { data: vec![] },
+            Request::ServiceSetTerminal { enable: true },
+            Request::AnalysisState,
+            Request::ReferenceState,
+        ] {
+            assert!(writes_nothing(&wire(quiet)));
+        }
+        assert!(!writes_nothing(&wire(Request::BackupSave { path: "b.bin".into() })));
+        assert!(!writes_nothing(&wire(Request::TweaksApply { changes: vec![] })));
+    }
 
     #[test]
     fn a_request_survives_the_wire() {
