@@ -1328,7 +1328,31 @@ export function viewLibrary(host: HTMLElement): void {
     make("label", { className: "row library-toggle" }, input, make("span", { i18n: key }));
 
   // Details beside the list or below it: the user's choice once made, else by the number of files.
-  const detailRight = make("input", { type: "checkbox" });
+  const layoutSwitch = make("div", { className: "library-layout" });
+  layoutSwitch.setAttribute("role", "group");
+  layoutSwitch.dataset.i18nTitle = "library-detail-layout";
+  layoutSwitch.title = tr("library-detail-layout");
+  const layoutButtons = (
+    [
+      ["auto", "library-detail-auto", '<rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M5.5 11 8 5l2.5 6M6.4 9h3.2"/>'],
+      ["right", "library-detail-beside", '<rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M9.5 2.5v11"/>'],
+      ["below", "library-detail-below", '<rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 9h13"/>'],
+    ] as const
+  ).map(([place, key, shape]) => {
+    const button = make("button", { className: "library-layout-button" });
+    button.dataset.place = place;
+    button.dataset.i18nTitle = key;
+    button.title = tr(key);
+    // Fixed markup from this file, never user data.
+    button.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${shape}</svg>`;
+    button.addEventListener("click", () => {
+      if (place === "auto") localStorage.removeItem(PLACE_KEY);
+      else localStorage.setItem(PLACE_KEY, place);
+      placeDetail();
+    });
+    layoutSwitch.append(button);
+    return button;
+  });
   const handle = make("div", { className: "library-split-handle" });
   handle.setAttribute("role", "separator");
   handle.setAttribute("aria-orientation", "vertical");
@@ -1337,13 +1361,16 @@ export function viewLibrary(host: HTMLElement): void {
   const placeDetail = (): void => {
     const chosen = localStorage.getItem(PLACE_KEY);
     const right = chosen ? chosen === "right" : (view?.listing.files.length ?? 0) > FEW_FILES;
-    detailRight.checked = right;
+    for (const button of layoutButtons) {
+      const on = button.dataset.place === (chosen ?? "auto");
+      button.classList.toggle("active", on);
+      button.setAttribute("aria-pressed", String(on));
+    }
+    // Under "auto", the layout it picked is marked too, more quietly.
+    layoutButtons[1].classList.toggle("implied", !chosen && right);
+    layoutButtons[2].classList.toggle("implied", !chosen && !right);
     handle.parentElement?.classList.toggle("below", !right);
   };
-  detailRight.addEventListener("change", () => {
-    localStorage.setItem(PLACE_KEY, detailRight.checked ? "right" : "below");
-    placeDetail();
-  });
   const savedWidth = Number(localStorage.getItem(WIDTH_KEY));
   const setWidth = (px: number): void => {
     const split = handle.parentElement;
@@ -1396,7 +1423,7 @@ export function viewLibrary(host: HTMLElement): void {
     tagChips,
     categoryChips,
     platformChips,
-    make("div", { className: "row library-list-tools" }, search, reload, findDuplicates, verifyAll),
+    make("div", { className: "row library-list-tools" }, search, reload, findDuplicates, verifyAll, layoutSwitch),
     make(
       "div",
       { className: "row library-list-tools" },
@@ -1404,7 +1431,6 @@ export function viewLibrary(host: HTMLElement): void {
       toggle(groupBy, "library-group-by-model"),
       toggle(changedOnly, "library-only-changed"),
       toggle(sidecar, "library-sidecar-export"),
-      toggle(detailRight, "library-detail-right"),
     ),
     cleanupRow,
     bulkBar,
