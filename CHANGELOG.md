@@ -14,6 +14,14 @@ All notable changes to this project are documented here. The format follows
   a report. A camera read earlier is marked as soon as the page opens, and
   "Show all" brings the full list back.
 
+### Changed
+
+- The "Values that may be sensitive" box reads more easily: space under its
+  heading, the heading in the box's warning colour, the files that always hold
+  everything named in bold like the kinds of value above them, and the
+  introduction in a clearer order (what is replaced, how it is shown and
+  exported, then why it cannot be exact).
+
 ## [1.18.2] - 2026-12-03
 
 ### Fixed

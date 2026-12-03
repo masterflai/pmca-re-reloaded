@@ -40,8 +40,8 @@ pub(crate) fn privacy_command(l: &Localizer) {
         println!("- {}: {}", kind.label, kind.detail);
     }
     println!("\n{}", catalog.complete_heading);
-    for line in &catalog.complete {
-        println!("- {line}");
+    for file in &catalog.complete {
+        println!("- {}: {}", file.label, file.detail);
     }
 }
 

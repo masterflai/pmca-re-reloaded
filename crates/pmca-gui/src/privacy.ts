@@ -91,7 +91,13 @@ export function sensitiveNotice(open = false): HTMLElement {
           ),
         ),
         make("h4", { textContent: catalog.completeHeading }),
-        make("ul", {}, ...catalog.complete.map((line) => make("li", { textContent: line }))),
+        make(
+          "ul",
+          {},
+          ...catalog.complete.map((f) =>
+            make("li", {}, make("strong", { textContent: f.label }), ` — ${f.detail}`),
+          ),
+        ),
       );
     })
     .catch(() => body.replaceChildren(make("p", { i18n: "sensitive-uncertain-short" })));
