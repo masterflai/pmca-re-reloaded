@@ -11,9 +11,9 @@ this file is for. It ships alongside `LICENSE.txt` in every release archive.
 The licence of this project itself is in [LICENSE.txt](LICENSE.txt) and is not
 repeated here.
 
-Generated: 2026-12-02
+Generated: 2026-12-03
 
-* Packages: **566**
+* Packages: **567**
 * With a copyright notice recovered from their sources: **409**
 * Workspaces read: pmca (CLI, core, USB, market), pmca-gui (Tauri desktop shell)
 
@@ -24,7 +24,7 @@ Generated: 2026-12-02
 | `MIT OR Apache-2.0` | 260 |
 | `MIT` | 121 |
 | `Apache-2.0 OR MIT` | 51 |
-| `MIT/Apache-2.0` | 20 |
+| `MIT/Apache-2.0` | 21 |
 | `Zlib OR Apache-2.0 OR MIT` | 18 |
 | `Unicode-3.0` | 18 |
 | `Unlicense OR MIT` | 15 |
@@ -398,7 +398,7 @@ in executable form must tell the recipients where its source is available
 
   > Copyright (c) 2016-2025 RustCrypto Developers
 
-### clap 4.6.9
+### clap 4.6.10
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/clap-rs/clap
@@ -406,7 +406,7 @@ in executable form must tell the recipients where its source is available
   > Copyright Individual contributors
   > Copyright (c) Individual contributors
 
-### clap_builder 4.6.7
+### clap_builder 4.6.10
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/clap-rs/clap
@@ -2488,7 +2488,7 @@ in executable form must tell the recipients where its source is available
   > Copyright (c) 2009-2013 Mozilla Foundation
   > Copyright (c) 2016 Artyom Pavlov
 
-### sha2 0.11.1
+### sha2 0.11.3
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/RustCrypto/hashes
@@ -3299,22 +3299,27 @@ in executable form must tell the recipients where its source is available
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/MattiasBuelens/wasm-streams/
 
-### wasmi 2.0.3
+### wasmi 2.0.4
 
 * Licence: `MIT/Apache-2.0`
 * Source: https://github.com/wasmi-labs/wasmi
 
-### wasmi_collections 2.0.3
+### wasmi 2.0.5
 
 * Licence: `MIT/Apache-2.0`
 * Source: https://github.com/wasmi-labs/wasmi
 
-### wasmi_core 2.0.3
+### wasmi_collections 2.0.5
 
 * Licence: `MIT/Apache-2.0`
 * Source: https://github.com/wasmi-labs/wasmi
 
-### wasmi_ir 2.0.3
+### wasmi_core 2.0.5
+
+* Licence: `MIT/Apache-2.0`
+* Source: https://github.com/wasmi-labs/wasmi
+
+### wasmi_ir 2.0.5
 
 * Licence: `MIT/Apache-2.0`
 * Source: https://github.com/wasmi-labs/wasmi
@@ -3794,7 +3799,7 @@ in executable form must tell the recipients where its source is available
 
   > Copyright © 2020-2024 Unicode, Inc.
 
-### zip 9.8.1
+### zip 9.9.0
 
 * Licence: `MIT`
 * Source: https://github.com/zip-rs/zip2
