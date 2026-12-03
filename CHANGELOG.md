@@ -117,7 +117,8 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - A `palNtscSelectorXR` tweak unlocks the PAL/NTSC selector on BIONZ XR
-  bodies, independent of the older selector already supported.
+  bodies, independent of the older selector already supported. Found by
+  SHop4R (ma1co/Sony-PMCA-RE#756), carried in LAK132's fork.
 - Installing an app now inspects the APK's launcher icon before opening the
   camera. A non-bitmap icon (which has crashed the launcher on some bodies)
   stops the install with a clear explanation and an explicit override; an
