@@ -23,6 +23,12 @@ updates:
     groups:
       cargo-minor:
         update-types: [minor, patch]
+    ignore:
+      # pmca-i18n hands its language ids to fluent-bundle, which still builds
+      # on fluent-langneg 0.13; 0.14 has its own LanguageIdentifier and does
+      # not compile with it. Lift this once fluent-bundle moves to 0.14.
+      - dependency-name: fluent-langneg
+        versions: [">=0.14"]
 
   - package-ecosystem: npm
     directory: /crates/pmca-gui
