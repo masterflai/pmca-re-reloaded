@@ -113,15 +113,21 @@ export const LIBRARY_ANY: LibraryKind[] = [
  * A "From the library…" button handing the chosen file's path to `accept`.
  *
  * `kinds` may be a function for a page whose input kind changes; it is read on
- * every click.
+ * every click. `current` names the file already chosen, which the dialog marks;
+ * with `browseKind` the dialog also offers a file from anywhere on disk.
  */
 export function libraryButton(
   kinds: LibraryKind[] | (() => LibraryKind[]),
   accept: (path: string) => void,
+  current?: () => string,
+  browseKind?: string,
 ): HTMLButtonElement {
   const button = make("button", { i18n: "btn-from-library" });
   button.addEventListener("click", async () => {
-    const path = await pickFromLibrary(typeof kinds === "function" ? kinds() : kinds);
+    const path = await pickFromLibrary(typeof kinds === "function" ? kinds() : kinds, {
+      current: current?.() ?? "",
+      browseKind,
+    });
     if (path !== null) accept(path);
   });
   return button;
@@ -180,7 +186,7 @@ export function filePicker(
 
   zone.append(browse);
   const kinds = libraryKindsFor(kind);
-  if (kinds.length > 0) zone.append(libraryButton(kinds, choose));
+  if (kinds.length > 0) zone.append(libraryButton(kinds, choose, () => chosen, kind));
   zone.append(hint, shown, remove);
   choose("");
   if (preset?.kind === kind) {

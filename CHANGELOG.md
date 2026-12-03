@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- "From the library…" marks the file already chosen instead of offering it
+  again, says when the library holds no other file of that kind, and offers
+  "Browse…" for a file elsewhere right in the dialog.
+
 ## [1.18.1] - 2026-12-03
 
 ### Changed

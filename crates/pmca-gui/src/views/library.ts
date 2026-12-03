@@ -1488,40 +1488,61 @@ export function libraryKindsFor(kind: string): LibraryKind[] {
  * another model are greyed out with the reason. Only what a file itself
  * names is compared.
  */
-export function pickFromLibrary(kinds: LibraryKind[]): Promise<string | null> {
+export function pickFromLibrary(
+  kinds: LibraryKind[],
+  options: { current?: string; browseKind?: string | undefined } = {},
+): Promise<string | null> {
   return new Promise((resolve) => {
     const list = make("div", { className: "library-pick" });
     const cancel = make("button", { i18n: "btn-cancel" });
+    const buttons = make("div", { className: "row" });
     const dialog = make(
       "dialog",
       { className: "consent-dialog library-dialog" },
       make("h2", { i18n: "library-dialog-heading" }),
       list,
-      make("div", { className: "row" }, cancel),
+      buttons,
     );
     const finish = (path: string | null): void => {
       dialog.close();
       dialog.remove();
       resolve(path);
     };
+    // The way out when the library holds nothing else that fits.
+    if (options.browseKind) {
+      const browse = make("button", { i18n: "btn-browse" });
+      browse.addEventListener("click", async () => {
+        const path = await invoke<string | null>("pick_file", { kind: options.browseKind }).catch(() => null);
+        if (path !== null) finish(path);
+      });
+      buttons.append(browse);
+    }
+    buttons.append(cancel);
     cancel.addEventListener("click", () => finish(null));
     dialog.addEventListener("cancel", (e) => {
       e.preventDefault();
       finish(null);
     });
+    const norm = (p: string): string => p.replace(/[\\/]+/g, "/").toLowerCase();
+    const current = options.current ? norm(options.current) : "";
 
     const model = currentCameraModel();
     invoke<LibraryView>("library_list")
       .then((view) => {
         const files = view.listing.files.filter((f) => kinds.includes(f.kind));
+        const isCurrent = (f: LibraryFile): boolean =>
+          current !== "" && norm(`${view.listing.root}/${f.path}`) === current;
         const other = (f: LibraryFile): boolean => {
           const models = modelsOf(f);
           return model !== null && models.length > 0 && !models.some((m) => m.toLowerCase() === model.toLowerCase());
         };
         files.sort((a, b) => Number(other(a)) - Number(other(b)));
         if (files.length === 0) list.append(make("p", { className: "hint", i18n: "library-dialog-none" }));
+        else if (files.every(isCurrent)) list.append(make("p", { className: "hint", i18n: "library-dialog-only-current" }));
         for (const file of files) {
-          const use = make("button", { i18n: "btn-library-use" });
+          const chosen = isCurrent(file);
+          const use = make("button", { i18n: chosen ? "library-dialog-current" : "btn-library-use" });
+          use.disabled = chosen;
           use.addEventListener("click", async () => {
             try {
               finish(await invoke<string>("library_path", { id: file.id }));
