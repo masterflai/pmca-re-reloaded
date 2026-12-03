@@ -27,6 +27,11 @@ wasmi = { version = "2", default-features = false, features = ["std", "validate"
 # Multithreaded COM, as the WPD backend initialises it on the same worker threads.
 trash = { version = "5", default-features = false, features = ["coinit_multithreaded", "freedesktop"] }
 
+[target.'cfg(unix)'.dependencies]
+# Hands files a root run made back to the user through file descriptors, and
+# checks who is at the other end of the broker's socket, without `unsafe`.
+nix = { version = "0.32", default-features = false, features = ["fs", "dir", "user", "socket"] }
+
 [dev-dependencies]
 # The plugin tests write their small WebAssembly modules as text.
 wasmi = { version = "2", features = ["wat"] }

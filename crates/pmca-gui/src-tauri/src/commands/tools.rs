@@ -7,8 +7,10 @@ use crate::*;
 /// The six operations are the console's file subcommands; naming them by
 /// string keeps the front-end from having to model the request shape, and
 /// [`pmca_app::tools`] rejects an unknown one. The two converters write an
-/// output file: the window chooses it up front and passes it in, but if it is
-/// empty a save dialog is opened here as a fallback; `None` when dismissed.
+/// output file: the window chooses it up front
+/// through [`pick_save_path`] and passes it in, and only a place that dialog
+/// returned is accepted; if it is empty a save dialog is opened here as a
+/// fallback; `None` when dismissed.
 #[tauri::command]
 pub(crate) async fn run_tool(
     app: AppHandle,
@@ -23,8 +25,8 @@ pub(crate) async fn run_tool(
         let input = PathBuf::from(input);
         let chosen = output.map(|p| p.trim().to_string()).filter(|p| !p.is_empty());
         let output = match (converted_kind(&operation), chosen) {
-            // A converter whose output the window already chose.
-            (Some(_), Some(path)) => Some(PathBuf::from(path)),
+            // A converter whose output the window already chose in a dialog.
+            (Some(_), Some(path)) => Some(state.chosen_path(&path)?),
             // A converter without one: ask here, as a fallback.
             (Some((kind, extension)), None) => {
                 let name = input.file_stem().map_or_else(
@@ -55,7 +57,12 @@ pub(crate) fn pick_save_path(
     kind: String,
     name: String,
 ) -> Result<Option<String>, CommandError> {
-    Ok(ask_save_path(&app, &window, &state, &kind, &name)?.map(|p| p.display().to_string()))
+    let picked =
+        ask_save_path(&app, &window, &state, &kind, &name)?.map(|p| p.display().to_string());
+    if let Some(path) = &picked {
+        state.remember_chosen(path)?;
+    }
+    Ok(picked)
 }
 
 /// The dialog kind and file extension of a converter's output.

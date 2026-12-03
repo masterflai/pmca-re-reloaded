@@ -2340,6 +2340,7 @@ dependencies = [
  "cfg-if",
  "cfg_aliases",
  "libc",
+ "memoffset",
 ]
 
 [[package]]
@@ -2861,6 +2862,7 @@ dependencies = [
 name = "pmca-app"
 version = "1.18.2"
 dependencies = [
+ "nix",
  "pmca-apk",
  "pmca-core",
  "pmca-i18n",
