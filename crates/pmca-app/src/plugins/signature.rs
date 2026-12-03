@@ -54,8 +54,17 @@ fn message(files: &[(String, Vec<u8>)]) -> Vec<u8> {
     out
 }
 
+/// Names with a tab or line break could make one set of files sign like another.
+fn plain_names(files: &[(String, Vec<u8>)]) -> Result<(), String> {
+    match files.iter().find(|(name, _)| name.chars().any(char::is_control)) {
+        Some((name, _)) => Err(format!("file name with a control character: {name:?}")),
+        None => Ok(()),
+    }
+}
+
 /// Check the signature over `files`; the signer's public key (hex) if it holds.
 pub fn verify(signature: &[u8], files: &[(String, Vec<u8>)]) -> Result<String, String> {
+    plain_names(files)?;
     let parsed: Signature =
         serde_json::from_slice(signature).map_err(|e| format!("`{FILE}`: {e}"))?;
     if parsed.algorithm != ALGORITHM {
@@ -74,6 +83,7 @@ pub fn verify(signature: &[u8], files: &[(String, Vec<u8>)]) -> Result<String, S
 
 /// Sign `files` with a PKCS#8 key; the contents of [`FILE`] and the public key (hex).
 pub fn sign(pkcs8: &[u8], files: &[(String, Vec<u8>)]) -> Result<(Vec<u8>, String), String> {
+    plain_names(files)?;
     let pair = Ed25519KeyPair::from_pkcs8_maybe_unchecked(pkcs8)
         .map_err(|_| "not an Ed25519 key in PKCS#8 form".to_string())?;
     let public_key = hex(pair.public_key().as_ref());
@@ -157,5 +167,17 @@ mod tests {
         let short = br#"{"algorithm":"ed25519","publicKey":"00","signature":"00"}"#;
         assert!(verify(short, &files()).is_err());
         assert!(sign(b"not a key", &files()).is_err());
+    }
+
+    /// `a\tb` would otherwise sign the same line as a file `a` whose hash is `b`.
+    #[test]
+    fn names_with_control_characters_are_refused() {
+        let (key, _) = generate().unwrap();
+        let mut odd = files();
+        odd.push(("a\tb".to_string(), vec![0]));
+        assert!(sign(&key, &odd).is_err());
+        let (signature, _) = sign(&key, &files()).unwrap();
+        odd[0].0 = "manifest.json\n".to_string();
+        assert!(verify(&signature, &odd).is_err());
     }
 }

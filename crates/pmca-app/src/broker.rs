@@ -23,7 +23,7 @@ use crate::dto::ProgressEvent;
 use crate::{Error, ProgressSink};
 
 /// First argument that turns the executable into the broker; the second is
-/// the window's socket.
+/// the window's socket and the third the window's process id.
 pub const BROKER_FLAG: &str = "--pmca-elevated-broker";
 
 /// The broker's executable, next to the window's.
@@ -70,12 +70,13 @@ fn askpass_args(prompt: &std::ffi::OsStr, title: &str) -> Vec<std::ffi::OsString
 }
 
 /// What `sudo` is asked to run: the broker as root, with the user's home.
-/// `sudo` itself sets `SUDO_UID`, which [`connect_to_window`] checks.
+/// `sudo` itself sets `SUDO_UID`, which [`connect_to_window`] checks, and the
+/// window's process id lets it check who listens on the socket.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 fn sudo_args(
     home: &std::path::Path,
     broker: &std::path::Path,
-    socket: &std::path::Path,
+    window: &WindowEnd,
 ) -> Vec<std::ffi::OsString> {
     let mut home_var = std::ffi::OsString::from("HOME=");
     home_var.push(home);
@@ -86,8 +87,18 @@ fn sudo_args(
         home_var,
         broker.into(),
         BROKER_FLAG.into(),
-        socket.into(),
+        window.socket.as_os_str().into(),
+        window.pid.to_string().into(),
     ]
+}
+
+/// Where the broker finds the window: its socket and its process id.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WindowEnd {
+    /// The Unix socket the window listens on.
+    pub socket: PathBuf,
+    /// The window's process; only a socket it listens on is answered.
+    pub pid: u32,
 }
 
 /// A failure as the broker reported it, flattened to what a front-end shows.
@@ -132,15 +143,17 @@ pub enum CallError {
     Broken(std::io::Error),
 }
 
-/// The socket to connect to when `args` (without the program name) start the
+/// Where to find the window when `args` (without the program name) start the
 /// broker: `Some(None)` for a malformed request, which must not fall through
 /// to starting the window as root.
-pub fn broker_socket(args: &[String]) -> Option<Option<PathBuf>> {
+pub fn broker_socket(args: &[String]) -> Option<Option<WindowEnd>> {
     if args.first().map(String::as_str) != Some(BROKER_FLAG) {
         return None;
     }
     match args {
-        [_, socket] => Some(Some(PathBuf::from(socket))),
+        [_, socket, pid] => {
+            Some(pid.parse().ok().map(|pid| WindowEnd { socket: PathBuf::from(socket), pid }))
+        }
         _ => Some(None),
     }
 }
@@ -223,20 +236,50 @@ impl<R: BufRead, W: Write> Client<R, W> {
     }
 }
 
-/// Connect the broker to the window's socket: only a socket, and only one the
-/// user the broker was started for owns.
+/// Connect the broker to the window's socket: only a socket, only one the
+/// user the broker was started for owns, and only if the window itself is
+/// listening on it.
+///
+/// The socket lies in a folder the user can write to, so another program of
+/// the same user could put its own socket in its place while the password
+/// dialog is open; the owner alone would not tell the two apart. The kernel's
+/// word on the listening process does.
 #[cfg(unix)]
-pub fn connect_to_window(
-    socket: &std::path::Path,
-) -> std::io::Result<std::os::unix::net::UnixStream> {
+pub fn connect_to_window(window: &WindowEnd) -> std::io::Result<std::os::unix::net::UnixStream> {
     use std::os::unix::fs::{FileTypeExt, MetadataExt};
 
-    let meta = std::fs::symlink_metadata(socket)?;
+    let meta = std::fs::symlink_metadata(&window.socket)?;
     let owner = std::env::var("SUDO_UID").ok().and_then(|v| v.parse::<u32>().ok());
     if !meta.file_type().is_socket() || owner != Some(meta.uid()) {
         return Err(std::io::Error::other("not the window's socket"));
     }
-    std::os::unix::net::UnixStream::connect(socket)
+    let stream = std::os::unix::net::UnixStream::connect(&window.socket)?;
+    if peer_pid(&stream)? != window.pid {
+        return Err(std::io::Error::other("another process listens on the window's socket"));
+    }
+    Ok(stream)
+}
+
+/// The process at the other end of a connected Unix socket.
+#[cfg(target_vendor = "apple")]
+fn peer_pid(stream: &std::os::unix::net::UnixStream) -> std::io::Result<u32> {
+    use nix::sys::socket::{getsockopt, sockopt};
+    let pid = getsockopt(stream, sockopt::LocalPeerPid)?;
+    u32::try_from(pid).map_err(std::io::Error::other)
+}
+
+/// The process at the other end of a connected Unix socket.
+#[cfg(target_os = "linux")]
+fn peer_pid(stream: &std::os::unix::net::UnixStream) -> std::io::Result<u32> {
+    use nix::sys::socket::{getsockopt, sockopt};
+    let pid = getsockopt(stream, sockopt::PeerCredentials)?.pid();
+    u32::try_from(pid).map_err(std::io::Error::other)
+}
+
+/// Elsewhere the listening process cannot be told, so nobody is answered.
+#[cfg(all(unix, not(any(target_vendor = "apple", target_os = "linux"))))]
+fn peer_pid(_: &std::os::unix::net::UnixStream) -> std::io::Result<u32> {
+    Err(std::io::Error::other("cannot tell who listens on the socket"))
 }
 
 /// A running broker, as the window holds it.
@@ -267,9 +310,10 @@ impl Broker {
         let _ = std::fs::remove_file(&socket);
         let listener = UnixListener::bind(&socket)?;
         listener.set_nonblocking(true)?;
+        let window = WindowEnd { socket: socket.clone(), pid: std::process::id() };
 
         let mut sudo = std::process::Command::new("/usr/bin/sudo")
-            .args(sudo_args(&home, &broker, &socket))
+            .args(sudo_args(&home, &broker, &window))
             .env("SUDO_ASKPASS", &broker)
             .env(ASKPASS_PROMPT, l.tr("macos-admin-prompt"))
             .stdin(std::process::Stdio::null())
@@ -279,7 +323,10 @@ impl Broker {
 
         let stream = loop {
             match listener.accept() {
-                Ok((stream, _)) => break stream,
+                // Only root is the broker; another program of the user that
+                // connects first is turned away and the wait goes on.
+                Ok((stream, _)) if peer_is_root(&stream) => break stream,
+                Ok(_) => {}
                 Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
                     if sudo.try_wait()?.is_some() {
                         let _ = std::fs::remove_file(&socket);
@@ -321,6 +368,12 @@ impl Broker {
     }
 }
 
+/// Whether root is at the other end of an accepted connection.
+#[cfg(target_os = "macos")]
+fn peer_is_root(stream: &std::os::unix::net::UnixStream) -> bool {
+    nix::unistd::getpeereid(stream).is_ok_and(|(uid, _)| uid.is_root())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -354,10 +407,12 @@ mod tests {
         assert_eq!(broker_socket(&args(&[])), None);
         assert_eq!(broker_socket(&args(&["--lang", "de-DE"])), None);
         assert_eq!(broker_socket(&args(&[BROKER_FLAG])), Some(None));
+        assert_eq!(broker_socket(&args(&[BROKER_FLAG, "/tmp/s"])), Some(None));
         assert_eq!(broker_socket(&args(&[BROKER_FLAG, "/tmp/s", "x"])), Some(None));
+        assert_eq!(broker_socket(&args(&[BROKER_FLAG, "/tmp/s", "7", "x"])), Some(None));
         assert_eq!(
-            broker_socket(&args(&[BROKER_FLAG, "/tmp/s"])),
-            Some(Some(PathBuf::from("/tmp/s")))
+            broker_socket(&args(&[BROKER_FLAG, "/tmp/s", "7"])),
+            Some(Some(WindowEnd { socket: PathBuf::from("/tmp/s"), pid: 7 }))
         );
     }
 
@@ -366,7 +421,7 @@ mod tests {
         let args = sudo_args(
             std::path::Path::new("/Users/ann o'neil"),
             std::path::Path::new("/Applications/X.app/Contents/MacOS/pmca-broker"),
-            std::path::Path::new("/tmp/s"),
+            &WindowEnd { socket: PathBuf::from("/tmp/s"), pid: 42 },
         );
         let args: Vec<_> = args.iter().map(|a| a.to_string_lossy()).collect();
         assert_eq!(
@@ -378,9 +433,24 @@ mod tests {
                 "HOME=/Users/ann o'neil",
                 "/Applications/X.app/Contents/MacOS/pmca-broker",
                 BROKER_FLAG,
-                "/tmp/s"
+                "/tmp/s",
+                "42"
             ]
         );
+    }
+
+    /// What the broker relies on to refuse a socket another program put in
+    /// the window's place: the kernel names the process that listens.
+    #[cfg(any(target_vendor = "apple", target_os = "linux"))]
+    #[test]
+    fn the_listening_process_is_known_to_the_one_that_connects() {
+        let socket = std::env::temp_dir().join(format!("pmca-peer-{}.sock", std::process::id()));
+        let _ = std::fs::remove_file(&socket);
+        let listener = std::os::unix::net::UnixListener::bind(&socket).unwrap();
+        let stream = std::os::unix::net::UnixStream::connect(&socket).unwrap();
+        let _accepted = listener.accept().unwrap();
+        assert_eq!(peer_pid(&stream).unwrap(), std::process::id());
+        std::fs::remove_file(&socket).unwrap();
     }
 
     #[test]

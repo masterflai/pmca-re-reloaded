@@ -212,9 +212,10 @@ fn run(
                 .flatten()
                 .map(|r| r.local_outputs())
                 .unwrap_or_default();
+            let created = crate::ownership::NewPaths::note(outputs);
             let outcome = run_service_line(&mut s.service, l, &line);
-            // Running as root; what the command wrote belongs to the user.
-            crate::ownership::return_paths(&outputs);
+            // Running as root; what the command created belongs to the user.
+            created.hand_back();
             json(outcome?)
         }
         Request::ServiceClose => {
@@ -367,8 +368,9 @@ fn run(
                 .flatten()
                 .map(|r| r.local_outputs())
                 .unwrap_or_default();
+            let created = crate::ownership::NewPaths::note(outputs);
             let outcome = run_updater_line(&mut s.updater, l, &line);
-            crate::ownership::return_paths(&outputs);
+            created.hand_back();
             json(outcome?)
         }
         Request::UpdaterClose => {
@@ -396,17 +398,17 @@ fn run(
 
 /// Run as the broker: connect to the window's socket and answer its requests
 /// until it closes the connection. Returns the exit code.
-pub fn serve_window(socket: Option<PathBuf>) -> i32 {
+pub fn serve_window(window: Option<crate::broker::WindowEnd>) -> i32 {
     #[cfg(unix)]
     {
-        let Some(socket) = socket else { return 2 };
+        let Some(window) = window else { return 2 };
         let _ownership = crate::ownership::OwnershipGuard::new();
         crate::keys::load_from_disk();
         // Relative paths in the service shell land in the user's home, not in `/`.
         if let Some(home) = std::env::var_os("HOME") {
             let _ = std::env::set_current_dir(home);
         }
-        let Ok(stream) = crate::broker::connect_to_window(&socket) else { return 2 };
+        let Ok(stream) = crate::broker::connect_to_window(&window) else { return 2 };
         let Ok(reader) = stream.try_clone() else { return 2 };
         let mut sessions = Sessions::default();
         crate::broker::serve(std::io::BufReader::new(reader), stream, |request, sink| {
@@ -416,7 +418,7 @@ pub fn serve_window(socket: Option<PathBuf>) -> i32 {
     }
     #[cfg(not(unix))]
     {
-        let _ = socket;
+        let _ = window;
         2
     }
 }
