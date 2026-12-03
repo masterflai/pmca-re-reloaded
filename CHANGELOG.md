@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.18.2] - 2026-12-03
+
 ### Fixed
 
 - "From the library…" marks the file already chosen instead of offering it
@@ -1310,6 +1312,7 @@ and Linux.
 - **Device list** in the app with the functions each known model supports,
   plus community reports for further models.
 
+[1.18.2]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.18.1...v1.18.2
 [1.18.1]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.18.0...v1.18.1
 [1.18.0]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.17.0...v1.18.0
 [1.17.0]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.16.0...v1.17.0
