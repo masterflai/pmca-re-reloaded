@@ -38,6 +38,6 @@ wasmi = { version = "2", features = ["wat"] }
 wat = "1"
 # Writes the TypeScript shapes of the DTOs the window receives to
 # crates/pmca-gui/src/bindings when the tests run (see .cargo/config.toml).
-ts-rs = "11"
+ts-rs = "12"
 # Lets the file-tool tests stand in fabricated key material.
 pmca-core = { path = "../pmca-core", features = ["test-keys"] }

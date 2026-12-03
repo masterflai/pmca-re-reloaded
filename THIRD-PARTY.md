@@ -3052,12 +3052,12 @@ in executable form must tell the recipients where its source is available
   > Copyright (c) 2018-2023 Sean McArthur
   > Copyright (c) 2016 Alex Crichton
 
-### ts-rs 11.1.0
+### ts-rs 12.0.1
 
 * Licence: `MIT`
 * Source: https://github.com/Aleph-Alpha/ts-rs
 
-### ts-rs-macros 11.1.0
+### ts-rs-macros 12.0.1
 
 * Licence: `MIT`
 * Source: https://github.com/Aleph-Alpha/ts-rs

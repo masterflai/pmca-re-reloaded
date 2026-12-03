@@ -38,7 +38,7 @@ sources: Array<CompareSource>,
 /**
  * How many properties fell into each class, before any filtering.
  */
-counts: { [key in string]?: number }, 
+counts: { [key in string]: number }, 
 /**
  * How many properties were compared in total.
  */
