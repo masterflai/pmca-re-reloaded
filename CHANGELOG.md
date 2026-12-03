@@ -8,11 +8,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- Library: the details can sit beside the file list or below it. With few
-  files they go below, with many beside; the switch "Details beside the
-  list" overrides that and is remembered. Beside the list, the details can
-  be made wider or narrower by dragging the line between them (double-click
-  resets it).
+- Library: the details can sit beside the file list or below it. Three icons
+  next to the search field choose automatic (below for up to 20 files,
+  beside for more), beside or below; a choice other than automatic is
+  remembered. Beside the list, the details can be made wider or narrower by
+  dragging the line between them (double-click resets it), always leaving
+  the list room for its controls.
 
 ### Fixed
 
