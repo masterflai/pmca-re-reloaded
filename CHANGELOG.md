@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Library: the details can sit beside the file list or below it. With few
+  files they go below, with many beside; the switch "Details beside the
+  list" overrides that and is remembered. Beside the list, the details can
+  be made wider or narrower by dragging the line between them (double-click
+  resets it).
+
+### Fixed
+
+- Library: the search field's placeholder follows a language change at once,
+  and the note under a backup's camera code wraps instead of pushing the
+  details apart.
+
 ## [1.18.0] - 2026-12-02
 
 ### Added
