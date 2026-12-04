@@ -94,12 +94,12 @@ in Rust, and it needs neither Python nor extra driver tools.
 The menu on the left is sorted by what you want to do. A card at its top shows
 the connected camera; each area opens with tabs for its pages, and every action
 carries a mark — **safe** (only reads), **changes** (asks once) or **danger**
-(a checklist and the camera's model name before it runs).
+(a checklist to tick before it runs).
 
 | Area | Pages |
 |---|---|
 | **Overview** | Welcome, camera info, camera compatibility |
-| **Applications** | Community apps, app from a file, back up apps, projects |
+| **Applications** | Community apps, app from a file, APK ↔ SPK, back up apps, projects |
 | **Camera settings** | Tweaks, GPS, access points, live streaming |
 | **Back up and check** | Backup, analysis, file tools |
 | **Library** | Your camera files — see [Library](#library) |
@@ -114,9 +114,17 @@ and no driver change needed.
 works. Install an `.apk` file you have, or pick one from the
 [sources](#app-and-plugin-sources) you have added. Recommended start:
 [OpenMemories: Tweak](https://github.com/ma1co/OpenMemories-Tweak).
-The apps installed on your camera can be backed up to your computer and
-installed again later, even once their source is gone. The backup restarts the
-camera into its update mode and only reads its app storage.
+The apps installed on your camera can be backed up into the library and
+installed again later, even once their source is gone. "Check against camera"
+lists every app on the camera, with what the sources and the library know about
+it, and backs up some or all of them in one go. The backup restarts the camera
+into its update mode and only reads its app storage; because that restart can
+reset the camera's settings, they are saved first and written back with one
+click once the camera has been switched off and on (needs the service-mode
+keys). The same option guards the updater shell.
+
+**APK ↔ SPK** — wrap an `.apk` in the `.spk` package the camera's installer
+takes, or unwrap one, straight into the library (needs the SPK key material).
 
 **Settings memory** — read and change settings the camera has but does not show
 in its menu, such as the video recording limit, all menu languages or the
@@ -577,8 +585,8 @@ beyond what Sony intends for these cameras. It is built to be careful:
   original is saved to the library; after writing, the program reads the
   memory back and compares it. An interrupted change can be rolled back.
 * **Writing is a decision.** Every action shows its risk: ● safe, ▲ changes
-  something that can be taken back (asks once), ■ dangerous (a checklist and
-  the model name before it runs). The expert shells are hidden behind
+  something that can be taken back (asks once), ■ dangerous (a checklist to
+  tick before it runs). The expert shells are hidden behind
   *Advanced mode*, and function analysis only writes when you ask for its
   write test.
 * **Tested.** The protocol logic is covered by an extensive automated test

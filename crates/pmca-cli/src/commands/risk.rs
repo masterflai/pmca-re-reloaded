@@ -2,7 +2,7 @@
 //!
 //! The level comes from [`pmca_app::risk`], the table the window reads too.
 //! A change asks `[y/N]` and is skipped by `--yes` (or the command's own
-//! `--confirm`); a danger wants the model name typed and cannot be skipped.
+//! `--confirm`); a danger asks `[y/N]` too, but always, whatever the flags say.
 
 use crate::*;
 use pmca_app::risk::{Action, Risk};
@@ -59,7 +59,7 @@ pub(crate) fn pass_gate(l: &Localizer, gate: &Gate) -> Result<(), Box<dyn std::e
     }
     let agreed = match risk {
         Risk::Change => gate.confirmed || ask_yes(l),
-        _ => confirm_model(l),
+        _ => ask_yes(l),
     };
     if agreed { Ok(()) } else { Err(l.tr("risk-declined").into()) }
 }
@@ -73,32 +73,4 @@ fn ask_yes(l: &Localizer) -> bool {
             || typed == l.tr("update-yes-word").to_lowercase()
             || typed == l.tr("analysis-confirm-word").to_lowercase()
     })
-}
-
-/// The model name as the camera reports it; the confirmation word when the
-/// camera cannot be asked.
-fn confirm_model(l: &Localizer) -> bool {
-    let model = pmca_app::camera_info().ok().and_then(|info| info.model_name);
-    let Some(model) = model.filter(|m| !m.trim().is_empty()) else {
-        return confirm_word(l);
-    };
-    prompt(&l.tr_arg("risk-cli-model-prompt", "model", &model));
-    read_stdin_line().is_some_and(|line| model_matches(&line, &model))
-}
-
-fn model_matches(typed: &str, model: &str) -> bool {
-    let typed = typed.trim();
-    !typed.is_empty() && typed.eq_ignore_ascii_case(model.trim())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::model_matches;
-
-    #[test]
-    fn the_model_must_be_typed_in_full() {
-        assert!(model_matches(" ilce-6000\n", "ILCE-6000"));
-        assert!(!model_matches("ILCE-600", "ILCE-6000"));
-        assert!(!model_matches("", "ILCE-6000"));
-    }
 }

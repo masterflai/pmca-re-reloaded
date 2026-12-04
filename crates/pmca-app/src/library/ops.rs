@@ -402,6 +402,48 @@ pub(super) fn adopt_safety_copies(root: &Path) {
 /// The name prefix of the image kept before PMCA writes to the camera.
 pub(crate) const SAFETY_PREFIX: &str = "Before-change";
 
+/// Move the app backups older versions kept in `app-backups` into the
+/// library's app folder, once, each camera's folder as it was. A file whose
+/// `.sha256` confirms it is marked as read from the camera; the checksum file
+/// itself is dropped, because the library's index holds the checksum now.
+pub(super) fn adopt_app_backups(root: &Path) {
+    let Some(old) = crate::app_backup::default_dir() else { return };
+    // A user who chose this very folder keeps backing up into it.
+    if crate::app_backup::chosen_dir().as_deref() == Some(old.as_path()) {
+        return;
+    }
+    let Ok(cameras) = std::fs::read_dir(&old) else { return };
+    let apps = root.join(Tab::Apps.id());
+    for camera in cameras.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.is_dir()) {
+        let Some(folder) = camera.file_name() else { continue };
+        let target = apps.join(folder);
+        let Ok(files) = std::fs::read_dir(&camera) else { continue };
+        for path in files.filter_map(|e| e.ok().map(|e| e.path())) {
+            let is_apk = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("apk"));
+            let Some(name) = path.file_name().map(|n| n.to_string_lossy().into_owned()) else {
+                continue;
+            };
+            if !is_apk || std::fs::create_dir_all(&target).is_err() {
+                continue;
+            }
+            let sidecar = camera.join(format!("{name}.sha256"));
+            let confirmed = std::fs::read_to_string(&sidecar).ok().is_some_and(|text| {
+                let wanted = text.split_whitespace().next().unwrap_or_default().to_lowercase();
+                file_sha256(&path).is_some_and(|actual| actual == wanted)
+            });
+            let dest = unused(&target, &name);
+            let moved = std::fs::rename(&path, &dest).is_ok()
+                || (std::fs::copy(&path, &dest).is_ok() && std::fs::remove_file(&path).is_ok());
+            if moved {
+                let _ = std::fs::remove_file(&sidecar);
+                let _ = saved(&dest, confirmed);
+            }
+        }
+        let _ = std::fs::remove_dir(&camera);
+    }
+    let _ = std::fs::remove_dir(&old);
+}
+
 /// Copy the library file `query` names into `folder`; key files are refused.
 /// With `sha256`, a `<name>.sha256` in the format of `sha256sum` goes with it.
 pub fn export(l: &Localizer, query: &str, folder: &Path, sha256: bool) -> Result<PathBuf> {

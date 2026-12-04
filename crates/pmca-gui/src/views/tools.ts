@@ -28,7 +28,7 @@ import { pluginToolCards } from "./plugins";
  * No gate: nothing here can reach a camera, so there is nothing to protect
  * against.
  */
-export function viewTools(host: HTMLElement): void {
+export function viewTools(host: HTMLElement, scope: "all" | "apps" = "all"): void {
   const status = statusLine();
   const report = make("pre", { className: "shell-output" });
 
@@ -43,14 +43,15 @@ export function viewTools(host: HTMLElement): void {
   };
 
   const operation = make("select", { className: "field-select" });
-  for (const [value, key] of [
+  const operations = [
     ["apk2spk", "tools-apk2spk"],
     ["spk2apk", "tools-spk2apk"],
     ["print-backup", "tools-print-backup"],
     ["print-usagelog", "tools-print-usagelog"],
     ["guess-firmware", "tools-guess-firmware"],
     ["xpd-checksum", "tools-xpd-checksum"],
-  ] as const) {
+  ] as const;
+  for (const [value, key] of scope === "apps" ? operations.slice(0, 2) : operations) {
     operation.append(make("option", { value, i18n: key }));
   }
 
@@ -123,16 +124,24 @@ export function viewTools(host: HTMLElement): void {
       outputPath.value = path;
     },
   );
+  // Into the library by default: no dialog, and the result is found again where apps are kept.
+  const toLibrary = make("input", { type: "checkbox", checked: true });
+  const outputPicker = make("div", { className: "row" }, outputBrowse, outputPath);
+  const outputLabel = make("label", { className: "field-label", i18n: "tools-output" });
   const outputField = make(
     "div",
     {},
-    make("label", { className: "field-label", i18n: "tools-output" }),
-    make("div", { className: "row" }, outputBrowse, outputPath),
+    make("label", { className: "row" }, toLibrary, make("span", { i18n: "tools-to-library" })),
+    outputLabel,
+    outputPicker,
   );
   const updateOutput = (): void => {
     outputField.hidden = !CONVERTER[operation.value];
+    outputLabel.hidden = toLibrary.checked;
+    outputPicker.hidden = toLibrary.checked;
   };
   operation.addEventListener("change", updateOutput);
+  toLibrary.addEventListener("change", updateOutput);
   updateOutput();
 
   const runButton = make("button", { className: "primary", i18n: "btn-service-run" });
@@ -146,11 +155,13 @@ export function viewTools(host: HTMLElement): void {
     report.replaceChildren();
     showBusy(status, tr("msg-working"));
     try {
-      // A converter's output: the field when set, else the backend's dialog.
+      // A converter's output: the library, the field when set, else the backend's dialog.
+      const converter = CONVERTER[operation.value] !== undefined;
+      const output = converter && toLibrary.checked ? "library:" : outputPath.value.trim() || null;
       const outcome = await invoke<ToolOutcome | null>("run_tool", {
         operation: operation.value,
         input,
-        output: outputPath.value.trim() || null,
+        output,
       });
       if (outcome === null) {
         clearStatusState(status);
@@ -168,8 +179,8 @@ export function viewTools(host: HTMLElement): void {
 
   host.append(
     card(
-      make("h2", { i18n: "nav-tools" }),
-      make("p", { i18n: "tools-hint" }),
+      make("h2", { i18n: scope === "apps" ? "page-apk-convert" : "nav-tools" }),
+      make("p", { i18n: scope === "apps" ? "apk-convert-hint" : "tools-hint" }),
       make("label", { className: "field-label", i18n: "tools-operation" }),
       operation,
       make("label", { className: "field-label", i18n: "tools-input" }),
@@ -180,5 +191,5 @@ export function viewTools(host: HTMLElement): void {
       report,
     ),
   );
-  pluginToolCards(host);
+  if (scope === "all") pluginToolCards(host);
 }
