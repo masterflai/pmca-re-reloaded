@@ -40,6 +40,12 @@ All notable changes to this project are documented here. The format follows
 - Community apps: "Check against camera" works without loading the list
   first. Apps the library holds a copy of are marked in the list.
 
+### Fixed
+
+- Console: the service shell answered no command once it had asked
+  "Continue? [y/N]" — the question's reader kept the next typed line. The
+  shell and its `term` console now read through the same reader.
+
 ## [1.19.0-rc.1] - 2026-12-03
 
 Pre-release for testing on macOS. It changes how the administrator helper
