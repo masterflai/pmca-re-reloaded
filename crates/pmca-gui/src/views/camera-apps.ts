@@ -9,11 +9,12 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import type { LibraryFile } from "../bindings/LibraryFile";
-import { make, showError, statusLine } from "../dom";
+import { make, showBusy, showDone, showError, statusLine, withProgressTarget } from "../dom";
 import type { CommunityApp, InstallOutcome } from "../dto";
 import { tr, trFill } from "../i18n";
-import { riskAction } from "../risk";
-import { keepSettingsBox, runAppBackup } from "./app-backup";
+import { askRisk, riskAction } from "../risk";
+import { runAppBackup } from "./app-backup";
+import { lowRiskCheck } from "./camera";
 import { sizeText } from "./library/format";
 import type { LibraryView } from "./library/types";
 import { detailsPanel, disclosure, foldSection } from "./sources";
@@ -50,6 +51,36 @@ export function cameraApps(outcome: InstallOutcome): CameraApps | null {
  */
 export function isSystemApp(pkg: string): boolean {
   return pkg === "android" || pkg.startsWith("com.android.") || pkg.startsWith("com.sony.scalar.");
+}
+
+/**
+ * Ask the camera for its apps with an empty install task; `null` when its
+ * report carries no list. The camera stays in app-install mode afterwards.
+ */
+export async function queryCameraApps(status: HTMLElement): Promise<CameraApps | null> {
+  showBusy(status, tr("store-batch-query"));
+  const outcome = await withProgressTarget(status, () =>
+    invoke<InstallOutcome>("install_app", { apk: null }),
+  );
+  const apps = cameraApps(outcome);
+  showDone(status, apps ? trFill("store-sync-camera", { count: apps.size }) : tr("install-done"));
+  return apps;
+}
+
+/**
+ * Install the library copy at `path` again, asking first; the camera's list
+ * afterwards, or `null` when cancelled or the report carries none.
+ */
+export async function installLibraryCopy(status: HTMLElement, path: string): Promise<CameraApps | null> {
+  const question = { message: tr("risk-install-confirm"), ok: tr("btn-reinstall") };
+  if (!(await askRisk("app-install", question))) return null;
+  if (!(await lowRiskCheck(status, "apps"))) return null;
+  showBusy(status, tr("install-starting"));
+  const outcome = await withProgressTarget(status, () =>
+    invoke<InstallOutcome>("install_app", { apk: path }),
+  );
+  showDone(status, tr("install-done"));
+  return cameraApps(outcome);
 }
 
 /** The APKs in the library, by package. */
@@ -103,7 +134,6 @@ export function cameraAppsPanel(hooks: Hooks): CameraAppsPanel {
   const section = foldSection("store-camera-heading");
   const status = statusLine();
   const result = make("div");
-  const keep = keepSettingsBox();
   const showSystem = make("input", { type: "checkbox" });
   const selectAll = make("input", { type: "checkbox" });
   const countLabel = make("span");
@@ -144,7 +174,7 @@ export function cameraAppsPanel(hooks: Hooks): CameraAppsPanel {
   section.body.append(
     make("label", { className: "row" }, showSystem, make("span", { i18n: "camera-show-system" })),
     make("div", { className: "store-list" }, table),
-    keep.element,
+    make("p", { className: "hint", i18n: "camera-backup-replug-hint" }),
     make(
       "div",
       { className: "row" },
@@ -177,7 +207,6 @@ export function cameraAppsPanel(hooks: Hooks): CameraAppsPanel {
   const lock = (on: boolean): void => {
     busy = on;
     showSystem.disabled = on;
-    keep.input.disabled = on;
     update();
   };
   const applySystem = (): void => {
@@ -199,7 +228,7 @@ export function cameraAppsPanel(hooks: Hooks): CameraAppsPanel {
     hooks.lock(true);
     result.replaceChildren();
     try {
-      const outcome = await runAppBackup(status, result, packages, keep.input.checked);
+      const outcome = await runAppBackup(status, result, packages);
       if (outcome && last) {
         hooks.libraryChanged();
         await show(last.apps, last.entries);

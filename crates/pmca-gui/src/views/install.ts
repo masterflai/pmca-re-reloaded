@@ -30,7 +30,14 @@ import { currentLocale, errorText, isCommandError, tr, trFill } from "../i18n";
 import { askRisk, riskAction } from "../risk";
 import { cardAppBackup } from "./app-backup";
 import { capableDevices, lowRiskCheck } from "./camera";
-import { type CameraApps, cameraApps, cameraAppsPanel, libraryApks } from "./camera-apps";
+import {
+  type CameraApps,
+  cameraApps,
+  cameraAppsPanel,
+  installLibraryCopy,
+  libraryApks,
+  queryCameraApps,
+} from "./camera-apps";
 import { sizeText } from "./library/format";
 import { deviceToggle } from "./network";
 import { disclosure, entryDetails, foldSection, sourceRepo, sourceSearch, starsBadge } from "./sources";
@@ -289,18 +296,10 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
 
   /** Install a copy kept in the library, as the camera table offers it. */
   const reinstallFromLibrary = async (path: string): Promise<void> => {
-    const question = { message: tr("risk-install-confirm"), ok: tr("btn-reinstall") };
-    if (!(await askRisk("app-install", question))) return;
     lock(true);
     storeDetails.replaceChildren();
     try {
-      if (!(await lowRiskCheck(storeStatus, "apps"))) return;
-      showBusy(storeStatus, tr("install-starting"));
-      const outcome = await withProgressTarget(storeStatus, () =>
-        invoke<InstallOutcome>("install_app", { apk: path }),
-      );
-      showDone(storeStatus, tr("install-done"));
-      const apps = cameraApps(outcome);
+      const apps = await installLibraryCopy(storeStatus, path);
       if (apps) showInstalled(apps);
     } catch (e) {
       showError(storeStatus, e);
@@ -831,9 +830,59 @@ function libraryQuickPick(choose: (path: string) => void): HTMLElement {
   return section.element;
 }
 
-/** Backing up the installed apps, a page of its own. */
+/**
+ * Backing up the installed apps, a page of its own: ask the camera for its
+ * apps, then back up the chosen ones in service mode; updater mode below.
+ */
 export function viewAppBackup(host: HTMLElement): void {
-  host.append(cardAppBackup());
+  const status = statusLine();
+  const query = make("button", { className: "primary", i18n: "btn-store-sync" });
+  let busy = false;
+  const lock = (on: boolean): void => {
+    busy = on;
+    query.disabled = on;
+    panel.lock(on);
+  };
+  const show = (apps: CameraApps): void => {
+    void panel.show(apps, []);
+    panel.open(true);
+  };
+  const panel = cameraAppsPanel({
+    lock,
+    reinstall: async (path) => {
+      lock(true);
+      try {
+        const apps = await installLibraryCopy(status, path);
+        if (apps) show(apps);
+      } catch (e) {
+        showError(status, e);
+      } finally {
+        lock(false);
+      }
+    },
+    libraryChanged: () => undefined,
+  });
+  query.addEventListener("click", async () => {
+    if (busy) return;
+    lock(true);
+    try {
+      const apps = await queryCameraApps(status);
+      if (apps) show(apps);
+    } catch (e) {
+      showError(status, e);
+    } finally {
+      lock(false);
+    }
+  });
+  const camera = make(
+    "div",
+    {},
+    make("p", { i18n: "app-backup-query-hint" }),
+    make("div", { className: "row" }, riskAction("camera-info", query)),
+    status,
+    panel.element,
+  );
+  host.append(cardAppBackup(camera));
 }
 
 /** The camera identity reported at the end of an installation. */

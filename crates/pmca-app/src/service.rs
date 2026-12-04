@@ -783,6 +783,11 @@ impl ServiceSession {
         self.cam.write_file(remote, data)?;
         Ok(())
     }
+
+    /// Reads the on-camera file at `remote` into memory.
+    pub fn read_camera_file(&mut self, remote: &str) -> Result<Vec<u8>> {
+        Ok(self.cam.read_file_buffered(remote)?)
+    }
 }
 
 impl Drop for ServiceSession {

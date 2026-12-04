@@ -239,23 +239,40 @@ pub(crate) fn apps_command(l: &Localizer) -> Result<(), Box<dyn std::error::Erro
 
 /// Copy the apps installed on the camera into a folder on this computer.
 ///
-/// With `keep_settings` the camera's settings are saved into the library
-/// first, because the restart into updater mode can reset them.
+/// Named packages go through service mode unless `updater` says otherwise;
+/// everything else through updater mode. There `keep_settings` saves the
+/// camera's settings into the library first, because the restart can reset them.
 pub(crate) fn apps_backup_command(
     l: &Localizer,
     out: Option<&std::path::Path>,
     fdat_dir: &std::path::Path,
     packages: &[String],
+    updater: bool,
     keep_settings: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
+    let service = !packages.is_empty() && !updater;
     let request = pmca_app::app_backup::BackupRequest {
-        fdat_dir: resolve_data_file(fdat_dir)?,
+        fdat_dir: if service { std::path::PathBuf::new() } else { resolve_data_file(fdat_dir)? },
         out_dir: out.map(std::path::Path::to_path_buf),
         confirm: true,
         packages: packages.to_vec(),
     };
-    warn_unsupported(l, pmca_app::devices::Capability::Updater);
     let mut sink = |event: pmca_app::ProgressEvent| println!("{}", event.message);
+    if service {
+        let outcome = pmca_app::app_backup::backup_apps_service(l, &request, &mut sink)?;
+        print_backup(l, &outcome);
+        if !outcome.missing.is_empty() {
+            println!("{}", l.tr_arg("app-backup-missing", "packages", &outcome.missing.join(", ")));
+        }
+        if !outcome.refused.is_empty() {
+            println!(
+                "{}",
+                l.tr_arg("app-backup-refused-cli", "packages", &outcome.refused.join(", "))
+            );
+        }
+        return Ok(());
+    }
+    warn_unsupported(l, pmca_app::devices::Capability::Updater);
     let settings = if keep_settings {
         let name = format!("Backup_{}.bin", pmca_app::library::stamp());
         let path = pmca_app::library::save_target(l, pmca_app::library::Tab::Backup, &name)?;
@@ -266,6 +283,18 @@ pub(crate) fn apps_backup_command(
         None
     };
     let outcome = pmca_app::app_backup::backup_apps(l, &request, &mut sink)?;
+    print_backup(l, &outcome);
+    if let Some(path) = settings {
+        println!();
+        println!(
+            "{}",
+            l.tr_arg("app-backup-settings-restore-cli", "path", &path.display().to_string())
+        );
+    }
+    Ok(())
+}
+
+fn print_backup(l: &Localizer, outcome: &pmca_app::dto::AppBackupOutcome) {
     for app in &outcome.apps {
         let state =
             if app.already_saved { "app-backup-state-kept" } else { "app-backup-state-new" };
@@ -278,14 +307,6 @@ pub(crate) fn apps_backup_command(
         );
     }
     println!("{}: {}", l.tr("app-backup-folder"), outcome.folder);
-    if let Some(path) = settings {
-        println!();
-        println!(
-            "{}",
-            l.tr_arg("app-backup-settings-restore-cli", "path", &path.display().to_string())
-        );
-    }
-    Ok(())
 }
 
 #[cfg(test)]
