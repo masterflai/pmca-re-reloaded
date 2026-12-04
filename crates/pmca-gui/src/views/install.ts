@@ -37,7 +37,9 @@ import {
   installLibraryCopy,
   libraryApks,
   queryCameraApps,
+  readCameraApps,
 } from "./camera-apps";
+import type { CameraPackage } from "../bindings/CameraPackage";
 import { sizeText } from "./library/format";
 import { deviceToggle } from "./network";
 import { disclosure, entryDetails, foldSection, sourceRepo, sourceSearch, starsBadge } from "./sources";
@@ -145,6 +147,10 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
     if (!running) loadCommunity.click();
   });
   const sync = make("button", { i18n: "btn-store-sync" });
+  // Reads the camera's package list in service mode; no app-install mode, so backing up can follow.
+  const readApps = make("button", { i18n: "btn-read-camera-apps" });
+  /** The camera's package list from the last read in service mode. */
+  let listed: Map<string, CameraPackage> | undefined;
   // Sources the last load could not read, each with a way to drop it.
   const failedSection = foldSection("store-failed-heading", "fold-warning");
   // Every app the camera reported, including those no source lists, to back up or reinstall.
@@ -273,12 +279,14 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
   };
 
   /** Fill the camera's version column from the last report. */
-  const showInstalled = (apps: CameraApps): void => {
+  const showInstalled = (apps: CameraApps, list?: Map<string, CameraPackage>): void => {
     known = apps;
+    listed = list;
     for (const row of rows) setCameraCell(row);
     void cameraPanel.show(
       apps,
       rows.map((row) => row.app),
+      list,
     );
   };
 
@@ -387,6 +395,7 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
     search.button.disabled = on;
     sourceFilter.disabled = on;
     sync.disabled = on;
+    readApps.disabled = on;
     selectAll.disabled = on || !rows.some((row) => row.app.installable && !row.appRow.hidden);
     for (const row of rows) row.check.disabled = on || !row.app.installable;
     cameraPanel.lock(on);
@@ -494,9 +503,23 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
       filterBlock.hidden = sources.length < 2;
       table.hidden = apps.length === 0;
       // Names from the fresh list replace bare package names.
-      if (known) void cameraPanel.show(known, apps);
+      if (known) void cameraPanel.show(known, apps, listed);
       void markLibraryCopies();
       void fillVersions(++listGeneration);
+    } catch (e) {
+      showError(storeStatus, e);
+    } finally {
+      lock(false);
+    }
+  });
+
+  readApps.addEventListener("click", async () => {
+    lock(true);
+    storeDetails.replaceChildren();
+    try {
+      const read = await readCameraApps(storeStatus);
+      showInstalled(read.apps, read.listed);
+      cameraPanel.open(true);
     } catch (e) {
       showError(storeStatus, e);
     } finally {
@@ -764,6 +787,7 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
             "div",
             { className: "row" },
             loadCommunity,
+            riskAction("app-list", readApps),
             riskAction("camera-info", sync),
             search.button,
             make("span", { className: "store-actions-gap" }),
@@ -836,15 +860,17 @@ function libraryQuickPick(choose: (path: string) => void): HTMLElement {
  */
 export function viewAppBackup(host: HTMLElement): void {
   const status = statusLine();
-  const query = make("button", { className: "primary", i18n: "btn-store-sync" });
+  const read = make("button", { className: "primary", i18n: "btn-read-camera-apps" });
+  const query = make("button", { i18n: "btn-store-sync" });
   let busy = false;
   const lock = (on: boolean): void => {
     busy = on;
+    read.disabled = on;
     query.disabled = on;
     panel.lock(on);
   };
-  const show = (apps: CameraApps): void => {
-    void panel.show(apps, []);
+  const show = (apps: CameraApps, listed?: Map<string, CameraPackage>): void => {
+    void panel.show(apps, [], listed);
     panel.open(true);
   };
   const panel = cameraAppsPanel({
@@ -862,6 +888,18 @@ export function viewAppBackup(host: HTMLElement): void {
     },
     libraryChanged: () => undefined,
   });
+  read.addEventListener("click", async () => {
+    if (busy) return;
+    lock(true);
+    try {
+      const found = await readCameraApps(status);
+      show(found.apps, found.listed);
+    } catch (e) {
+      showError(status, e);
+    } finally {
+      lock(false);
+    }
+  });
   query.addEventListener("click", async () => {
     if (busy) return;
     lock(true);
@@ -878,7 +916,7 @@ export function viewAppBackup(host: HTMLElement): void {
     "div",
     {},
     make("p", { i18n: "app-backup-query-hint" }),
-    make("div", { className: "row" }, riskAction("camera-info", query)),
+    make("div", { className: "row" }, riskAction("app-list", read), riskAction("camera-info", query)),
     status,
     panel.element,
   );

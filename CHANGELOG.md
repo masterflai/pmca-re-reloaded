@@ -8,18 +8,22 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- Community apps: "Check against camera" lists every app on the camera in a
+- Community apps and Back up apps: "Read the camera's apps" (and "Check
+  camera") list every app on the camera in a
   table — name, version, source, whether the library holds a copy — with the
   description, author, package and library copy behind "Details". Back up the
   selected apps or all of them from there, or install a library copy again.
   The camera's system apps are hidden unless asked for.
-- App backup reads the chosen apps in service mode: no restart into updater
-  mode, nothing reset (hardware test on the ILCE-6000: the copy is
-  byte-identical to the published APK). Apps the camera's service mode does not
-  hand over are offered to updater mode, which stays available on the "Back up
-  apps" page for copying every app without a list. Console:
-  `apps backup --package <name>` reads in service mode, `--updater` forces
-  updater mode.
+- App backup reads the apps in service mode: no restart into updater mode,
+  nothing reset (hardware tests on the ILCE-6000 and the DSC-RX1RM2: the copy
+  is byte-identical to the published APK). "Read the camera's apps" takes the
+  list from Android's own package list in service mode too, so a backup can
+  follow straight away, without app-install mode; "Check camera" stays as the
+  second way. Apps the camera's service mode does not hand over are offered to
+  updater mode, which stays available on the "Back up apps" page for copying
+  every app without a list. Console: `apps installed` lists the camera's apps,
+  `apps backup` copies every installed app (or `--package <name>`) in service
+  mode, `--updater` forces updater mode.
 - Before updater mode (app backup, updater shell) the camera's settings can be
   saved into the library and written back with one click once the camera has
   been switched off and on; the box is ticked by default. The console has
@@ -44,7 +48,7 @@ All notable changes to this project are documented here. The format follows
   the page scrolls. Search hits fold away, and close by themselves once a
   source has been added. Sources that could not be read are gathered in a
   folded warning section, each with a button to remove it.
-- Community apps: "Check against camera" works without loading the list
+- Community apps: "Check camera" works without loading the list
   first. Apps the library holds a copy of are marked in the list.
 
 ### Fixed

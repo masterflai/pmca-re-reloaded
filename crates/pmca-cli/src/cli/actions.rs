@@ -311,15 +311,22 @@ pub(crate) enum PluginsAction {
 pub(crate) enum AppsAction {
     /// List the apps your sources offer (the default).
     List,
+    /// List the apps installed on the camera, read from its package list in
+    /// service mode. Nothing is installed or changed.
+    Installed {
+        /// Also list the camera's own system apps.
+        #[arg(long)]
+        system: bool,
+    },
     /// Copy the apps installed on the camera to this computer.
     ///
-    /// With `--package` the named apps are read in service mode: nothing
-    /// restarts and nothing is reset. Service mode cannot list the camera's
-    /// apps, so without `--package` (or with `--updater`) the camera restarts
-    /// into updater mode instead, and a payload that lasts until it is switched
-    /// off is written to it; its app storage is only read, but the restart can
-    /// reset its settings (see `--keep-settings`). A package service mode
-    /// refuses can be tried again with `--updater`. Each app is saved as
+    /// The apps are read in service mode: nothing restarts and nothing is
+    /// reset. Without `--package` every app a user installed is copied, as the
+    /// camera's package list names them. With `--updater` the camera restarts
+    /// into updater mode instead, for bodies whose service mode refuses the
+    /// apps: a payload that lasts until the camera is switched off is written
+    /// to it, its app storage is only read, but the restart can reset its
+    /// settings (see `--keep-settings`). Each app is saved as
     /// `<package>-<version>.apk` in a folder named after the camera's model and
     /// serial number, in the library's app folder. Install a saved file with
     /// `install --apk`. Back up your own camera only.
@@ -335,11 +342,10 @@ pub(crate) enum AppsAction {
         /// Accepted for older scripts; the prompt asks regardless.
         #[arg(long)]
         confirm: bool,
-        /// Back up only this package (repeatable); the package names are
-        /// listed by `install --out` under `applications`.
+        /// Back up only this package (repeatable); `apps installed` lists them.
         #[arg(long = "package", value_name = "PACKAGE")]
         packages: Vec<String>,
-        /// Use updater mode even for named packages.
+        /// Use updater mode instead of service mode.
         #[arg(long)]
         updater: bool,
         /// In updater mode: save the camera's settings into the library first

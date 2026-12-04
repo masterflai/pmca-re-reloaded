@@ -237,11 +237,30 @@ pub(crate) fn apps_command(l: &Localizer) -> Result<(), Box<dyn std::error::Erro
     Ok(())
 }
 
+/// List the apps installed on the camera, from its package list in service mode.
+pub(crate) fn apps_installed_command(
+    l: &Localizer,
+    system: bool,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let mut sink = |event: pmca_app::ProgressEvent| println!("{}", event.message);
+    let mut listed = pmca_app::app_backup::list_apps_service(l, &mut sink)?;
+    listed.sort_by(|a, b| a.system.cmp(&b.system).then_with(|| a.package.cmp(&b.package)));
+    for app in listed.iter().filter(|app| system || !app.system) {
+        println!(
+            "{:<44} {:<8} {}",
+            app.package,
+            app.version_code.as_deref().unwrap_or("-"),
+            app.code_path
+        );
+    }
+    Ok(())
+}
+
 /// Copy the apps installed on the camera into a folder on this computer.
 ///
-/// Named packages go through service mode unless `updater` says otherwise;
-/// everything else through updater mode. There `keep_settings` saves the
-/// camera's settings into the library first, because the restart can reset them.
+/// Every app a user installed, or the named packages, go through service mode
+/// unless `updater` says otherwise; then `keep_settings` saves the camera's
+/// settings into the library first, because the restart can reset them.
 pub(crate) fn apps_backup_command(
     l: &Localizer,
     out: Option<&std::path::Path>,
@@ -250,7 +269,7 @@ pub(crate) fn apps_backup_command(
     updater: bool,
     keep_settings: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let service = !packages.is_empty() && !updater;
+    let service = !updater;
     let request = pmca_app::app_backup::BackupRequest {
         fdat_dir: if service { std::path::PathBuf::new() } else { resolve_data_file(fdat_dir)? },
         out_dir: out.map(std::path::Path::to_path_buf),

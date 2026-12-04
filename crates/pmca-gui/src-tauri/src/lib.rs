@@ -529,6 +529,7 @@ pub fn run() {
             discard_downloads,
             backup_apps,
             backup_apps_service,
+            camera_apps_service,
             backup_folder,
             choose_backup_folder,
             reset_backup_folder,

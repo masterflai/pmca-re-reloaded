@@ -11,6 +11,7 @@ export const ACTION_RISK: Record<Action, Risk> = {
   "stream-read": "safe",
   "backup-save": "safe",
   "backup-dump": "safe",
+  "app-list": "safe",
   "analysis-read": "safe",
   "reference-check": "safe",
   "firmware-check": "safe",

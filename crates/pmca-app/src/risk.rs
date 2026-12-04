@@ -73,6 +73,8 @@ actions! {
     BackupSave = "backup-save" => Safe,
     /// Read a backup image for comparison or the memory view.
     BackupDump = "backup-dump" => Safe,
+    /// Read the camera's package list in service mode.
+    AppList = "app-list" => Safe,
     /// The reading steps of the function analysis.
     AnalysisRead = "analysis-read" => Safe,
     /// Check entries of a reference list against the camera.
