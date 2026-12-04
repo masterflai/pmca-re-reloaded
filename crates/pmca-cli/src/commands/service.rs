@@ -23,16 +23,13 @@ pub(crate) fn serviceshell_command(l: &Localizer) -> Result<(), Box<dyn std::err
     eprintln!("{}", l.tr("service-warning"));
     println!("{}", l.tr("service-shell-ready"));
 
-    let stdin = std::io::stdin();
+    // Lines come from the process-wide reader: the risk gate has already started
+    // it, and a second reader of stdin would lose lines to it.
     loop {
         print!("senser> ");
         let _ = std::io::stdout().flush();
 
-        let mut line = String::new();
-        match stdin.read_line(&mut line) {
-            Ok(0) | Err(_) => break,
-            Ok(_) => {}
-        }
+        let Some(line) = read_stdin_line() else { break };
         if line.trim() == "term" {
             interactive_terminal(l, &mut session);
             continue;
@@ -76,22 +73,6 @@ fn interactive_terminal(l: &Localizer, session: &mut pmca_app::service::ServiceS
     }
     println!("{}", l.tr("service-terminal-interactive"));
 
-    // Typed lines arrive from a reader thread; the main loop owns the camera.
-    let (tx, rx) = mpsc::channel::<String>();
-    let reader = std::thread::spawn(move || {
-        let stdin = std::io::stdin();
-        loop {
-            let mut line = String::new();
-            match stdin.read_line(&mut line) {
-                Ok(0) | Err(_) => break,
-                Ok(_) => {}
-            }
-            if tx.send(line).is_err() {
-                break;
-            }
-        }
-    });
-
     let out = std::io::stdout();
     loop {
         let chunk = session.read_terminal();
@@ -100,7 +81,8 @@ fn interactive_terminal(l: &Localizer, session: &mut pmca_app::service::ServiceS
             let _ = handle.write_all(&chunk);
             let _ = handle.flush();
         }
-        match rx.try_recv() {
+        // The shared reader keeps the console responsive while nothing is typed.
+        match try_read_stdin_line() {
             Ok(line) => {
                 if line.trim() == "exit" {
                     break;
@@ -118,9 +100,6 @@ fn interactive_terminal(l: &Localizer, session: &mut pmca_app::service::ServiceS
     }
 
     let _ = session.disable_terminal();
-    // The reader thread is parked on stdin; it ends with the process. Detaching
-    // it keeps this function from blocking on a line that may never come.
-    drop(reader);
 }
 
 /// Assign or release the WinUSB driver.
