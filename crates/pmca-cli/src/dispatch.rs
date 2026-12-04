@@ -18,7 +18,9 @@ pub(crate) fn uses_camera(cmd: &Command) -> bool {
         | Command::Wifi { .. }
         | Command::Stream { .. }
         | Command::Firmware { .. } => true,
-        Command::Apps { action } => matches!(action, Some(AppsAction::Backup { .. })),
+        Command::Apps { action } => {
+            matches!(action, Some(AppsAction::Backup { .. } | AppsAction::Installed { .. }))
+        }
         Command::License { .. }
         | Command::Apk2spk { .. }
         | Command::Spk2apk { .. }
@@ -108,12 +110,8 @@ pub(crate) fn command_gate(cmd: &Command, yes: bool) -> Option<Gate> {
         Command::Firmware { flash: true, .. } => {
             Some(gate(Action::FirmwareFlash, Some("firmware-warning"), yes))
         }
-        Command::Apps { action: Some(AppsAction::Backup { packages, updater, .. }) } => {
-            let action = if packages.is_empty() || *updater {
-                Action::AppBackupUpdater
-            } else {
-                Action::AppBackup
-            };
+        Command::Apps { action: Some(AppsAction::Backup { updater, .. }) } => {
+            let action = if *updater { Action::AppBackupUpdater } else { Action::AppBackup };
             Some(gate(
                 action,
                 Some(if action == Action::AppBackup {
@@ -267,6 +265,9 @@ pub(crate) fn run(
         }
         Command::Apps { action: None | Some(AppsAction::List) } => {
             apps_command(l)?;
+        }
+        Command::Apps { action: Some(AppsAction::Installed { system }) } => {
+            apps_installed_command(l, *system)?;
         }
         Command::Apps {
             action: Some(AppsAction::Backup { out, fdat_dir, packages, updater, keep_settings, .. }),

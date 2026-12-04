@@ -147,6 +147,29 @@ pub(crate) async fn backup_apps(
     .await
 }
 
+/// The apps the camera's Android lists, read in service mode: nothing is
+/// installed and the camera does not enter app-install mode.
+#[tauri::command]
+pub(crate) async fn camera_apps_service(
+    app: AppHandle,
+) -> Result<Reply<Vec<pmca_app::dto::CameraPackage>>, CommandError> {
+    with_camera(app, move |app, state| {
+        #[cfg(target_os = "macos")]
+        {
+            remote::call(app, state, remote::Request::AppsListService).map(Reply::Relayed)
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            let localizer = state.localizer()?;
+            Ok(Reply::Here(pmca_app::app_backup::list_apps_service(
+                &localizer,
+                &mut progress(app),
+            )?))
+        }
+    })
+    .await
+}
+
 /// Read the named apps off the camera in service mode, into the backup folder.
 ///
 /// Nothing restarts and nothing is reset. Packages the camera refuses to hand

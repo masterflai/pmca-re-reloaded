@@ -254,6 +254,22 @@ pub struct AppBackupOutcome {
     pub missing: Vec<String>,
 }
 
+/// An app as the camera's own package list (`packages.xml`) names it, read in
+/// service mode.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub struct CameraPackage {
+    /// Android package name.
+    pub package: String,
+    /// Where Android keeps the package file, e.g. `/data/app/<package>-1.apk`.
+    pub code_path: String,
+    /// `versionCode`; the list carries no `versionName`.
+    pub version_code: Option<String>,
+    /// Part of the camera's own system (`/system/...`), not installed by a user.
+    pub system: bool,
+}
+
 /// One app copied off a camera.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

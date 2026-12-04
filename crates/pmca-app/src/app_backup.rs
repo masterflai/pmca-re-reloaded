@@ -185,28 +185,99 @@ pub fn backup_apps(
 /// Where Android keeps installed packages, as service mode sees it.
 const SERVICE_APP_DIR: &str = "/android/data/app";
 
+/// Android's package list, as service mode sees it (hardware test 9.4).
+const PACKAGES_XML: [&str; 2] = ["/android/data/system/packages.xml", "/data/system/packages.xml"];
+
 /// File control's answer for a file that does not exist.
 const FILE_MISSING: u32 = 130;
 
 /// File control's answer for a path service mode may not read.
 const FILE_REFUSED: u32 = 128;
 
-/// Copy `request.packages` off the camera over service mode.
+/// The apps the camera's Android knows, read from its package list in service
+/// mode: no install task, no app-install mode, nothing changed.
+pub fn list_apps_service(
+    l: &Localizer,
+    sink: &mut dyn ProgressSink,
+) -> Result<Vec<crate::dto::CameraPackage>> {
+    let mut session = crate::service::ServiceSession::open(l, sink)?;
+    sink.emit(ProgressEvent::step(ProgressKind::Progress, l.tr("store-batch-query")));
+    let listed = read_package_list(&mut session);
+    session.close();
+    listed?.ok_or_else(|| Error::Operation(l.tr("app-backup-no-package-list")))
+}
+
+/// The package list, `None` when the camera has none where service mode looks.
+fn read_package_list(
+    session: &mut crate::service::ServiceSession,
+) -> Result<Option<Vec<crate::dto::CameraPackage>>> {
+    for path in PACKAGES_XML {
+        match session.read_camera_file(path) {
+            Ok(data) if !data.is_empty() => {
+                return Ok(Some(parse_packages_xml(&String::from_utf8_lossy(&data))));
+            }
+            Ok(_) => continue,
+            Err(e) if matches!(file_control_code(&e), Some(FILE_MISSING | FILE_REFUSED)) => {
+                continue;
+            }
+            Err(e) => return Err(e),
+        }
+    }
+    Ok(None)
+}
+
+/// The `<package>` entries of Android's `packages.xml`.
+///
+/// Android writes the file itself, one element per line with plain attribute
+/// values, so a scan for the three attributes is enough; no XML library.
+fn parse_packages_xml(xml: &str) -> Vec<crate::dto::CameraPackage> {
+    let mut packages = Vec::new();
+    for chunk in xml.split("<package ").skip(1) {
+        // The leading space lets the first attribute match like the others.
+        let tag = format!(" {}", chunk.split('>').next().unwrap_or_default());
+        let (Some(package), Some(code_path)) =
+            (attribute(&tag, "name"), attribute(&tag, "codePath"))
+        else {
+            continue;
+        };
+        let system = code_path.starts_with("/system/");
+        packages.push(crate::dto::CameraPackage {
+            package,
+            code_path,
+            version_code: attribute(&tag, "version"),
+            system,
+        });
+    }
+    packages
+}
+
+fn attribute(tag: &str, name: &str) -> Option<String> {
+    let start = tag.find(&format!(" {name}=\""))? + name.len() + 3;
+    let value = &tag[start..start + tag[start..].find('"')?];
+    Some(
+        value
+            .replace("&quot;", "\"")
+            .replace("&lt;", "<")
+            .replace("&gt;", ">")
+            .replace("&amp;", "&"),
+    )
+}
+
+/// Copy apps off the camera over service mode: `request.packages`, or every
+/// app a user installed when none is named.
 ///
 /// Unlike [`backup_apps`] nothing restarts and nothing is reset: service mode
 /// reads each package straight from Android's app folder, the same way the
-/// settings memory is read. Service mode has no directory listing, so the
-/// packages have to be named. A package the camera refuses to hand over is
-/// reported in [`AppBackupOutcome::refused`] for updater mode to try, one that
-/// is not in the folder in [`AppBackupOutcome::missing`].
+/// settings memory is read. Android's package list says where each package
+/// file is; a package it does not name is looked for under the names Android
+/// gives. A package the camera refuses to hand over is reported in
+/// [`AppBackupOutcome::refused`] for updater mode to try, one that is not
+/// there in [`AppBackupOutcome::missing`].
 pub fn backup_apps_service(
     l: &Localizer,
     request: &BackupRequest,
     sink: &mut dyn ProgressSink,
 ) -> Result<AppBackupOutcome> {
-    if request.packages.is_empty() {
-        return Err(Error::Operation(l.tr("app-backup-service-needs-packages")));
-    }
     let root = request
         .out_dir
         .clone()
@@ -218,14 +289,23 @@ pub fn backup_apps_service(
     let in_library = crate::library::location().is_some_and(|root| folder.starts_with(root));
 
     let mut session = crate::service::ServiceSession::open(l, sink)?;
+    let listed = read_package_list(&mut session)?.unwrap_or_default();
+    let packages: Vec<String> = if request.packages.is_empty() {
+        listed.iter().filter(|p| !p.system).map(|p| p.package.clone()).collect()
+    } else {
+        request.packages.clone()
+    };
+    if packages.is_empty() && listed.is_empty() {
+        return Err(Error::Operation(l.tr("app-backup-service-needs-packages")));
+    }
     let mut outcome = AppBackupOutcome {
         folder: folder.display().to_string(),
         apps: Vec::new(),
         refused: Vec::new(),
         missing: Vec::new(),
     };
-    let total = request.packages.len().to_string();
-    for (i, package) in request.packages.iter().enumerate() {
+    let total = packages.len().to_string();
+    for (i, package) in packages.iter().enumerate() {
         sink.emit(ProgressEvent::step(
             ProgressKind::Progress,
             l.tr_args(
@@ -233,7 +313,8 @@ pub fn backup_apps_service(
                 &[("name", package), ("current", &(i + 1).to_string()), ("total", &total)],
             ),
         ));
-        match read_package(&mut session, package)? {
+        let code_path = listed.iter().find(|p| &p.package == package).map(|p| p.code_path.as_str());
+        match read_package(&mut session, package, code_path)? {
             Package::Found(name, data) => {
                 std::fs::create_dir_all(&folder)?;
                 outcome.apps.push(save(&folder, &name, &data, in_library)?);
@@ -262,11 +343,26 @@ enum Package {
     Missing,
 }
 
-/// Read `<package>-<n>.apk`, trying the numbers Android hands out in turn.
-fn read_package(session: &mut crate::service::ServiceSession, package: &str) -> Result<Package> {
-    for n in 1..=3 {
-        let name = format!("{package}-{n}.apk");
-        match session.read_camera_file(&format!("{SERVICE_APP_DIR}/{name}")) {
+/// Where to look for a package: the path the package list gives, as service
+/// mode sees it, else `<package>-<n>.apk` with the numbers Android hands out.
+fn candidates(package: &str, code_path: Option<&str>) -> Vec<String> {
+    match code_path {
+        Some(path) if path.starts_with("/data/") => {
+            vec![format!("/android{path}"), path.to_string()]
+        }
+        Some(path) => vec![path.to_string()],
+        None => (1..=3).map(|n| format!("{SERVICE_APP_DIR}/{package}-{n}.apk")).collect(),
+    }
+}
+
+fn read_package(
+    session: &mut crate::service::ServiceSession,
+    package: &str,
+    code_path: Option<&str>,
+) -> Result<Package> {
+    for remote in candidates(package, code_path) {
+        let name = remote.rsplit('/').next().unwrap_or(&remote).to_string();
+        match session.read_camera_file(&remote) {
             Ok(data) if !data.is_empty() => return Ok(Package::Found(name, data)),
             Ok(_) => continue,
             Err(e) => match file_control_code(&e) {
@@ -544,6 +640,36 @@ mod tests {
         let apks = ["/mnt/app/a.b-1.apk".to_string(), "/mnt/app/a.bc-1.apk".to_string()];
         assert_eq!(chosen(&apks, &[]), apks);
         assert_eq!(chosen(&apks, &["a.b".into()]), ["/mnt/app/a.b-1.apk".to_string()]);
+    }
+
+    #[test]
+    fn the_package_list_names_each_app_s_file_and_whether_it_is_the_system_s() {
+        let xml = r#"<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<packages>
+<package name="com.github.ma1co.openmemories.tweak" codePath="/data/app/com.github.ma1co.openmemories.tweak-1.apk" nativeLibraryPath="/data/lib/x/lib" flags="0" version="39" userId="10017">
+<sigs count="1"><cert index="0" /></sigs>
+</package>
+<package name="com.sony.imaging.app.srctrl" codePath="/system/app/SmartRemote.apk" flags="1" version="1" userId="10005">
+</package>
+<updated-package name="x" codePath="/data/app/x-1.apk" />
+</packages>"#;
+        let listed = parse_packages_xml(xml);
+        assert_eq!(listed.len(), 2);
+        assert_eq!(listed[0].package, "com.github.ma1co.openmemories.tweak");
+        assert_eq!(listed[0].code_path, "/data/app/com.github.ma1co.openmemories.tweak-1.apk");
+        assert_eq!(listed[0].version_code.as_deref(), Some("39"));
+        assert!(!listed[0].system);
+        assert!(listed[1].system);
+    }
+
+    #[test]
+    fn a_listed_package_is_read_where_the_list_says() {
+        assert_eq!(
+            candidates("a.b", Some("/data/app/a.b-2.apk")),
+            ["/android/data/app/a.b-2.apk", "/data/app/a.b-2.apk"]
+        );
+        assert_eq!(candidates("a.b", None).len(), 3);
+        assert_eq!(candidates("a.b", None)[0], "/android/data/app/a.b-1.apk");
     }
 
     #[test]
