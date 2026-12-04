@@ -2723,7 +2723,9 @@ rect.imgmap-selection {
 }
 .library-top { align-items: center; gap: 8px; flex-wrap: wrap; }
 .library-top .library-folder { margin-left: auto; }
-.library-folder code { font-size: 0.8rem; }
+/* Label and path read as one line: no gap under the label, the path in the page's own font. */
+.library-folder .field-label { margin-bottom: 0; }
+.library-folder code { font-family: inherit; font-size: inherit; }
 .library-help summary { cursor: pointer; color: var(--text-muted); font-size: 0.85rem; }
 .library-help { margin-top: 6px; }
 .library-chip-size { color: var(--text-muted); font-weight: 400; }
