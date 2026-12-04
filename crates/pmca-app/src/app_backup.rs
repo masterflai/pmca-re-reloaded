@@ -196,15 +196,41 @@ const FILE_REFUSED: u32 = 128;
 
 /// The apps the camera's Android knows, read from its package list in service
 /// mode: no install task, no app-install mode, nothing changed.
+///
+/// The list names only a version code, so each app a user installed is read
+/// once more for the version name its package file declares; the same name
+/// the sources and the library use.
 pub fn list_apps_service(
     l: &Localizer,
     sink: &mut dyn ProgressSink,
 ) -> Result<Vec<crate::dto::CameraPackage>> {
     let mut session = crate::service::ServiceSession::open(l, sink)?;
     sink.emit(ProgressEvent::step(ProgressKind::Progress, l.tr("store-batch-query")));
-    let listed = read_package_list(&mut session);
+    let mut listed = read_package_list(&mut session)?
+        .ok_or_else(|| Error::Operation(l.tr("app-backup-no-package-list")))?;
+    let total = listed.iter().filter(|p| !p.system).count();
+    for (i, app) in listed.iter_mut().filter(|p| !p.system).enumerate() {
+        let percent = u8::try_from(i * 100 / total.max(1)).unwrap_or(100);
+        sink.emit(ProgressEvent::progress(
+            l.tr_args(
+                "camera-apps-reading-version",
+                &[
+                    ("name", &app.package),
+                    ("current", &(i + 1).to_string()),
+                    ("total", &total.to_string()),
+                ],
+            ),
+            percent,
+        ));
+        if let Package::Found(_, data) =
+            read_package(&mut session, &app.package, Some(&app.code_path))?
+        {
+            app.size = Some(data.len() as u64);
+            app.version_name = pmca_apk::read(&data).ok().and_then(|apk| apk.version_name);
+        }
+    }
     session.close();
-    listed?.ok_or_else(|| Error::Operation(l.tr("app-backup-no-package-list")))
+    Ok(listed)
 }
 
 /// The package list, `None` when the camera has none where service mode looks.
@@ -245,6 +271,8 @@ fn parse_packages_xml(xml: &str) -> Vec<crate::dto::CameraPackage> {
             package,
             code_path,
             version_code: attribute(&tag, "version"),
+            version_name: None,
+            size: None,
             system,
         });
     }

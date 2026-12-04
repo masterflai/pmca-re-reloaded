@@ -16,6 +16,8 @@ import type { AppBackupOutcome } from "../dto";
 import { tr, trFill } from "../i18n";
 import { askRisk, riskAction } from "../risk";
 import { IN_APP_INSTALL_MODE, identifyModel, supportText } from "./camera";
+import { openLibrary } from "./library";
+import { foldSection } from "./sources";
 
 const KEEP_SETTINGS_KEY = "pmca.updater.keepSettings";
 
@@ -192,9 +194,10 @@ function updaterFallback(packages: string[]): HTMLElement {
 /**
  * Backing up the installed apps (Apps page).
  *
- * `camera` is the part that asks the camera for its apps and backs up the
- * chosen ones in service mode. Below it, updater mode copies every app without
- * a list; it restarts the camera, so it comes second and asks first.
+ * `camera` is the part that reads the camera's apps and backs up the chosen
+ * ones in service mode. The folder setting and updater mode, which copies
+ * every app without a list but restarts the camera, are folded away below:
+ * most cameras need neither.
  */
 export function cardAppBackup(camera: HTMLElement): HTMLElement {
   const status = statusLine();
@@ -214,20 +217,37 @@ export function cardAppBackup(camera: HTMLElement): HTMLElement {
     }
   });
 
-  return card(
-    make("h2", { i18n: "app-backup-heading" }),
-    make("p", { i18n: "app-backup-intro" }),
-    make("p", { className: "hint", i18n: "app-backup-own-camera" }),
-    targetFolder(status),
-    camera,
-    make("h3", { i18n: "app-backup-updater-heading" }),
+  const settings = foldSection("app-backup-settings-heading");
+  settings.body.append(targetFolder(status));
+  const updater = foldSection("app-backup-updater-heading");
+  updater.body.append(
     make("p", { className: "hint", i18n: "app-backup-updater-intro" }),
     keep.element,
     make("div", { className: "row" }, riskAction("app-backup-updater", backup)),
     status,
     result,
+  );
+  for (const section of [settings, updater]) {
+    section.element.hidden = false;
+    section.open(false);
+  }
+
+  return card(
+    make("h2", { i18n: "app-backup-heading" }),
+    make("p", { i18n: "app-backup-intro" }),
+    make("p", { className: "hint", i18n: "app-backup-own-camera" }),
+    camera,
+    updater.element,
+    settings.element,
     make("p", { className: "hint", i18n: "app-backup-restore-hint" }),
   );
+}
+
+/** A button that opens the library on its app folder, narrowed to `search`. */
+export function showInLibraryButton(search = ""): HTMLButtonElement {
+  const button = make("button", { i18n: "btn-show-in-library" });
+  button.addEventListener("click", () => openLibrary("apps", search));
+  return button;
 }
 
 /** Where the next backup goes (Tauri shell); the backend remembers the choice. */
@@ -235,6 +255,9 @@ interface BackupFolder {
   path: string | null;
   chosen: boolean;
 }
+
+/** Whether the user chose a folder of their own, outside the library. */
+let ownFolder = false;
 
 /**
  * The folder the backups go to, with buttons to choose another or return to
@@ -248,6 +271,7 @@ function targetFolder(status: HTMLElement): HTMLElement {
   const show = (folder: BackupFolder): void => {
     path.textContent = folder.path ?? "";
     reset.hidden = !folder.chosen;
+    ownFolder = folder.chosen;
   };
   invoke<BackupFolder>("backup_folder").then(show).catch(() => undefined);
   choose.addEventListener("click", async () => {
@@ -303,7 +327,12 @@ function outcomeView(outcome: AppBackupOutcome): Node[] {
     ),
     make("tbody", {}, ...rows),
   );
-  return [make("div", { className: "store-list" }, table), folderRow(outcome.folder)];
+  // In the library the files are one click away; a folder of the user's own is only named.
+  const folderName = outcome.folder.split(/[\\/]/).pop() ?? "";
+  const where = ownFolder
+    ? folderRow(outcome.folder)
+    : make("div", { className: "row" }, showInLibraryButton(folderName));
+  return [make("div", { className: "store-list" }, table), where];
 }
 
 /** The backup folder with a copy button: the program opens no file manager. */
