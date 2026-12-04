@@ -47,7 +47,7 @@ pub use settings::{
 
 use detect::{describe, extension, hex, inspect, timestamp};
 use edit::file_sha256;
-use ops::{adopt_safety_copies, lookup_error, unused};
+use ops::{adopt_app_backups, adopt_safety_copies, lookup_error, unused};
 use scan::{
     is_protected, modified_nanos, new_entry, protected_kind, relative, set_protected, walk,
 };

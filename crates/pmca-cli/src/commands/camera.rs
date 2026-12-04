@@ -238,21 +238,33 @@ pub(crate) fn apps_command(l: &Localizer) -> Result<(), Box<dyn std::error::Erro
 }
 
 /// Copy the apps installed on the camera into a folder on this computer.
+///
+/// With `keep_settings` the camera's settings are saved into the library
+/// first, because the restart into updater mode can reset them.
 pub(crate) fn apps_backup_command(
     l: &Localizer,
     out: Option<&std::path::Path>,
     fdat_dir: &std::path::Path,
-    confirm: bool,
+    packages: &[String],
+    keep_settings: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let request = pmca_app::app_backup::BackupRequest {
         fdat_dir: resolve_data_file(fdat_dir)?,
         out_dir: out.map(std::path::Path::to_path_buf),
-        confirm,
+        confirm: true,
+        packages: packages.to_vec(),
     };
-    if confirm {
-        warn_unsupported(l, pmca_app::devices::Capability::Updater);
-    }
+    warn_unsupported(l, pmca_app::devices::Capability::Updater);
     let mut sink = |event: pmca_app::ProgressEvent| println!("{}", event.message);
+    let settings = if keep_settings {
+        let name = format!("Backup_{}.bin", pmca_app::library::stamp());
+        let path = pmca_app::library::save_target(l, pmca_app::library::Tab::Backup, &name)?;
+        pmca_app::backup::save(l, &mut sink, &path)?;
+        pmca_app::library::saved(&path, true)?;
+        Some(path)
+    } else {
+        None
+    };
     let outcome = pmca_app::app_backup::backup_apps(l, &request, &mut sink)?;
     for app in &outcome.apps {
         let state =
@@ -266,6 +278,13 @@ pub(crate) fn apps_backup_command(
         );
     }
     println!("{}: {}", l.tr("app-backup-folder"), outcome.folder);
+    if let Some(path) = settings {
+        println!();
+        println!(
+            "{}",
+            l.tr_arg("app-backup-settings-restore-cli", "path", &path.display().to_string())
+        );
+    }
     Ok(())
 }
 

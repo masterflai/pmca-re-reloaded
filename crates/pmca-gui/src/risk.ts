@@ -8,8 +8,7 @@ import type { Action } from "./bindings/Action";
 import { ACTION_RISK } from "./bindings/ActionRisk";
 import type { Risk } from "./bindings/Risk";
 import { make, riskBadge } from "./dom";
-import { tr, trFill } from "./i18n";
-import { currentCameraModel } from "./nav";
+import { tr } from "./i18n";
 
 export type { Action, Risk };
 export { riskBadge };
@@ -74,16 +73,13 @@ export interface RiskQuestion {
   ok: string;
   /** Extra boxes to tick before a dangerous step, as catalogue keys. */
   checks?: string[];
-  /** The model to type; defaults to the camera last read in this session. */
-  model?: string | null;
 }
 
 /**
  * Ask before an action, as its level demands.
  *
  * Safe actions pass without a question. A change asks once. A danger needs
- * every box ticked and the model name typed (or, with no model known, the
- * confirmation word) before its button becomes active.
+ * every box ticked before its button becomes active.
  */
 export function askRisk(action: Action, question: RiskQuestion): Promise<boolean> {
   const risk = riskOf(action);
@@ -105,24 +101,7 @@ export function askRisk(action: Action, question: RiskQuestion): Promise<boolean
         ready.push(() => box.checked);
         list.append(make("label", { className: "row" }, box, make("span", { i18n: key })));
       }
-      const model = question.model === undefined ? currentCameraModel() : question.model;
-      const expected = model ?? tr("analysis-confirm-word");
-      const typed = make("input", { type: "text", className: "risk-type" });
-      typed.placeholder = expected;
-      typed.spellcheck = false;
-      typed.autocomplete = "off";
-      typed.addEventListener("input", update);
-      ready.push(() => matches(typed.value, expected));
-      body.append(
-        list,
-        make("label", {
-          className: "field-label",
-          textContent: model
-            ? trFill("risk-type-model", { model })
-            : trFill("analysis-cli-confirm", { word: expected }),
-        }),
-        typed,
-      );
+      body.append(list);
     }
 
     const footer = make("div", { className: "row risk-dialog-actions" }, cancel, riskAction(action, ok));
@@ -156,10 +135,4 @@ export function askRisk(action: Action, question: RiskQuestion): Promise<boolean
     dialog.showModal();
     cancel.focus();
   });
-}
-
-/** Typed text against the expected name: case and surrounding spaces do not count. */
-function matches(typed: string, expected: string): boolean {
-  const a = typed.trim().toLowerCase();
-  return a !== "" && (a === expected.trim().toLowerCase() || (expected === tr("analysis-confirm-word") && a === "yes"));
 }

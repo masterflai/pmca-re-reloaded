@@ -1,6 +1,7 @@
 /** Backing up the apps installed on the camera (Apps page). */
 
 import { invoke } from "@tauri-apps/api/core";
+import type { BackupSaveOutcome } from "../bindings/BackupSaveOutcome";
 import {
   card,
   make,
@@ -16,6 +17,113 @@ import { tr, trFill } from "../i18n";
 import { askRisk, riskAction } from "../risk";
 import { IN_APP_INSTALL_MODE, identifyModel, supportText } from "./camera";
 
+const KEEP_SETTINGS_KEY = "pmca.updater.keepSettings";
+
+/**
+ * The box that asks to save the camera's settings before updater mode and
+ * write them back afterwards. Ticked unless the user unticked it last time.
+ */
+export function keepSettingsBox(): { element: HTMLElement; input: HTMLInputElement } {
+  const input = make("input", { type: "checkbox" });
+  input.checked = localStorage.getItem(KEEP_SETTINGS_KEY) !== "off";
+  input.addEventListener("change", () =>
+    localStorage.setItem(KEEP_SETTINGS_KEY, input.checked ? "on" : "off"),
+  );
+  const element = make(
+    "div",
+    { className: "keep-settings" },
+    make("label", { className: "row" }, input, make("span", { i18n: "updater-keep-settings" })),
+    make("p", { className: "hint", i18n: "updater-keep-settings-hint" }),
+  );
+  return { element, input };
+}
+
+/**
+ * Save the camera's settings into the library, before updater mode; the
+ * path, or `null` when the save was dismissed.
+ */
+export async function saveSettingsFirst(status: HTMLElement): Promise<string | null> {
+  showBusy(status, tr("updater-keep-settings-saving"));
+  const saved = await withProgressTarget(status, () => invoke<BackupSaveOutcome | null>("backup_save"));
+  return saved?.path ?? null;
+}
+
+/**
+ * What to do once updater mode is over: switch the camera off and on, then
+ * write the settings saved before back.
+ */
+export function restoreSettingsPanel(path: string): HTMLElement {
+  const status = statusLine();
+  const button = make("button", { className: "primary", i18n: "btn-restore-settings" });
+  button.addEventListener("click", async () => {
+    const question = { message: tr("updater-keep-settings-restore-confirm"), ok: tr("btn-restore-settings") };
+    if (!(await askRisk("backup-restore", question))) return;
+    button.disabled = true;
+    try {
+      showBusy(status, tr("msg-connecting"));
+      await withProgressTarget(status, () => invoke("backup_restore", { path }));
+      showDone(status, tr("updater-keep-settings-restored"));
+      button.hidden = true;
+    } catch (e) {
+      showError(status, e);
+      button.disabled = false;
+    }
+  });
+  return make(
+    "div",
+    { className: "notice-block restore-settings" },
+    make("p", { i18n: "updater-keep-settings-power-cycle" }),
+    make("p", {}, make("code", { textContent: path })),
+    make("div", { className: "row" }, riskAction("backup-restore", button)),
+    status,
+  );
+}
+
+/**
+ * Copy apps off the camera through the updater payload: all of them, or
+ * `packages`. With `keepSettings` the settings are saved first, and the panel
+ * to write them back is added to `result` whatever happens after.
+ *
+ * `null` when the user cancelled; a failure is thrown.
+ */
+export async function runAppBackup(
+  status: HTMLElement,
+  result: HTMLElement,
+  packages: string[],
+  keepSettings: boolean,
+): Promise<AppBackupOutcome | null> {
+  const model = await identifyModel(status, "updater");
+  if (model === undefined || model === IN_APP_INSTALL_MODE) return null;
+  const parts = [await supportText(model, "updater"), tr("app-backup-confirm")];
+  if (keepSettings) parts.push(tr("updater-keep-settings-explained"));
+  if (!(await askRisk("app-backup", { message: parts.join("\n\n"), ok: tr("btn-confirm-app-backup") }))) {
+    showStatus(status, tr("app-backup-cancelled"));
+    return null;
+  }
+  const settings = keepSettings ? await saveSettingsFirst(status) : null;
+  if (keepSettings && settings === null) {
+    showStatus(status, tr("app-backup-cancelled"));
+    return null;
+  }
+  try {
+    showBusy(status, tr("msg-connecting"));
+    const outcome = await withProgressTarget(status, () =>
+      invoke<AppBackupOutcome>("backup_apps", { confirm: true, packages }),
+    );
+    showDone(
+      status,
+      outcome.apps.length === 0
+        ? tr("app-backup-none")
+        : trFill("app-backup-done", { count: outcome.apps.length }),
+    );
+    result.append(...outcomeView(outcome));
+    return outcome;
+  } finally {
+    // Updater mode may have been reached before a failure, so the way back is offered either way.
+    if (settings !== null) result.append(restoreSettingsPanel(settings));
+  }
+}
+
 /**
  * Copy every installed app off the camera, through the updater payload.
  *
@@ -27,29 +135,13 @@ export function cardAppBackup(): HTMLElement {
   const status = statusLine();
   const result = make("div");
   const backup = make("button", { className: "primary", i18n: "btn-app-backup" });
+  const keep = keepSettingsBox();
 
   backup.addEventListener("click", async () => {
     backup.disabled = true;
     result.replaceChildren();
     try {
-      const model = await identifyModel(status, "updater");
-      if (model === undefined || model === IN_APP_INSTALL_MODE) return;
-      const question = `${await supportText(model, "updater")}\n\n${tr("app-backup-confirm")}`;
-      if (!(await askRisk("app-backup", { message: question, ok: tr("btn-confirm-app-backup"), model }))) {
-        showStatus(status, tr("app-backup-cancelled"));
-        return;
-      }
-      showBusy(status, tr("msg-connecting"));
-      const outcome = await withProgressTarget(status, () =>
-        invoke<AppBackupOutcome>("backup_apps", { confirm: true }),
-      );
-      showDone(
-        status,
-        outcome.apps.length === 0
-          ? tr("app-backup-none")
-          : trFill("app-backup-done", { count: outcome.apps.length }),
-      );
-      result.append(...outcomeView(outcome));
+      await runAppBackup(status, result, [], keep.input.checked);
     } catch (e) {
       showError(status, e);
     } finally {
@@ -62,6 +154,7 @@ export function cardAppBackup(): HTMLElement {
     make("p", { i18n: "app-backup-intro" }),
     make("p", { className: "hint", i18n: "app-backup-own-camera" }),
     targetFolder(status),
+    keep.element,
     make("div", { className: "row" }, riskAction("app-backup", backup)),
     status,
     result,

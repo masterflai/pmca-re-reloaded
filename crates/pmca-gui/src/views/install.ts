@@ -4,6 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import {
   card,
   chosen,
+  confirmed,
   fieldList,
   make,
   RECOVERY_ALLOW_NON_BITMAP_ICON,
@@ -22,14 +23,17 @@ import type {
   DownloadedApp,
   InstallOutcome,
   InstalledDevice,
+  SourceFailure,
   SourcesState,
 } from "../dto";
 import { currentLocale, errorText, isCommandError, tr, trFill } from "../i18n";
 import { askRisk, riskAction } from "../risk";
 import { cardAppBackup } from "./app-backup";
 import { capableDevices, lowRiskCheck } from "./camera";
+import { type CameraApps, cameraApps, cameraAppsPanel, libraryApks } from "./camera-apps";
+import { sizeText } from "./library/format";
 import { deviceToggle } from "./network";
-import { disclosure, entryDetails, sourceRepo, sourceSearch, starsBadge } from "./sources";
+import { disclosure, entryDetails, foldSection, sourceRepo, sourceSearch, starsBadge } from "./sources";
 
 /** The dangerous override's question: installing anyway can boot-loop the camera. */
 function confirmUnsafeIcon(): Promise<boolean> {
@@ -133,7 +137,15 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
   const search = sourceSearch(true, () => {
     if (!running) loadCommunity.click();
   });
-  const sync = make("button", { i18n: "btn-store-sync", disabled: true });
+  const sync = make("button", { i18n: "btn-store-sync" });
+  // Sources the last load could not read, each with a way to drop it.
+  const failedSection = foldSection("store-failed-heading", "fold-warning");
+  // Every app the camera reported, including those no source lists, to back up or reinstall.
+  const cameraPanel = cameraAppsPanel({
+    lock: (on) => lock(on),
+    reinstall: (path) => reinstallFromLibrary(path),
+    libraryChanged: () => void markLibraryCopies(),
+  });
   const countLabel = make("span");
   const installSelected = make(
     "button",
@@ -257,6 +269,76 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
   const showInstalled = (apps: CameraApps): void => {
     known = apps;
     for (const row of rows) setCameraCell(row);
+    void cameraPanel.show(
+      apps,
+      rows.map((row) => row.app),
+    );
+  };
+
+  /** Mark the apps the library holds a copy of. */
+  const markLibraryCopies = async (): Promise<void> => {
+    const library = await libraryApks().catch(() => null);
+    if (!library) return;
+    for (const row of rows) {
+      row.name.querySelector(".store-library-badge")?.remove();
+      if (!library.has(row.app.package)) continue;
+      const badge = make("span", { className: "badge store-library-badge", i18n: "store-in-library" });
+      row.name.querySelector("label")?.after(badge);
+    }
+  };
+
+  /** Install a copy kept in the library, as the camera table offers it. */
+  const reinstallFromLibrary = async (path: string): Promise<void> => {
+    const question = { message: tr("risk-install-confirm"), ok: tr("btn-reinstall") };
+    if (!(await askRisk("app-install", question))) return;
+    lock(true);
+    storeDetails.replaceChildren();
+    try {
+      if (!(await lowRiskCheck(storeStatus, "apps"))) return;
+      showBusy(storeStatus, tr("install-starting"));
+      const outcome = await withProgressTarget(storeStatus, () =>
+        invoke<InstallOutcome>("install_app", { apk: path }),
+      );
+      showDone(storeStatus, tr("install-done"));
+      const apps = cameraApps(outcome);
+      if (apps) showInstalled(apps);
+    } catch (e) {
+      showError(storeStatus, e);
+    } finally {
+      lock(false);
+    }
+  };
+
+  /** Show the sources the last load could not read, folded away. */
+  const showFailures = (failures: SourceFailure[]): void => {
+    failedSection.body.replaceChildren();
+    const update = (): void =>
+      failedSection.setCount(failedSection.body.querySelectorAll(".plugin-row").length);
+    for (const failure of failures) {
+      const remove = make("button", { i18n: "btn-remove" });
+      const entry = make(
+        "div",
+        { className: "plugin-row" },
+        make("div", { className: "row" }, make("strong", { textContent: failure.source }), remove),
+        make("p", { className: "error-text", textContent: failure.reason }),
+      );
+      remove.addEventListener("click", async () => {
+        if (running) return;
+        const question = trFill("sources-remove-confirm", { source: failure.source });
+        if (!(await confirmed(question, tr("btn-remove")))) return;
+        try {
+          await invoke("sources_remove", { id: failure.source });
+          entry.remove();
+          update();
+          showDone(storeStatus, trFill("sources-removed", { source: failure.source }));
+        } catch (e) {
+          showError(storeStatus, e);
+        }
+      });
+      failedSection.body.append(entry);
+    }
+    update();
+    failedSection.open(false);
   };
 
   const setCameraCell = (row: StoreRow): void => {
@@ -305,9 +387,10 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
     loadCommunity.disabled = on;
     search.button.disabled = on;
     sourceFilter.disabled = on;
-    sync.disabled = on || rows.length === 0;
+    sync.disabled = on;
     selectAll.disabled = on || !rows.some((row) => row.app.installable && !row.appRow.hidden);
     for (const row of rows) row.check.disabled = on || !row.app.installable;
+    cameraPanel.lock(on);
     updateSelection();
   };
 
@@ -327,6 +410,7 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
     rows = [];
     table.hidden = true;
     filterBlock.hidden = true;
+    showFailures([]);
     try {
       const state = await invoke<SourcesState>("sources_list");
       if (state.sources.length === 0) {
@@ -350,11 +434,7 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
       }
       const list = await invoke<CommunityList>("list_community_apps");
       const apps = list.entries;
-      for (const failure of list.failed) {
-        storeDetails.append(
-          make("p", { className: "error-text", textContent: trFill("source-failed", { ...failure }) }),
-        );
-      }
+      showFailures(list.failed);
       // An empty list is not a success worth ticking off — nothing was found.
       if (apps.length === 0) {
         showStatus(storeStatus, tr("msg-no-apps"));
@@ -414,6 +494,9 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
       );
       filterBlock.hidden = sources.length < 2;
       table.hidden = apps.length === 0;
+      // Names from the fresh list replace bare package names.
+      if (known) void cameraPanel.show(known, apps);
+      void markLibraryCopies();
       void fillVersions(++listGeneration);
     } catch (e) {
       showError(storeStatus, e);
@@ -433,8 +516,13 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
       const apps = cameraApps(outcome);
       if (apps) {
         showInstalled(apps);
-        const count = rows.filter((row) => apps.has(row.app.package)).length;
-        showDone(storeStatus, trFill("store-sync-done", { count }));
+        cameraPanel.open(true);
+        if (rows.length === 0) {
+          showDone(storeStatus, trFill("store-sync-camera", { count: apps.size }));
+        } else {
+          const count = rows.filter((row) => apps.has(row.app.package)).length;
+          showDone(storeStatus, trFill("store-sync-done", { count }));
+        }
       } else {
         showDone(storeStatus, tr("install-done"));
       }
@@ -669,14 +757,30 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
       card(
         make("h2", { i18n: "store-heading" }),
         make("p", { className: "hint", i18n: "store-sources-hint" }),
-        make("div", { className: "row" }, loadCommunity, riskAction("camera-info", sync), search.button),
+        // Stays in view while the page scrolls, so no action is out of reach.
+        make(
+          "div",
+          { className: "store-actions" },
+          make(
+            "div",
+            { className: "row" },
+            loadCommunity,
+            riskAction("camera-info", sync),
+            search.button,
+            make("span", { className: "store-actions-gap" }),
+            riskAction("app-install", installSelected),
+            stop,
+            retry,
+          ),
+          storeStatus,
+        ),
         search.status,
         search.results,
-        storeStatus,
+        failedSection.element,
+        cameraPanel.element,
         storeDetails,
         filterBlock,
         make("div", { className: "store-list" }, table),
-        make("div", { className: "row" }, riskAction("app-install", installSelected), stop, retry),
       ),
     );
     return;
@@ -687,6 +791,7 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
       officialNotice,
       make("label", { className: "field-label", i18n: "install-apk-path" }),
       apkFile.element,
+      libraryQuickPick(apkFile.choose),
       make("div", { className: "row" }, riskAction("app-install", install), deviceToggle(appDevices)),
       status,
       details,
@@ -695,34 +800,40 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
   );
 }
 
+/**
+ * The APKs in the library, each one click away from the file box: backups
+ * read from the camera, downloads and converted packages alike.
+ */
+function libraryQuickPick(choose: (path: string) => void): HTMLElement {
+  const section = foldSection("install-library-heading");
+  void libraryApks()
+    .then((byPackage) => {
+      const files = [...byPackage.values()].flat().sort((a, b) => a.name.localeCompare(b.name));
+      const list = make("div", { className: "plugin-list" });
+      for (const file of files) {
+        const pick = make("button", { i18n: "btn-choose-this" });
+        pick.addEventListener("click", async () => choose(await invoke<string>("library_path", { id: file.id })));
+        const head = make(
+          "div",
+          { className: "row" },
+          make("strong", { textContent: file.name }),
+          make("span", { className: "hint", textContent: `${file.meta.version ?? ""} · ${sizeText(file.size)}` }),
+        );
+        if (file.origin === "camera") head.append(make("span", { className: "badge", i18n: "camera-detail-from-camera" }));
+        head.append(pick);
+        list.append(make("div", { className: "plugin-row" }, head));
+      }
+      section.body.append(list);
+      section.setCount(files.length);
+      section.open(files.length <= 5);
+    })
+    .catch(() => undefined);
+  return section.element;
+}
+
 /** Backing up the installed apps, a page of its own. */
 export function viewAppBackup(host: HTMLElement): void {
   host.append(cardAppBackup());
-}
-
-/** Installed apps by package, with the `versionName` the camera reports. */
-type CameraApps = Map<string, string | null>;
-
-/**
- * The apps a camera lists in its report at the end of a task.
- *
- * `null` when the report has no such list, which is not the same as a camera
- * without apps.
- */
-function cameraApps(outcome: InstallOutcome): CameraApps | null {
-  const raw = outcome.raw;
-  if (typeof raw !== "object" || raw === null) return null;
-  const list = (raw as Record<string, unknown>).applications;
-  if (!Array.isArray(list)) return null;
-  const apps: CameraApps = new Map();
-  for (const entry of list as { name?: unknown; version?: unknown }[]) {
-    if (typeof entry?.name !== "string") continue;
-    apps.set(
-      entry.name,
-      typeof entry.version === "string" ? entry.version.replace(/^[vV](?=\d)/, "") : null,
-    );
-  }
-  return apps;
 }
 
 /** The camera identity reported at the end of an installation. */

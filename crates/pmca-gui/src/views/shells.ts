@@ -18,6 +18,7 @@ import { PROGRESS_EVENT, type ProgressPayload, type ShellOutcome } from "../dto"
 import { errorText, tr } from "../i18n";
 import { advancedMode } from "../preferences";
 import { askRisk, riskAction } from "../risk";
+import { keepSettingsBox, restoreSettingsPanel, saveSettingsFirst } from "./app-backup";
 
 /**
  * The service page.
@@ -492,6 +493,8 @@ function cardUpdaterShell(): HTMLElement {
   const run = make("button", { i18n: "btn-service-run" });
   disconnect.disabled = true;
   run.disabled = true;
+  const keep = keepSettingsBox();
+  const restore = make("div");
 
   /** Append a line to the transcript and keep the newest one in view. */
   const echo = (text: string, className?: string): void => {
@@ -505,17 +508,38 @@ function cardUpdaterShell(): HTMLElement {
     run.disabled = !connected;
     input.disabled = !connected;
     fdatInput.disabled = connected;
+    keep.input.disabled = connected;
     if (connected) input.focus();
   };
 
   connect.addEventListener("click", async () => {
     // Getting here costs a reboot and a write, so it is asked for once, in
     // plain words, before anything touches the camera.
-    if (!(await askRisk("updater-shell", { message: tr("updater-confirm"), ok: tr("btn-confirm-updater") }))) {
+    const keepSettings = keep.input.checked;
+    const message = keepSettings
+      ? `${tr("updater-confirm")}\n\n${tr("updater-keep-settings-explained")}`
+      : tr("updater-confirm");
+    if (!(await askRisk("updater-shell", { message, ok: tr("btn-confirm-updater") }))) {
       showStatus(status, tr("updater-cancelled"));
       return;
     }
     connect.disabled = true;
+    restore.replaceChildren();
+    if (keepSettings) {
+      try {
+        const saved = await saveSettingsFirst(status);
+        if (saved === null) {
+          showStatus(status, tr("updater-cancelled"));
+          connect.disabled = false;
+          return;
+        }
+        restore.append(restoreSettingsPanel(saved));
+      } catch (e) {
+        showError(status, e);
+        connect.disabled = false;
+        return;
+      }
+    }
     showBusy(status, connectingText());
     // The milestones worth keeping — the model read from the camera, the
     // guard's verdict, the firmware it runs — arrive as progress events and
@@ -616,6 +640,7 @@ function cardUpdaterShell(): HTMLElement {
     make("h2", { i18n: "nav-updater" }),
     make("label", { i18n: "updater-fdat-label" }),
     make("div", { className: "row" }, browseFdat, fdatFromLibrary, fdatInput),
+    keep.element,
     make("div", { className: "row" }, riskAction("updater-shell", connect), disconnect),
     output,
     make(
@@ -628,5 +653,6 @@ function cardUpdaterShell(): HTMLElement {
       run,
     ),
     status,
+    restore,
   );
 }

@@ -1421,6 +1421,152 @@ summary {
   overflow-y: auto;
 }
 
+/* The store's actions above everything they act on, kept in view while the page scrolls.
+   Sticky offsets count from inside `.content`'s padding, so -24px cancels its top padding. */
+.store-actions {
+  position: sticky;
+  top: -24px;
+  z-index: 2;
+  margin: 0 -20px 12px;
+  padding: 12px 20px 4px;
+  background: var(--surface-solid);
+  border-bottom: 1px solid var(--border);
+}
+
+.store-actions .row {
+  margin-bottom: 8px;
+}
+
+/* Pushes the install actions to the far side of the bar. */
+.store-actions-gap {
+  flex: 1 1 auto;
+}
+
+/* A titled section that folds away, e.g. search hits or sources that failed. */
+.fold-section {
+  margin: 0 0 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.content .fold-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  text-align: start;
+  background: color-mix(in srgb, var(--text-muted) 10%, transparent);
+  border: none;
+  border-radius: 0;
+}
+
+.content button.fold-toggle:not(:disabled):hover {
+  background: color-mix(in srgb, var(--text-muted) 18%, transparent);
+}
+
+.fold-arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  font-size: 1rem;
+  border: 1px solid var(--control-border);
+  border-radius: 50%;
+  background: var(--surface-solid);
+}
+
+.fold-title {
+  font-weight: 600;
+}
+
+.fold-count {
+  min-width: 1.4rem;
+  padding: 1px 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--surface-solid);
+  background: var(--text-muted);
+  border-radius: 999px;
+}
+
+.fold-action {
+  margin-inline-start: auto;
+  font-size: 0.9rem;
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+
+.fold-section:not(.folded) > .fold-toggle {
+  border-bottom: 1px solid var(--border);
+}
+
+.fold-body {
+  padding: 8px 14px;
+}
+
+.fold-warning {
+  border-color: color-mix(in srgb, var(--warning) 50%, var(--border));
+}
+
+.content .fold-warning > .fold-toggle {
+  background: color-mix(in srgb, var(--warning) 14%, transparent);
+}
+
+.content .fold-warning > button.fold-toggle:not(:disabled):hover {
+  background: color-mix(in srgb, var(--warning) 22%, transparent);
+}
+
+.fold-warning .fold-title {
+  color: var(--warning);
+}
+
+.fold-warning .fold-count {
+  background: var(--warning);
+}
+
+/* A short word about an entry, beside its name. */
+.badge {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 0 6px;
+  font-size: 0.8em;
+  font-weight: normal;
+  white-space: nowrap;
+  color: var(--text-muted);
+  border: 1px solid currentColor;
+  border-radius: 4px;
+}
+
+.badge-ok,
+.store-library-badge {
+  color: var(--success);
+}
+
+.camera-app-table th:nth-child(2) { width: 32%; }
+.camera-app-table th:nth-child(3) { width: 12%; }
+.camera-app-table th:nth-child(4) { width: 18%; }
+.camera-app-table th:nth-child(5) { width: 16%; }
+.camera-app-table th:nth-child(6) { width: 19%; }
+
+.keep-settings {
+  margin: 12px 0 4px;
+}
+
+.keep-settings .row {
+  margin-bottom: 2px;
+}
+
+.keep-settings .hint {
+  margin: 0 0 8px;
+}
+
+.restore-settings {
+  margin-top: 12px;
+}
+
 .store-table {
   width: 100%;
   table-layout: fixed;
@@ -1720,16 +1866,6 @@ body[data-camera="none"] .risk-action[data-needs-camera] {
 }
 
 .risk-checks input { flex: none; }
-
-.risk-type {
-  width: 100%;
-  padding: 8px 10px;
-  font: inherit;
-  color: var(--text);
-  background: var(--surface-solid);
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius);
-}
 
 .risk-dialog-actions {
   justify-content: flex-end;

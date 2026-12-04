@@ -92,6 +92,8 @@ export function browseButton(
 interface FilePicker {
   element: HTMLElement;
   path: () => string;
+  /** Choose `path`, as if it had been dropped. */
+  choose: (path: string) => void;
 }
 
 /** Every library kind but key files, for pickers that take any file. */
@@ -195,7 +197,7 @@ export function filePicker(
   }
   fileDrop = { suffixes, accept: choose };
   void registerDragDrop(zone);
-  return { element: zone, path: () => chosen };
+  return { element: zone, path: () => chosen, choose };
 }
 
 /**

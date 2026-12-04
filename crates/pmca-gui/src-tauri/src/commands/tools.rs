@@ -10,7 +10,8 @@ use crate::*;
 /// output file: the window chooses it up front
 /// through [`pick_save_path`] and passes it in, and only a place that dialog
 /// returned is accepted; if it is empty a save dialog is opened here as a
-/// fallback; `None` when dismissed.
+/// fallback; `None` when dismissed. `library:` puts the output into the
+/// library's app folder instead, under a name not yet taken.
 #[tauri::command]
 pub(crate) async fn run_tool(
     app: AppHandle,
@@ -24,23 +25,40 @@ pub(crate) async fn run_tool(
         let localizer = state.localizer()?;
         let input = PathBuf::from(input);
         let chosen = output.map(|p| p.trim().to_string()).filter(|p| !p.is_empty());
+        let output_name = |extension: &str| {
+            input.file_stem().map_or_else(
+                || format!("output.{extension}"),
+                |stem| format!("{}.{extension}", stem.to_string_lossy()),
+            )
+        };
+        let mut into_library = false;
         let output = match (converted_kind(&operation), chosen) {
+            // A converter writing into the library's app folder, under a name not yet taken.
+            (Some((_, extension)), Some(path)) if path == pmca_app::library::PREFIX => {
+                into_library = true;
+                Some(pmca_app::library::save_target(
+                    &localizer,
+                    pmca_app::library::Tab::Apps,
+                    &output_name(extension),
+                )?)
+            }
             // A converter whose output the window already chose in a dialog.
             (Some(_), Some(path)) => Some(state.chosen_path(&path)?),
             // A converter without one: ask here, as a fallback.
             (Some((kind, extension)), None) => {
-                let name = input.file_stem().map_or_else(
-                    || format!("output.{extension}"),
-                    |stem| format!("{}.{extension}", stem.to_string_lossy()),
-                );
-                match ask_save_path(&app, &window, state.inner(), kind, &name)? {
+                match ask_save_path(&app, &window, state.inner(), kind, &output_name(extension))? {
                     Some(path) => Some(path),
                     None => return Ok(None),
                 }
             }
             (None, _) => None,
         };
-        tool(&localizer, &operation, input, output).map(Some)
+        let saved = output.clone().filter(|_| into_library);
+        let outcome = tool(&localizer, &operation, input, output)?;
+        if let Some(path) = saved {
+            pmca_app::library::saved(&path, false)?;
+        }
+        Ok(Some(outcome))
     })
     .await
 }

@@ -112,6 +112,8 @@ pub enum Request {
     AppsBackup {
         fdat_dir: PathBuf,
         confirm: bool,
+        #[serde(default)]
+        packages: Vec<String>,
     },
 }
 
@@ -390,8 +392,9 @@ fn run(
             s.updater.take();
             json(())
         }
-        Request::AppsBackup { fdat_dir, confirm } => {
-            let request = crate::app_backup::BackupRequest { fdat_dir, out_dir: None, confirm };
+        Request::AppsBackup { fdat_dir, confirm, packages } => {
+            let request =
+                crate::app_backup::BackupRequest { fdat_dir, out_dir: None, confirm, packages };
             let outcome = crate::app_backup::backup_apps(l, &request, sink);
             if let Ok(outcome) = &outcome {
                 let folder = PathBuf::from(&outcome.folder);

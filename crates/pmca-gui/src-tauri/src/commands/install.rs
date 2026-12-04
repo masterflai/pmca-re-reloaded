@@ -106,7 +106,8 @@ pub(crate) async fn list_community_apps() -> Result<CommunityList, CommandError>
     in_background(|| Ok(pmca_app::store::community_apps())).await
 }
 
-/// Copy the apps installed on the camera into the backup folder.
+/// Copy the apps installed on the camera into the backup folder: every app,
+/// or only `packages` when given.
 ///
 /// `confirm` carries the user's agreement to the restart into updater mode;
 /// without it the backend refuses before the camera is opened.
@@ -114,12 +115,17 @@ pub(crate) async fn list_community_apps() -> Result<CommunityList, CommandError>
 pub(crate) async fn backup_apps(
     app: AppHandle,
     confirm: bool,
+    packages: Option<Vec<String>>,
 ) -> Result<Reply<AppBackupOutcome>, CommandError> {
+    let packages = packages.unwrap_or_default();
     with_camera(app, move |app, state| {
         #[cfg(target_os = "macos")]
         {
-            let request =
-                remote::Request::AppsBackup { fdat_dir: state.fdat_root.clone(), confirm };
+            let request = remote::Request::AppsBackup {
+                fdat_dir: state.fdat_root.clone(),
+                confirm,
+                packages,
+            };
             remote::call(app, state, request).map(Reply::Relayed)
         }
         #[cfg(not(target_os = "macos"))]
@@ -129,6 +135,7 @@ pub(crate) async fn backup_apps(
                 fdat_dir: state.fdat_root.clone(),
                 out_dir: None,
                 confirm,
+                packages,
             };
             Ok(Reply::Here(pmca_app::app_backup::backup_apps(
                 &localizer,

@@ -255,8 +255,10 @@ pub(crate) fn run(
         Command::Apps { action: None | Some(AppsAction::List) } => {
             apps_command(l)?;
         }
-        Command::Apps { action: Some(AppsAction::Backup { out, fdat_dir, .. }) } => {
-            apps_backup_command(l, out.as_deref(), fdat_dir, true)?;
+        Command::Apps {
+            action: Some(AppsAction::Backup { out, fdat_dir, packages, keep_settings, .. }),
+        } => {
+            apps_backup_command(l, out.as_deref(), fdat_dir, packages, *keep_settings)?;
         }
         Command::Sources { action } => {
             sources_command(l, action)?;

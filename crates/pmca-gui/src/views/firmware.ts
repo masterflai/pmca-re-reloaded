@@ -193,7 +193,6 @@ export function viewFirmware(host: HTMLElement): void {
         message: question,
         ok: tr("btn-firmware-accept"),
         checks: ["risk-check-battery", "risk-check-file-model"],
-        model,
       }))
     ) {
       showStatus(status, tr("firmware-cancelled"));

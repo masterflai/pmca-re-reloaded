@@ -118,6 +118,51 @@ export function disclosure(
   return button;
 }
 
+/** A titled section that folds away, hidden while it holds nothing. */
+export interface FoldSection {
+  element: HTMLElement;
+  body: HTMLElement;
+  /** Show the count after the title; a count of zero hides the section. */
+  setCount(count: number): void;
+  open(on: boolean): void;
+}
+
+export function foldSection(titleKey: string, className = ""): FoldSection {
+  const arrow = make("span", { className: "fold-arrow", ariaHidden: "true" });
+  const count = make("span", { className: "fold-count" });
+  const action = make("span", { className: "fold-action" });
+  const toggle = make(
+    "button",
+    { className: "fold-toggle", type: "button" },
+    arrow,
+    make("span", { className: "fold-title", i18n: titleKey }),
+    count,
+    action,
+  );
+  const body = make("div", { className: "fold-body" });
+  const element = make(
+    "section",
+    { className: `fold-section ${className}`.trim(), hidden: true },
+    toggle,
+    body,
+  );
+  const open = (on: boolean): void => {
+    body.hidden = !on;
+    element.classList.toggle("folded", !on);
+    toggle.setAttribute("aria-expanded", String(on));
+    arrow.textContent = on ? "▾" : "▸";
+    action.dataset.i18n = on ? "btn-fold-collapse" : "btn-fold-expand";
+    action.textContent = tr(action.dataset.i18n);
+  };
+  toggle.addEventListener("click", () => open(body.hidden !== false));
+  open(true);
+  const setCount = (n: number): void => {
+    count.textContent = n.toLocaleString(currentLocale);
+    element.hidden = n === 0;
+  };
+  return { element, body, setCount, open };
+}
+
 /** The "Details" button on a line of its own under an entry's name. */
 export function detailsLine(target: HTMLElement, open = false): HTMLElement {
   return make("div", { className: "details-line" }, disclosure(target, open));
@@ -209,7 +254,11 @@ export interface SourceSearch {
 export function sourceSearch(onlyNew: boolean, onAdded: () => void): SourceSearch {
   const button = make("button", { i18n: "btn-source-search" });
   const status = statusLine();
-  const results = make("div", { className: "plugin-list" });
+  // Folds away once looked at, so the hits do not push the page down for good.
+  const section = foldSection("sources-search-results");
+  const hits = section.body;
+  hits.classList.add("plugin-list");
+  const countHits = (): void => section.setCount(hits.querySelectorAll(".plugin-row").length);
 
   function hitRow(hit: SourceRepo): HTMLElement {
     const panel = detailsPanel(
@@ -226,8 +275,8 @@ export function sourceSearch(onlyNew: boolean, onAdded: () => void): SourceSearc
       make("span", { className: "stars", title: tr("sources-stars-title"), textContent: starsText(hit.stars) }),
     );
     if (hit.archived) head.append(make("span", { className: "hint", i18n: "sources-archived" }));
-    // Open from the start: looking at the repository is the step the search asks for.
-    const row = make("div", { className: "plugin-row" }, head, detailsLine(panel, true), panel);
+    // Closed at first: the list of hits stays short enough to scan.
+    const row = make("div", { className: "plugin-row" }, head, detailsLine(panel), panel);
     const already = (): HTMLElement => make("span", { className: "hint", i18n: "sources-already" });
     if (hit.added) {
       head.append(already());
@@ -237,6 +286,8 @@ export function sourceSearch(onlyNew: boolean, onAdded: () => void): SourceSearc
         if (!(await confirmAndAdd(hit.id, hit.id, status))) return;
         if (onlyNew) row.remove();
         else addHit.replaceWith(already());
+        countHits();
+        section.open(false);
         onAdded();
       });
       head.append(addHit);
@@ -246,16 +297,19 @@ export function sourceSearch(onlyNew: boolean, onAdded: () => void): SourceSearc
 
   button.addEventListener("click", async () => {
     button.disabled = true;
-    results.replaceChildren();
+    hits.replaceChildren();
+    countHits();
     showBusy(status, tr("sources-searching"));
     try {
-      const hits = await invoke<SourceRepo[]>("sources_search");
-      const shown = onlyNew ? hits.filter((hit) => !hit.added) : hits;
-      if (hits.length === 0) showStatus(status, tr("sources-search-none"));
+      const found = await invoke<SourceRepo[]>("sources_search");
+      const shown = onlyNew ? found.filter((hit) => !hit.added) : found;
+      if (found.length === 0) showStatus(status, tr("sources-search-none"));
       else if (shown.length === 0) showStatus(status, tr("sources-search-all-added"));
       else showStatus(status, trFill("sources-search-found", { count: shown.length }));
-      if (onlyNew && shown.length > 0) results.append(make("p", { className: "hint", i18n: "sources-search-hint" }));
-      results.append(...shown.map(hitRow));
+      if (onlyNew && shown.length > 0) hits.append(make("p", { className: "hint", i18n: "sources-search-hint" }));
+      hits.append(...shown.map(hitRow));
+      countHits();
+      section.open(true);
     } catch (e) {
       showError(status, e);
     } finally {
@@ -263,7 +317,7 @@ export function sourceSearch(onlyNew: boolean, onAdded: () => void): SourceSearc
     }
   });
 
-  return { button, status, results };
+  return { button, status, results: section.element };
 }
 
 /**
