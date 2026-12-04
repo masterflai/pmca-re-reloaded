@@ -32,6 +32,7 @@ pub mod fdat;
 pub mod firmware;
 pub mod keys;
 pub mod library;
+pub mod lut;
 pub mod memory;
 pub mod names;
 pub mod network;

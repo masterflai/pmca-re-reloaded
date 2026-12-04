@@ -36,6 +36,7 @@
 
 pub mod backup;
 pub mod camset;
+pub mod cube;
 pub mod fdat;
 pub mod firmware;
 pub mod keystore;

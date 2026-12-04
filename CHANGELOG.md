@@ -35,6 +35,16 @@ All notable changes to this project are documented here. The format follows
 - Applications has a page "APK ↔ SPK" for the two converters; File tools keeps
   them too. The result goes into the library unless you choose a file.
 - App from file lists the APKs in the library to pick from.
+- LUTs: the library has a group "LUTs" for `.cube` files, recognised by their
+  content and shown with title, table (3D 33³ and so on), input profile and
+  whether a Sony camera imports them (grid 17 or 33, file name, size). A new
+  page "LUTs on cards" in the Library area lists the LUTs on a memory card or
+  in a folder — the import folder (`PRIVATE/SONY/PRO/LUT` on SD,
+  `SONY/PRO/LUT` on CFexpress Type A) and the LUTs a camera embeds next to
+  recordings — and saves the chosen ones to the library or a folder, deletes
+  them from the card, or writes LUTs from the library or from files into the
+  import folder, read back to check. If the card's folders do not tell its
+  type, the page asks. Console: `luts list|backup|write|delete`.
 
 ### Changed
 
