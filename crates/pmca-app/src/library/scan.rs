@@ -23,6 +23,7 @@ pub fn list(l: &Localizer) -> Result<Listing> {
 pub fn list_with(l: &Localizer, sink: &mut dyn ProgressSink) -> Result<Listing> {
     let root = root(l)?;
     adopt_safety_copies(&root);
+    adopt_app_backups(&root);
     sync(&root, Some(Hashing { l, sink }))
 }
 

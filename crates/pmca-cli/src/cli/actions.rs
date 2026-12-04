@@ -314,21 +314,30 @@ pub(crate) enum AppsAction {
     /// Copy the apps installed on the camera to this computer.
     ///
     /// The camera restarts into updater mode, and a payload that lasts until
-    /// it is switched off is written to it; its app storage is only read. Each
-    /// app is saved as `<package>-<version>.apk` with a `.sha256` file, in a
-    /// folder named after the camera's model and serial number. Install a
-    /// saved file with `install --apk`. Back up your own camera only.
+    /// it is switched off is written to it; its app storage is only read, but
+    /// the restart can reset its settings (see `--keep-settings`). Each app is
+    /// saved as `<package>-<version>.apk` in a folder named after the camera's
+    /// model and serial number, in the library's app folder. Install a saved
+    /// file with `install --apk`. Back up your own camera only.
     Backup {
         /// The folder to create the camera's folder in (default: the folder
-        /// chosen in the window, else `app-backups` in the program's data folder).
+        /// chosen in the window, else the library's app folder). Outside the
+        /// library each app gets a `.sha256` file.
         #[arg(long)]
         out: Option<PathBuf>,
         /// Directory holding the bundled updater firmware images.
         #[arg(long, default_value = "updatershell/bodyfs")]
         fdat_dir: PathBuf,
-        /// Accepted for older scripts; the model name is asked for regardless.
+        /// Accepted for older scripts; the prompt asks regardless.
         #[arg(long)]
         confirm: bool,
+        /// Back up only this package (repeatable); default: every app.
+        #[arg(long = "package", value_name = "PACKAGE")]
+        packages: Vec<String>,
+        /// Save the camera's settings into the library first (over service
+        /// mode), and print how to write them back after the power cycle.
+        #[arg(long)]
+        keep_settings: bool,
     },
 }
 

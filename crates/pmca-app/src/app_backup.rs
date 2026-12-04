@@ -8,7 +8,13 @@
 //!
 //! Getting there costs the same reboot and payload write as the updater shell,
 //! which is why [`BackupRequest::confirm`] must be set. Nothing on the camera is
-//! written, and the payload is gone after the next power cycle.
+//! written, and the payload is gone after the next power cycle. The reboot can
+//! reset the camera's settings, so the window offers to save them first and
+//! write them back afterwards.
+//!
+//! Backups go into the library's app folder unless the user chose a folder of
+//! their own; there the library's index holds each file's checksum and marks
+//! it as read from the camera.
 
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
@@ -57,14 +63,21 @@ pub struct BackupRequest {
     pub out_dir: Option<PathBuf>,
     /// The user's agreement to the reboot into updater mode.
     pub confirm: bool,
+    /// Only these packages; empty for every app on the camera.
+    pub packages: Vec<String>,
 }
 
-/// Where backups go: the folder the user chose, else [`default_dir`].
+/// Where backups go: the folder the user chose, else the library's app
+/// folder, else [`default_dir`].
 pub fn backups_dir() -> Option<PathBuf> {
-    chosen_dir().or_else(default_dir)
+    chosen_dir().or_else(library_dir).or_else(default_dir)
 }
 
-/// `app-backups` in the user's data folder.
+fn library_dir() -> Option<PathBuf> {
+    Some(crate::library::location()?.join(crate::library::Tab::Apps.id()))
+}
+
+/// `app-backups` in the user's data folder, where backups went before the library.
 pub fn default_dir() -> Option<PathBuf> {
     Some(pmca_i18n::catalog::user_data_dir()?.join("app-backups"))
 }
@@ -87,7 +100,7 @@ pub fn chosen_dir() -> Option<PathBuf> {
     serde_json::from_str::<Settings>(&text).ok()?.folder
 }
 
-/// Remember `folder` for later backups; `None` returns to [`default_dir`].
+/// Remember `folder` for later backups; `None` returns to the library.
 pub fn choose_dir(folder: Option<&Path>) -> Result<()> {
     let path = settings_path().ok_or_else(|| Error::Io(std::io::ErrorKind::NotFound.into()))?;
     if let Some(dir) = path.parent() {
@@ -98,7 +111,8 @@ pub fn choose_dir(folder: Option<&Path>) -> Result<()> {
     Ok(())
 }
 
-/// Copy every app installed on the attached camera into a folder of its own.
+/// Copy the apps installed on the attached camera into a folder of its own:
+/// every app, or those [`BackupRequest::packages`] names.
 ///
 /// The camera has to be in its normal mode: its model and serial number name
 /// the folder, and a camera in updater mode reports neither.
@@ -139,7 +153,7 @@ pub fn backup_apps(
         Some(&mut |camera| {
             let mut shell = PlatformShell::new(camera.transport_mut());
             shell.start()?;
-            copied = Some(copy_apps(l, &mut shell, &folder, sink));
+            copied = Some(copy_apps(l, &mut shell, &folder, &request.packages, sink));
             shell.stop()
         }),
     )?;
@@ -161,6 +175,7 @@ fn copy_apps<T: SonyExtCmdTransport>(
     l: &Localizer,
     shell: &mut PlatformShell<T>,
     folder: &Path,
+    packages: &[String],
     sink: &mut dyn ProgressSink,
 ) -> Result<Vec<BackedUpApp>> {
     sink.emit(ProgressEvent::step(ProgressKind::Progress, l.tr("app-backup-mounting")));
@@ -168,10 +183,30 @@ fn copy_apps<T: SonyExtCmdTransport>(
     if !listing.mounted {
         return Err(Error::Operation(l.tr("app-backup-no-partition")));
     }
-    let copied = pull_all(l, shell, &listing.apks, folder, sink);
+    let wanted = chosen(&listing.apks, packages);
+    let copied = pull_all(l, shell, &wanted, folder, sink);
     // Also after a failed copy; switching the camera off drops the mount as well.
     let _ = run_script(shell, UNMOUNT_SCRIPT);
     copied
+}
+
+/// The camera's package files for `packages`; all of them when none is named.
+fn chosen(apks: &[String], packages: &[String]) -> Vec<String> {
+    apks.iter()
+        .filter(|remote| packages.is_empty() || packages.iter().any(|p| p == package_of(remote)))
+        .cloned()
+        .collect()
+}
+
+/// The package a file in the camera's `app/` folder holds: Android names it
+/// `<package>-<n>.apk`.
+fn package_of(remote: &str) -> &str {
+    let name = remote.rsplit('/').next().unwrap_or(remote);
+    let stem = name.strip_suffix(".apk").unwrap_or(name);
+    match stem.rsplit_once('-') {
+        Some((package, n)) if !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()) => package,
+        _ => stem,
+    }
 }
 
 fn pull_all<T: SonyExtCmdTransport>(
@@ -184,6 +219,7 @@ fn pull_all<T: SonyExtCmdTransport>(
     if !apks.is_empty() {
         std::fs::create_dir_all(folder)?;
     }
+    let in_library = crate::library::location().is_some_and(|root| folder.starts_with(root));
     let mut saved = Vec::with_capacity(apks.len());
     for (i, remote) in apks.iter().enumerate() {
         let name = remote.rsplit('/').next().unwrap_or(remote);
@@ -200,7 +236,7 @@ fn pull_all<T: SonyExtCmdTransport>(
         ));
         let mut data = Vec::new();
         shell.read_file(remote, &mut data)?;
-        saved.push(save(folder, name, &data)?);
+        saved.push(save(folder, name, &data, in_library)?);
     }
     Ok(saved)
 }
@@ -209,7 +245,9 @@ fn pull_all<T: SonyExtCmdTransport>(
 ///
 /// A file of the same name is kept: identical content is reported as already
 /// saved, different content goes to a name with the start of its checksum.
-fn save(folder: &Path, camera_name: &str, data: &[u8]) -> Result<BackedUpApp> {
+/// Outside the library a `.sha256` file goes with it; inside, the library's
+/// index records the checksum and that the file came from the camera.
+fn save(folder: &Path, camera_name: &str, data: &[u8], in_library: bool) -> Result<BackedUpApp> {
     let sha256: String = Sha256::digest(data).iter().map(|b| format!("{b:02x}")).collect();
     let apk = pmca_apk::read(data).ok();
     let version = apk
@@ -234,11 +272,16 @@ fn save(folder: &Path, camera_name: &str, data: &[u8]) -> Result<BackedUpApp> {
         }
     }
     if !already_saved {
-        write_atomically(&folder.join(&file), data)?;
-        write_atomically(
-            &folder.join(format!("{file}.sha256")),
-            format!("{sha256}  {file}\n").as_bytes(),
-        )?;
+        let path = folder.join(&file);
+        write_atomically(&path, data)?;
+        if in_library {
+            crate::library::saved(&path, true)?;
+        } else {
+            write_atomically(
+                &folder.join(format!("{file}.sha256")),
+                format!("{sha256}  {file}\n").as_bytes(),
+            )?;
+        }
     }
     Ok(BackedUpApp {
         package: package.unwrap_or_else(|| camera_name.to_string()),
@@ -379,6 +422,16 @@ mod tests {
     }
 
     #[test]
+    fn a_package_is_picked_by_the_name_android_gives_its_file() {
+        assert_eq!(package_of("/mnt/app/com.voxivoid.recipelab-1.apk"), "com.voxivoid.recipelab");
+        assert_eq!(package_of("/mnt/app/com.example.my-app-12.apk"), "com.example.my-app");
+        assert_eq!(package_of("/mnt/app/com.example.app.apk"), "com.example.app");
+        let apks = ["/mnt/app/a.b-1.apk".to_string(), "/mnt/app/a.bc-1.apk".to_string()];
+        assert_eq!(chosen(&apks, &[]), apks);
+        assert_eq!(chosen(&apks, &["a.b".into()]), ["/mnt/app/a.b-1.apk".to_string()]);
+    }
+
+    #[test]
     fn folder_names_are_safe() {
         let named = folder_name("DSC-RX1RM2", Some("0a1b"));
         assert!(named.starts_with("DSC-RX1RM2-") && !named.contains("0a1b"), "{named}");
@@ -394,16 +447,16 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
 
-        let first = save(&dir, "x-1.apk", b"not an apk").unwrap();
+        let first = save(&dir, "x-1.apk", b"not an apk", false).unwrap();
         assert_eq!(first.file, "x-1.apk");
         assert_eq!(first.package, "x-1.apk");
         assert!(!first.already_saved);
         let checksum = std::fs::read_to_string(dir.join("x-1.apk.sha256")).unwrap();
         assert_eq!(checksum, format!("{}  x-1.apk\n", first.sha256));
 
-        assert!(save(&dir, "x-1.apk", b"not an apk").unwrap().already_saved);
+        assert!(save(&dir, "x-1.apk", b"not an apk", false).unwrap().already_saved);
 
-        let other = save(&dir, "x-1.apk", b"something else").unwrap();
+        let other = save(&dir, "x-1.apk", b"something else", false).unwrap();
         assert_eq!(other.file, format!("x-1-{}.apk", &other.sha256[..8]));
         assert!(!other.already_saved);
         assert_eq!(std::fs::read(dir.join("x-1.apk")).unwrap(), b"not an apk");

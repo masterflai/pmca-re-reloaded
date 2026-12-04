@@ -20,7 +20,7 @@ pub(crate) struct Cli {
     pub(crate) lang: Option<String>,
 
     /// Answer a change's question with yes (for scripts). A dangerous step
-    /// still asks for the model name.
+    /// still asks.
     #[arg(long, short = 'y', global = true)]
     pub(crate) yes: bool,
 
@@ -270,7 +270,7 @@ pub(crate) enum Command {
     /// Without `--enable` / `--disable` / `--set` the current state is printed
     /// and the camera is not modified. Changing a tweak rewrites the camera's
     /// backup memory and therefore asks first; `--confirm` or `--yes` answers
-    /// for you. Writing through the whole image asks for the model name.
+    /// for you. Writing through the whole image always asks.
     ///
     /// Tweaks go through service mode: set the camera's USB connection mode to
     /// Auto, and choose Mass Storage (MSC) when it asks after a session.
@@ -309,7 +309,7 @@ pub(crate) enum Command {
         undo: bool,
         /// Write the changes through the whole backup image, for a camera that
         /// refuses them one value at a time. The image read beforehand is
-        /// saved first. Asks for the model name.
+        /// saved first. Always asks.
         #[arg(long, conflicts_with = "undo")]
         whole_image: bool,
     },
@@ -345,8 +345,8 @@ pub(crate) enum Command {
     /// Save the camera's whole backup image to a file, or write one back.
     ///
     /// `Backup.bin` is the camera's raw settings memory, not a firmware `.dat`.
-    /// Saving only reads; restoring overwrites the settings memory and needs
-    /// `--confirm` and the model name. A backup of another model is never
+    /// Saving only reads; restoring overwrites the settings memory, needs
+    /// `--confirm` and always asks. A backup of another model is never
     /// written; one of another camera or another region of the same model
     /// only with `--other-camera`.
     #[command(group(clap::ArgGroup::new("backup_action").required(true).args(["save", "restore"])))]
@@ -407,15 +407,15 @@ pub(crate) enum Command {
     /// Flash an official firmware image (`.dat`) onto the camera.
     ///
     /// This overwrites the camera's firmware. The image is validated
-    /// non-destructively first; writing it requires `--flash` and the model
-    /// name typed at the prompt.
+    /// non-destructively first; writing it requires `--flash` and a yes at
+    /// the prompt.
     Firmware {
         /// The firmware `.dat` file to flash (omit for --restore-version / --set-version).
         file: Option<PathBuf>,
         /// Perform the destructive switch-to-updater and firmware write.
         #[arg(long)]
         flash: bool,
-        /// Accepted for older scripts; the model name is asked for regardless.
+        /// Accepted for older scripts; the prompt asks regardless.
         #[arg(long)]
         confirm: bool,
         /// Re-flash the same (or a lower) version in two steps: raise the image's

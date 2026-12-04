@@ -6,6 +6,40 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Community apps: "Check against camera" lists every app on the camera in a
+  table — name, version, source, whether the library holds a copy — with the
+  description, author, package and library copy behind "Details". Back up the
+  selected apps or all of them from there, or install a library copy again.
+  The camera's system apps are hidden unless asked for.
+- Before updater mode (app backup, updater shell) the camera's settings can be
+  saved into the library and written back with one click once the camera has
+  been switched off and on; the box is ticked by default. The console has
+  `apps backup --keep-settings`, and `--package` to back up single apps.
+- Applications has a page "APK ↔ SPK" for the two converters; File tools keeps
+  them too. The result goes into the library unless you choose a file.
+- App from file lists the APKs in the library to pick from.
+
+### Changed
+
+- App backups go into the library's app folder, marked as read from the
+  camera; backups made earlier in `app-backups` move there once. A folder you
+  chose yourself stays as it is.
+- A dangerous step no longer asks you to type the model name, in the window or
+  in the console: the window asks you to tick its boxes, the console asks
+  `[y/N]` (still not skipped by `--yes`).
+- Folding sections (search hits, sources that failed, the camera's apps) have a
+  clearer bar with a count and "Collapse/Expand"; search hits start with their
+  details closed.
+- Community apps: the page's actions (load, check against the camera, search,
+  install, stop, retry) sit in one bar above the list that stays in view while
+  the page scrolls. Search hits fold away, and close by themselves once a
+  source has been added. Sources that could not be read are gathered in a
+  folded warning section, each with a button to remove it.
+- Community apps: "Check against camera" works without loading the list
+  first. Apps the library holds a copy of are marked in the list.
+
 ## [1.19.0-rc.1] - 2026-12-03
 
 Pre-release for testing on macOS. It changes how the administrator helper
