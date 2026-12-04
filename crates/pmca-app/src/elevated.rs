@@ -115,6 +115,9 @@ pub enum Request {
         #[serde(default)]
         packages: Vec<String>,
     },
+    AppsBackupService {
+        packages: Vec<String>,
+    },
 }
 
 /// A request with the window's current language.
@@ -397,17 +400,35 @@ fn run(
                 crate::app_backup::BackupRequest { fdat_dir, out_dir: None, confirm, packages };
             let outcome = crate::app_backup::backup_apps(l, &request, sink);
             if let Ok(outcome) = &outcome {
-                let folder = PathBuf::from(&outcome.folder);
-                let mut paths = vec![folder.clone()];
-                for app in &outcome.apps {
-                    paths.push(folder.join(&app.file));
-                    paths.push(folder.join(format!("{}.sha256", app.file)));
-                }
-                crate::ownership::return_paths(&paths);
+                return_backup(outcome);
+            }
+            json(outcome?)
+        }
+        Request::AppsBackupService { packages } => {
+            let request = crate::app_backup::BackupRequest {
+                fdat_dir: PathBuf::new(),
+                out_dir: None,
+                confirm: false,
+                packages,
+            };
+            let outcome = crate::app_backup::backup_apps_service(l, &request, sink);
+            if let Ok(outcome) = &outcome {
+                return_backup(outcome);
             }
             json(outcome?)
         }
     }
+}
+
+/// Hand the backup folder and its files back to the user.
+fn return_backup(outcome: &crate::dto::AppBackupOutcome) {
+    let folder = PathBuf::from(&outcome.folder);
+    let mut paths = vec![folder.clone()];
+    for app in &outcome.apps {
+        paths.push(folder.join(&app.file));
+        paths.push(folder.join(format!("{}.sha256", app.file)));
+    }
+    crate::ownership::return_paths(&paths);
 }
 
 /// Whether a request only reads, as the service terminal's frequent polls do,

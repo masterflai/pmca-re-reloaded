@@ -1,16 +1,23 @@
 //! Copying the apps installed on a camera to this computer.
 //!
-//! None of the camera's normal USB modes hands an installed app back. The
-//! updater payload can: in updater mode the camera's Android data partition is
-//! not in use, so it is mounted read-only and the packages in its `app/` folder
-//! are copied with the payload's own file transfer. Restoring a backup is an
-//! ordinary installation of the saved file.
+//! None of the camera's normal USB modes hands an installed app back. Two
+//! other modes do:
 //!
-//! Getting there costs the same reboot and payload write as the updater shell,
-//! which is why [`BackupRequest::confirm`] must be set. Nothing on the camera is
-//! written, and the payload is gone after the next power cycle. The reboot can
-//! reset the camera's settings, so the window offers to save them first and
-//! write them back afterwards.
+//! - Service mode reads files by name, and on the older bodies Android's app
+//!   folder is among what it may read (ILCE-6000, hardware test 9.2). Nothing
+//!   restarts and nothing is reset, so [`backup_apps_service`] is the way to go
+//!   first. It cannot list a folder, so the packages have to be named; the
+//!   camera's own list comes from an empty install task.
+//! - The updater payload: in updater mode the camera's Android data partition
+//!   is not in use, so it is mounted read-only and the packages in its `app/`
+//!   folder are copied with the payload's own file transfer ([`backup_apps`]).
+//!   That needs no list, and reaches bodies whose service mode refuses the
+//!   folder, but it costs the same reboot and payload write as the updater
+//!   shell, which is why [`BackupRequest::confirm`] must be set. The payload is
+//!   gone after the next power cycle; the reboot can reset the camera's
+//!   settings, so the window offers to save them first and write them back.
+//!
+//! Restoring a backup is an ordinary installation of the saved file.
 //!
 //! Backups go into the library's app folder unless the user chose a folder of
 //! their own; there the library's index holds each file's checksum and marks
@@ -167,7 +174,115 @@ pub fn backup_apps(
     };
     sink.emit(ProgressEvent::step(ProgressKind::Notice, l.tr("app-backup-power-cycle")));
     sink.emit(ProgressEvent::step(ProgressKind::Done, done));
-    Ok(AppBackupOutcome { folder: folder.display().to_string(), apps })
+    Ok(AppBackupOutcome {
+        folder: folder.display().to_string(),
+        apps,
+        refused: Vec::new(),
+        missing: Vec::new(),
+    })
+}
+
+/// Where Android keeps installed packages, as service mode sees it.
+const SERVICE_APP_DIR: &str = "/android/data/app";
+
+/// File control's answer for a file that does not exist.
+const FILE_MISSING: u32 = 130;
+
+/// File control's answer for a path service mode may not read.
+const FILE_REFUSED: u32 = 128;
+
+/// Copy `request.packages` off the camera over service mode.
+///
+/// Unlike [`backup_apps`] nothing restarts and nothing is reset: service mode
+/// reads each package straight from Android's app folder, the same way the
+/// settings memory is read. Service mode has no directory listing, so the
+/// packages have to be named. A package the camera refuses to hand over is
+/// reported in [`AppBackupOutcome::refused`] for updater mode to try, one that
+/// is not in the folder in [`AppBackupOutcome::missing`].
+pub fn backup_apps_service(
+    l: &Localizer,
+    request: &BackupRequest,
+    sink: &mut dyn ProgressSink,
+) -> Result<AppBackupOutcome> {
+    if request.packages.is_empty() {
+        return Err(Error::Operation(l.tr("app-backup-service-needs-packages")));
+    }
+    let root = request
+        .out_dir
+        .clone()
+        .or_else(backups_dir)
+        .ok_or_else(|| Error::Operation(l.tr("app-backup-no-folder")))?;
+    let info = crate::camera_info()?;
+    let model = info.model_name.ok_or_else(|| Error::Operation(l.tr("app-backup-no-model")))?;
+    let folder = root.join(folder_name(&model, info.serial.as_deref()));
+    let in_library = crate::library::location().is_some_and(|root| folder.starts_with(root));
+
+    let mut session = crate::service::ServiceSession::open(l, sink)?;
+    let mut outcome = AppBackupOutcome {
+        folder: folder.display().to_string(),
+        apps: Vec::new(),
+        refused: Vec::new(),
+        missing: Vec::new(),
+    };
+    let total = request.packages.len().to_string();
+    for (i, package) in request.packages.iter().enumerate() {
+        sink.emit(ProgressEvent::step(
+            ProgressKind::Progress,
+            l.tr_args(
+                "app-backup-copying",
+                &[("name", package), ("current", &(i + 1).to_string()), ("total", &total)],
+            ),
+        ));
+        match read_package(&mut session, package)? {
+            Package::Found(name, data) => {
+                std::fs::create_dir_all(&folder)?;
+                outcome.apps.push(save(&folder, &name, &data, in_library)?);
+            }
+            Package::Refused => outcome.refused.push(package.clone()),
+            Package::Missing => outcome.missing.push(package.clone()),
+        }
+    }
+    session.close();
+
+    let done = if outcome.apps.is_empty() {
+        l.tr("app-backup-none")
+    } else {
+        l.tr_arg("app-backup-done", "count", &outcome.apps.len().to_string())
+    };
+    sink.emit(ProgressEvent::step(ProgressKind::Done, done));
+    Ok(outcome)
+}
+
+/// What service mode made of one package.
+#[derive(Debug, PartialEq, Eq)]
+enum Package {
+    /// The camera's file name and the bytes.
+    Found(String, Vec<u8>),
+    Refused,
+    Missing,
+}
+
+/// Read `<package>-<n>.apk`, trying the numbers Android hands out in turn.
+fn read_package(session: &mut crate::service::ServiceSession, package: &str) -> Result<Package> {
+    for n in 1..=3 {
+        let name = format!("{package}-{n}.apk");
+        match session.read_camera_file(&format!("{SERVICE_APP_DIR}/{name}")) {
+            Ok(data) if !data.is_empty() => return Ok(Package::Found(name, data)),
+            Ok(_) => continue,
+            Err(e) => match file_control_code(&e) {
+                Some(FILE_MISSING) => continue,
+                Some(FILE_REFUSED) => return Ok(Package::Refused),
+                _ => return Err(e),
+            },
+        }
+    }
+    Ok(Package::Missing)
+}
+
+/// The camera's answer code inside a failed file control request.
+fn file_control_code(error: &Error) -> Option<u32> {
+    let Error::Usb(pmca_usb::Error::Senser(message)) = error else { return None };
+    message.strip_prefix("senser file control error ")?.trim().parse().ok()
 }
 
 /// Mount, copy and unmount, on a running payload.
@@ -429,6 +544,15 @@ mod tests {
         let apks = ["/mnt/app/a.b-1.apk".to_string(), "/mnt/app/a.bc-1.apk".to_string()];
         assert_eq!(chosen(&apks, &[]), apks);
         assert_eq!(chosen(&apks, &["a.b".into()]), ["/mnt/app/a.b-1.apk".to_string()]);
+    }
+
+    #[test]
+    fn the_camera_s_file_control_answers_are_told_apart() {
+        let error = |text: &str| Error::Usb(pmca_usb::Error::Senser(text.into()));
+        assert_eq!(file_control_code(&error("senser file control error 130")), Some(FILE_MISSING));
+        assert_eq!(file_control_code(&error("senser file control error 128")), Some(FILE_REFUSED));
+        assert_eq!(file_control_code(&error("senser adjust control error 2")), None);
+        assert_eq!(file_control_code(&Error::Operation("x".into())), None);
     }
 
     #[test]

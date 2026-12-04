@@ -147,6 +147,40 @@ pub(crate) async fn backup_apps(
     .await
 }
 
+/// Read the named apps off the camera in service mode, into the backup folder.
+///
+/// Nothing restarts and nothing is reset. Packages the camera refuses to hand
+/// over come back in `refused`, for [`backup_apps`] to try in updater mode.
+#[tauri::command]
+pub(crate) async fn backup_apps_service(
+    app: AppHandle,
+    packages: Vec<String>,
+) -> Result<Reply<AppBackupOutcome>, CommandError> {
+    with_camera(app, move |app, state| {
+        #[cfg(target_os = "macos")]
+        {
+            remote::call(app, state, remote::Request::AppsBackupService { packages })
+                .map(Reply::Relayed)
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            let localizer = state.localizer()?;
+            let request = pmca_app::app_backup::BackupRequest {
+                fdat_dir: PathBuf::new(),
+                out_dir: None,
+                confirm: false,
+                packages,
+            };
+            Ok(Reply::Here(pmca_app::app_backup::backup_apps_service(
+                &localizer,
+                &request,
+                &mut progress(app),
+            )?))
+        }
+    })
+    .await
+}
+
 /// Where the next backup goes, and whether the user chose that folder.
 #[derive(serde::Serialize)]
 #[serde(rename_all = "camelCase")]

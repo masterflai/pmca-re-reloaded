@@ -86,7 +86,7 @@ export function restoreSettingsPanel(path: string): HTMLElement {
  *
  * `null` when the user cancelled; a failure is thrown.
  */
-export async function runAppBackup(
+export async function runUpdaterAppBackup(
   status: HTMLElement,
   result: HTMLElement,
   packages: string[],
@@ -96,7 +96,8 @@ export async function runAppBackup(
   if (model === undefined || model === IN_APP_INSTALL_MODE) return null;
   const parts = [await supportText(model, "updater"), tr("app-backup-confirm")];
   if (keepSettings) parts.push(tr("updater-keep-settings-explained"));
-  if (!(await askRisk("app-backup", { message: parts.join("\n\n"), ok: tr("btn-confirm-app-backup") }))) {
+  const question = { message: parts.join("\n\n"), ok: tr("btn-confirm-app-backup") };
+  if (!(await askRisk("app-backup-updater", question))) {
     showStatus(status, tr("app-backup-cancelled"));
     return null;
   }
@@ -110,12 +111,7 @@ export async function runAppBackup(
     const outcome = await withProgressTarget(status, () =>
       invoke<AppBackupOutcome>("backup_apps", { confirm: true, packages }),
     );
-    showDone(
-      status,
-      outcome.apps.length === 0
-        ? tr("app-backup-none")
-        : trFill("app-backup-done", { count: outcome.apps.length }),
-    );
+    showDone(status, doneText(outcome));
     result.append(...outcomeView(outcome));
     return outcome;
   } finally {
@@ -124,24 +120,93 @@ export async function runAppBackup(
   }
 }
 
+function doneText(outcome: AppBackupOutcome): string {
+  return outcome.apps.length === 0
+    ? tr("app-backup-none")
+    : trFill("app-backup-done", { count: outcome.apps.length });
+}
+
 /**
- * Copy every installed app off the camera, through the updater payload.
+ * Copy the named apps off the camera in service mode: nothing restarts and
+ * nothing is reset. Apps the camera refuses to hand over are offered to
+ * updater mode below the result, with the settings kept on request.
  *
- * The camera restarts into updater mode for it, so the button asks first, as
- * the updater shell does. Restoring is an ordinary installation of a saved
- * file, which the card above already offers.
+ * `null` when the user cancelled; a failure is thrown.
  */
-export function cardAppBackup(): HTMLElement {
+export async function runAppBackup(
+  status: HTMLElement,
+  result: HTMLElement,
+  packages: string[],
+): Promise<AppBackupOutcome | null> {
+  // A camera still in app-install mode after the check is named here, with the way out.
+  const model = await identifyModel(status, "updater");
+  if (model === undefined || model === IN_APP_INSTALL_MODE) return null;
+  const question = { message: tr("app-backup-service-confirm"), ok: tr("btn-confirm-app-backup") };
+  if (!(await askRisk("app-backup", question))) {
+    showStatus(status, tr("app-backup-cancelled"));
+    return null;
+  }
+  showBusy(status, tr("msg-connecting"));
+  const outcome = await withProgressTarget(status, () =>
+    invoke<AppBackupOutcome>("backup_apps_service", { packages }),
+  );
+  showDone(status, doneText(outcome));
+  result.append(...outcomeView(outcome));
+  if (outcome.missing.length > 0) {
+    result.append(
+      make("p", { className: "hint", textContent: trFill("app-backup-missing", { packages: outcome.missing.join(", ") }) }),
+    );
+  }
+  if (outcome.refused.length > 0) result.append(updaterFallback(outcome.refused));
+  return outcome;
+}
+
+/** The apps service mode could not read, offered to updater mode. */
+function updaterFallback(packages: string[]): HTMLElement {
   const status = statusLine();
   const result = make("div");
-  const backup = make("button", { className: "primary", i18n: "btn-app-backup" });
+  const keep = keepSettingsBox();
+  const button = make("button", { className: "primary", i18n: "btn-app-backup-updater" });
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    result.replaceChildren();
+    try {
+      await runUpdaterAppBackup(status, result, packages, keep.input.checked);
+    } catch (e) {
+      showError(status, e);
+    } finally {
+      button.disabled = false;
+    }
+  });
+  return make(
+    "div",
+    { className: "notice-block app-backup-fallback" },
+    make("p", { textContent: trFill("app-backup-refused", { packages: packages.join(", ") }) }),
+    keep.element,
+    make("div", { className: "row" }, riskAction("app-backup-updater", button)),
+    status,
+    result,
+  );
+}
+
+/**
+ * Backing up the installed apps (Apps page).
+ *
+ * `camera` is the part that asks the camera for its apps and backs up the
+ * chosen ones in service mode. Below it, updater mode copies every app without
+ * a list; it restarts the camera, so it comes second and asks first.
+ */
+export function cardAppBackup(camera: HTMLElement): HTMLElement {
+  const status = statusLine();
+  const result = make("div");
+  const backup = make("button", { i18n: "btn-app-backup-updater-all" });
   const keep = keepSettingsBox();
 
   backup.addEventListener("click", async () => {
     backup.disabled = true;
     result.replaceChildren();
     try {
-      await runAppBackup(status, result, [], keep.input.checked);
+      await runUpdaterAppBackup(status, result, [], keep.input.checked);
     } catch (e) {
       showError(status, e);
     } finally {
@@ -154,8 +219,11 @@ export function cardAppBackup(): HTMLElement {
     make("p", { i18n: "app-backup-intro" }),
     make("p", { className: "hint", i18n: "app-backup-own-camera" }),
     targetFolder(status),
+    camera,
+    make("h3", { i18n: "app-backup-updater-heading" }),
+    make("p", { className: "hint", i18n: "app-backup-updater-intro" }),
     keep.element,
-    make("div", { className: "row" }, riskAction("app-backup", backup)),
+    make("div", { className: "row" }, riskAction("app-backup-updater", backup)),
     status,
     result,
     make("p", { className: "hint", i18n: "app-backup-restore-hint" }),

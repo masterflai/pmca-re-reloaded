@@ -108,8 +108,21 @@ pub(crate) fn command_gate(cmd: &Command, yes: bool) -> Option<Gate> {
         Command::Firmware { flash: true, .. } => {
             Some(gate(Action::FirmwareFlash, Some("firmware-warning"), yes))
         }
-        Command::Apps { action: Some(AppsAction::Backup { .. }) } => {
-            Some(gate(Action::AppBackup, Some("app-backup-confirm"), yes))
+        Command::Apps { action: Some(AppsAction::Backup { packages, updater, .. }) } => {
+            let action = if packages.is_empty() || *updater {
+                Action::AppBackupUpdater
+            } else {
+                Action::AppBackup
+            };
+            Some(gate(
+                action,
+                Some(if action == Action::AppBackup {
+                    "app-backup-service-confirm"
+                } else {
+                    "app-backup-confirm"
+                }),
+                yes,
+            ))
         }
         Command::Files { action: FilesAction::Delete { .. } }
         | Command::Files { action: FilesAction::Cleanup { delete: true, .. } } => {
@@ -256,9 +269,9 @@ pub(crate) fn run(
             apps_command(l)?;
         }
         Command::Apps {
-            action: Some(AppsAction::Backup { out, fdat_dir, packages, keep_settings, .. }),
+            action: Some(AppsAction::Backup { out, fdat_dir, packages, updater, keep_settings, .. }),
         } => {
-            apps_backup_command(l, out.as_deref(), fdat_dir, packages, *keep_settings)?;
+            apps_backup_command(l, out.as_deref(), fdat_dir, packages, *updater, *keep_settings)?;
         }
         Command::Sources { action } => {
             sources_command(l, action)?;

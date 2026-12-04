@@ -117,11 +117,14 @@ works. Install an `.apk` file you have, or pick one from the
 The apps installed on your camera can be backed up into the library and
 installed again later, even once their source is gone. "Check against camera"
 lists every app on the camera, with what the sources and the library know about
-it, and backs up some or all of them in one go. The backup restarts the camera
-into its update mode and only reads its app storage; because that restart can
-reset the camera's settings, they are saved first and written back with one
-click once the camera has been switched off and on (needs the service-mode
-keys). The same option guards the updater shell.
+it, and backs up some or all of them in one go. The backup reads them in
+service mode — no restart, nothing reset — on the bodies whose service mode
+hands the app folder over (verified on the ILCE-6000; needs the service-mode
+keys). Where it does not, the apps can still be copied in the camera's update
+mode, which only reads its app storage; because that restart can reset the
+camera's settings, they are saved first and written back with one click once
+the camera has been switched off and on. The same option guards the updater
+shell.
 
 **APK ↔ SPK** — wrap an `.apk` in the `.spk` package the camera's installer
 takes, or unwrap one, straight into the library (needs the SPK key material).

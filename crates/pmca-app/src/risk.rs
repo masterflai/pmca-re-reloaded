@@ -112,12 +112,15 @@ actions! {
     LibraryAccept = "library-accept" => Change,
     /// Write a camera update file onto a memory card, for the camera to install.
     CardWrite = "card-write" => Change,
+    /// Read the named apps off the camera in service mode; nothing restarts
+    /// or is reset.
+    AppBackup = "app-backup" => Change,
 
     /// Write tweaks through the whole backup image.
     TweaksWholeImage = "tweaks-whole-image" => Danger,
     /// Restart into updater mode with a temporary payload and copy the apps;
     /// the restart can reset every camera setting.
-    AppBackup = "app-backup" => Danger,
+    AppBackupUpdater = "app-backup-updater" => Danger,
     /// Install an app whose launcher icon is not a bitmap: Sony's launcher
     /// crashes on it at every boot, with no USB mode left to recover through.
     AppInstallUnsafeIcon = "app-install-unsafe-icon" => Danger,

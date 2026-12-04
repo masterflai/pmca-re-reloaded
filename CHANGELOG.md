@@ -13,6 +13,13 @@ All notable changes to this project are documented here. The format follows
   description, author, package and library copy behind "Details". Back up the
   selected apps or all of them from there, or install a library copy again.
   The camera's system apps are hidden unless asked for.
+- App backup reads the chosen apps in service mode: no restart into updater
+  mode, nothing reset (hardware test on the ILCE-6000: the copy is
+  byte-identical to the published APK). Apps the camera's service mode does not
+  hand over are offered to updater mode, which stays available on the "Back up
+  apps" page for copying every app without a list. Console:
+  `apps backup --package <name>` reads in service mode, `--updater` forces
+  updater mode.
 - Before updater mode (app backup, updater shell) the camera's settings can be
   saved into the library and written back with one click once the camera has
   been switched off and on; the box is ticked by default. The console has

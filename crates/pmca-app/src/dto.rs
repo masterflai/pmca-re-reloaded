@@ -244,6 +244,14 @@ pub struct AppBackupOutcome {
     pub folder: String,
     /// One entry per app found on the camera.
     pub apps: Vec<BackedUpApp>,
+    /// Packages the camera refused to hand over in service mode; updater mode
+    /// may still reach them.
+    #[serde(default)]
+    pub refused: Vec<String>,
+    /// Packages asked for that are not in the camera's app folder, such as
+    /// apps that came with the camera.
+    #[serde(default)]
+    pub missing: Vec<String>,
 }
 
 /// One app copied off a camera.

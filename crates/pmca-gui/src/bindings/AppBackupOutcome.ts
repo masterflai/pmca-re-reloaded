@@ -12,4 +12,14 @@ folder: string,
 /**
  * One entry per app found on the camera.
  */
-apps: Array<BackedUpApp>, };
+apps: Array<BackedUpApp>, 
+/**
+ * Packages the camera refused to hand over in service mode; updater mode
+ * may still reach them.
+ */
+refused: Array<string>, 
+/**
+ * Packages asked for that are not in the camera's app folder, such as
+ * apps that came with the camera.
+ */
+missing: Array<string>, };
