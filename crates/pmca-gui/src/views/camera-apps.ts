@@ -8,6 +8,7 @@
  */
 
 import { invoke } from "@tauri-apps/api/core";
+import type { CameraPackage } from "../bindings/CameraPackage";
 import type { LibraryFile } from "../bindings/LibraryFile";
 import { make, showBusy, showDone, showError, statusLine, withProgressTarget } from "../dom";
 import type { CommunityApp, InstallOutcome } from "../dto";
@@ -51,6 +52,25 @@ export function cameraApps(outcome: InstallOutcome): CameraApps | null {
  */
 export function isSystemApp(pkg: string): boolean {
   return pkg === "android" || pkg.startsWith("com.android.") || pkg.startsWith("com.sony.scalar.");
+}
+
+/**
+ * Read the camera's own package list in service mode: no install task, no
+ * app-install mode, so a backup can follow straight away. Every package is
+ * in `apps` with no version name, which the list does not carry.
+ */
+export async function readCameraApps(
+  status: HTMLElement,
+): Promise<{ apps: CameraApps; listed: Map<string, CameraPackage> }> {
+  showBusy(status, tr("store-batch-query"));
+  const packages = await withProgressTarget(status, () =>
+    invoke<CameraPackage[]>("camera_apps_service"),
+  );
+  const listed = new Map(packages.map((p) => [p.package, p]));
+  const apps: CameraApps = new Map(packages.map((p) => [p.package, null]));
+  const own = packages.filter((p) => !p.system).length;
+  showDone(status, trFill("camera-apps-read", { count: own }));
+  return { apps, listed };
 }
 
 /**
@@ -105,8 +125,12 @@ function bestCopy(files: LibraryFile[] | undefined, version: string | null): Lib
 
 export interface CameraAppsPanel {
   element: HTMLElement;
-  /** Draw the table for `apps`; `entries` from the sources name and describe them. */
-  show(apps: CameraApps, entries: CommunityApp[]): Promise<void>;
+  /**
+   * Draw the table for `apps`; `entries` from the sources name and describe
+   * them. `listed` is the camera's package list when it was read in service
+   * mode: it tells system apps apart and gives the version code.
+   */
+  show(apps: CameraApps, entries: CommunityApp[], listed?: Map<string, CameraPackage>): Promise<void>;
   /** Block the panel's actions while a task runs elsewhere on the page. */
   lock(on: boolean): void;
   open(on: boolean): void;
@@ -135,6 +159,7 @@ export function cameraAppsPanel(hooks: Hooks): CameraAppsPanel {
   const status = statusLine();
   const result = make("div");
   const showSystem = make("input", { type: "checkbox" });
+  const replugHint = make("p", { className: "hint", i18n: "camera-backup-replug-hint" });
   const selectAll = make("input", { type: "checkbox" });
   const countLabel = make("span");
   const backupSelected = make(
@@ -174,7 +199,7 @@ export function cameraAppsPanel(hooks: Hooks): CameraAppsPanel {
   section.body.append(
     make("label", { className: "row" }, showSystem, make("span", { i18n: "camera-show-system" })),
     make("div", { className: "store-list" }, table),
-    make("p", { className: "hint", i18n: "camera-backup-replug-hint" }),
+    replugHint,
     make(
       "div",
       { className: "row" },
@@ -187,7 +212,7 @@ export function cameraAppsPanel(hooks: Hooks): CameraAppsPanel {
 
   let rows: Row[] = [];
   let busy = false;
-  let last: { apps: CameraApps; entries: CommunityApp[] } | null = null;
+  let last: { apps: CameraApps; entries: CommunityApp[]; listed: Map<string, CameraPackage> | undefined } | null = null;
 
   const visible = (): Row[] => rows.filter((row) => !row.tr.hidden);
   const update = (): void => {
@@ -231,7 +256,7 @@ export function cameraAppsPanel(hooks: Hooks): CameraAppsPanel {
       const outcome = await runAppBackup(status, result, packages);
       if (outcome && last) {
         hooks.libraryChanged();
-        await show(last.apps, last.entries);
+        await show(last.apps, last.entries, last.listed);
       }
     } catch (e) {
       showError(status, e);
@@ -247,8 +272,14 @@ export function cameraAppsPanel(hooks: Hooks): CameraAppsPanel {
     void backUp(visible().filter((row) => !row.system).map((row) => row.pkg)),
   );
 
-  const show = async (apps: CameraApps, entries: CommunityApp[]): Promise<void> => {
-    last = { apps, entries };
+  const show = async (
+    apps: CameraApps,
+    entries: CommunityApp[],
+    listed?: Map<string, CameraPackage>,
+  ): Promise<void> => {
+    last = { apps, entries, listed };
+    // Only the install task's report leaves the camera in app-install mode.
+    replugHint.hidden = listed !== undefined;
     const library = await libraryApks().catch(() => new Map<string, LibraryFile[]>());
     const bySource = new Map<string, CommunityApp[]>();
     for (const entry of entries) bySource.set(entry.package, [...(bySource.get(entry.package) ?? []), entry]);
@@ -256,7 +287,15 @@ export function cameraAppsPanel(hooks: Hooks): CameraAppsPanel {
 
     const items = [...apps.entries()].map(([pkg, version]) => {
       const sources = bySource.get(pkg) ?? [];
-      return { pkg, version, sources, name: sources[0]?.name ?? pkg, system: isSystemApp(pkg) };
+      const known = listed?.get(pkg);
+      return {
+        pkg,
+        version,
+        code: known?.versionCode ?? null,
+        sources,
+        name: sources[0]?.name ?? pkg,
+        system: known?.system ?? isSystemApp(pkg),
+      };
     });
     items.sort((a, b) => Number(a.system) - Number(b.system) || a.name.localeCompare(b.name));
 
@@ -270,7 +309,15 @@ export function cameraAppsPanel(hooks: Hooks): CameraAppsPanel {
       const entry = item.sources[0];
 
       const libraryCell = make("td");
-      if (copy && copy.meta.version === item.version) {
+      if (copy && item.version === null) {
+        // The package list has no version name to compare the copy with.
+        libraryCell.append(
+          make("span", {
+            className: "badge",
+            textContent: trFill("camera-library-copy", { version: copy.meta.version ?? "?" }),
+          }),
+        );
+      } else if (copy && copy.meta.version === item.version) {
         libraryCell.append(make("span", { className: "badge badge-ok", i18n: "camera-library-saved" }));
       } else if (copy) {
         libraryCell.append(
@@ -332,7 +379,10 @@ export function cameraAppsPanel(hooks: Hooks): CameraAppsPanel {
         { className: item.system ? "unavailable" : "" },
         make("td", {}, check),
         nameCell,
-        make("td", { textContent: item.version ?? tr("store-version-unknown") }),
+        make("td", {
+          textContent:
+            item.version ?? (item.code ? trFill("camera-version-code", { code: item.code }) : tr("store-version-unknown")),
+        }),
         make("td", { textContent: item.sources.map((s) => s.source).join(", ") || "–" }),
         libraryCell,
         actionCell,

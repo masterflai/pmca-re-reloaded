@@ -118,6 +118,7 @@ pub enum Request {
     AppsBackupService {
         packages: Vec<String>,
     },
+    AppsListService,
 }
 
 /// A request with the window's current language.
@@ -417,6 +418,7 @@ fn run(
             }
             json(outcome?)
         }
+        Request::AppsListService => json(crate::app_backup::list_apps_service(l, sink)?),
     }
 }
 
