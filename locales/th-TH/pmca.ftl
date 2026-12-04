@@ -310,6 +310,7 @@ btn-show-in-library = แสดงในคลังไฟล์
 btn-read-apps-install-mode = สอบถามในโหมดติดตั้งแอปแทน
 camera-apps-fallback = ไม่สามารถอ่านรายการแอปผ่านโหมดเซอร์วิสได้ สามารถสอบถามกล้องผ่านงานติดตั้งที่ว่างเปล่าได้เช่นกัน หลังจากนั้นกล้องจะยังอยู่ในโหมดติดตั้งแอป ดังนั้นก่อนสำรอง ให้ถอดสาย USB ปิดและเปิดกล้องใหม่ แล้วเสียบสายกลับเข้าไป
 camera-apps-reading-version = กำลังอ่านเวอร์ชันของ { $name } ({ $current } จาก { $total })…
+camera-apps-names-loading = กำลังโหลดชื่อแอปจากแหล่งของคุณ…
 app-backup-settings-heading = การตั้งค่าเพิ่มเติม
 btn-read-camera-apps = อ่านแอปของกล้อง
 camera-apps-read = แอปที่ติดตั้งอยู่ในกล้อง: { $count }

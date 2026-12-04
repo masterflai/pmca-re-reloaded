@@ -298,6 +298,7 @@ btn-show-in-library = লাইব্রেরিতে দেখান
 btn-read-apps-install-mode = এর বদলে অ্যাপ-ইনস্টল মোডে জিজ্ঞাসা করুন
 camera-apps-fallback = সার্ভিস মোডে অ্যাপ তালিকা পড়া যায়নি। একটি খালি ইনস্টল কাজের মাধ্যমেও ক্যামেরাকে জিজ্ঞাসা করা যায়; এরপর এটি অ্যাপ-ইনস্টল মোডে থেকে যায়, তাই ব্যাকআপের আগে USB কেবল খুলে নিন, ক্যামেরা বন্ধ করে আবার চালু করুন, এবং কেবলটি আবার লাগান।
 camera-apps-reading-version = { $name }-এর সংস্করণ পড়া হচ্ছে ({ $total }-এর মধ্যে { $current })…
+camera-apps-names-loading = আপনার উৎস থেকে অ্যাপের নাম লোড হচ্ছে…
 app-backup-settings-heading = আরও সেটিংস
 btn-read-camera-apps = ক্যামেরার অ্যাপ পড়ুন
 camera-apps-read = ক্যামেরায় ইনস্টল করা অ্যাপ: { $count }

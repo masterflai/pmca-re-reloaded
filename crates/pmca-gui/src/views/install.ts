@@ -828,16 +828,26 @@ export function viewAppBackup(host: HTMLElement): void {
   const read = make("button", { className: "primary", i18n: "btn-read-camera-apps" });
   const offer = make("div");
   // The sources' list names and describes the apps; read in the background, it is not needed to back up.
+  let names: CommunityApp[] | null = null;
   const entries = invoke<CommunityList>("list_community_apps")
     .then((list) => list.entries)
-    .catch((): CommunityApp[] => []);
+    .catch((): CommunityApp[] => [])
+    .then((list) => (names = list));
   const lock = (on: boolean): void => {
     read.disabled = on;
     panel.lock(on);
   };
   const show = (apps: CameraApps, listed?: Map<string, CameraPackage>): void => {
-    void entries.then((known) => panel.show(apps, known, listed));
+    // The table comes at once; the names follow when the sources have answered.
+    void panel.show(apps, names ?? [], listed);
     panel.open(true);
+    if (names !== null) return;
+    const done = status.textContent ?? "";
+    showBusy(status, tr("camera-apps-names-loading"));
+    void entries.then((known) => {
+      void panel.show(apps, known, listed);
+      showDone(status, done);
+    });
   };
   const panel = cameraAppsPanel({
     lock,

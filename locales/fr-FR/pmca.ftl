@@ -301,6 +301,7 @@ btn-show-in-library = Afficher dans la bibliothèque
 btn-read-apps-install-mode = Interroger plutôt en mode installation d'application
 camera-apps-fallback = La liste des applications n'a pas pu être lue via le mode service. L'appareil peut aussi être interrogé par une tâche d'installation vide ; il reste ensuite en mode installation d'application, donc avant la sauvegarde, débranchez le câble USB, éteignez puis rallumez l'appareil et rebranchez le câble.
 camera-apps-reading-version = Lecture de la version de { $name } ({ $current } sur { $total })…
+camera-apps-names-loading = Chargement des noms d’applications depuis vos sources…
 app-backup-settings-heading = Autres réglages
 btn-read-camera-apps = Lire les applications de l'appareil
 camera-apps-read = Applications installées sur l'appareil : { $count }

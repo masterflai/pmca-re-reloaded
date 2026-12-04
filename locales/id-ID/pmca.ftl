@@ -301,6 +301,7 @@ btn-show-in-library = Tampilkan di pustaka
 btn-read-apps-install-mode = Tanyakan dalam mode pemasangan aplikasi sebagai gantinya
 camera-apps-fallback = Daftar aplikasi tidak dapat dibaca lewat mode servis. Kamera juga dapat ditanya melalui tugas pemasangan kosong; setelah itu kamera tetap dalam mode pemasangan aplikasi, jadi sebelum mencadangkan, cabut kabel USB, matikan dan nyalakan kamera, lalu pasang kembali kabelnya.
 camera-apps-reading-version = Membaca versi { $name } ({ $current } dari { $total })…
+camera-apps-names-loading = Memuat nama aplikasi dari sumber Anda…
 app-backup-settings-heading = Pengaturan lainnya
 btn-read-camera-apps = Baca aplikasi kamera
 camera-apps-read = Aplikasi terpasang di kamera: { $count }

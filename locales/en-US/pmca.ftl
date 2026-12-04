@@ -310,6 +310,7 @@ btn-show-in-library = Show in the library
 btn-read-apps-install-mode = Ask in app-install mode instead
 camera-apps-fallback = The app list could not be read in service mode. The camera can also be asked through an empty install task; afterwards it stays in app-install mode, so unplug the USB cable, switch the camera off and on, and plug it in again before backing up.
 camera-apps-reading-version = Reading the version of { $name } ({ $current } of { $total })…
+camera-apps-names-loading = Loading the app names from your sources…
 app-backup-settings-heading = More settings
 btn-read-camera-apps = Read the camera's apps
 camera-apps-read = Apps installed on the camera: { $count }

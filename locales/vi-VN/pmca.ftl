@@ -310,6 +310,7 @@ btn-show-in-library = Hiện trong thư viện
 btn-read-apps-install-mode = Hỏi ở chế độ cài đặt ứng dụng thay thế
 camera-apps-fallback = Không thể đọc danh sách ứng dụng qua chế độ dịch vụ. Cũng có thể hỏi máy ảnh qua một tác vụ cài đặt trống; sau đó máy vẫn ở chế độ cài đặt ứng dụng, vì vậy trước khi sao lưu, hãy rút cáp USB, tắt rồi bật máy ảnh và cắm lại cáp.
 camera-apps-reading-version = Đang đọc phiên bản của { $name } ({ $current }/{ $total })…
+camera-apps-names-loading = Đang tải tên ứng dụng từ các nguồn của bạn…
 app-backup-settings-heading = Cài đặt khác
 btn-read-camera-apps = Đọc ứng dụng của máy ảnh
 camera-apps-read = Ứng dụng đã cài đặt trên máy ảnh: { $count }
