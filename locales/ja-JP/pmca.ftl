@@ -300,6 +300,7 @@ btn-show-in-library = ライブラリで表示
 btn-read-apps-install-mode = 代わりにアプリインストールモードで問い合わせる
 camera-apps-fallback = サービスモードではアプリ一覧を読み取れませんでした。空のインストール処理を使ってカメラに問い合わせることもできます。その後カメラはアプリインストールモードのままになるため、バックアップの前に USB ケーブルを抜き、カメラの電源を入れ直してから、ケーブルを接続し直してください。
 camera-apps-reading-version = { $name } のバージョンを読み取っています（{ $current }/{ $total }）…
+camera-apps-names-loading = ソースからアプリ名を読み込んでいます…
 app-backup-settings-heading = その他の設定
 btn-read-camera-apps = カメラのアプリを読み取る
 camera-apps-read = カメラにインストールされているアプリ: { $count }

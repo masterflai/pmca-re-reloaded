@@ -300,6 +300,7 @@ btn-show-in-library = Vis i biblioteket
 btn-read-apps-install-mode = Spørg i stedet i app-installationstilstand
 camera-apps-fallback = Applisten kunne ikke læses via servicetilstand. Kameraet kan også spørges via en tom installationsopgave; bagefter bliver det i app-installationstilstand, så tag USB-kablet ud, sluk og tænd kameraet, og sæt kablet i igen, før du sikkerhedskopierer.
 camera-apps-reading-version = Læser versionen af { $name } ({ $current } af { $total })…
+camera-apps-names-loading = Indlæser appnavnene fra dine kilder…
 app-backup-settings-heading = Flere indstillinger
 btn-read-camera-apps = Læs kameraets apps
 camera-apps-read = Apps installeret på kameraet: { $count }

@@ -310,6 +310,7 @@ btn-show-in-library = 라이브러리에서 보기
 btn-read-apps-install-mode = 대신 앱 설치 모드에서 확인
 camera-apps-fallback = 서비스 모드로 앱 목록을 읽을 수 없었습니다. 빈 설치 작업을 통해서도 카메라에 물어볼 수 있습니다. 이후 카메라가 앱 설치 모드에 머무르므로, 백업하기 전에 USB 케이블을 뽑고 카메라를 껐다 켠 다음 케이블을 다시 연결하십시오.
 camera-apps-reading-version = { $name }의 버전을 읽는 중({ $current }/{ $total })…
+camera-apps-names-loading = 소스에서 앱 이름을 불러오는 중…
 app-backup-settings-heading = 추가 설정
 btn-read-camera-apps = 카메라 앱 읽기
 camera-apps-read = 카메라에 설치된 앱: { $count }개
