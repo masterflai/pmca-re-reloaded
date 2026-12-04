@@ -301,6 +301,7 @@ btn-show-in-library = Pokaż w bibliotece
 btn-read-apps-install-mode = Zamiast tego zapytaj w trybie instalacji aplikacji
 camera-apps-fallback = Nie udało się odczytać listy aplikacji przez tryb serwisowy. Aparat można też zapytać za pomocą pustego zadania instalacji; potem pozostaje on w trybie instalacji aplikacji, więc przed utworzeniem kopii zapasowej odłącz kabel USB, wyłącz i włącz aparat, a następnie podłącz kabel ponownie.
 camera-apps-reading-version = Odczytywanie wersji { $name } ({ $current } z { $total })…
+camera-apps-names-loading = Wczytywanie nazw aplikacji z Twoich źródeł…
 app-backup-settings-heading = Więcej ustawień
 btn-read-camera-apps = Odczytaj aplikacje aparatu
 camera-apps-read = Aplikacje zainstalowane w aparacie: { $count }

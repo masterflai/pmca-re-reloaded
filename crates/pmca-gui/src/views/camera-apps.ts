@@ -430,7 +430,6 @@ export function cameraAppsPanel(hooks: Hooks): CameraAppsPanel {
         { scope: "row" },
         make("label", { htmlFor: id, textContent: item.name }),
       );
-      if (item.name !== item.pkg) nameCell.append(make("div", { className: "hint", textContent: item.pkg }));
       const row = make(
         "tr",
         { className: item.system ? "unavailable" : "" },

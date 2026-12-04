@@ -310,6 +310,7 @@ btn-show-in-library = 在資料庫中顯示
 btn-read-apps-install-mode = 改為在應用程式安裝模式下查詢
 camera-apps-fallback = 無法透過服務模式讀取應用程式清單。也可以透過一個空白的安裝工作查詢相機；之後相機會停留在應用程式安裝模式，因此備份前請拔下 USB 傳輸線，將相機關機再開機，然後重新接上傳輸線。
 camera-apps-reading-version = 正在讀取 { $name } 的版本（{ $current }/{ $total }）…
+camera-apps-names-loading = 正在從您的來源載入應用程式名稱…
 app-backup-settings-heading = 更多設定
 btn-read-camera-apps = 讀取相機的應用程式
 camera-apps-read = 相機上已安裝的應用程式：{ $count }

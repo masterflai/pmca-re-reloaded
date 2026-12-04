@@ -300,6 +300,7 @@ btn-show-in-library = عرض في المكتبة
 btn-read-apps-install-mode = السؤال في وضع تثبيت التطبيقات بدلًا من ذلك
 camera-apps-fallback = تعذّرت قراءة قائمة التطبيقات عبر وضع الخدمة. يمكن أيضًا سؤال الكاميرا عبر مهمة تثبيت فارغة؛ وبعدها تبقى في وضع تثبيت التطبيقات، لذا افصل كابل USB، وأطفئ الكاميرا ثم شغّلها، وأعد توصيل الكابل قبل النسخ الاحتياطي.
 camera-apps-reading-version = جارٍ قراءة إصدار { $name } ({ $current } من { $total })…
+camera-apps-names-loading = جارٍ تحميل أسماء التطبيقات من مصادرك…
 app-backup-settings-heading = إعدادات إضافية
 btn-read-camera-apps = قراءة تطبيقات الكاميرا
 camera-apps-read = التطبيقات المثبتة على الكاميرا: { $count }

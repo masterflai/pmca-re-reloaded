@@ -299,6 +299,7 @@ btn-show-in-library = ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਵਿਖਾਓ
 btn-read-apps-install-mode = ਇਸ ਦੀ ਬਜਾਏ ਐਪ-ਇੰਸਟਾਲ ਮੋਡ ਵਿੱਚ ਪੁੱਛੋ
 camera-apps-fallback = ਸਰਵਿਸ ਮੋਡ ਵਿੱਚ ਐਪ ਸੂਚੀ ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਕੈਮਰੇ ਤੋਂ ਇੱਕ ਖਾਲੀ ਇੰਸਟਾਲ ਕੰਮ ਰਾਹੀਂ ਵੀ ਪੁੱਛਿਆ ਜਾ ਸਕਦਾ ਹੈ; ਇਸ ਤੋਂ ਬਾਅਦ ਉਹ ਐਪ-ਇੰਸਟਾਲ ਮੋਡ ਵਿੱਚ ਹੀ ਰਹਿੰਦਾ ਹੈ, ਇਸ ਲਈ ਬੈਕਅੱਪ ਤੋਂ ਪਹਿਲਾਂ USB ਕੇਬਲ ਕੱਢੋ, ਕੈਮਰਾ ਬੰਦ ਕਰਕੇ ਮੁੜ ਚਾਲੂ ਕਰੋ, ਅਤੇ ਕੇਬਲ ਦੁਬਾਰਾ ਲਗਾਓ।
 camera-apps-reading-version = { $name } ਦਾ ਵਰਜਨ ਪੜ੍ਹਿਆ ਜਾ ਰਿਹਾ ਹੈ ({ $total } ਵਿੱਚੋਂ { $current })…
+camera-apps-names-loading = ਤੁਹਾਡੇ ਸਰੋਤਾਂ ਤੋਂ ਐਪ ਦੇ ਨਾਂ ਲੋਡ ਹੋ ਰਹੇ ਹਨ…
 app-backup-settings-heading = ਹੋਰ ਸੈਟਿੰਗਾਂ
 btn-read-camera-apps = ਕੈਮਰੇ ਦੀਆਂ ਐਪਾਂ ਪੜ੍ਹੋ
 camera-apps-read = ਕੈਮਰੇ ਉੱਤੇ ਇੰਸਟਾਲ ਐਪਾਂ: { $count }

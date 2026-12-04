@@ -301,6 +301,7 @@ btn-show-in-library = Kitaplıkta göster
 btn-read-apps-install-mode = Bunun yerine uygulama kurulum kipinde sor
 camera-apps-fallback = Uygulama listesi servis kipi üzerinden okunamadı. Kameraya boş bir kurulum görevi üzerinden de sorulabilir; ardından kamera uygulama kurulum kipinde kalır, bu yüzden yedeklemeden önce USB kablosunu çıkarın, kamerayı kapatıp açın ve kabloyu yeniden takın.
 camera-apps-reading-version = { $name } sürümü okunuyor ({ $current }/{ $total })…
+camera-apps-names-loading = Uygulama adları kaynaklarınızdan yükleniyor…
 app-backup-settings-heading = Diğer ayarlar
 btn-read-camera-apps = Kameranın uygulamalarını oku
 camera-apps-read = Kamerada kurulu uygulamalar: { $count }

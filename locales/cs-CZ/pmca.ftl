@@ -301,6 +301,7 @@ btn-show-in-library = Zobrazit v knihovně
 btn-read-apps-install-mode = Místo toho se zeptat v režimu instalace aplikací
 camera-apps-fallback = Seznam aplikací se přes servisní režim nepodařilo načíst. Fotoaparát se lze zeptat i prázdnou instalační úlohou; poté zůstane v režimu instalace aplikací, takže před zálohováním odpojte kabel USB, fotoaparát vypněte a zapněte a kabel znovu připojte.
 camera-apps-reading-version = Načítá se verze { $name } ({ $current } z { $total })…
+camera-apps-names-loading = Načítají se názvy aplikací z vašich zdrojů…
 app-backup-settings-heading = Další nastavení
 btn-read-camera-apps = Načíst aplikace fotoaparátu
 camera-apps-read = Aplikace nainstalované ve fotoaparátu: { $count }

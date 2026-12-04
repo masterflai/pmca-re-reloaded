@@ -303,6 +303,7 @@ btn-show-in-library = Tonen in de bibliotheek
 btn-read-apps-install-mode = In plaats daarvan vragen in de app-installatiemodus
 camera-apps-fallback = De app-lijst kon niet via de servicemodus worden gelezen. De camera kan ook via een lege installatietaak worden bevraagd; daarna blijft hij in de app-installatiemodus, dus maak vóór de back-up de USB-kabel los, zet de camera uit en weer aan en sluit de kabel opnieuw aan.
 camera-apps-reading-version = Versie van { $name } lezen ({ $current } van { $total })…
+camera-apps-names-loading = App-namen worden uit uw bronnen geladen…
 app-backup-settings-heading = Meer instellingen
 btn-read-camera-apps = Apps van de camera uitlezen
 camera-apps-read = Op de camera geïnstalleerde apps: { $count }

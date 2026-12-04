@@ -301,6 +301,7 @@ btn-show-in-library = Mostrar na biblioteca
 btn-read-apps-install-mode = Perguntar no modo de instalação de aplicativos
 camera-apps-fallback = Não foi possível ler a lista de aplicativos pelo modo de serviço. A câmera também pode ser consultada por uma tarefa de instalação vazia; depois disso ela permanece no modo de instalação de aplicativos, então, antes do backup, desconecte o cabo USB, desligue e ligue a câmera e conecte o cabo novamente.
 camera-apps-reading-version = Lendo a versão de { $name } ({ $current } de { $total })…
+camera-apps-names-loading = Carregando os nomes dos aplicativos das suas fontes…
 app-backup-settings-heading = Mais configurações
 btn-read-camera-apps = Ler os aplicativos da câmera
 camera-apps-read = Aplicativos instalados na câmera: { $count }
