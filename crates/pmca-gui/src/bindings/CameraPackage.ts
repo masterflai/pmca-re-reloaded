@@ -18,6 +18,14 @@ codePath: string,
  */
 versionCode: string | null, 
 /**
+ * `versionName` from the package file itself, read alongside the list.
+ */
+versionName: string | null, 
+/**
+ * Size of the package file in bytes, when it was read.
+ */
+size: number | null, 
+/**
  * Part of the camera's own system (`/system/...`), not installed by a user.
  */
 system: boolean, };

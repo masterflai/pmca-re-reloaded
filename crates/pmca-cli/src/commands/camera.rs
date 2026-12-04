@@ -247,9 +247,9 @@ pub(crate) fn apps_installed_command(
     listed.sort_by(|a, b| a.system.cmp(&b.system).then_with(|| a.package.cmp(&b.package)));
     for app in listed.iter().filter(|app| system || !app.system) {
         println!(
-            "{:<44} {:<8} {}",
+            "{:<44} {:<14} {}",
             app.package,
-            app.version_code.as_deref().unwrap_or("-"),
+            app.version_name.as_deref().or(app.version_code.as_deref()).unwrap_or("-"),
             app.code_path
         );
     }

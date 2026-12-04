@@ -18,6 +18,8 @@ export const filters = {
   currentTag: null as string | null,
   /** Show only files whose content changed. */
   onlyChanged: false,
+  /** Search text for the next visit to the page, set by another page. */
+  presetSearch: null as string | null,
 };
 
 /** The elements of one library page and the state its parts read and change. */

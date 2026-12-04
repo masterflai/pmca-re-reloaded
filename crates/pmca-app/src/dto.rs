@@ -266,6 +266,11 @@ pub struct CameraPackage {
     pub code_path: String,
     /// `versionCode`; the list carries no `versionName`.
     pub version_code: Option<String>,
+    /// `versionName` from the package file itself, read alongside the list.
+    pub version_name: Option<String>,
+    /// Size of the package file in bytes, when it was read.
+    #[cfg_attr(test, ts(type = "number | null"))]
+    pub size: Option<u64>,
     /// Part of the camera's own system (`/system/...`), not installed by a user.
     pub system: bool,
 }

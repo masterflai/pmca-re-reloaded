@@ -1492,6 +1492,11 @@ summary {
   border-radius: 999px;
 }
 
+/* A section without a count, such as folded settings, shows no empty badge. */
+.fold-count:empty {
+  display: none;
+}
+
 .fold-action {
   margin-inline-start: auto;
   font-size: 0.9rem;

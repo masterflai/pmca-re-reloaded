@@ -67,10 +67,55 @@ export async function readCameraApps(
     invoke<CameraPackage[]>("camera_apps_service"),
   );
   const listed = new Map(packages.map((p) => [p.package, p]));
-  const apps: CameraApps = new Map(packages.map((p) => [p.package, null]));
+  const apps: CameraApps = new Map(packages.map((p) => [p.package, p.versionName]));
   const own = packages.filter((p) => !p.system).length;
   showDone(status, trFill("camera-apps-read", { count: own }));
   return { apps, listed };
+}
+
+/**
+ * Read the camera's apps in service mode and `show` them. Should service mode
+ * not work (no keys, a body that refuses), the reason is shown and `offer`
+ * gets a button that asks the camera through an empty install task instead.
+ */
+export async function readOrOffer(
+  status: HTMLElement,
+  offer: HTMLElement,
+  lock: (on: boolean) => void,
+  show: (apps: CameraApps, listed?: Map<string, CameraPackage>) => void,
+): Promise<void> {
+  offer.replaceChildren();
+  lock(true);
+  try {
+    const read = await readCameraApps(status);
+    show(read.apps, read.listed);
+    return;
+  } catch (e) {
+    showError(status, e);
+  } finally {
+    lock(false);
+  }
+  const button = make("button", { i18n: "btn-read-apps-install-mode" });
+  button.addEventListener("click", async () => {
+    lock(true);
+    try {
+      const apps = await queryCameraApps(status);
+      if (apps) show(apps);
+      offer.replaceChildren();
+    } catch (e) {
+      showError(status, e);
+    } finally {
+      lock(false);
+    }
+  });
+  offer.append(
+    make(
+      "div",
+      { className: "notice-block" },
+      make("p", { i18n: "camera-apps-fallback" }),
+      make("div", { className: "row" }, riskAction("camera-info", button)),
+    ),
+  );
 }
 
 /**
@@ -292,6 +337,7 @@ export function cameraAppsPanel(hooks: Hooks): CameraAppsPanel {
         pkg,
         version,
         code: known?.versionCode ?? null,
+        size: known?.size ?? null,
         sources,
         name: sources[0]?.name ?? pkg,
         system: known?.system ?? isSystemApp(pkg),
@@ -352,6 +398,17 @@ export function cameraAppsPanel(hooks: Hooks): CameraAppsPanel {
           ? make("p", { className: "hint" }, make("span", { i18n: "plugin-author" }), `: ${entry.author}`)
           : null,
         make("p", { className: "hint" }, make("span", { i18n: "camera-detail-package" }), `: ${item.pkg}`),
+        item.code
+          ? make("p", {
+              className: "hint",
+              textContent: [
+                trFill("camera-version-code", { code: item.code }),
+                item.size === null ? null : sizeText(item.size),
+              ]
+                .filter((part) => part !== null)
+                .join(" · "),
+            })
+          : null,
         copy
           ? make(
               "p",
@@ -381,7 +438,7 @@ export function cameraAppsPanel(hooks: Hooks): CameraAppsPanel {
         nameCell,
         make("td", {
           textContent:
-            item.version ?? (item.code ? trFill("camera-version-code", { code: item.code }) : tr("store-version-unknown")),
+            item.version ?? tr("store-version-unknown"),
         }),
         make("td", { textContent: item.sources.map((s) => s.source).join(", ") || "–" }),
         libraryCell,
