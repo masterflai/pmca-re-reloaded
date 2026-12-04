@@ -464,6 +464,20 @@ pub(crate) enum Command {
         #[command(subcommand)]
         action: FilesAction,
     },
+    /// LUT files (`.cube`) on a camera's memory card or in a folder.
+    ///
+    /// The camera imports user LUTs itself, from MENU › Manage User LUTs ›
+    /// Import, where it asks for the card. They have to lie in
+    /// `PRIVATE/SONY/PRO/LUT` on an SD card and in `SONY/PRO/LUT` on a
+    /// CFexpress Type A card; `write` puts them there. The camera cannot hand
+    /// its user LUTs back, but it saves the LUT next to recordings made with
+    /// Embed LUT File on (`PRIVATE/M4ROOT/GENERAL/LUT`); `list` and `backup`
+    /// include those. Without `--slot` or `--dir` the card in the connected
+    /// camera is used (slot 1 when it has two).
+    Luts {
+        #[command(subcommand)]
+        action: LutsAction,
+    },
     /// Download and install a newer release of this program.
     ///
     /// Checks GitHub for a newer version and, with your go-ahead, downloads the

@@ -108,6 +108,7 @@ export const LIBRARY_ANY: LibraryKind[] = [
   "usagelog",
   "log",
   "document",
+  "lut",
   "unknown",
 ];
 

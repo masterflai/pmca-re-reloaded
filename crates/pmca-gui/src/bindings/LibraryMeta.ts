@@ -67,4 +67,21 @@ sha256: string | null,
  * model and serial number: the same body gives the same value on this
  * computer, the serial number itself cannot be read back from it.
  */
-camera: string | null, };
+camera: string | null, 
+/**
+ * A LUT's `TITLE`.
+ */
+title: string | null, 
+/**
+ * A LUT's table: `3D 33` or `1D 1024`.
+ */
+lut: string | null, 
+/**
+ * The camera profile a LUT expects, where its title or name says (`S-Log3`).
+ */
+input: string | null, 
+/**
+ * Whether a Sony body imports the LUT: `ok`, or the reasons it does not,
+ * comma-separated (`grid`, `name-too-long`, …).
+ */
+sony: string | null, };

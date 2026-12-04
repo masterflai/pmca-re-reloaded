@@ -32,7 +32,14 @@ export function sizeText(size: number): string {
   return `${size} B`;
 }
 
+/** The Sony check's findings in words; "ok" when there are none. */
+export function sonyText(issues: string[]): string {
+  return issues.length === 0 ? tr("lut-sony-ok") : issues.map((id) => tr(`lut-issue-${id}`)).join(", ");
+}
+
 export function metaValue(file: LibraryFile, field: string): string | null {
+  // The Sony check is stored as ids; the list shows them in words.
+  if (field === "sony" && file.meta.sony) return sonyText(file.meta.sony === "ok" ? [] : file.meta.sony.split(","));
   return (file.meta as Record<string, string | null>)[field] ?? null;
 }
 

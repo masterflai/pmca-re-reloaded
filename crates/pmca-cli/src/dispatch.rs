@@ -39,6 +39,7 @@ pub(crate) fn uses_camera(cmd: &Command) -> bool {
         | Command::Driver { .. }
         | Command::Update
         | Command::Files { .. }
+        | Command::Luts { .. }
         | Command::Keys { .. } => false,
         // Spelled out, so a new plugin action has to decide as well.
         Command::Plugins { action } => match action {
@@ -131,6 +132,12 @@ pub(crate) fn command_gate(cmd: &Command, yes: bool) -> Option<Gate> {
         }
         Command::Files { action: FilesAction::ToCard { .. } } => {
             Some(gate(Action::CardWrite, Some("card-warning"), yes))
+        }
+        Command::Luts { action: LutsAction::Write { .. } } => {
+            Some(gate(Action::LutWrite, Some("lut-write-warning"), yes))
+        }
+        Command::Luts { action: LutsAction::Delete { .. } } => {
+            Some(gate(Action::LutDelete, Some("lut-delete-warning"), yes))
         }
         _ => None,
     }
@@ -294,6 +301,9 @@ pub(crate) fn run(
         }
         Command::Files { action } => {
             files_command(l, action)?;
+        }
+        Command::Luts { action } => {
+            luts_command(l, action)?;
         }
         Command::Update => {
             update_command(l, yes)?;

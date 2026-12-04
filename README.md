@@ -191,6 +191,7 @@ is recognised by its content, not by its name, and sorted into a group:
 | **Backups** | complete settings backups, and the safety copies taken before a change |
 | **Apps** | camera apps (`.apk`) |
 | **Memory**, **Logs** | memory images, usage logs and other logs |
+| **LUTs** | `.cube` LUTs, with title, table size, input profile and whether a Sony camera imports them |
 | **Keys** | imported key files — shown with name, size and checksum only, never exported |
 | **Documents** | manuals, changelogs and notes, with a label you can choose |
 
@@ -224,6 +225,29 @@ firmware update* opens the firmware page with the file already chosen; *Copy
 to memory card* writes a card update as `BODYDATA.DAT` to the card and reads it
 back to make sure it arrived intact.
 
+### LUTs on memory cards
+
+Sony's video-capable bodies import user LUTs from the memory card (MENU ›
+Manage User LUTs › Import) and ask which card to take. The file has to lie in
+`PRIVATE/SONY/PRO/LUT` on an SD card and in `SONY/PRO/LUT` on a CFexpress
+Type A card; it has to be a 3D `.cube` with a 17 or 33 grid and a short name
+of letters and digits. *LUTs on cards* lists the LUTs on a card — connected
+through the camera as mass storage or in a reader — or in any folder, saves
+the chosen ones to the library or a folder, deletes them from the card, and
+writes LUTs from the library or from files into the import folder, reading
+each one back. A camera cannot hand its user LUTs back; the LUTs it embeds
+next to recordings (`PRIVATE/M4ROOT/GENERAL/LUT`) are listed too.
+
+```
+pmca-console luts list   [--slot 1|2 | --dir <folder>]
+pmca-console luts backup [--slot 1|2 | --dir <folder>] [<name>...] [--out <folder>]
+pmca-console luts write  [--slot 1|2 | --dir <folder>] <file|library:<id|name>>... [--sd|--cfexpress] [--overwrite]
+pmca-console luts delete [--slot 1|2 | --dir <folder>] <name>...
+```
+
+Without `--slot` or `--dir` the commands take the card of the connected
+camera.
+
 ### Files you can trust
 
 * **Changes are noticed.** An index in the folder remembers every file's
@@ -251,7 +275,7 @@ matching files, those for the connected camera first.
 ### From the console
 
 ```
-pmca-console files list [--tab firmware|camset|backup|apps|memory|logs|keys|other] [--json]
+pmca-console files list [--tab firmware|camset|backup|apps|luts|memory|logs|keys|other] [--json]
 pmca-console files info <id|name>
 pmca-console files import <file|folder> [--force]
 pmca-console files export <id|name> <folder> [--sha256]

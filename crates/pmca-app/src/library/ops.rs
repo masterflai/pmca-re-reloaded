@@ -306,6 +306,11 @@ pub fn import_folder(
 /// straight from the camera when `from_camera`, and write-protect it if that
 /// is switched on for its kind. A file outside the library is only protected.
 pub fn saved(path: &Path, from_camera: bool) -> Result<()> {
+    saved_from(path, from_camera.then_some(ORIGIN_CAMERA))
+}
+
+/// [`saved`], with the origin named: [`ORIGIN_CAMERA`], [`ORIGIN_CARD`] or none.
+pub fn saved_from(path: &Path, origin: Option<&str>) -> Result<()> {
     let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     let size = std::fs::metadata(path)?.len();
     let (kind, _, _) = inspect(path, &name, size)?;
@@ -318,9 +323,7 @@ pub fn saved(path: &Path, from_camera: bool) -> Result<()> {
     {
         let format = check::check(kind, path, size);
         let mut entry = new_entry(size, modified_nanos(path), sha256, format);
-        if from_camera {
-            entry.origin = Some(ORIGIN_CAMERA.into());
-        }
+        entry.origin = origin.map(str::to_string);
         record(&root, vec![(rel, entry)]);
     }
     Ok(())
@@ -328,6 +331,9 @@ pub fn saved(path: &Path, from_camera: bool) -> Result<()> {
 
 /// [`LibraryFile::origin`] of a file PMCA read straight from the camera.
 pub const ORIGIN_CAMERA: &str = "camera";
+
+/// [`LibraryFile::origin`] of a file PMCA copied off a camera's memory card.
+pub const ORIGIN_CARD: &str = "card";
 
 /// Keep an image just read from the camera in the library's backup folder as
 /// `<prefix>_<model>_<stamp>.bin`, marked as read from the camera.

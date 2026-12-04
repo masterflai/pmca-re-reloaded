@@ -3,4 +3,4 @@
 /**
  * The filter group a kind is shown under, and the sub-folder an import goes to.
  */
-export type LibraryTab = "firmware" | "camset" | "backup" | "apps" | "memory" | "logs" | "keys" | "documents" | "other";
+export type LibraryTab = "firmware" | "camset" | "backup" | "apps" | "memory" | "logs" | "keys" | "documents" | "luts" | "other";

@@ -30,10 +30,16 @@ pub enum FormatCheck {
 /// Check the file at `path`, of `kind` and `size` bytes.
 pub fn check(kind: Kind, path: &Path, size: u64) -> FormatCheck {
     match kind {
-        Kind::Backup | Kind::Camset | Kind::Apk if size > WHOLE_BYTES => FormatCheck::TooLarge,
+        Kind::Backup | Kind::Camset | Kind::Apk | Kind::Lut if size > WHOLE_BYTES => {
+            FormatCheck::TooLarge
+        }
         Kind::Backup => whole(path, |data| pmca_core::backup::BackupFile::new(data).is_ok()),
         Kind::Camset => whole(path, |data| pmca_core::camset::parse(data).is_ok()),
         Kind::Apk => whole(path, |data| pmca_apk::check_archive(data).is_ok()),
+        // A LUT has no checksum, but a table short of its size is cut off.
+        Kind::Lut => {
+            whole(path, |data| pmca_core::cube::parse(data).is_ok_and(|cube| cube.complete))
+        }
         Kind::Firmware => firmware(path),
         _ => FormatCheck::NotApplicable,
     }

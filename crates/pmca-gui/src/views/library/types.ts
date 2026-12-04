@@ -45,7 +45,7 @@ export interface VerifyReport {
   unreadable: number;
 }
 
-export const TABS: LibraryTab[] = ["firmware", "camset", "backup", "apps", "memory", "logs", "keys", "documents", "other"];
+export const TABS: LibraryTab[] = ["firmware", "camset", "backup", "apps", "luts", "memory", "logs", "keys", "documents", "other"];
 
 /** The labels offered for documents; mirrors `CATEGORIES` in `pmca-app`. */
 export const CATEGORIES = ["general", "manual", "service-manual", "changelog"];

@@ -3,4 +3,4 @@
 /**
  * What a file is.
  */
-export type LibraryKind = "firmware" | "updater" | "spk" | "camset" | "backup" | "apk" | "wbi" | "usagelog" | "log" | "keyfile" | "document" | "unknown";
+export type LibraryKind = "firmware" | "updater" | "spk" | "camset" | "backup" | "apk" | "wbi" | "usagelog" | "log" | "keyfile" | "document" | "lut" | "unknown";

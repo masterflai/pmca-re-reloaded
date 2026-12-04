@@ -75,6 +75,10 @@ actions! {
     BackupDump = "backup-dump" => Safe,
     /// Read the camera's package list in service mode.
     AppList = "app-list" => Safe,
+    /// List the LUTs on a memory card or in a folder.
+    LutList = "lut-list" => Safe,
+    /// Copy LUTs off a memory card into the library or a folder.
+    LutBackup = "lut-backup" => Safe,
     /// The reading steps of the function analysis.
     AnalysisRead = "analysis-read" => Safe,
     /// Check entries of a reference list against the camera.
@@ -117,6 +121,10 @@ actions! {
     /// Read the named apps off the camera in service mode; nothing restarts
     /// or is reset.
     AppBackup = "app-backup" => Change,
+    /// Write LUT files to a memory card's import folder.
+    LutWrite = "lut-write" => Change,
+    /// Delete LUT files from a memory card.
+    LutDelete = "lut-delete" => Change,
 
     /// Write tweaks through the whole backup image.
     TweaksWholeImage = "tweaks-whole-image" => Danger,
