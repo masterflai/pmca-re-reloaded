@@ -306,6 +306,62 @@ pub(crate) enum PluginsAction {
     },
 }
 
+/// Where [`Command::Luts`] works: a card slot of the connected camera, or a folder.
+#[derive(clap::Args, Clone)]
+pub(crate) struct LutPlace {
+    /// The card in this slot of the connected camera (1 or 2).
+    #[arg(long, conflicts_with = "dir")]
+    pub slot: Option<u8>,
+    /// A folder instead: a card in a reader, or any folder of LUTs.
+    #[arg(long)]
+    pub dir: Option<PathBuf>,
+}
+
+/// What [`Command::Luts`] should do.
+#[derive(Subcommand)]
+pub(crate) enum LutsAction {
+    /// List the cards found, and the LUTs on the chosen one.
+    List {
+        #[command(flatten)]
+        place: LutPlace,
+    },
+    /// Copy LUTs off the card into the library, or into `--out`.
+    Backup {
+        /// File names as `list` shows them; all LUTs when none is given.
+        names: Vec<String>,
+        #[command(flatten)]
+        place: LutPlace,
+        /// The folder to copy to instead of the library.
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
+    /// Write LUT files to the card's import folder. Asks first.
+    Write {
+        /// `.cube` files, or library files as `library:<id|name>`.
+        #[arg(required = true)]
+        files: Vec<PathBuf>,
+        #[command(flatten)]
+        place: LutPlace,
+        /// The card is an SD card (`PRIVATE/SONY/PRO/LUT`), when its folders do not tell.
+        #[arg(long, conflicts_with = "cfexpress")]
+        sd: bool,
+        /// The card is a CFexpress Type A card (`SONY/PRO/LUT`).
+        #[arg(long)]
+        cfexpress: bool,
+        /// Replace a LUT of the same name with other content.
+        #[arg(long)]
+        overwrite: bool,
+    },
+    /// Delete LUTs from the card. Asks first.
+    Delete {
+        /// File names as `list` shows them.
+        #[arg(required = true)]
+        names: Vec<String>,
+        #[command(flatten)]
+        place: LutPlace,
+    },
+}
+
 /// What [`Command::Apps`] should do.
 #[derive(Subcommand)]
 pub(crate) enum AppsAction {

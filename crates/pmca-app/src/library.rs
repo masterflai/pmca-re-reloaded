@@ -34,9 +34,9 @@ pub use edit::{
     protect, rename, reveal, set_category, set_note, tag, verify,
 };
 pub use ops::{
-    BatchExport, FileImport, FolderImport, Lookup, ORIGIN_CAMERA, PREFIX, Sidecar, absolute,
-    export, export_many, find, import, import_folder, is_save_target, path_of, resolve,
-    save_target, saved,
+    BatchExport, FileImport, FolderImport, Lookup, ORIGIN_CAMERA, ORIGIN_CARD, PREFIX, Sidecar,
+    absolute, export, export_many, find, import, import_folder, is_save_target, path_of, resolve,
+    save_target, saved, saved_from,
 };
 pub(crate) use ops::{SAFETY_PREFIX, keep_from_camera};
 pub use scan::{CATEGORIES, category_of, id_of, list, list_in, list_with, models_of};
@@ -109,6 +109,8 @@ pub enum Kind {
     Keyfile,
     /// A document: changelog, manual, service manual or any other text.
     Document,
+    /// A colour look-up table (`.cube`), as Sony's cameras import them.
+    Lut,
     /// Nothing recognised.
     Unknown,
 }
@@ -134,17 +136,20 @@ pub enum Tab {
     Keys,
     /// Documents.
     Documents,
+    /// Colour look-up tables.
+    Luts,
     /// Everything else.
     Other,
 }
 
 impl Tab {
     /// Every tab, in display order.
-    pub const ALL: [Tab; 9] = [
+    pub const ALL: [Tab; 10] = [
         Tab::Firmware,
         Tab::Camset,
         Tab::Backup,
         Tab::Apps,
+        Tab::Luts,
         Tab::Memory,
         Tab::Logs,
         Tab::Keys,
@@ -163,6 +168,7 @@ impl Tab {
             Tab::Logs => "logs",
             Tab::Keys => "keys",
             Tab::Documents => "documents",
+            Tab::Luts => "luts",
             Tab::Other => "other",
         }
     }
@@ -175,7 +181,7 @@ impl Tab {
 
 impl Kind {
     /// Every kind, in display order.
-    pub const ALL: [Kind; 12] = [
+    pub const ALL: [Kind; 13] = [
         Kind::Firmware,
         Kind::Updater,
         Kind::Spk,
@@ -187,6 +193,7 @@ impl Kind {
         Kind::Log,
         Kind::Keyfile,
         Kind::Document,
+        Kind::Lut,
         Kind::Unknown,
     ];
 
@@ -204,6 +211,7 @@ impl Kind {
             Kind::Log => "log",
             Kind::Keyfile => "keyfile",
             Kind::Document => "document",
+            Kind::Lut => "lut",
             Kind::Unknown => "unknown",
         }
     }
@@ -219,6 +227,7 @@ impl Kind {
             Kind::Usagelog | Kind::Log => Tab::Logs,
             Kind::Keyfile => Tab::Keys,
             Kind::Document => Tab::Documents,
+            Kind::Lut => Tab::Luts,
             Kind::Unknown => Tab::Other,
         }
     }
@@ -263,6 +272,15 @@ pub struct Meta {
     /// model and serial number: the same body gives the same value on this
     /// computer, the serial number itself cannot be read back from it.
     pub camera: Option<String>,
+    /// A LUT's `TITLE`.
+    pub title: Option<String>,
+    /// A LUT's table: `3D 33` or `1D 1024`.
+    pub lut: Option<String>,
+    /// The camera profile a LUT expects, where its title or name says (`S-Log3`).
+    pub input: Option<String>,
+    /// Whether a Sony body imports the LUT: `ok`, or the reasons it does not,
+    /// comma-separated (`grid`, `name-too-long`, …).
+    pub sony: Option<String>,
 }
 
 /// One file in the library.
@@ -372,6 +390,10 @@ impl Meta {
             "format" => &self.format,
             "sha256" => &self.sha256,
             "camera" => &self.camera,
+            "title" => &self.title,
+            "lut" => &self.lut,
+            "input" => &self.input,
+            "sony" => &self.sony,
             _ => return None,
         };
         value.as_deref()
@@ -389,6 +411,7 @@ pub fn columns(tab: Tab) -> &'static [&'static str] {
         Tab::Memory => &["format"],
         Tab::Keys => &["sha256"],
         Tab::Documents => &["model"],
+        Tab::Luts => &["title", "lut", "input", "sony"],
         Tab::Logs | Tab::Other => &[],
     }
 }

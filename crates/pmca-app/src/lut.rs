@@ -1,0 +1,548 @@
+//! LUT files on a camera's memory card, or in a folder of the user's choice.
+//!
+//! Sony's cameras import user LUTs from the card, through their own menu
+//! (Manage User LUTs › Import, with the card chosen there), and from one fixed
+//! folder whose place depends on the card (Sony Help Guides):
+//!
+//! - SD cards: `PRIVATE/SONY/PRO/LUT`
+//! - CFexpress Type A cards: `SONY/PRO/LUT`
+//!
+//! No camera exports its sixteen user LUTs. What a card does carry besides
+//! the import folder are the LUTs a camera writes next to recordings made with
+//! "Embed LUT File" on: `PRIVATE/M4ROOT/GENERAL/LUT` (`XDROOT` on the larger
+//! cinema bodies). Both folders are listed; writing goes to the import folder.
+//!
+//! The card is reached as a drive: a camera connected as mass storage, or a
+//! card reader. Nothing here talks to the camera itself.
+
+use std::path::{Path, PathBuf};
+
+use pmca_i18n::Localizer;
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+
+use crate::{Error, ProgressEvent, ProgressKind, ProgressSink, Result};
+
+/// Where on a card a LUT lies.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub enum LutFolder {
+    /// The folder the camera imports from.
+    Import,
+    /// Written by the camera next to recordings ("Embed LUT File").
+    Embedded,
+    /// Directly in a folder the user chose, which is not a card.
+    Plain,
+}
+
+/// How a card lays out its folders.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub enum CardLayout {
+    /// SD, SDHC, SDXC: everything under `PRIVATE`.
+    Sd,
+    /// CFexpress Type A: the LUT folder `SONY` sits at the top.
+    Cfexpress,
+}
+
+/// The import folder for each layout, from the card's top.
+const IMPORT_SD: [&str; 4] = ["PRIVATE", "SONY", "PRO", "LUT"];
+const IMPORT_CFEXPRESS: [&str; 3] = ["SONY", "PRO", "LUT"];
+
+/// The folders a camera writes embedded LUTs to.
+const EMBEDDED: [[&str; 4]; 2] =
+    [["PRIVATE", "M4ROOT", "GENERAL", "LUT"], ["PRIVATE", "XDROOT", "GENERAL", "LUT"]];
+
+/// Files larger than this are not LUTs a camera reads; they are not opened.
+const MAX_LUT_BYTES: u64 = 16 * 1024 * 1024;
+
+/// One LUT found on a card or in a folder.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub struct CardLut {
+    /// The file name, which with [`CardLut::folder`] names the file.
+    pub name: String,
+    /// Where on the card it lies.
+    pub folder: LutFolder,
+    /// Size in bytes.
+    #[cfg_attr(test, ts(type = "number"))]
+    pub size: u64,
+    /// The `TITLE` line.
+    pub title: Option<String>,
+    /// `3D 33` or `1D 1024`.
+    pub lut: String,
+    /// The camera profile it expects, where its title or name says.
+    pub input: Option<String>,
+    /// What keeps a Sony body from importing it; empty when nothing does.
+    pub issues: Vec<String>,
+    /// SHA-256 of the content, to tell copies apart.
+    pub sha256: String,
+}
+
+/// The LUTs of one card or folder.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub struct LutListing {
+    /// The card's top folder, or the folder chosen.
+    pub root: String,
+    /// The card's layout, when its folders tell; `None` for a plain folder or
+    /// a card whose layout is unclear.
+    pub layout: Option<CardLayout>,
+    /// Whether `root` looks like a camera card at all.
+    pub card: bool,
+    /// The LUTs, import folder first.
+    pub files: Vec<CardLut>,
+}
+
+/// A LUT picked from a listing: the folder it lies in and its name.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub struct LutRef {
+    /// The folder it lies in.
+    pub folder: LutFolder,
+    /// The file name.
+    pub name: String,
+}
+
+/// What happened to one file that was copied.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub struct LutCopy {
+    /// The file as it is named where it went.
+    pub name: String,
+    /// Where it went.
+    pub path: String,
+    /// An identical file was already there; nothing was written.
+    pub unchanged: bool,
+    /// What keeps a Sony body from importing it.
+    pub issues: Vec<String>,
+}
+
+/// The layout a card's folders show: an `SD` card keeps everything under
+/// `PRIVATE`, a CFexpress Type A card has `SONY` at its top. `None` when the
+/// folders say neither or both.
+pub fn layout(root: &Path) -> Option<CardLayout> {
+    let private = child(root, "PRIVATE").is_some();
+    let sony = child(root, "SONY").is_some();
+    match (private, sony) {
+        (true, false) => Some(CardLayout::Sd),
+        (false, true) => Some(CardLayout::Cfexpress),
+        _ => None,
+    }
+}
+
+/// The import folder of a card with `layout`, below `root`.
+pub fn import_dir(root: &Path, layout: CardLayout) -> PathBuf {
+    let parts: &[&str] = match layout {
+        CardLayout::Sd => &IMPORT_SD,
+        CardLayout::Cfexpress => &IMPORT_CFEXPRESS,
+    };
+    parts.iter().fold(root.to_path_buf(), |path, part| path.join(part))
+}
+
+/// Every LUT on the card or in the folder at `root`.
+pub fn list(root: &Path) -> Result<LutListing> {
+    if !root.is_dir() {
+        return Err(Error::Io(std::io::ErrorKind::NotFound.into()));
+    }
+    let layout = layout(root);
+    let mut files = Vec::new();
+    let mut card = false;
+    for (folder, dir) in folders(root) {
+        if let Some(dir) = dir {
+            card = true;
+            files.extend(luts_in(&dir, folder));
+        }
+    }
+    if !card {
+        files.extend(luts_in(root, LutFolder::Plain));
+    }
+    Ok(LutListing {
+        root: root.display().to_string(),
+        layout,
+        card: card || layout.is_some(),
+        files,
+    })
+}
+
+/// The LUT folders of `root` that exist, each with what it is.
+fn folders(root: &Path) -> Vec<(LutFolder, Option<PathBuf>)> {
+    let mut found = vec![
+        (LutFolder::Import, descend(root, &IMPORT_SD)),
+        (LutFolder::Import, descend(root, &IMPORT_CFEXPRESS)),
+    ];
+    found.extend(EMBEDDED.iter().map(|parts| (LutFolder::Embedded, descend(root, parts))));
+    found
+}
+
+/// The folder `ref` points into, below `root`.
+fn folder_of(root: &Path, folder: LutFolder) -> Vec<PathBuf> {
+    match folder {
+        LutFolder::Plain => vec![root.to_path_buf()],
+        _ => {
+            folders(root).into_iter().filter(|(f, _)| *f == folder).filter_map(|(_, d)| d).collect()
+        }
+    }
+}
+
+/// The file a pick names, if it is there; never outside the LUT folders.
+fn resolve(root: &Path, pick: &LutRef) -> Option<PathBuf> {
+    if pick.name.contains(['/', '\\']) || pick.name == ".." || pick.name.is_empty() {
+        return None;
+    }
+    folder_of(root, pick.folder).into_iter().map(|dir| dir.join(&pick.name)).find(|p| p.is_file())
+}
+
+fn luts_in(dir: &Path, folder: LutFolder) -> Vec<CardLut> {
+    let Ok(entries) = std::fs::read_dir(dir) else { return Vec::new() };
+    let mut found: Vec<CardLut> = entries
+        .filter_map(|e| e.ok())
+        .filter(|e| e.file_type().is_ok_and(|t| t.is_file()))
+        .filter_map(|e| describe(&e.path(), folder))
+        .collect();
+    found.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+    found
+}
+
+fn describe(path: &Path, folder: LutFolder) -> Option<CardLut> {
+    let size = std::fs::metadata(path).ok()?.len();
+    if size > MAX_LUT_BYTES {
+        return None;
+    }
+    let data = std::fs::read(path).ok()?;
+    if !pmca_core::cube::looks_like_cube(&data) {
+        return None;
+    }
+    let cube = pmca_core::cube::parse(&data).ok()?;
+    let name = path.file_name()?.to_string_lossy().into_owned();
+    let issues = pmca_core::cube::sony_issues(&cube, &name, size);
+    Some(CardLut {
+        input: cube.input(&name).map(str::to_string),
+        lut: cube.shape(),
+        title: cube.title,
+        issues: issues.iter().map(|i| i.id().to_string()).collect(),
+        sha256: hex(&Sha256::digest(&data)),
+        name,
+        folder,
+        size,
+    })
+}
+
+/// Copy `sources` into the import folder of the card at `root`, or straight
+/// into `root` when `layout` is `None` (a plain folder).
+///
+/// Each file must be a LUT. A file of the same name and content is left as it
+/// is; one with other content is replaced only with `overwrite`. Every copy is
+/// written under a temporary name, renamed and read back.
+pub fn write(
+    l: &Localizer,
+    sources: &[PathBuf],
+    root: &Path,
+    layout: Option<CardLayout>,
+    overwrite: bool,
+    sink: &mut dyn ProgressSink,
+) -> Result<Vec<LutCopy>> {
+    if !root.is_dir() {
+        return Err(Error::Operation(l.tr_arg(
+            "card-no-folder",
+            "path",
+            &root.display().to_string(),
+        )));
+    }
+    let target = match layout {
+        Some(layout) => import_dir(root, layout),
+        None => root.to_path_buf(),
+    };
+    let mut planned = Vec::with_capacity(sources.len());
+    for source in sources {
+        let data = std::fs::read(source)?;
+        let name = source.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let cube = pmca_core::cube::parse(&data)
+            .map_err(|_| Error::Operation(l.tr_arg("lut-not-lut", "name", &name)))?;
+        let issues = pmca_core::cube::sony_issues(&cube, &name, data.len() as u64);
+        let destination = target.join(&name);
+        if destination.is_file() && !overwrite && std::fs::read(&destination)? != data {
+            return Err(Error::Operation(l.tr_arg("lut-file-exists", "name", &name)));
+        }
+        planned.push((name, data, issues, destination));
+    }
+    std::fs::create_dir_all(&target)?;
+    let total = planned.len().to_string();
+    let mut copies = Vec::with_capacity(planned.len());
+    for (i, (name, data, issues, destination)) in planned.into_iter().enumerate() {
+        sink.emit(ProgressEvent::step(
+            ProgressKind::Progress,
+            l.tr_args(
+                "lut-writing",
+                &[("name", &name), ("current", &(i + 1).to_string()), ("total", &total)],
+            ),
+        ));
+        let unchanged = destination.is_file() && std::fs::read(&destination)? == data;
+        if !unchanged {
+            write_verified(&destination, &data).map_err(|e| {
+                Error::Operation(
+                    l.tr_args("lut-write-failed", &[("name", &name), ("detail", &e.to_string())]),
+                )
+            })?;
+        }
+        copies.push(LutCopy {
+            path: destination.display().to_string(),
+            name,
+            unchanged,
+            issues: issues.iter().map(|i| i.id().to_string()).collect(),
+        });
+    }
+    Ok(copies)
+}
+
+/// Copy the picked LUTs off the card or folder at `root`: into the library's
+/// LUT folder, marked as read from a card, or into `target`.
+///
+/// A file whose exact content is already where it would go is not copied
+/// again; one whose name is taken gets a free name.
+pub fn backup(
+    l: &Localizer,
+    root: &Path,
+    picks: &[LutRef],
+    target: Option<&Path>,
+) -> Result<Vec<LutCopy>> {
+    let mut copies = Vec::with_capacity(picks.len());
+    for pick in picks {
+        let source = resolve(root, pick)
+            .ok_or_else(|| Error::Operation(l.tr_arg("lut-not-found", "name", &pick.name)))?;
+        let data = std::fs::read(&source)?;
+        let dir = match target {
+            Some(dir) => dir.to_path_buf(),
+            None => crate::library::save_target(l, crate::library::Tab::Luts, &pick.name)?
+                .parent()
+                .map(Path::to_path_buf)
+                .unwrap_or_default(),
+        };
+        std::fs::create_dir_all(&dir)?;
+        let existing = dir.join(&pick.name);
+        let (destination, unchanged) = if existing.is_file() && std::fs::read(&existing)? == data {
+            (existing, true)
+        } else {
+            (free_name(&dir, &pick.name), false)
+        };
+        if !unchanged {
+            write_verified(&destination, &data)?;
+            if target.is_none() {
+                crate::library::saved_from(&destination, Some(crate::library::ORIGIN_CARD))?;
+            }
+        }
+        let name =
+            destination.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let issues = pmca_core::cube::parse(&data)
+            .map(|cube| pmca_core::cube::sony_issues(&cube, &name, data.len() as u64))
+            .unwrap_or_default();
+        copies.push(LutCopy {
+            path: destination.display().to_string(),
+            name,
+            unchanged,
+            issues: issues.iter().map(|i| i.id().to_string()).collect(),
+        });
+    }
+    Ok(copies)
+}
+
+/// Delete the picked LUTs from the card or folder at `root`.
+pub fn delete(l: &Localizer, root: &Path, picks: &[LutRef]) -> Result<usize> {
+    let mut paths = Vec::with_capacity(picks.len());
+    for pick in picks {
+        paths.push(
+            resolve(root, pick)
+                .ok_or_else(|| Error::Operation(l.tr_arg("lut-not-found", "name", &pick.name)))?,
+        );
+    }
+    for path in &paths {
+        std::fs::remove_file(path)?;
+    }
+    Ok(paths.len())
+}
+
+/// Write via a temporary name, then read back: a card pulled half way leaves
+/// no partial LUT under the real name.
+fn write_verified(path: &Path, data: &[u8]) -> std::io::Result<()> {
+    use std::io::Write;
+    let mut part = path.as_os_str().to_owned();
+    part.push(".part");
+    let part = PathBuf::from(part);
+    {
+        let mut file = std::fs::File::create(&part)?;
+        file.write_all(data)?;
+        file.sync_all()?;
+    }
+    if path.exists() {
+        std::fs::remove_file(path)?;
+    }
+    std::fs::rename(&part, path)?;
+    if std::fs::read(path)? != data {
+        return Err(std::io::Error::other("read-back differs"));
+    }
+    Ok(())
+}
+
+/// `dir/name`, or `dir/stem (2).ext` and so on when that is taken.
+fn free_name(dir: &Path, name: &str) -> PathBuf {
+    let first = dir.join(name);
+    if !first.exists() {
+        return first;
+    }
+    let path = Path::new(name);
+    let stem = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+    let ext = path.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
+    (2..)
+        .map(|n| dir.join(format!("{stem} ({n}){ext}")))
+        .find(|candidate| !candidate.exists())
+        .unwrap_or(first)
+}
+
+/// `parts` below `root`, each found whatever its case: a card written on one
+/// system and read on another may spell `PRIVATE` either way.
+fn descend(root: &Path, parts: &[&str]) -> Option<PathBuf> {
+    parts.iter().try_fold(root.to_path_buf(), |dir, part| child(&dir, part))
+}
+
+fn child(dir: &Path, name: &str) -> Option<PathBuf> {
+    std::fs::read_dir(dir)
+        .ok()?
+        .filter_map(|e| e.ok())
+        .find(|e| {
+            e.file_type().is_ok_and(|t| t.is_dir())
+                && e.file_name().to_string_lossy().eq_ignore_ascii_case(name)
+        })
+        .map(|e| e.path())
+}
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn cube(title: &str) -> Vec<u8> {
+        let mut text = format!("TITLE \"{title}\"\nLUT_3D_SIZE 17\n");
+        for _ in 0..17 * 17 * 17 {
+            text.push_str("0 0.5 1\n");
+        }
+        text.into_bytes()
+    }
+
+    fn temp(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("pmca-lut-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn a_card_s_layout_is_read_from_its_folders() {
+        let sd = temp("sd");
+        std::fs::create_dir_all(sd.join("private").join("M4ROOT")).unwrap();
+        assert_eq!(layout(&sd), Some(CardLayout::Sd));
+        let cf = temp("cf");
+        std::fs::create_dir_all(cf.join("SONY")).unwrap();
+        assert_eq!(layout(&cf), Some(CardLayout::Cfexpress));
+        let empty = temp("empty");
+        assert_eq!(layout(&empty), None);
+        for dir in [sd, cf, empty] {
+            std::fs::remove_dir_all(dir).unwrap();
+        }
+    }
+
+    #[test]
+    fn luts_are_written_to_the_import_folder_and_listed_back() {
+        let l = Localizer::new("en-US");
+        let card = temp("write");
+        std::fs::create_dir_all(card.join("PRIVATE")).unwrap();
+        let source_dir = temp("source");
+        let source = source_dir.join("Look_A.cube");
+        std::fs::write(&source, cube("Look A")).unwrap();
+
+        let copies = write(
+            &l,
+            std::slice::from_ref(&source),
+            &card,
+            layout(&card),
+            false,
+            &mut crate::NullSink,
+        )
+        .unwrap();
+        assert_eq!(copies.len(), 1);
+        assert!(!copies[0].unchanged && copies[0].issues.is_empty());
+        assert!(card.join("PRIVATE/SONY/PRO/LUT/Look_A.cube").is_file());
+        let again = write(
+            &l,
+            std::slice::from_ref(&source),
+            &card,
+            layout(&card),
+            false,
+            &mut crate::NullSink,
+        )
+        .unwrap();
+        assert!(again[0].unchanged);
+
+        std::fs::write(&source, cube("Other")).unwrap();
+        assert!(
+            write(
+                &l,
+                std::slice::from_ref(&source),
+                &card,
+                layout(&card),
+                false,
+                &mut crate::NullSink
+            )
+            .is_err()
+        );
+        assert!(write(&l, &[source], &card, layout(&card), true, &mut crate::NullSink).is_ok());
+
+        let embedded = card.join("PRIVATE/M4ROOT/GENERAL/LUT");
+        std::fs::create_dir_all(&embedded).unwrap();
+        std::fs::write(embedded.join("C0001.cube"), cube("Rec")).unwrap();
+        std::fs::write(embedded.join("notes.txt"), b"not a lut").unwrap();
+        let listing = list(&card).unwrap();
+        assert!(listing.card);
+        let found: Vec<_> = listing.files.iter().map(|f| (f.folder, f.name.as_str())).collect();
+        assert_eq!(
+            found,
+            [(LutFolder::Import, "Look_A.cube"), (LutFolder::Embedded, "C0001.cube")]
+        );
+        assert_eq!(listing.files[0].title.as_deref(), Some("Other"));
+
+        let pick = LutRef { folder: LutFolder::Embedded, name: "C0001.cube".into() };
+        let target = temp("target");
+        let saved = backup(&l, &card, std::slice::from_ref(&pick), Some(&target)).unwrap();
+        assert!(target.join("C0001.cube").is_file() && !saved[0].unchanged);
+        assert!(
+            backup(&l, &card, std::slice::from_ref(&pick), Some(&target)).unwrap()[0].unchanged
+        );
+
+        assert_eq!(delete(&l, &card, &[pick]).unwrap(), 1);
+        assert!(!embedded.join("C0001.cube").exists());
+        let escape = LutRef { folder: LutFolder::Import, name: "../x.cube".into() };
+        assert!(delete(&l, &card, &[escape]).is_err());
+        for dir in [card, source_dir, target] {
+            std::fs::remove_dir_all(dir).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_plain_folder_lists_its_own_luts() {
+        let dir = temp("plain");
+        std::fs::write(dir.join("a.cube"), cube("A")).unwrap();
+        let listing = list(&dir).unwrap();
+        assert!(!listing.card);
+        assert_eq!(listing.files.len(), 1);
+        assert_eq!(listing.files[0].folder, LutFolder::Plain);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+}

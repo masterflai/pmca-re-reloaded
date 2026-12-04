@@ -117,7 +117,7 @@ pub(super) fn inspect(
     (&mut file).take(HEAD_BYTES as u64).read_to_end(&mut head)?;
     let first = detect(name, size, &head, size <= head.len() as u64);
     let wanted = match first.0 {
-        Kind::Camset | Kind::Backup | Kind::Apk => WHOLE_BYTES,
+        Kind::Camset | Kind::Backup | Kind::Apk | Kind::Lut => WHOLE_BYTES,
         Kind::Unknown | Kind::Document => SMALL_BYTES,
         _ => 0,
     };
@@ -247,6 +247,20 @@ pub fn detect(name: &str, size: u64, data: &[u8], whole: bool) -> (Kind, Meta) {
     }
     if ext == "log" {
         return (Kind::Log, meta);
+    }
+    if pmca_core::cube::looks_like_cube(data) {
+        if whole && let Ok(cube) = pmca_core::cube::parse(data) {
+            let issues = pmca_core::cube::sony_issues(&cube, name, size);
+            meta.input = cube.input(name).map(str::to_string);
+            meta.lut = Some(cube.shape());
+            meta.title = cube.title;
+            meta.sony = Some(if issues.is_empty() {
+                "ok".into()
+            } else {
+                issues.iter().map(|issue| issue.id()).collect::<Vec<_>>().join(",")
+            });
+        }
+        return (Kind::Lut, meta);
     }
     if data.starts_with(b"%PDF")
         || (DOCUMENT_EXTENSIONS.contains(&ext.as_str()) && is_document(&ext, data))
