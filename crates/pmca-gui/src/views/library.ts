@@ -1,6 +1,8 @@
 /** The library page and the "From the library…" picker. */
 
 import { invoke } from "@tauri-apps/api/core";
+import { showView } from "../areas";
+import type { LibraryTab } from "../bindings/LibraryTab";
 import { card, clearStatusState, make, showBusy, showDone, showError, statusLine } from "../dom";
 import { registerDragDrop, setFileDrop } from "../drop";
 import { tr, trFill } from "../i18n";
@@ -14,6 +16,13 @@ import { GROUP_KEY, POLL_MS, SIDECAR_KEY, storedSort, type FileImport, type Libr
 
 export { libraryKindsFor, pickFromLibrary } from "./library/picker";
 
+/** Open the library on `tab`, its list narrowed to `search` (matched against names and paths). */
+export function openLibrary(tab: LibraryTab | "all", search = ""): void {
+  filters.currentTab = tab;
+  filters.presetSearch = search;
+  showView("files");
+}
+
 export function viewLibrary(host: HTMLElement): void {
   const status = statusLine();
   const folderPath = make("code");
@@ -26,6 +35,10 @@ export function viewLibrary(host: HTMLElement): void {
   const search = make("input", { type: "search", className: "path-input" });
   search.placeholder = tr("library-search");
   search.dataset.i18nPlaceholder = "library-search";
+  if (filters.presetSearch !== null) {
+    search.value = filters.presetSearch;
+    filters.presetSearch = null;
+  }
   const tableHost = make("div", { className: "library-table-host" });
   const detail = make("div", { className: "library-detail" });
   const findDuplicates = make("button", { i18n: "btn-library-duplicates" });

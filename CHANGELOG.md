@@ -8,8 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- Community apps and Back up apps: "Read the camera's apps" (and "Check
-  camera") list every app on the camera in a
+- Community apps and Back up apps: "Read the camera's apps" lists every app on
+  the camera in a
   table — name, version, source, whether the library holds a copy — with the
   description, author, package and library copy behind "Details". Back up the
   selected apps or all of them from there, or install a library copy again.
@@ -17,13 +17,17 @@ All notable changes to this project are documented here. The format follows
 - App backup reads the apps in service mode: no restart into updater mode,
   nothing reset (hardware tests on the ILCE-6000 and the DSC-RX1RM2: the copy
   is byte-identical to the published APK). "Read the camera's apps" takes the
-  list from Android's own package list in service mode too, so a backup can
-  follow straight away, without app-install mode; "Check camera" stays as the
-  second way. Apps the camera's service mode does not hand over are offered to
-  updater mode, which stays available on the "Back up apps" page for copying
-  every app without a list. Console: `apps installed` lists the camera's apps,
-  `apps backup` copies every installed app (or `--package <name>`) in service
-  mode, `--updater` forces updater mode.
+  list from Android's own package list in service mode too, and reads each
+  app's version name from its package file, so the versions compare with the
+  sources and the library and a backup can follow straight away, without
+  app-install mode. Should service mode not work, the page offers asking the
+  camera in app-install mode instead. Apps the camera's service mode does not
+  hand over are offered to updater mode, which stays available, folded away,
+  on the "Back up apps" page for copying every app without a list. "Show in
+  the library" opens the library on the backed-up apps. Console:
+  `apps installed` lists the camera's apps, `apps backup` copies every
+  installed app (or `--package <name>`) in service mode, `--updater` forces
+  updater mode.
 - Before updater mode (app backup, updater shell) the camera's settings can be
   saved into the library and written back with one click once the camera has
   been switched off and on; the box is ticked by default. The console has
@@ -43,13 +47,15 @@ All notable changes to this project are documented here. The format follows
 - Folding sections (search hits, sources that failed, the camera's apps) have a
   clearer bar with a count and "Collapse/Expand"; search hits start with their
   details closed.
-- Community apps: the page's actions (load, check against the camera, search,
-  install, stop, retry) sit in one bar above the list that stays in view while
-  the page scrolls. Search hits fold away, and close by themselves once a
-  source has been added. Sources that could not be read are gathered in a
-  folded warning section, each with a button to remove it.
-- Community apps: "Check camera" works without loading the list
-  first. Apps the library holds a copy of are marked in the list.
+- Community apps: the page's actions (load, read the camera's apps, show in
+  the library, search, install, stop, retry) sit in one bar above the list
+  that stays in view while the page scrolls. Search hits fold away, and close
+  by themselves once a source has been added. Sources that could not be read
+  are gathered in a folded warning section, each with a button to remove it.
+- Community apps: the camera's apps can be read without loading the list
+  first; "Check camera" is gone, its install task is offered only when
+  service mode does not work. Apps the library holds a copy of are marked in
+  the list.
 
 ### Fixed
 

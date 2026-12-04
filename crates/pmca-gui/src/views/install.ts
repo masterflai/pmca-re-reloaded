@@ -28,7 +28,7 @@ import type {
 } from "../dto";
 import { currentLocale, errorText, isCommandError, tr, trFill } from "../i18n";
 import { askRisk, riskAction } from "../risk";
-import { cardAppBackup } from "./app-backup";
+import { cardAppBackup, showInLibraryButton } from "./app-backup";
 import { capableDevices, lowRiskCheck } from "./camera";
 import {
   type CameraApps,
@@ -36,8 +36,7 @@ import {
   cameraAppsPanel,
   installLibraryCopy,
   libraryApks,
-  queryCameraApps,
-  readCameraApps,
+  readOrOffer,
 } from "./camera-apps";
 import type { CameraPackage } from "../bindings/CameraPackage";
 import { sizeText } from "./library/format";
@@ -146,9 +145,10 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
   const search = sourceSearch(true, () => {
     if (!running) loadCommunity.click();
   });
-  const sync = make("button", { i18n: "btn-store-sync" });
   // Reads the camera's package list in service mode; no app-install mode, so backing up can follow.
   const readApps = make("button", { i18n: "btn-read-camera-apps" });
+  // Where the way through app-install mode is offered when service mode does not work.
+  const readOffer = make("div");
   /** The camera's package list from the last read in service mode. */
   let listed: Map<string, CameraPackage> | undefined;
   // Sources the last load could not read, each with a way to drop it.
@@ -394,7 +394,6 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
     loadCommunity.disabled = on;
     search.button.disabled = on;
     sourceFilter.disabled = on;
-    sync.disabled = on;
     readApps.disabled = on;
     selectAll.disabled = on || !rows.some((row) => row.app.installable && !row.appRow.hidden);
     for (const row of rows) row.check.disabled = on || !row.app.installable;
@@ -513,47 +512,12 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
     }
   });
 
-  readApps.addEventListener("click", async () => {
-    lock(true);
+  readApps.addEventListener("click", () => {
     storeDetails.replaceChildren();
-    try {
-      const read = await readCameraApps(storeStatus);
-      showInstalled(read.apps, read.listed);
+    void readOrOffer(storeStatus, readOffer, lock, (apps, list) => {
+      showInstalled(apps, list);
       cameraPanel.open(true);
-    } catch (e) {
-      showError(storeStatus, e);
-    } finally {
-      lock(false);
-    }
-  });
-
-  sync.addEventListener("click", async () => {
-    lock(true);
-    storeDetails.replaceChildren();
-    showBusy(storeStatus, tr("store-batch-query"));
-    try {
-      const outcome = await withProgressTarget(storeStatus, () =>
-        invoke<InstallOutcome>("install_app", { apk: null }),
-      );
-      const apps = cameraApps(outcome);
-      if (apps) {
-        showInstalled(apps);
-        cameraPanel.open(true);
-        if (rows.length === 0) {
-          showDone(storeStatus, trFill("store-sync-camera", { count: apps.size }));
-        } else {
-          const count = rows.filter((row) => apps.has(row.app.package)).length;
-          showDone(storeStatus, trFill("store-sync-done", { count }));
-        }
-      } else {
-        showDone(storeStatus, tr("install-done"));
-      }
-      if (outcome.device) storeDetails.append(deviceFields(outcome.device));
-    } catch (e) {
-      showError(storeStatus, e);
-    } finally {
-      lock(false);
-    }
+    });
   });
 
   stop.addEventListener("click", () => {
@@ -788,7 +752,7 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
             { className: "row" },
             loadCommunity,
             riskAction("app-list", readApps),
-            riskAction("camera-info", sync),
+            showInLibraryButton(),
             search.button,
             make("span", { className: "store-actions-gap" }),
             riskAction("app-install", installSelected),
@@ -799,6 +763,7 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
         ),
         search.status,
         search.results,
+        readOffer,
         failedSection.element,
         cameraPanel.element,
         storeDetails,
@@ -855,22 +820,23 @@ function libraryQuickPick(choose: (path: string) => void): HTMLElement {
 }
 
 /**
- * Backing up the installed apps, a page of its own: ask the camera for its
- * apps, then back up the chosen ones in service mode; updater mode below.
+ * Backing up the installed apps, a page of its own: read the camera's apps in
+ * service mode, then back up the chosen ones; the library is one click away.
  */
 export function viewAppBackup(host: HTMLElement): void {
   const status = statusLine();
   const read = make("button", { className: "primary", i18n: "btn-read-camera-apps" });
-  const query = make("button", { i18n: "btn-store-sync" });
-  let busy = false;
+  const offer = make("div");
+  // The sources' list names and describes the apps; read in the background, it is not needed to back up.
+  const entries = invoke<CommunityList>("list_community_apps")
+    .then((list) => list.entries)
+    .catch((): CommunityApp[] => []);
   const lock = (on: boolean): void => {
-    busy = on;
     read.disabled = on;
-    query.disabled = on;
     panel.lock(on);
   };
   const show = (apps: CameraApps, listed?: Map<string, CameraPackage>): void => {
-    void panel.show(apps, [], listed);
+    void entries.then((known) => panel.show(apps, known, listed));
     panel.open(true);
   };
   const panel = cameraAppsPanel({
@@ -888,41 +854,17 @@ export function viewAppBackup(host: HTMLElement): void {
     },
     libraryChanged: () => undefined,
   });
-  read.addEventListener("click", async () => {
-    if (busy) return;
-    lock(true);
-    try {
-      const found = await readCameraApps(status);
-      show(found.apps, found.listed);
-    } catch (e) {
-      showError(status, e);
-    } finally {
-      lock(false);
-    }
-  });
-  query.addEventListener("click", async () => {
-    if (busy) return;
-    lock(true);
-    try {
-      const apps = await queryCameraApps(status);
-      if (apps) show(apps);
-    } catch (e) {
-      showError(status, e);
-    } finally {
-      lock(false);
-    }
-  });
+  read.addEventListener("click", () => void readOrOffer(status, offer, lock, show));
   const camera = make(
     "div",
     {},
-    make("p", { i18n: "app-backup-query-hint" }),
-    make("div", { className: "row" }, riskAction("app-list", read), riskAction("camera-info", query)),
+    make("div", { className: "row" }, riskAction("app-list", read), showInLibraryButton()),
     status,
+    offer,
     panel.element,
   );
   host.append(cardAppBackup(camera));
 }
-
 /** The camera identity reported at the end of an installation. */
 function deviceFields(device: InstalledDevice): HTMLElement {
   return fieldList([
