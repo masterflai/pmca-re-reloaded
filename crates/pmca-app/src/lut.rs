@@ -117,7 +117,7 @@ pub struct LutCopy {
     /// The file as it is named where it went.
     pub name: String,
     /// The source's own name, when the copy on the card got another one the
-    /// camera lists (no spaces, plain ASCII).
+    /// camera lists (plain ASCII).
     pub renamed_from: Option<String>,
     /// Where it went.
     pub path: String,
@@ -204,13 +204,54 @@ fn resolve(root: &Path, pick: &LutRef) -> Option<PathBuf> {
 
 fn luts_in(dir: &Path, folder: LutFolder) -> Vec<CardLut> {
     let Ok(entries) = std::fs::read_dir(dir) else { return Vec::new() };
-    let mut found: Vec<CardLut> = entries
+    let paths: Vec<PathBuf> = entries
         .filter_map(|e| e.ok())
         .filter(|e| e.file_type().is_ok_and(|t| t.is_file()))
-        .filter_map(|e| describe(&e.path(), folder))
+        .map(|e| e.path())
+        .collect();
+    let unlisted = unlisted(&paths);
+    let mut found: Vec<CardLut> = paths
+        .iter()
+        .filter_map(|path| {
+            let mut lut = describe(path, folder)?;
+            if folder == LutFolder::Import && unlisted.contains(path) {
+                lut.issues.push(NOT_LISTED.to_string());
+            }
+            Some(lut)
+        })
         .collect();
     found.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
     found
+}
+
+/// How many `.cube` files of the import folder a camera lists: an ILCE-7CR
+/// reads the first 64 in the folder's own order and shows them sorted by
+/// name; the rest it leaves out without a word.
+pub const CAMERA_LISTS: usize = 64;
+
+/// The issue id of an import-folder LUT beyond [`CAMERA_LISTS`].
+pub const NOT_LISTED: &str = "not-listed";
+
+/// The `.cube` files among `paths` (in the folder's own order, as the file
+/// system hands them out) that come after the first [`CAMERA_LISTS`].
+fn unlisted(paths: &[PathBuf]) -> Vec<PathBuf> {
+    paths
+        .iter()
+        .filter(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("cube")))
+        .skip(CAMERA_LISTS)
+        .cloned()
+        .collect()
+}
+
+/// The `.cube` files of `dir` a camera leaves out, by [`unlisted`].
+fn unlisted_in(dir: &Path) -> Vec<PathBuf> {
+    let Ok(entries) = std::fs::read_dir(dir) else { return Vec::new() };
+    let paths: Vec<PathBuf> = entries
+        .filter_map(|e| e.ok())
+        .filter(|e| e.file_type().is_ok_and(|t| t.is_file()))
+        .map(|e| e.path())
+        .collect();
+    unlisted(&paths)
 }
 
 fn describe(path: &Path, folder: LutFolder) -> Option<CardLut> {
@@ -328,6 +369,17 @@ pub fn write(
             unchanged,
             issues: issues.iter().map(|i| i.id().to_string()).collect(),
         });
+    }
+    if layout.is_some() {
+        let unlisted: Vec<String> = unlisted_in(&target)
+            .iter()
+            .filter_map(|p| p.file_name().map(|n| n.to_string_lossy().to_lowercase()))
+            .collect();
+        for copy in &mut copies {
+            if unlisted.contains(&copy.name.to_lowercase()) {
+                copy.issues.push(NOT_LISTED.to_string());
+            }
+        }
     }
     Ok(copies)
 }
@@ -573,26 +625,50 @@ mod tests {
         let card = temp("rename");
         std::fs::create_dir_all(card.join("PRIVATE")).unwrap();
         let source_dir = temp("rename-source");
-        let plain = source_dir.join("My_Look.cube");
-        let spaced = source_dir.join("My Look.cube");
+        let plain = source_dir.join("My_Lo_k.cube");
+        let spaced = source_dir.join("My_LoΩk.cube");
         std::fs::write(&plain, cube("A")).unwrap();
         std::fs::write(&spaced, cube("B")).unwrap();
 
         let copies =
             write(&l, &[plain, spaced.clone()], &card, layout(&card), false, &mut crate::NullSink)
                 .unwrap();
-        assert_eq!(copies[0].name, "My_Look.cube");
+        assert_eq!(copies[0].name, "My_Lo_k.cube");
         assert_eq!(copies[0].renamed_from, None);
-        assert_eq!(copies[1].name, "My_Look_2.cube");
-        assert_eq!(copies[1].renamed_from.as_deref(), Some("My Look.cube"));
+        assert_eq!(copies[1].name, "My_Lo_k_2.cube");
+        assert_eq!(copies[1].renamed_from.as_deref(), Some("My_LoΩk.cube"));
         assert!(copies[1].issues.is_empty());
-        assert!(card.join("PRIVATE/SONY/PRO/LUT/My_Look_2.cube").is_file());
+        assert!(card.join("PRIVATE/SONY/PRO/LUT/My_Lo_k_2.cube").is_file());
         assert!(spaced.is_file());
 
         let folder = temp("rename-folder");
         let kept = write(&l, &[spaced], &folder, None, false, &mut crate::NullSink).unwrap();
-        assert_eq!(kept[0].name, "My Look.cube");
+        assert_eq!(kept[0].name, "My_LoΩk.cube");
         for dir in [card, source_dir, folder] {
+            std::fs::remove_dir_all(dir).unwrap();
+        }
+    }
+
+    #[test]
+    fn luts_past_the_64th_are_marked_as_not_listed() {
+        let l = Localizer::new("en-US");
+        let card = temp("limit");
+        std::fs::create_dir_all(card.join("PRIVATE")).unwrap();
+        let source_dir = temp("limit-source");
+        let sources: Vec<PathBuf> = (0..CAMERA_LISTS + 2)
+            .map(|i| {
+                let path = source_dir.join(format!("L{i:03}.cube"));
+                std::fs::write(&path, cube(&format!("L{i}"))).unwrap();
+                path
+            })
+            .collect();
+        let copies =
+            write(&l, &sources, &card, layout(&card), false, &mut crate::NullSink).unwrap();
+        let flagged = |issues: &[String]| issues.iter().any(|i| i == NOT_LISTED);
+        assert_eq!(copies.iter().filter(|c| flagged(&c.issues)).count(), 2);
+        let listing = list(&card).unwrap();
+        assert_eq!(listing.files.iter().filter(|f| flagged(&f.issues)).count(), 2);
+        for dir in [card, source_dir] {
             std::fs::remove_dir_all(dir).unwrap();
         }
     }

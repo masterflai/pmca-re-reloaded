@@ -71,6 +71,7 @@ export function viewLuts(host: HTMLElement): void {
   );
   const empty = make("p", { className: "hint", i18n: "lut-none", hidden: true });
   const listActions = make("div", { className: "row", hidden: true });
+  const limitHint = make("p", { className: "warning", hidden: true });
   const toLibrary = make("button", { className: "primary", i18n: "btn-lut-to-library" });
   const toFolder = make("button", { i18n: "btn-lut-to-folder" });
   const remove = make("button", { i18n: "btn-lut-delete" });
@@ -178,6 +179,7 @@ export function viewLuts(host: HTMLElement): void {
     table.hidden = true;
     empty.hidden = true;
     listActions.hidden = true;
+    limitHint.hidden = true;
     if (!root) {
       update();
       return;
@@ -212,6 +214,9 @@ export function viewLuts(host: HTMLElement): void {
     table.hidden = rows.length === 0;
     empty.hidden = rows.length > 0;
     listActions.hidden = rows.length === 0;
+    const unlisted = listing.files.filter((f) => f.issues.includes("not-listed")).length;
+    limitHint.hidden = unlisted === 0;
+    limitHint.textContent = unlisted > 0 ? trFill("lut-not-listed-count", { count: String(unlisted) }) : "";
     update();
   };
 
@@ -397,6 +402,7 @@ export function viewLuts(host: HTMLElement): void {
       layoutChoice,
       status,
       empty,
+      limitHint,
       make("div", { className: "store-list" }, table),
       listActions,
       result,

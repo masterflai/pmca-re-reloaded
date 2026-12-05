@@ -176,10 +176,10 @@ pub enum SonyIssue {
     Grid,
     /// The name, `.cube` included, is longer than 63 characters.
     NameTooLong,
-    /// The name has a space or a character outside printable ASCII. The Help
-    /// Guides ask for letters and digits only, yet an ILCE-7CR imports
-    /// `NK_SONY_LUT-ALBA(Sunrise).cube` and `Sony_Preset_The+Quirky+B&W+33x.cube`.
-    /// A name with a space, an `Ä` or an `Ω` it does not even list for import.
+    /// The name has a character outside printable ASCII. The Help Guides ask
+    /// for letters and digits only, yet an ILCE-7CR imports
+    /// `NK_SONY_LUT-ALBA(Sunrise).cube`, `Sony_Preset_The+Quirky+B&W+33x.cube`
+    /// and a name with spaces; a name with an `Ä` or an `Ω` it does not list.
     NameCharacters,
     /// The table is incomplete or holds other than numbers.
     Incomplete,
@@ -215,7 +215,7 @@ pub fn sony_issues(cube: &Cube, name: &str) -> Vec<SonyIssue> {
         issues.push(SonyIssue::NameTooLong);
     }
     let stem = name.strip_suffix(".cube").or_else(|| name.strip_suffix(".CUBE")).unwrap_or(name);
-    if !stem.chars().all(|c| c.is_ascii_graphic()) {
+    if !stem.chars().all(|c| c == ' ' || c.is_ascii_graphic()) {
         issues.push(SonyIssue::NameCharacters);
     }
     if !cube.complete {
@@ -224,16 +224,18 @@ pub fn sony_issues(cube: &Cube, name: &str) -> Vec<SonyIssue> {
     issues
 }
 
-/// `name` as a Sony body lists it for import: spaces become `_`, German
-/// umlauts and common accented letters are spelt out in ASCII, anything else
-/// outside printable ASCII becomes `_`, and the stem is shortened so the name
+/// `name` as a Sony body lists it for import: German umlauts and common
+/// accented letters are spelt out in ASCII, anything else outside printable
+/// ASCII becomes `_` (spaces stay), and the stem is shortened so the name
 /// stays within [`SONY_MAX_NAME`]. A name that already fits is returned as is.
 pub fn sony_name(name: &str) -> String {
     let (stem, ext) = match name.rfind('.') {
         Some(dot) => (&name[..dot], &name[dot..]),
         None => (name, ".cube"),
     };
-    if stem.chars().all(|c| c.is_ascii_graphic()) && name.chars().count() <= SONY_MAX_NAME {
+    if stem.chars().all(|c| c == ' ' || c.is_ascii_graphic())
+        && name.chars().count() <= SONY_MAX_NAME
+    {
         return name.to_string();
     }
     let mut out = String::with_capacity(stem.len());
@@ -260,7 +262,7 @@ pub fn sony_name(name: &str) -> String {
             'Ç' => "C",
             'ñ' => "n",
             'Ñ' => "N",
-            c if c.is_ascii_graphic() => {
+            c if c == ' ' || c.is_ascii_graphic() => {
                 out.push(c);
                 continue;
             }
@@ -348,7 +350,7 @@ mod tests {
         let fine = parse(cube_3d(17, "x").as_bytes()).unwrap();
         let long = format!("{}.cube", "a".repeat(60));
         assert_eq!(sony_issues(&fine, &long), [SonyIssue::NameTooLong]);
-        assert_eq!(sony_issues(&fine, "my lut.cube"), [SonyIssue::NameCharacters]);
+        assert!(sony_issues(&fine, "my lut.cube").is_empty());
         assert!(sony_issues(&fine, "NK_SONY_LUT-ALBA(Sunrise).cube").is_empty());
         assert!(sony_issues(&fine, "Sony_Preset_The+Quirky+B&W+33x.cube").is_empty());
         assert_eq!(sony_issues(&fine, "lutä.cube"), [SonyIssue::NameCharacters]);
@@ -358,11 +360,11 @@ mod tests {
     fn a_name_the_camera_skips_is_made_one_it_lists() {
         assert_eq!(
             sony_name("Shot_by_Alice_Sony LUT-FERN.cube"),
-            "Shot_by_Alice_Sony_LUT-FERN.cube"
+            "Shot_by_Alice_Sony LUT-FERN.cube"
         );
         assert_eq!(
             sony_name("Shot_by_Alice_Sony Ä LUT-DAWN.cube"),
-            "Shot_by_Alice_Sony_Ae_LUT-DAWN.cube"
+            "Shot_by_Alice_Sony Ae LUT-DAWN.cube"
         );
         assert_eq!(
             sony_name("Shot_by_Alice_Sony_LUT-DUSK_Ω.cube"),
