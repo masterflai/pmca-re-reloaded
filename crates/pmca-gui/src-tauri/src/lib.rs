@@ -536,7 +536,7 @@ pub fn run() {
             lut_write,
             lut_backup,
             lut_delete,
-            camset_pick_file,
+            camset_pick_files,
             camset_list,
             camset_write,
             camset_backup,

@@ -3,7 +3,7 @@
 //! Places are named as for LUTs: a card the scan found, or a folder or file a
 //! dialog here returned. Library files are named by their id.
 
-use pmca_app::camsets::{CamsetCopy, CamsetListing, CamsetRef};
+use pmca_app::camsets::{CamsetCopy, CamsetListing, CamsetRef, CardCamset};
 
 use crate::*;
 
@@ -18,25 +18,35 @@ fn place(state: &AppState, root: &str) -> Result<PathBuf, CommandError> {
     }
 }
 
-/// Let the user pick one settings file to write; `None` when dismissed.
+/// A file picked for writing, with what it says about itself.
+type Picked = (String, Option<CardCamset>);
+
+/// Let the user pick settings files to write: each path with what the file
+/// says about itself (`None` for a file that is no settings file); `None`
+/// when dismissed.
 #[tauri::command(async)]
-pub(crate) fn camset_pick_file(
+pub(crate) fn camset_pick_files(
     app: AppHandle,
     window: Window,
     state: State<'_, AppState>,
-) -> Result<Option<String>, CommandError> {
+) -> Result<Option<Vec<Picked>>, CommandError> {
     let Some(picked) = app
         .dialog()
         .file()
         .set_parent(&window)
         .add_filter("CAMSET", &["DAT", "dat"])
-        .blocking_pick_file()
+        .blocking_pick_files()
     else {
         return Ok(None);
     };
-    let path = picked.into_path().map_err(CommandError::internal)?.display().to_string();
-    state.remember_chosen(&path)?;
-    Ok(Some(path))
+    let mut files = Vec::with_capacity(picked.len());
+    for file in picked {
+        let path = file.into_path().map_err(CommandError::internal)?;
+        let shown = path.display().to_string();
+        state.remember_chosen(&shown)?;
+        files.push((shown, pmca_app::camsets::describe(&path, None)));
+    }
+    Ok(Some(files))
 }
 
 /// The settings files on a card or in a folder.

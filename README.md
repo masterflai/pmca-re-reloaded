@@ -264,15 +264,17 @@ camera loads only files of its own model, and that a file from another
 system software version may fail to load. The *Camera settings* section of
 the *Memory card* page lists them with model, firmware, video system and save
 time, saves them to the library (named after model and date, so the many
-`CAMSET01.DAT` stay apart), deletes them, and writes one back under a number
-you choose. It writes only into a model folder the card already has: save
+`CAMSET01.DAT` stay apart), deletes them, and writes them back: several at
+once, each to the next free number, with a table to choose other numbers; a
+file without a free number is not written unless a taken number is chosen for
+it, which replaces that file. It writes only into a model folder the card already has: save
 once on the camera so it creates it. The files can hold a title name, lens
 serial numbers and network settings.
 
 ```
 pmca-console camsets list   [--slot 1|2 | --dir <folder>]
 pmca-console camsets backup [--slot 1|2 | --dir <folder>] [<name>...] [--out <folder>]
-pmca-console camsets write  [--slot 1|2 | --dir <folder>] <file|library:<id|name>> --number 1..10 [--overwrite]
+pmca-console camsets write  [--slot 1|2 | --dir <folder>] <file|library:<id|name>>... [--number 1..10] [--overwrite]
 pmca-console camsets delete [--slot 1|2 | --dir <folder>] <name>...
 ```
 

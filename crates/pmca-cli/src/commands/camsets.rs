@@ -61,12 +61,50 @@ pub(crate) fn camsets_command(
                 println!("{}", l.tr_arg(key, "path", &copy.path));
             }
         }
-        CamsetsAction::Write { file, number, place, overwrite } => {
+        CamsetsAction::Write { files, number, place, overwrite } => {
             let root = lut_root(l, place)?;
-            let source = pmca_app::library::resolve(l, file)?;
-            let copy = pmca_app::camsets::write(l, &source, &root, *number, *overwrite)?;
-            let key = if copy.unchanged { "lut-copy-unchanged" } else { "camset-written" };
-            println!("{}", l.tr_arg(key, "path", &copy.path));
+            let mut sources = Vec::with_capacity(files.len());
+            for file in files {
+                sources.push(pmca_app::library::resolve(l, file)?);
+            }
+            let numbers: Vec<u8> = match number {
+                Some(n) if sources.len() == 1 => vec![*n],
+                Some(_) => return Err(l.tr("camset-number-one-file").into()),
+                None => {
+                    // Free numbers per model folder, handed out in order.
+                    let listing = pmca_app::camsets::list(&root)?;
+                    let mut taken: Vec<(Option<String>, u8)> = Vec::new();
+                    let mut out = Vec::with_capacity(sources.len());
+                    for source in &sources {
+                        let model = pmca_app::camsets::describe(source, None)
+                            .and_then(|c| c.model)
+                            .unwrap_or_default();
+                        let folder = pmca_app::camsets::folder_for(&listing, &model);
+                        let free = pmca_app::camsets::free_numbers(&listing, &model);
+                        let next =
+                            free.into_iter().find(|n| !taken.contains(&(folder.clone(), *n)));
+                        let Some(n) = next else {
+                            return Err(l
+                                .tr_args(
+                                    "camset-no-free-numbers",
+                                    &[
+                                        ("count", &sources.len().to_string()),
+                                        ("free", &out.len().to_string()),
+                                    ],
+                                )
+                                .into());
+                        };
+                        taken.push((folder, n));
+                        out.push(n);
+                    }
+                    out
+                }
+            };
+            for (source, n) in sources.iter().zip(numbers) {
+                let copy = pmca_app::camsets::write(l, source, &root, n, *overwrite)?;
+                let key = if copy.unchanged { "lut-copy-unchanged" } else { "camset-written" };
+                println!("{}", l.tr_arg(key, "path", &copy.path));
+            }
             println!("{}", l.tr("camset-load-steps"));
         }
         CamsetsAction::Delete { names, place } => {

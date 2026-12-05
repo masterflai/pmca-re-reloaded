@@ -380,13 +380,17 @@ pub(crate) enum CamsetsAction {
         #[arg(long)]
         out: Option<PathBuf>,
     },
-    /// Write a settings file to the card as `CAMSETnn.DAT`. Asks first.
+    /// Write settings files to the card as `CAMSETnn.DAT`. Asks first.
+    ///
+    /// Without `--number` each file gets the next free number; when there are
+    /// fewer free numbers than files, nothing is written.
     Write {
-        /// A settings file, or a library file as `library:<id|name>`.
-        file: PathBuf,
-        /// The number to save it under, 1 to 10.
+        /// Settings files, or library files as `library:<id|name>`.
+        #[arg(required = true)]
+        files: Vec<PathBuf>,
+        /// The number to save a single file under, 1 to 10.
         #[arg(long)]
-        number: u8,
+        number: Option<u8>,
         #[command(flatten)]
         place: LutPlace,
         /// Replace a file of that number with other content.

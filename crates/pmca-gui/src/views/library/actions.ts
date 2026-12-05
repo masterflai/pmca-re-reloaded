@@ -244,10 +244,10 @@ export function drawBulk(page: LibraryPage): void {
     checked.clear();
     draw(page);
   });
-  // LUTs go to the card together; a settings file goes alone, under a number of its own.
+  // LUTs and settings files go to the card together, each kind on its own section.
   const luts = files.every((f) => f.kind === "lut");
-  const oneCamset = files.length === 1 && files[0].kind === "camset";
-  const toCard = make("button", { i18n: "btn-card-write", disabled: !luts && !oneCamset });
+  const camsets = files.every((f) => f.kind === "camset");
+  const toCard = make("button", { i18n: "btn-card-write", disabled: !luts && !camsets });
   toCard.title = tr("library-to-card-hint");
   toCard.addEventListener("click", () => openCardWith(luts ? "luts" : "camsets", ids));
   bulkBar.replaceChildren(

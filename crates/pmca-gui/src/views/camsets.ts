@@ -2,7 +2,11 @@
  * Memory card page, settings section: the files a camera writes with MENU ›
  * Setup › Save/Load Settings (`CAMSET01.DAT` to `CAMSET10.DAT`, in a folder
  * per model). List them, copy them into the library or a folder, delete them,
- * and write one from the library or a file under a number the camera loads.
+ * and write files from the library or from disk under numbers the camera loads.
+ *
+ * Several files can be written at once. Each gets a number of its own: free
+ * numbers are proposed in order; files beyond the free numbers are not
+ * written unless a taken number is chosen for them, which replaces that file.
  */
 
 import { invoke } from "@tauri-apps/api/core";
@@ -10,7 +14,6 @@ import type { CamsetCopy } from "../bindings/CamsetCopy";
 import type { CamsetListing } from "../bindings/CamsetListing";
 import type { CamsetRef } from "../bindings/CamsetRef";
 import type { CardCamset } from "../bindings/CardCamset";
-import type { LibraryFile } from "../bindings/LibraryFile";
 import { card, clearStatusState, make, showBusy, showDone, showError, statusLine } from "../dom";
 import { tr, trFill } from "../i18n";
 import { currentCameraModel } from "../nav";
@@ -22,6 +25,19 @@ import type { LibraryView } from "./library/types";
 
 /** How many settings files a camera keeps on one card (Sony Help Guides). */
 const CAMERA_KEEPS = 10;
+/** The number value that means "do not write this file". */
+const SKIP = "";
+
+/** A file that can be written: from the library or picked from disk. */
+interface Source {
+  key: string;
+  id: string | null;
+  file: string | null;
+  name: string;
+  model: string | null;
+  saved: string | null;
+  firmware: string | null;
+}
 
 export function camsetSection(place: CardPlace): CardSection {
   const status = statusLine();
@@ -54,10 +70,9 @@ export function camsetSection(place: CardPlace): CardSection {
 
   const sourceList = make("div", { className: "plugin-list" });
   const sourceEmpty = make("p", { className: "hint", i18n: "camset-library-none", hidden: true });
-  const pickFile = make("button", { i18n: "btn-camset-pick-file" });
-  const number = make("select", { className: "field-select", id: "camset-number" });
-  const modelWarning = make("p", { className: "warning", hidden: true });
-  const overwrite = make("input", { type: "checkbox" });
+  const pickFiles = make("button", { i18n: "btn-camset-pick-file" });
+  const plan = make("table", { className: "camset-plan", hidden: true });
+  const planNote = make("p", { className: "warning", hidden: true });
   const write = make("button", { className: "primary", i18n: "btn-camset-write" });
   const writeStatus = statusLine();
   const libraryStatus = statusLine();
@@ -65,20 +80,109 @@ export function camsetSection(place: CardPlace): CardSection {
 
   let listing: CamsetListing | null = null;
   let rows: { file: CardCamset; check: HTMLInputElement }[] = [];
-  let libraryFiles: LibraryFile[] = [];
-  let pickedFile: string | null = null;
+  let sources: Source[] = [];
+  const ticked = new Set<string>();
+  /** The number chosen for each ticked source, `SKIP` for none. */
+  const numbers = new Map<string, string>();
   let busy = false;
 
   const selected = (): CamsetRef[] =>
     rows.filter((row) => row.check.checked).map((row) => ({ folder: row.file.folder, name: row.file.name }));
+  const chosen = (): Source[] => sources.filter((s) => ticked.has(s.key));
 
-  /** The source chosen: a library id or a picked file. */
-  const source = (): { id: string | null; file: string | null; model: string | null } | null => {
-    const value = (sourceList.querySelector("input:checked") as HTMLInputElement | null)?.value;
-    if (!value) return null;
-    if (value === "picked") return pickedFile ? { id: null, file: pickedFile, model: null } : null;
-    const found = libraryFiles.find((f) => f.id === value);
-    return found ? { id: found.id, file: null, model: found.meta.model } : null;
+  /** The card's model folder a file of `model` goes to, as the backend picks it. */
+  const folderFor = (model: string | null): string | null => {
+    if (!listing?.card) return null;
+    const byFile = listing.files.find((f) => f.model === model)?.folder;
+    if (byFile) return byFile;
+    if (model) {
+      const upper = model.toUpperCase();
+      const bySuffix = listing.folders.find((f) => upper.endsWith(f.toUpperCase()));
+      if (bySuffix) return bySuffix;
+    }
+    return null;
+  };
+  /** Whether a file of `model` can go to the place chosen: a card needs its model folder. */
+  const writable = (model: string | null): boolean => !listing?.card || folderFor(model) !== null;
+  /** The file at number `n` in the place a file of `model` goes to. */
+  const occupant = (model: string | null, n: number): CardCamset | undefined => {
+    const folder = folderFor(model);
+    return listing?.files.find((f) => f.number === n && f.folder === folder);
+  };
+
+  /** Free numbers go to the files in order; the rest wait for a choice. */
+  const proposeNumbers = (): void => {
+    const used = new Set<string>();
+    for (const source of chosen()) {
+      // A file the card has no folder for cannot be written; it waits.
+      if (!writable(source.model)) {
+        numbers.set(source.key, SKIP);
+        continue;
+      }
+      const kept = numbers.get(source.key);
+      // A choice made in the table stays, unless another file took that number since.
+      if (kept === SKIP) continue;
+      if (kept !== undefined && !used.has(`${folderFor(source.model)}:${kept}`)) {
+        used.add(`${folderFor(source.model)}:${kept}`);
+        continue;
+      }
+      let pick = SKIP;
+      for (let n = 1; n <= CAMERA_KEEPS; n++) {
+        const slot = `${folderFor(source.model)}:${n}`;
+        if (!occupant(source.model, n) && !used.has(slot)) {
+          pick = String(n);
+          used.add(slot);
+          break;
+        }
+      }
+      numbers.set(source.key, pick);
+    }
+    for (const key of [...numbers.keys()]) if (!ticked.has(key)) numbers.delete(key);
+  };
+
+  const drawPlan = (): void => {
+    const files = chosen();
+    plan.hidden = files.length === 0;
+    const camera = currentCameraModel();
+    const body = make("tbody");
+    for (const source of files) {
+      const select = make("select", { className: "field-select" });
+      select.append(make("option", { value: SKIP, textContent: tr("camset-number-skip") }));
+      const taken = new Set(
+        files.filter((other) => other.key !== source.key && folderFor(other.model) === folderFor(source.model)).map((other) => numbers.get(other.key)),
+      );
+      for (let n = 1; n <= CAMERA_KEEPS; n++) {
+        const there = occupant(source.model, n);
+        const number = String(n).padStart(2, "0");
+        const label = there
+          ? trFill("camset-number-replaces", { number, model: there.model ?? "?", saved: there.saved ? savedText(there.saved) : "?" })
+          : trFill("camset-number-free", { number });
+        select.append(make("option", { value: String(n), textContent: label, disabled: taken.has(String(n)) }));
+      }
+      select.value = numbers.get(source.key) ?? SKIP;
+      select.disabled = !writable(source.model);
+      select.addEventListener("change", () => {
+        numbers.set(source.key, select.value);
+        drawPlan();
+        update();
+      });
+      const facts = [source.model, source.firmware, source.saved ? savedText(source.saved) : null].filter(Boolean).join(" · ");
+      const name = make("th", { scope: "row" }, make("div", { textContent: source.name }), make("div", { className: "hint", textContent: facts }));
+      // Sony: settings load only on the same model.
+      if (!writable(source.model)) {
+        name.append(make("div", { className: "warning", textContent: trFill("camset-no-folder", { model: source.model ?? "?" }) }));
+      } else if (source.model && camera && source.model !== camera) {
+        name.append(make("div", { className: "warning", textContent: trFill("camset-other-model", { model: source.model, camera }) }));
+      }
+      body.append(make("tr", {}, name, make("td", {}, select)));
+    }
+    plan.replaceChildren(
+      make("thead", {}, make("tr", {}, make("th", { scope: "col", i18n: "lut-col-name" }), make("th", { scope: "col", i18n: "camset-number" }))),
+      body,
+    );
+    const skipped = files.filter((s) => writable(s.model) && (numbers.get(s.key) ?? SKIP) === SKIP).length;
+    planNote.hidden = skipped === 0;
+    planNote.textContent = skipped > 0 ? trFill("camset-plan-skipped", { count: skipped }) : "";
   };
 
   const update = (): void => {
@@ -86,14 +190,9 @@ export function camsetSection(place: CardPlace): CardSection {
     for (const button of [toLibrary, toFolder, remove]) button.disabled = busy || count === 0;
     selectAll.checked = count > 0 && count === rows.length;
     selectAll.indeterminate = count > 0 && count < rows.length;
-    const chosen = source();
-    write.disabled = busy || chosen === null || !place.root() || listing === null;
-    pickFile.disabled = busy;
-    // Sony: settings load only on the same model.
-    const camera = currentCameraModel();
-    const other = chosen?.model && camera && chosen.model !== camera;
-    modelWarning.hidden = !other;
-    modelWarning.textContent = other ? trFill("camset-other-model", { model: chosen.model ?? "", camera: camera ?? "" }) : "";
+    const toWrite = chosen().filter((s) => (numbers.get(s.key) ?? SKIP) !== SKIP).length;
+    write.disabled = busy || toWrite === 0 || !place.root() || listing === null;
+    pickFiles.disabled = busy;
   };
   selectAll.addEventListener("change", () => {
     for (const row of rows) row.check.checked = selectAll.checked;
@@ -115,21 +214,6 @@ export function camsetSection(place: CardPlace): CardSection {
     }
   };
 
-  /** Numbers 1 to 10, each saying what lies there now. */
-  const fillNumbers = (): void => {
-    const keep = number.value;
-    number.replaceChildren();
-    for (let n = 1; n <= CAMERA_KEEPS; n++) {
-      const taken = listing?.files.find((f) => f.number === n);
-      const label = taken
-        ? trFill("camset-number-taken", { number: String(n).padStart(2, "0"), model: taken.model ?? "?", saved: taken.saved ? savedText(taken.saved) : "?" })
-        : trFill("camset-number-free", { number: String(n).padStart(2, "0") });
-      number.append(make("option", { value: String(n), textContent: label }));
-    }
-    const free = [...number.options].findIndex((_, i) => !listing?.files.some((f) => f.number === i + 1));
-    number.value = keep && [...number.options].some((o) => o.value === keep) ? keep : String(free >= 0 ? free + 1 : 1);
-  };
-
   const load = async (): Promise<void> => {
     const root = place.root();
     listing = null;
@@ -140,7 +224,7 @@ export function camsetSection(place: CardPlace): CardSection {
     listActions.hidden = true;
     folderInfo.textContent = "";
     if (!root) {
-      fillNumbers();
+      drawPlan();
       update();
       return;
     }
@@ -174,37 +258,61 @@ export function camsetSection(place: CardPlace): CardSection {
     table.hidden = rows.length === 0;
     empty.hidden = rows.length > 0;
     listActions.hidden = rows.length === 0;
-    fillNumbers();
+    // Numbers proposed earlier may be taken now; choose them again.
+    numbers.clear();
+    proposeNumbers();
+    drawPlan();
     update();
   };
 
   const drawSources = (): void => {
-    const keep = (sourceList.querySelector("input:checked") as HTMLInputElement | null)?.value;
-    const option = (value: string, title: string, facts: string): HTMLElement => {
-      const radio = make("input", { type: "radio", name: "camset-source", value });
-      radio.checked = value === keep;
-      radio.addEventListener("change", update);
-      return make("label", { className: "plugin-row row" }, radio, make("strong", { textContent: title }), make("span", { className: "hint", textContent: facts }));
-    };
     sourceList.replaceChildren(
-      ...libraryFiles.map((f) => option(f.id, f.name, [f.meta.model, f.meta.firmware, f.meta.saved ? savedText(f.meta.saved) : null].filter(Boolean).join(" · "))),
-      ...(pickedFile ? [option("picked", pickedFile, "")] : []),
+      ...sources.map((source) => {
+        const check = make("input", { type: "checkbox" });
+        check.checked = ticked.has(source.key);
+        check.addEventListener("change", () => {
+          if (check.checked) ticked.add(source.key);
+          else ticked.delete(source.key);
+          proposeNumbers();
+          drawPlan();
+          update();
+        });
+        const facts = [source.model, source.firmware, source.saved ? savedText(source.saved) : null].filter(Boolean).join(" · ");
+        return make(
+          "label",
+          { className: "plugin-row row" },
+          check,
+          make("strong", { textContent: source.name }),
+          make("span", { className: "hint", textContent: facts }),
+        );
+      }),
     );
-    sourceEmpty.hidden = libraryFiles.length > 0 || pickedFile !== null;
+    sourceEmpty.hidden = sources.length > 0;
   };
 
   const loadLibrary = async (): Promise<void> => {
     const view = await invoke<LibraryView>("library_list").catch(() => null);
-    libraryFiles = (view?.listing.files ?? []).filter((f) => f.kind === "camset");
-    libraryFiles.sort((a, b) => (b.meta.saved ?? "").localeCompare(a.meta.saved ?? ""));
+    const library = (view?.listing.files ?? [])
+      .filter((f) => f.kind === "camset")
+      .sort((a, b) => (b.meta.saved ?? "").localeCompare(a.meta.saved ?? ""))
+      .map<Source>((f) => ({
+        key: `id:${f.id}`,
+        id: f.id,
+        file: null,
+        name: f.name,
+        model: f.meta.model,
+        saved: f.meta.saved,
+        firmware: f.meta.firmware,
+      }));
+    sources = [...library, ...sources.filter((s) => s.file !== null)];
+    for (const key of [...ticked]) if (!sources.some((s) => s.key === key)) ticked.delete(key);
+    // Sent here from the library's "Copy to memory card": those files are ticked.
+    const wanted = takeCardPreset("camsets");
+    for (const id of wanted) if (sources.some((s) => s.key === `id:${id}`)) ticked.add(`id:${id}`);
     drawSources();
-    // Sent here from the library's "Copy to memory card": that file is chosen.
-    const wanted = takeCardPreset("camsets")[0];
-    const radio = wanted ? (sourceList.querySelector(`input[value="${CSS.escape(wanted)}"]`) as HTMLInputElement | null) : null;
-    if (radio) {
-      radio.checked = true;
-      radio.scrollIntoView({ block: "center" });
-    }
+    proposeNumbers();
+    drawPlan();
+    if (wanted.length > 0) plan.scrollIntoView({ block: "center" });
     update();
   };
 
@@ -249,44 +357,64 @@ export function camsetSection(place: CardPlace): CardSection {
       await load();
     }),
   );
-  pickFile.addEventListener("click", () =>
+  pickFiles.addEventListener("click", () =>
     void work(async () => {
-      const file = await invoke<string | null>("camset_pick_file");
-      if (!file) return;
-      pickedFile = file;
+      const picked = await invoke<[string, CardCamset | null][] | null>("camset_pick_files");
+      for (const [path, info] of picked ?? []) {
+        const key = `file:${path}`;
+        if (!sources.some((s) => s.key === key)) {
+          sources.push({ key, id: null, file: path, name: path, model: info?.model ?? null, saved: info?.saved ?? null, firmware: info?.firmware ?? null });
+        }
+        ticked.add(key);
+      }
       drawSources();
-      (sourceList.querySelector('input[value="picked"]') as HTMLInputElement | null)?.click();
+      proposeNumbers();
+      drawPlan();
     }),
   );
 
-  const runWrite = async (overwriteNow: boolean): Promise<void> => {
-    const chosen = source();
-    if (!chosen) return;
-    try {
-      const copy = await invoke<CamsetCopy>("camset_write", {
-        root: place.root(),
-        file: chosen.file,
-        id: chosen.id,
-        number: Number(number.value),
-        overwrite: overwriteNow,
-      });
-      showDone(writeStatus, trFill(copy.unchanged ? "lut-copy-unchanged" : "camset-written", { path: copy.path }));
-      writeResult.replaceChildren(make("p", { className: "notice-block", i18n: "camset-load-steps" }));
-      await load();
-    } catch (e) {
-      showError(writeStatus, e);
-    }
-  };
   write.addEventListener("click", () =>
     void work(async () => {
+      const jobs = chosen()
+        .map((source) => ({ source, number: numbers.get(source.key) ?? SKIP }))
+        .filter((job) => job.number !== SKIP);
+      const replaced = jobs
+        .map((job) => occupant(job.source.model, Number(job.number)))
+        .filter((there): there is CardCamset => there !== undefined);
+      const lines = jobs.map((job) => `CAMSET${job.number.padStart(2, "0")}.DAT ← ${job.source.name}`).join("\n");
+      const replaces = replaced.length > 0 ? `\n\n${trFill("camset-write-replaces", { names: replaced.map((f) => f.name).join(", ") })}` : "";
       const question = {
-        message: `${trFill("camset-write-confirm", { number: number.value.padStart(2, "0"), place: place.label() })}\n\n${tr("camset-write-warning")}`,
+        message: `${trFill("camset-write-confirm-many", { count: jobs.length, place: place.label() })}\n${lines}${replaces}\n\n${tr("camset-write-warning")}`,
         ok: tr("btn-camset-write"),
       };
       if (!(await askRisk("camset-write", question))) return;
       writeResult.replaceChildren();
-      showBusy(writeStatus, tr("camset-writing"));
-      await runWrite(overwrite.checked);
+      const written: string[] = [];
+      try {
+        for (const [index, job] of jobs.entries()) {
+          showBusy(writeStatus, trFill("camset-writing-many", { current: index + 1, total: jobs.length }));
+          const copy = await invoke<CamsetCopy>("camset_write", {
+            root: place.root(),
+            file: job.source.file,
+            id: job.source.id,
+            number: Number(job.number),
+            // Choosing a taken number was the consent to replace it.
+            overwrite: occupant(job.source.model, Number(job.number)) !== undefined,
+          });
+          written.push(trFill(copy.unchanged ? "lut-copy-unchanged" : "camset-written", { path: copy.path }));
+        }
+        showDone(writeStatus, trFill("camset-written-count", { count: written.length }));
+        writeResult.replaceChildren(
+          make("ul", {}, ...written.map((line) => make("li", { textContent: line }))),
+          make("p", { className: "notice-block", i18n: "camset-load-steps" }),
+        );
+        for (const job of jobs) ticked.delete(job.source.key);
+        drawSources();
+      } catch (e) {
+        showError(writeStatus, e);
+        writeResult.replaceChildren(make("ul", {}, ...written.map((line) => make("li", { textContent: line }))));
+      }
+      await load();
     }),
   );
 
@@ -310,17 +438,15 @@ export function camsetSection(place: CardPlace): CardSection {
       libraryStatus,
       sourceEmpty,
       sourceList,
-      make("div", { className: "row" }, pickFile),
-      make("label", { className: "field-label", htmlFor: "camset-number", i18n: "camset-number" }),
-      make("div", { className: "row" }, number),
-      modelWarning,
-      make("label", { className: "row" }, overwrite, make("span", { i18n: "camset-overwrite" })),
+      make("div", { className: "row" }, pickFiles),
+      planNote,
+      plan,
       make("div", { className: "row" }, riskAction("camset-write", write)),
       writeStatus,
+      writeResult,
     ),
   );
 
-  fillNumbers();
   update();
   return {
     element,

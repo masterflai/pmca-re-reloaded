@@ -136,7 +136,8 @@ fn camsets_in(dir: &Path, folder: Option<&str>) -> Vec<CardCamset> {
         .collect()
 }
 
-fn describe(path: &Path, folder: Option<&str>) -> Option<CardCamset> {
+/// What the settings file at path says about itself; None when it is none.
+pub fn describe(path: &Path, folder: Option<&str>) -> Option<CardCamset> {
     let size = std::fs::metadata(path).ok()?.len();
     if size > MAX_CAMSET_BYTES {
         return None;
@@ -311,6 +312,15 @@ pub fn folder_for(listing: &CamsetListing, model: &str) -> Option<String> {
     })
 }
 
+/// The numbers 1 to 10 that hold no file in the folder a file of `model`
+/// would go to.
+pub fn free_numbers(listing: &CamsetListing, model: &str) -> Vec<u8> {
+    let folder = if listing.card { folder_for(listing, model) } else { None };
+    (1..=CAMERA_KEEPS)
+        .filter(|n| !listing.files.iter().any(|f| f.number == Some(*n) && f.folder == folder))
+        .collect()
+}
+
 /// Delete the picked files from the card or folder at `root`.
 pub fn delete(l: &Localizer, root: &Path, picks: &[CamsetRef]) -> Result<usize> {
     let mut paths = Vec::with_capacity(picks.len());
@@ -360,6 +370,8 @@ mod tests {
         assert_eq!(folder_for(&listing, "ILCE-1M2").as_deref(), Some("XYZ"));
         assert_eq!(folder_for(&listing, "ILCE-7CR").as_deref(), Some("7CR"));
         assert_eq!(folder_for(&listing, "ILCE-7M4"), None);
+        assert_eq!(free_numbers(&listing, "ILCE-1M2"), (2..=10).collect::<Vec<u8>>());
+        assert_eq!(free_numbers(&listing, "ILCE-7CR").len(), 10);
     }
 
     #[test]
