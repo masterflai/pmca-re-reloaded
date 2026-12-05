@@ -478,6 +478,18 @@ pub(crate) enum Command {
         #[command(subcommand)]
         action: LutsAction,
     },
+    /// Settings files (`CAMSET*.DAT`) on a camera's memory card or in a folder.
+    ///
+    /// The camera writes and loads them with MENU › Setup › Save/Load Settings,
+    /// up to ten per card, and loads only files of its own model. They lie in
+    /// one folder per model, `PRIVATE/SONY/SETTING/<model>/CAMSET`; `write`
+    /// only uses a model folder the card already has, so save once on the
+    /// camera first. Without `--slot` or `--dir` the card in the connected
+    /// camera is used.
+    Camsets {
+        #[command(subcommand)]
+        action: CamsetsAction,
+    },
     /// Download and install a newer release of this program.
     ///
     /// Checks GitHub for a newer version and, with your go-ahead, downloads the

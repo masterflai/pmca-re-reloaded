@@ -1,5 +1,5 @@
 //! Read-only reader for the settings file a camera writes with Save/Load
-//! Settings (`PRIVATE/SONY/CAMSET/CAMSET*.DAT`).
+//! Settings (`CAMSET*.DAT`, on an ILCE-7CR in `PRIVATE/SONY/SETTING/7CR/CAMSET`).
 //!
 //! The file is not [`crate::backup`]'s image. It holds the settings a user can
 //! reach in the menu, each under a 16-bit record number, whereas `Backup.bin`
@@ -546,9 +546,35 @@ fn text(field: &[u8]) -> String {
     field[..end].iter().map(|&b| b as char).collect()
 }
 
+/// A minimal valid settings file of `model`, saved at `saved`
+/// (`YYYYMMDD_hhmmss`), with one empty section. For tests elsewhere.
+#[doc(hidden)]
+pub fn sample(model: &str, saved: &str) -> Vec<u8> {
+    let mut data = vec![0u8; HEADER_SIZE];
+    data[..5].copy_from_slice(MAGIC);
+    let model = &model.as_bytes()[..model.len().min(0x10)];
+    data[0x05..0x05 + model.len()].copy_from_slice(model);
+    let saved = &saved.as_bytes()[..saved.len().min(0x0f)];
+    data[0x15..0x15 + saved.len()].copy_from_slice(saved);
+    data[0x36] = 2;
+    data[0x38] = 1;
+    data[HEADER_CHECKSUM_AT] = header_checksum(&data);
+    data.extend_from_slice(&0u32.to_le_bytes());
+    let sum = body_checksum(&data[HEADER_SIZE..]);
+    data.extend_from_slice(&sum.to_le_bytes());
+    data
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_sample_parses() {
+        let file = parse(&sample("ILCE-1M2", "20261205_101500")).unwrap();
+        assert_eq!(file.model, "ILCE-1M2");
+        assert_eq!(file.saved, "20261205_101500");
+    }
 
     /// A file with the given sections of `(id, elem_size, values)` records.
     fn build(sections: &[&[(u16, u16, &[u8])]]) -> Vec<u8> {

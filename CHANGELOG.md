@@ -37,8 +37,8 @@ All notable changes to this project are documented here. The format follows
 - App from file lists the APKs in the library to pick from.
 - LUTs: the library has a group "LUTs" for `.cube` files, recognised by their
   content and shown with title, table (3D 33³ and so on), input profile and
-  whether a Sony camera imports them (grid 17 or 33, file name). A new
-  page "LUTs on cards" in the Library area lists the LUTs on a memory card or
+  whether a Sony camera imports them (grid 17 or 33, file name). The LUTs
+  section of the new "Memory card" page lists the LUTs on a memory card or
   in a folder — the import folder (`PRIVATE/SONY/PRO/LUT` on SD,
   `SONY/PRO/LUT` on CFexpress Type A) and the LUTs a camera embeds next to
   recordings — and saves the chosen ones to the library or a folder, deletes
@@ -49,6 +49,21 @@ All notable changes to this project are documented here. The format follows
   the import folder in the card's own order; the page marks those past the
   64th and says how many there are. If the card's folders do not tell its
   type, the page asks. Console: `luts list|backup|write|delete`.
+- Library area: the tabs are now "Library" (the files kept on this computer)
+  and "Memory card" (what goes to and from the camera through its card). The
+  card or folder is chosen once at the top; a switch picks LUTs, camera
+  settings or a firmware file. The firmware section writes an update from the
+  library as `BODYDATA.DAT`, also into a folder chosen there.
+- Camera settings (CAMSET): the "Memory card" page lists the files a camera
+  saves with Save/Load Settings (`PRIVATE/SONY/SETTING/<model>/CAMSET`,
+  measured on an ILCE-7CR) with model, firmware, video system and save time;
+  saves them to the library under a name with model and date, deletes them,
+  and writes one from the library or a file as `CAMSET01.DAT` to
+  `CAMSET10.DAT`, showing which numbers are taken. Files go only into a model
+  folder the card already has, as the folder names of other models are not
+  known; it warns when the file is from another model than the connected
+  camera, which Sony says does not load it. Console:
+  `camsets list|backup|write|delete`.
 
 ### Changed
 

@@ -40,6 +40,7 @@ pub(crate) fn uses_camera(cmd: &Command) -> bool {
         | Command::Update
         | Command::Files { .. }
         | Command::Luts { .. }
+        | Command::Camsets { .. }
         | Command::Keys { .. } => false,
         // Spelled out, so a new plugin action has to decide as well.
         Command::Plugins { action } => match action {
@@ -138,6 +139,12 @@ pub(crate) fn command_gate(cmd: &Command, yes: bool) -> Option<Gate> {
         }
         Command::Luts { action: LutsAction::Delete { .. } } => {
             Some(gate(Action::LutDelete, Some("lut-delete-warning"), yes))
+        }
+        Command::Camsets { action: CamsetsAction::Write { .. } } => {
+            Some(gate(Action::CamsetWrite, Some("camset-write-warning"), yes))
+        }
+        Command::Camsets { action: CamsetsAction::Delete { .. } } => {
+            Some(gate(Action::CamsetDelete, Some("camset-delete-warning"), yes))
         }
         _ => None,
     }
@@ -304,6 +311,9 @@ pub(crate) fn run(
         }
         Command::Luts { action } => {
             luts_command(l, action)?;
+        }
+        Command::Camsets { action } => {
+            camsets_command(l, action)?;
         }
         Command::Update => {
             update_command(l, yes)?;
