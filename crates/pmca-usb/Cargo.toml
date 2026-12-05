@@ -21,7 +21,7 @@ nusb = { version = "0.2", optional = true }
 # access; WPD reaches them through supported COM interfaces instead, so no
 # driver replacement is needed.
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.62", optional = true, features = [
+windows = { version = "0.101", optional = true, features = [
     "Win32_Devices_DeviceAndDriverInstallation",
     "Win32_Devices_PortableDevices",
     "Win32_Foundation",
