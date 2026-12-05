@@ -550,10 +550,24 @@ mod tests {
         let _ = std::fs::remove_file(&socket);
         stream.set_nonblocking(false).unwrap();
         let mut client = Client::new(BufReader::new(stream.try_clone().unwrap()), stream);
-        let request =
-            serde_json::json!({ "locale": "en-US", "request": { "op": "analysis-state" } });
-        let answer = client.call(&request, &mut |_| {}).map_err(|e| format!("{e:?}")).unwrap();
+        let mut ask = |op: &str| {
+            let request = serde_json::json!({ "locale": "en-US", "request": { "op": op } });
+            client.call(&request, &mut |_| {})
+        };
+        let answer = ask("analysis-state").map_err(|e| format!("{e:?}")).unwrap();
         assert_eq!(answer, serde_json::Value::Null);
+        // A request that is not read-only hands the data folder back afterwards.
+        let answer = ask("tweaks-close").map_err(|e| format!("{e:?}")).unwrap();
+        assert_eq!(answer, serde_json::Value::Null);
+        // The tweaks themselves, as far as they go without a camera: the
+        // broker must answer with a failure about the camera, not die.
+        match ask("tweaks-read") {
+            Err(CallError::Remote(e)) => {
+                println!("tweaks-read without a camera: {} / {:?}", e.code, e.message);
+                assert_ne!(e.code, "internal", "{e:?}");
+            }
+            other => panic!("tweaks-read without a camera: {other:?}"),
+        }
         drop(client);
         assert!(sudo.wait().unwrap().success());
     }
