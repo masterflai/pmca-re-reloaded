@@ -107,6 +107,12 @@ report back, with the file `macos-usb.txt` from the program's data folder.
 
 ### Changed
 
+- macOS: a camera in mass-storage mode is now reached only the way libusb
+  does it (IOUSBLib capture), in every one of the three attempts. The
+  IOUSBHost capture and `nusb` on the freed interface are gone: in the app
+  they never reached a camera, while IOUSBLib did at the first try (ILCE-7RM5,
+  macOS 26.3.1, with 1.14.1, 1.18.2 and 1.19.0-rc.1). `macos-usb.txt` still
+  names the attempt that worked.
 - App backups go into the library's app folder, marked as read from the
   camera; backups made earlier in `app-backups` move there once. A folder you
   chose yourself stays as it is.

@@ -413,7 +413,10 @@ eject it there first if files on it are open.
 
 Version 1.14.0 has been tried on macOS 26.7.2: the tweaks work with the USB
 connection set to Mass Storage, and with Auto when "Mass Storage (MSC)" is
-chosen.
+chosen. Version 1.19.0-rc.1 has been tried on macOS 26.3.1 with an
+ILCE-7RM5: the tweaks work with Auto and "Mass Storage (MSC)" chosen; with the
+connection set permanently to Mass Storage that camera refused the switch to
+service mode. Auto is the setting to use.
 
 When something fails on a Mac, please add the line from
 `~/Library/Application Support/PMCA-RE-RELOADED/macos-usb.txt` to your

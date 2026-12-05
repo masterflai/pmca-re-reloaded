@@ -274,13 +274,6 @@ enum Link {
     /// macOS: a camera captured and claimed through IOUSBLib, libusb's path.
     #[cfg(target_os = "macos")]
     UsbLib(crate::macos_capture::iokit_usb::CapturedUsbInterface),
-    /// macOS: an interface of a captured device, reached through IOUSBHost.
-    #[cfg(target_os = "macos")]
-    Host(crate::macos_capture::HostInterface),
-    /// macOS: an interface claimed through `nusb` after a capture ended its
-    /// drivers. The capture resets the device once the interface is released.
-    #[cfg(target_os = "macos")]
-    Borrowed { link: NusbLink, _capture: crate::macos_capture::HostInterface },
 }
 
 impl From<nusb::Interface> for Link {
@@ -406,15 +399,6 @@ const MACOS_FRESH_DEVICE_GRACE: Duration = Duration::from_secs(3);
 #[cfg(target_os = "macos")]
 const MACOS_CAPTURE_POLL: Duration = Duration::from_millis(100);
 
-/// How long a captured device's interface is tried through IOUSBHost, per way.
-#[cfg(target_os = "macos")]
-const MACOS_INTERFACE_WAIT: Duration = Duration::from_secs(2);
-
-/// The first, plain try at a captured interface: it opened at once whenever
-/// the capture worked at all.
-#[cfg(target_os = "macos")]
-const MACOS_INTERFACE_FIRST: Duration = Duration::from_millis(1500);
-
 /// Capture attempts, each after a reset of the one before.
 #[cfg(target_os = "macos")]
 const MACOS_CAPTURE_ROUNDS: usize = 3;
@@ -448,11 +432,6 @@ const MACOS_DISK_WAIT: Duration = Duration::from_secs(8);
 #[cfg(target_os = "macos")]
 const MACOS_DISK_SETTLE: Duration = Duration::from_secs(1);
 
-/// Largest single IOUSBHost bulk write: one high-speed packet. On macOS 26 a
-/// camera took 8 KiB data phases reliably only as separate writes this size.
-#[cfg(target_os = "macos")]
-const MACOS_HOST_WRITE_PIECE: usize = 512;
-
 /// How the last mass-storage claim on macOS reached the camera.
 #[cfg(target_os = "macos")]
 static MACOS_ACCESS: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
@@ -465,7 +444,7 @@ fn record_macos_access(line: String) {
 }
 
 /// One line saying how the last mass-storage claim on macOS reached the
-/// camera, such as `macOS 26.7.2: IOUSBHost, round 3 of 3`; `None` before any.
+/// camera, such as `macOS 26.3.1: IOUSBLib, round 1 of 3`; `None` before any.
 #[cfg(target_os = "macos")]
 pub fn macos_access() -> Option<String> {
     MACOS_ACCESS.lock().ok()?.clone()
@@ -504,7 +483,7 @@ impl CaptureTrace {
     }
 }
 
-/// Captures the device from its kernel drivers through IOUSBHost and reaches
+/// Captures the device from its kernel drivers through IOUSBLib and claims
 /// the interface after that.
 ///
 /// Each round lets the drivers settle (disk published, registry quiet, the
@@ -539,17 +518,10 @@ fn claim_captured(
                 }
             }
         }
-        let last = round == MACOS_CAPTURE_ROUNDS;
-        match capture_round(&info, interface_number, class, last, &mut holders, &mut note) {
+        match capture_round(&info, interface_number, class, &mut holders, &mut note) {
             Ok(link) => {
-                let way = match &link {
-                    Link::UsbLib(_) => "IOUSBLib",
-                    Link::Host(_) => "IOUSBHost",
-                    Link::Borrowed { .. } => "nusb after capture",
-                    Link::Nusb(_) => "nusb",
-                };
                 record_macos_access(format!(
-                    "macOS {}: {way}, round {round} of {MACOS_CAPTURE_ROUNDS}",
+                    "macOS {}: IOUSBLib, round {round} of {MACOS_CAPTURE_ROUNDS}",
                     crate::macos_capture::os_version()
                 ));
                 return Ok(link);
@@ -575,11 +547,10 @@ fn capture_round(
     info: &nusb::DeviceInfo,
     interface_number: u8,
     class: u8,
-    last: bool,
     holders: &mut Vec<String>,
     note: &mut dyn FnMut(String),
 ) -> std::result::Result<Link, String> {
-    use crate::macos_capture::{HostInterface, driver_tree};
+    use crate::macos_capture::driver_tree;
 
     let id = info.registry_entry_id();
     note(format!("device 0x{id:x}, drivers: {}", driver_tree(id)));
@@ -604,37 +575,20 @@ fn capture_round(
     note(format!("quiet: {}", crate::macos_capture::wait_quiet(id, MACOS_QUIET_WAIT)));
     std::thread::sleep(MACOS_SETTLE);
     note(format!("settled, drivers: {}", driver_tree(id)));
-    // libusb's path, proven to reach mass storage on macOS 26 where opening the
-    // freed interface through IOUSBHost does not: capture with USBDeviceReEnumerate
-    // and claim the interface directly. A clean refusal (no capture taken) falls
-    // through to the IOUSBHost capture below; a capture that then failed resets
-    // the device on drop, and the next round retries this same path on the
-    // settled, re-enumerated device -- it is the only path that has moved data.
-    //
-    // The final round skips it: macOS 26's new mass-storage DriverKit driver
-    // (IOUSBMassStorageDriverNub) re-grabs the freed interface before it can be
-    // opened, so the plug-in is refused (0xe00002be) and the re-enumerate only
-    // resets the device, round after round. When that has happened on every
-    // earlier round the last one is spent giving the IOUSBHost path a settled
-    // device instead of resetting once more.
-    if !last {
-        match crate::macos_capture::iokit_usb::CapturedUsbInterface::capture(
-            id,
-            interface_number,
-            note,
-        ) {
-            Ok(iface) => return Ok(Link::UsbLib(iface)),
-            Err(e) => {
-                let reset = e.device_reset;
-                note(e.message);
-                if reset {
-                    return Err(
-                        "device reset by the capture, retrying on the settled device".into()
-                    );
-                }
-            }
-        }
-    }
+    // libusb's path: capture with USBDeviceReEnumerate and claim the interface
+    // directly. It is the only one that reached a camera in the app on macOS 26
+    // (IOUSBLib, round 1, on 26.3.1); the IOUSBHost capture and `nusb` on the
+    // freed interface never did and were removed. A capture that failed
+    // resets the device on drop, and the next round retries on the settled,
+    // re-enumerated device.
+    let refusal = match crate::macos_capture::iokit_usb::CapturedUsbInterface::capture(
+        id,
+        interface_number,
+        note,
+    ) {
+        Ok(iface) => return Ok(Link::UsbLib(iface)),
+        Err(e) => e,
+    };
     let foreign = crate::macos_capture::foreign_holders(id);
     if !foreign.is_empty() {
         note(format!("held by other programs: {}", foreign.join(", ")));
@@ -644,46 +598,11 @@ fn capture_round(
             holders.push(name);
         }
     }
-    let mut host = HostInterface::capture(id, note)?;
-    // IOUSBHost first: on macOS 26 only it carried camera commands (probes of
-    // 01.11. and 04.11.2026); `nusb` reached the interface but moved no data.
-    if host.open_interface(interface_number, MACOS_INTERFACE_FIRST, note) {
-        return Ok(Link::Host(host));
+    if refusal.device_reset {
+        note(refusal.message);
+        return Err("device reset by the capture, retrying on the settled device".into());
     }
-    note(format!("refused, drivers: {}", driver_tree(id)));
-    note(format!("reconfigure: {}", host.reconfigure()));
-    if host.open_interface(interface_number, MACOS_INTERFACE_WAIT, note) {
-        return Ok(Link::Host(host));
-    }
-    host.surrender();
-    note(format!("surrendered, drivers: {}", driver_tree(id)));
-    if host.open_interface(interface_number, MACOS_INTERFACE_WAIT, note) {
-        return Ok(Link::Host(host));
-    }
-    if last {
-        // Before macOS 26 `nusb` could use an interface the capture freed.
-        let legacy = || -> std::result::Result<NusbLink, String> {
-            let handle = info.open().wait().map_err(|e| format!("open: {e}"))?;
-            let interface = handle
-                .claim_interface(interface_number)
-                .wait()
-                .map_err(|e| format!("claim: {e}"))?;
-            Ok(NusbLink::new(interface))
-        };
-        let deadline = std::time::Instant::now() + MACOS_INTERFACE_WAIT;
-        loop {
-            match legacy() {
-                Ok(link) => return Ok(Link::Borrowed { link, _capture: host }),
-                Err(e) => note(format!("nusb: {e}")),
-            }
-            if std::time::Instant::now() >= deadline {
-                break;
-            }
-            std::thread::sleep(MACOS_CAPTURE_POLL);
-        }
-    }
-    drop(host);
-    Err(format!("interface not available, drivers after reset: {}", driver_tree(id)))
+    Err(refusal.message)
 }
 
 /// Waits for the device's disk to appear, the sign that the disk driver has
@@ -843,10 +762,6 @@ impl UsbBackend for NusbBackend {
         let link = match &mut self.link {
             Link::Nusb(link) => link,
             #[cfg(target_os = "macos")]
-            Link::Borrowed { link, .. } => link,
-            #[cfg(target_os = "macos")]
-            Link::Host(host) => return host.read(ep, length, timeout),
-            #[cfg(target_os = "macos")]
             Link::UsbLib(iface) => return iface.read(ep, length, timeout),
         };
         let endpoint = link.endpoint_in(ep)?;
@@ -871,19 +786,7 @@ impl UsbBackend for NusbBackend {
         let timeout = self.timeout;
         let link = match &mut self.link {
             Link::Nusb(link) => link,
-            #[cfg(target_os = "macos")]
-            Link::Borrowed { link, .. } => link,
-            #[cfg(target_os = "macos")]
-            Link::Host(host) => {
-                if data.len() <= MACOS_HOST_WRITE_PIECE {
-                    return host.write(ep, data, timeout);
-                }
-                return data
-                    .chunks(MACOS_HOST_WRITE_PIECE)
-                    .try_for_each(|piece| host.write(ep, piece, timeout));
-            }
-            // A real bulk pipe: IOKit splits the transfer into packets itself, so
-            // the 512-byte IOUSBHost workaround above is not needed here.
+            // A real bulk pipe: IOKit splits the transfer into packets itself.
             #[cfg(target_os = "macos")]
             Link::UsbLib(iface) => return iface.write(ep, data, timeout),
         };
@@ -895,10 +798,6 @@ impl UsbBackend for NusbBackend {
     fn clear_halt(&mut self, ep: u8) -> Result<()> {
         let link = match &mut self.link {
             Link::Nusb(link) => link,
-            #[cfg(target_os = "macos")]
-            Link::Borrowed { link, .. } => link,
-            #[cfg(target_os = "macos")]
-            Link::Host(host) => return host.clear_halt(ep),
             #[cfg(target_os = "macos")]
             Link::UsbLib(iface) => return iface.clear_halt(ep),
         };
@@ -921,12 +820,6 @@ impl UsbBackend for NusbBackend {
         let index = u16::from(self.interface_number);
         let link = match &mut self.link {
             Link::Nusb(link) => link,
-            #[cfg(target_os = "macos")]
-            Link::Borrowed { link, .. } => link,
-            #[cfg(target_os = "macos")]
-            Link::Host(host) => {
-                return host.control_out(0x21, 0xFF, 0, index, &[], self.timeout);
-            }
             #[cfg(target_os = "macos")]
             Link::UsbLib(iface) => {
                 return iface.control_out(0x21, 0xFF, 0, index, &[], self.timeout);
@@ -959,12 +852,6 @@ impl UsbBackend for NusbBackend {
         // the still-active mass-storage endpoint and stalls.
         let link = match &mut self.link {
             Link::Nusb(link) => link,
-            #[cfg(target_os = "macos")]
-            Link::Borrowed { link, .. } => link,
-            #[cfg(target_os = "macos")]
-            Link::Host(host) => {
-                return host.control_out(0x43, request, value, index, data, self.timeout);
-            }
             #[cfg(target_os = "macos")]
             Link::UsbLib(iface) => {
                 return iface.control_out(0x43, request, value, index, data, self.timeout);
