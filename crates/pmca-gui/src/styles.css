@@ -816,6 +816,11 @@ summary {
   margin-bottom: 16px;
 }
 
+/* In a row of controls the row keeps the spacing; the select stays centred with its buttons. */
+.row > .field-select {
+  margin-bottom: 0;
+}
+
 /*
  * The folded-away explanation of a shell.
  *
@@ -2845,3 +2850,6 @@ rect.imgmap-selection {
 }
 .library-pick-row > .hint:last-child:not(:nth-child(3)) { grid-column: 1 / -1; }
 .library-pick-row.muted .library-pick-name { color: var(--text-muted); }
+
+/* A chosen .cube file: the full path in the page's font, wrapped where needed. */
+.lut-path { flex: 1; min-width: 0; overflow-wrap: anywhere; }

@@ -176,12 +176,10 @@ pub enum SonyIssue {
     Grid,
     /// The name, `.cube` included, is longer than 63 characters.
     NameTooLong,
-    /// The name has characters other than single-byte letters, digits, `_`,
-    /// `-` and `.` (Sony's own LUTs use those three, as in
-    /// `1_SGamut3CineSLog3_To_LC-709.cube`).
+    /// The name has a space or a character outside printable ASCII. The Help
+    /// Guides ask for letters and digits only, yet an ILCE-7CR imports
+    /// `NK_SONY_LUT-ALBA(Sunrise).cube`; only what goes beyond that is flagged.
     NameCharacters,
-    /// Larger than the cameras take.
-    TooLarge,
     /// The table is incomplete or holds other than numbers.
     Incomplete,
 }
@@ -194,22 +192,18 @@ impl SonyIssue {
             SonyIssue::Grid => "grid",
             SonyIssue::NameTooLong => "name-too-long",
             SonyIssue::NameCharacters => "name-characters",
-            SonyIssue::TooLarge => "too-large",
             SonyIssue::Incomplete => "incomplete",
         }
     }
 }
 
-/// The largest file the cameras are documented to take (FX5 Help Guide: a
-/// 33-point cube of about 1 MB).
-pub const SONY_MAX_BYTES: u64 = 1024 * 1024 + 64 * 1024;
-
 /// The longest name, `.cube` included.
 pub const SONY_MAX_NAME: usize = 63;
 
-/// Everything that keeps a Sony body from importing `cube`, stored as `name`
-/// with `bytes` bytes; empty when it should import.
-pub fn sony_issues(cube: &Cube, name: &str, bytes: u64) -> Vec<SonyIssue> {
+/// Everything that keeps a Sony body from importing `cube`, stored as `name`;
+/// empty when it should import. There is no size limit: an ILCE-7CR imports
+/// a 33-point cube of 1.2 MB, and the grid bounds the size anyway.
+pub fn sony_issues(cube: &Cube, name: &str) -> Vec<SonyIssue> {
     let mut issues = Vec::new();
     if cube.dimensions != 3 {
         issues.push(SonyIssue::NotThreeD);
@@ -220,11 +214,8 @@ pub fn sony_issues(cube: &Cube, name: &str, bytes: u64) -> Vec<SonyIssue> {
         issues.push(SonyIssue::NameTooLong);
     }
     let stem = name.strip_suffix(".cube").or_else(|| name.strip_suffix(".CUBE")).unwrap_or(name);
-    if !stem.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.')) {
+    if !stem.chars().all(|c| c.is_ascii_graphic()) {
         issues.push(SonyIssue::NameCharacters);
-    }
-    if bytes > SONY_MAX_BYTES {
-        issues.push(SonyIssue::TooLarge);
     }
     if !cube.complete {
         issues.push(SonyIssue::Incomplete);
@@ -278,8 +269,8 @@ mod tests {
         assert_eq!(cube.domain_max.as_deref(), Some("1 1 1"));
         assert_eq!(cube.comments, ["Created by test"]);
         assert_eq!(cube.input("x.cube"), Some("S-Log3"));
-        assert!(sony_issues(&cube, "SLog3_709.cube", 120_000).is_empty());
-        assert!(sony_issues(&cube, "1_SGamut3CineSLog3_To_LC-709.cube", 120_000).is_empty());
+        assert!(sony_issues(&cube, "SLog3_709.cube").is_empty());
+        assert!(sony_issues(&cube, "1_SGamut3CineSLog3_To_LC-709.cube").is_empty());
     }
 
     #[test]
@@ -294,14 +285,15 @@ mod tests {
     #[test]
     fn what_sony_refuses_is_named() {
         let one_d = parse(b"LUT_1D_SIZE 2\n0 0 0\n1 1 1\n").unwrap();
-        assert_eq!(sony_issues(&one_d, "a.cube", 10), [SonyIssue::NotThreeD]);
+        assert_eq!(sony_issues(&one_d, "a.cube"), [SonyIssue::NotThreeD]);
         let cube65 = Cube { size: 65, ..parse(cube_3d(17, "x").as_bytes()).unwrap() };
-        assert_eq!(sony_issues(&cube65, "a.cube", 10), [SonyIssue::Grid]);
+        assert_eq!(sony_issues(&cube65, "a.cube"), [SonyIssue::Grid]);
         let fine = parse(cube_3d(17, "x").as_bytes()).unwrap();
         let long = format!("{}.cube", "a".repeat(60));
-        assert_eq!(sony_issues(&fine, &long, 10), [SonyIssue::NameTooLong]);
-        assert_eq!(sony_issues(&fine, "my lut.cube", 10), [SonyIssue::NameCharacters]);
-        assert_eq!(sony_issues(&fine, "a.cube", SONY_MAX_BYTES + 1), [SonyIssue::TooLarge]);
+        assert_eq!(sony_issues(&fine, &long), [SonyIssue::NameTooLong]);
+        assert_eq!(sony_issues(&fine, "my lut.cube"), [SonyIssue::NameCharacters]);
+        assert!(sony_issues(&fine, "NK_SONY_LUT-ALBA(Sunrise).cube").is_empty());
+        assert_eq!(sony_issues(&fine, "lutä.cube"), [SonyIssue::NameCharacters]);
     }
 
     #[test]

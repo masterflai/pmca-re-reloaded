@@ -251,7 +251,7 @@ export function viewLuts(host: HTMLElement): void {
           drawPicked();
           update();
         });
-        return make("div", { className: "plugin-row" }, make("div", { className: "row" }, make("code", { textContent: path }), drop));
+        return make("div", { className: "plugin-row" }, make("div", { className: "row" }, make("span", { className: "lut-path", textContent: path }), drop));
       }),
     );
   };

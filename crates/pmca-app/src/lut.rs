@@ -221,7 +221,7 @@ fn describe(path: &Path, folder: LutFolder) -> Option<CardLut> {
     }
     let cube = pmca_core::cube::parse(&data).ok()?;
     let name = path.file_name()?.to_string_lossy().into_owned();
-    let issues = pmca_core::cube::sony_issues(&cube, &name, size);
+    let issues = pmca_core::cube::sony_issues(&cube, &name);
     Some(CardLut {
         input: cube.input(&name).map(str::to_string),
         lut: cube.shape(),
@@ -265,7 +265,7 @@ pub fn write(
         let name = source.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
         let cube = pmca_core::cube::parse(&data)
             .map_err(|_| Error::Operation(l.tr_arg("lut-not-lut", "name", &name)))?;
-        let issues = pmca_core::cube::sony_issues(&cube, &name, data.len() as u64);
+        let issues = pmca_core::cube::sony_issues(&cube, &name);
         let destination = target.join(&name);
         if destination.is_file() && !overwrite && std::fs::read(&destination)? != data {
             return Err(Error::Operation(l.tr_arg("lut-file-exists", "name", &name)));
@@ -340,7 +340,7 @@ pub fn backup(
         let name =
             destination.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
         let issues = pmca_core::cube::parse(&data)
-            .map(|cube| pmca_core::cube::sony_issues(&cube, &name, data.len() as u64))
+            .map(|cube| pmca_core::cube::sony_issues(&cube, &name))
             .unwrap_or_default();
         copies.push(LutCopy {
             path: destination.display().to_string(),

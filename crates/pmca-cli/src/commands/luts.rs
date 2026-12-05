@@ -17,7 +17,7 @@ fn root_of(l: &Localizer, place: &LutPlace) -> Result<PathBuf, Box<dyn std::erro
     match card {
         Some(card) => Ok(PathBuf::from(&card.root)),
         None if found.camera_without_card => Err(l.tr("card-camera-empty").into()),
-        None => Err(l.tr("card-no-camera-card").into()),
+        None => Err(l.tr("lut-no-camera-card").into()),
     }
 }
 
