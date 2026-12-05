@@ -232,13 +232,16 @@ Manage User LUTs › Import) and ask which card to take. The file has to lie in
 `PRIVATE/SONY/PRO/LUT` on an SD card and in `SONY/PRO/LUT` on a CFexpress
 Type A card; it has to be a 3D `.cube` with a 17 or 33 grid (an ILCE-7CR
 refuses a 65 grid but takes a 33 grid of 1.2 MB) and a name of at most 63
-characters of plain ASCII without spaces (an ILCE-7CR does not even list a
-name with a space or an umlaut). *LUTs on cards* lists the LUTs on a card — connected
+characters of plain ASCII (an ILCE-7CR does not list a name with an umlaut;
+spaces are fine). The camera reads only the first 64 `.cube` files of the
+folder, in the order they lie on the card, and leaves the rest out of its
+menu without a word. *LUTs on cards* lists the LUTs on a card — connected
 through the camera as mass storage or in a reader — or in any folder, saves
 the chosen ones to the library or a folder, deletes them from the card, and
 writes LUTs from the library or from files into the import folder, reading
-each one back. A name the camera would not list gets one it does on the card
-(`My Look Ä.cube` becomes `My_Look_Ae.cube`); the source keeps its name. A
+each one back. LUTs past the 64th are marked. A name the camera would not
+list gets one it does on the card (`My Look Ä.cube` becomes
+`My Look Ae.cube`); the source keeps its name. A
 camera cannot hand its user LUTs back; the LUTs it embeds
 next to recordings (`PRIVATE/M4ROOT/GENERAL/LUT`) are listed too.
 

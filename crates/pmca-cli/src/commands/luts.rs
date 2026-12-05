@@ -84,6 +84,14 @@ pub(crate) fn luts_command(
             if listing.files.is_empty() {
                 println!("{}", l.tr("lut-none"));
             }
+            let unlisted = listing
+                .files
+                .iter()
+                .filter(|f| f.issues.iter().any(|i| i == pmca_app::lut::NOT_LISTED))
+                .count();
+            if unlisted > 0 {
+                println!("{}", l.tr_arg("lut-not-listed-count", "count", &unlisted.to_string()));
+            }
             let words: Vec<String> =
                 listing.files.iter().map(|file| folder_word(l, file.folder)).collect();
             let folder_width = words.iter().map(|w| w.chars().count()).max().unwrap_or(0);
