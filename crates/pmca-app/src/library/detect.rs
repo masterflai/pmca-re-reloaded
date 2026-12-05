@@ -250,7 +250,7 @@ pub fn detect(name: &str, size: u64, data: &[u8], whole: bool) -> (Kind, Meta) {
     }
     if pmca_core::cube::looks_like_cube(data) {
         if whole && let Ok(cube) = pmca_core::cube::parse(data) {
-            let issues = pmca_core::cube::sony_issues(&cube, name, size);
+            let issues = pmca_core::cube::sony_issues(&cube, name);
             meta.input = cube.input(name).map(str::to_string);
             meta.lut = Some(cube.shape());
             meta.title = cube.title;

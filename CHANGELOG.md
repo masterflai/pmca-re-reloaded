@@ -37,7 +37,7 @@ All notable changes to this project are documented here. The format follows
 - App from file lists the APKs in the library to pick from.
 - LUTs: the library has a group "LUTs" for `.cube` files, recognised by their
   content and shown with title, table (3D 33³ and so on), input profile and
-  whether a Sony camera imports them (grid 17 or 33, file name, size). A new
+  whether a Sony camera imports them (grid 17 or 33, file name). A new
   page "LUTs on cards" in the Library area lists the LUTs on a memory card or
   in a folder — the import folder (`PRIVATE/SONY/PRO/LUT` on SD,
   `SONY/PRO/LUT` on CFexpress Type A) and the LUTs a camera embeds next to
@@ -72,6 +72,8 @@ All notable changes to this project are documented here. The format follows
 - Console: the service shell answered no command once it had asked
   "Continue? [y/N]" — the question's reader kept the next typed line. The
   shell and its `term` console now read through the same reader.
+- Memory cards: the small PlayMemories Home drive ("PMHOME") some cameras
+  show next to their card is no longer offered as card slot 2.
 
 ## [1.19.0-rc.1] - 2026-12-03
 
