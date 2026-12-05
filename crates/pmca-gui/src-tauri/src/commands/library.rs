@@ -333,14 +333,15 @@ pub(crate) fn library_copy_to_card(
 ) -> Result<Option<pmca_app::card::CardCopy>, CommandError> {
     let l = state.localizer()?;
     let target = match card {
-        // Only a card the scan found; the window never names another place to write to.
+        // A card the scan found, or a folder a dialog returned earlier; never another place.
         Some(root) => {
             let found = pmca_app::card::cards();
-            let card =
-                found.cards.iter().find(|c| c.root == root).ok_or_else(|| {
+            match found.cards.iter().find(|c| c.root == root) {
+                Some(card) => PathBuf::from(&card.root),
+                None => state.chosen_path(&root).map_err(|_| {
                     CommandError::from(pmca_app::Error::Operation(l.tr("card-gone")))
-                })?;
-            PathBuf::from(&card.root)
+                })?,
+            }
         }
         None => match app.dialog().file().set_parent(&window).blocking_pick_folder() {
             Some(picked) => picked.into_path().map_err(CommandError::internal)?,

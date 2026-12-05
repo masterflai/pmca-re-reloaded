@@ -4,7 +4,10 @@ use crate::*;
 use pmca_app::lut::{CardLayout, LutFolder, LutRef};
 
 /// The card or folder `place` names; the connected camera's card by default.
-fn root_of(l: &Localizer, place: &LutPlace) -> Result<PathBuf, Box<dyn std::error::Error>> {
+pub(crate) fn lut_root(
+    l: &Localizer,
+    place: &LutPlace,
+) -> Result<PathBuf, Box<dyn std::error::Error>> {
     if let Some(dir) = &place.dir {
         return Ok(dir.clone());
     }
@@ -73,7 +76,7 @@ pub(crate) fn luts_command(
                     println!("{}{slot}  {}", card.root, card.label);
                 }
             }
-            let root = root_of(l, place)?;
+            let root = lut_root(l, place)?;
             let listing = pmca_app::lut::list(&root)?;
             let layout = match listing.layout {
                 Some(CardLayout::Sd) => "SD",
@@ -115,7 +118,7 @@ pub(crate) fn luts_command(
             }
         }
         LutsAction::Backup { names, place, out } => {
-            let root = root_of(l, place)?;
+            let root = lut_root(l, place)?;
             let listing = pmca_app::lut::list(&root)?;
             let picks = picks(l, &listing, names)?;
             for copy in pmca_app::lut::backup(l, &root, &picks, out.as_deref())? {
@@ -124,7 +127,7 @@ pub(crate) fn luts_command(
             }
         }
         LutsAction::Write { files, place, sd, cfexpress, overwrite } => {
-            let root = root_of(l, place)?;
+            let root = lut_root(l, place)?;
             let mut sources = Vec::with_capacity(files.len());
             for file in files {
                 sources.push(pmca_app::library::resolve(l, file)?);
@@ -167,7 +170,7 @@ pub(crate) fn luts_command(
             }
         }
         LutsAction::Delete { names, place } => {
-            let root = root_of(l, place)?;
+            let root = lut_root(l, place)?;
             let listing = pmca_app::lut::list(&root)?;
             let picks = picks(l, &listing, names)?;
             let count = pmca_app::lut::delete(l, &root, &picks)?;

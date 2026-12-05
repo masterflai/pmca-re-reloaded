@@ -53,7 +53,7 @@ import { viewExtensions } from "./views/extensions";
 import { viewFirmware } from "./views/firmware";
 import { viewLicense } from "./views/license";
 import { viewLibrary } from "./views/library";
-import { viewLuts } from "./views/luts";
+import { viewCard } from "./views/card";
 import { viewGps, viewStreaming, viewWifi } from "./views/network";
 import { viewProjects } from "./views/projects";
 import { viewSettings, viewTranslation } from "./views/settings";
@@ -79,7 +79,7 @@ const VIEWS: Record<string, (host: HTMLElement) => void> = {
   analysis: viewAnalysis,
   tools: (host) => viewTools(host),
   files: viewLibrary,
-  luts: viewLuts,
+  card: viewCard,
   firmware: viewFirmware,
   service: viewService,
   updater: viewUpdater,

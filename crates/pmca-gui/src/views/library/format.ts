@@ -37,9 +37,16 @@ export function sonyText(issues: string[]): string {
   return issues.length === 0 ? tr("lut-sony-ok") : issues.map((id) => tr(`lut-issue-${id}`)).join(", ");
 }
 
+/** A camera's save time `YYYYMMDD_hhmmss` as `YYYY-MM-DD hh:mm`; other text as it is. */
+export function savedText(saved: string): string {
+  const m = /^(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})\d{2}$/.exec(saved);
+  return m ? `${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}` : saved;
+}
+
 export function metaValue(file: LibraryFile, field: string): string | null {
   // The Sony check is stored as ids; the list shows them in words.
   if (field === "sony" && file.meta.sony) return sonyText(file.meta.sony === "ok" ? [] : file.meta.sony.split(","));
+  if (field === "saved" && file.meta.saved) return savedText(file.meta.saved);
   return (file.meta as Record<string, string | null>)[field] ?? null;
 }
 

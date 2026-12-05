@@ -1,0 +1,422 @@
+//! Settings files (`CAMSET*.DAT`) on a camera's memory card, or in a folder of
+//! the user's choice.
+//!
+//! A camera writes them with MENU › Setup › Save/Load Settings. Sony's Help
+//! Guides allow up to ten per card and load only files of the same model; a
+//! file from another system software version "may fail to load". The folder is
+//! not documented. Measured on an ILCE-7CR: `PRIVATE/SONY/SETTING/7CR/CAMSET/
+//! CAMSET01.DAT`, one folder per model below `SETTING`. How other models name
+//! their folder is not known, so files are only written into a model folder
+//! the card already has: the camera creates it the first time it saves.
+//!
+//! The card is reached as a drive; nothing here talks to the camera itself.
+
+use std::path::{Path, PathBuf};
+
+use pmca_i18n::Localizer;
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+
+use crate::lut::{child, descend, free_name, hex, write_verified};
+use crate::{Error, Result};
+
+/// The folder that holds one folder per model, from the card's top.
+const SETTING: [&str; 3] = ["PRIVATE", "SONY", "SETTING"];
+
+/// How many settings files a camera keeps on one card (Sony Help Guides).
+pub const CAMERA_KEEPS: u8 = 10;
+
+/// Files larger than this are not settings files; they are not opened.
+const MAX_CAMSET_BYTES: u64 = 4 * 1024 * 1024;
+
+/// One settings file found on a card or in a folder.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub struct CardCamset {
+    /// The model folder below `SETTING` it lies in; `None` in a plain folder.
+    pub folder: Option<String>,
+    /// The file name.
+    pub name: String,
+    /// The number in its name (`CAMSET03.DAT` is 3), where it has one.
+    pub number: Option<u8>,
+    /// Size in bytes.
+    #[cfg_attr(test, ts(type = "number"))]
+    pub size: u64,
+    /// The model that saved it, where the file says.
+    pub model: Option<String>,
+    /// That camera's system software, `2.00`.
+    pub firmware: Option<String>,
+    /// `PAL` or `NTSC`.
+    pub video_system: Option<String>,
+    /// When it was saved, as the camera wrote it.
+    pub saved: Option<String>,
+    /// SHA-256 of the content, to tell copies apart.
+    pub sha256: String,
+}
+
+/// The settings files of one card or folder.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub struct CamsetListing {
+    /// The card's top folder, or the folder chosen.
+    pub root: String,
+    /// Whether `root` is a camera card (it has `PRIVATE/SONY/SETTING`).
+    pub card: bool,
+    /// The model folders below `SETTING`, those a file can be written to.
+    pub folders: Vec<String>,
+    /// The settings files, by folder and name.
+    pub files: Vec<CardCamset>,
+}
+
+/// A settings file picked from a listing.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub struct CamsetRef {
+    /// The model folder it lies in; None in a plain folder.
+    pub folder: Option<String>,
+    /// The file name.
+    pub name: String,
+}
+
+/// What happened to one file that was copied.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub struct CamsetCopy {
+    /// Where it went.
+    pub path: String,
+    /// An identical file was already there; nothing was written.
+    pub unchanged: bool,
+}
+
+/// Every settings file on the card or in the folder at `root`.
+pub fn list(root: &Path) -> Result<CamsetListing> {
+    if !root.is_dir() {
+        return Err(Error::Io(std::io::ErrorKind::NotFound.into()));
+    }
+    let setting = descend(root, &SETTING);
+    let mut folders = Vec::new();
+    let mut files = Vec::new();
+    match &setting {
+        Some(setting) => {
+            for (name, dir) in subfolders(setting) {
+                if let Some(camset) = child(&dir, "CAMSET") {
+                    files.extend(camsets_in(&camset, Some(&name)));
+                    folders.push(name);
+                }
+            }
+        }
+        None => files.extend(camsets_in(root, None)),
+    }
+    folders.sort();
+    files.sort_by(|a, b| {
+        (&a.folder, a.name.to_lowercase()).cmp(&(&b.folder, b.name.to_lowercase()))
+    });
+    Ok(CamsetListing { root: root.display().to_string(), card: setting.is_some(), folders, files })
+}
+
+fn subfolders(dir: &Path) -> Vec<(String, PathBuf)> {
+    let Ok(entries) = std::fs::read_dir(dir) else { return Vec::new() };
+    entries
+        .filter_map(|e| e.ok())
+        .filter(|e| e.file_type().is_ok_and(|t| t.is_dir()))
+        .map(|e| (e.file_name().to_string_lossy().into_owned(), e.path()))
+        .collect()
+}
+
+fn camsets_in(dir: &Path, folder: Option<&str>) -> Vec<CardCamset> {
+    let Ok(entries) = std::fs::read_dir(dir) else { return Vec::new() };
+    entries
+        .filter_map(|e| e.ok())
+        .filter(|e| e.file_type().is_ok_and(|t| t.is_file()))
+        .filter_map(|e| describe(&e.path(), folder))
+        .collect()
+}
+
+fn describe(path: &Path, folder: Option<&str>) -> Option<CardCamset> {
+    let size = std::fs::metadata(path).ok()?.len();
+    if size > MAX_CAMSET_BYTES {
+        return None;
+    }
+    let data = std::fs::read(path).ok()?;
+    if !data.starts_with(pmca_core::camset::MAGIC) && !pmca_core::camset::is_older_format(&data) {
+        return None;
+    }
+    let name = path.file_name()?.to_string_lossy().into_owned();
+    let parsed = pmca_core::camset::parse(&data).ok();
+    Some(CardCamset {
+        folder: folder.map(str::to_string),
+        number: number_of(&name),
+        size,
+        model: parsed.as_ref().map(|c| c.model.clone()),
+        firmware: parsed.as_ref().map(|c| format!("{}.{:02}", c.firmware[0], c.firmware[1])),
+        video_system: parsed
+            .as_ref()
+            .map(|c| if c.video_system == 1 { "PAL" } else { "NTSC" }.to_string()),
+        saved: parsed.map(|c| c.saved),
+        sha256: hex(&Sha256::digest(&data)),
+        name,
+    })
+}
+
+/// The two digits before `.DAT`: `CAMSET03.DAT` is 3.
+fn number_of(name: &str) -> Option<u8> {
+    let stem = name.get(..name.len().checked_sub(4)?)?;
+    stem.get(stem.len().checked_sub(2)?..)?.parse().ok()
+}
+
+/// The file a pick names, if it is there; never outside the settings folders.
+fn resolve(root: &Path, pick: &CamsetRef) -> Option<PathBuf> {
+    let plain = |s: &str| !s.is_empty() && s != ".." && !s.contains(['/', '\\']);
+    if !plain(&pick.name) || pick.folder.as_deref().is_some_and(|f| !plain(f)) {
+        return None;
+    }
+    let dir = match &pick.folder {
+        Some(folder) => child(&descend(root, &SETTING)?.join(folder), "CAMSET")?,
+        None => root.to_path_buf(),
+    };
+    Some(dir.join(&pick.name)).filter(|p| p.is_file())
+}
+
+/// Copy the picked files off the card or folder at `root`: into the library,
+/// marked as read from a card and named after model and date so that the
+/// many `CAMSET01.DAT` stay apart, or into `target` under their own names.
+pub fn backup(
+    l: &Localizer,
+    root: &Path,
+    picks: &[CamsetRef],
+    target: Option<&Path>,
+) -> Result<Vec<CamsetCopy>> {
+    let mut copies = Vec::with_capacity(picks.len());
+    for pick in picks {
+        let source = resolve(root, pick)
+            .ok_or_else(|| Error::Operation(l.tr_arg("camset-not-found", "name", &pick.name)))?;
+        let data = std::fs::read(&source)?;
+        let (dir, name) = match target {
+            Some(dir) => (dir.to_path_buf(), pick.name.clone()),
+            None => {
+                let name = library_name(&pick.name, &data);
+                let dir = crate::library::save_target(l, crate::library::Tab::Camset, &name)?
+                    .parent()
+                    .map(Path::to_path_buf)
+                    .unwrap_or_default();
+                (dir, name)
+            }
+        };
+        std::fs::create_dir_all(&dir)?;
+        let existing = dir.join(&name);
+        let (destination, unchanged) = if existing.is_file() && std::fs::read(&existing)? == data {
+            (existing, true)
+        } else {
+            (free_name(&dir, &name), false)
+        };
+        if !unchanged {
+            write_verified(&destination, &data)?;
+            if target.is_none() {
+                crate::library::saved_from(&destination, Some(crate::library::ORIGIN_CARD))?;
+            }
+        }
+        copies.push(CamsetCopy { path: destination.display().to_string(), unchanged });
+    }
+    Ok(copies)
+}
+
+/// `ILCE-7CR_CAMSET01_2026-11-10.DAT` for a file the camera called `CAMSET01.DAT`.
+fn library_name(name: &str, data: &[u8]) -> String {
+    let Ok(camset) = pmca_core::camset::parse(data) else { return name.to_string() };
+    let stem = Path::new(name).file_stem().map(|s| s.to_string_lossy().into_owned());
+    let date: String = camset
+        .saved
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() || c == '-' { c } else { '-' })
+        .collect::<String>()
+        .trim_matches('-')
+        .to_string();
+    let parts: Vec<String> = [Some(camset.model), stem, Some(date).filter(|d| !d.is_empty())]
+        .into_iter()
+        .flatten()
+        .collect();
+    format!("{}.DAT", parts.join("_"))
+}
+
+/// Write the settings file `source` to the card at `root` as `CAMSETnn.DAT`,
+/// `nn` being `number` (1 to 10), into the model folder the card has for the
+/// file's model; or straight into `root` when it is not a card.
+///
+/// A file of that name with other content is replaced only with `overwrite`.
+pub fn write(
+    l: &Localizer,
+    source: &Path,
+    root: &Path,
+    number: u8,
+    overwrite: bool,
+) -> Result<CamsetCopy> {
+    if !(1..=CAMERA_KEEPS).contains(&number) {
+        return Err(Error::Operation(l.tr("camset-number-invalid")));
+    }
+    let data = std::fs::read(source)?;
+    let camset = pmca_core::camset::parse(&data).map_err(|_| {
+        Error::Operation(l.tr_arg(
+            "camset-not-camset",
+            "name",
+            &source.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
+        ))
+    })?;
+    let listing = list(root)?;
+    let dir = if listing.card {
+        let folder = folder_for(&listing, &camset.model).ok_or_else(|| {
+            Error::Operation(l.tr_arg("camset-no-folder", "model", &camset.model))
+        })?;
+        child(&descend(root, &SETTING).unwrap_or_default().join(&folder), "CAMSET")
+            .unwrap_or_default()
+    } else {
+        root.to_path_buf()
+    };
+    let destination = dir.join(format!("CAMSET{number:02}.DAT"));
+    if destination.is_file() {
+        let present = std::fs::read(&destination)?;
+        if present == data {
+            return Ok(CamsetCopy { path: destination.display().to_string(), unchanged: true });
+        }
+        if !overwrite {
+            return Err(Error::Operation(l.tr_arg(
+                "camset-file-exists",
+                "name",
+                &format!("CAMSET{number:02}.DAT"),
+            )));
+        }
+    }
+    write_verified(&destination, &data)?;
+    Ok(CamsetCopy { path: destination.display().to_string(), unchanged: false })
+}
+
+/// The model folder of the card that holds files of `model`; with a single
+/// folder and no file telling otherwise, that one when its name ends the model
+/// name (`7CR` for `ILCE-7CR`).
+pub fn folder_for(listing: &CamsetListing, model: &str) -> Option<String> {
+    let by_file = listing
+        .files
+        .iter()
+        .find(|f| f.model.as_deref() == Some(model))
+        .and_then(|f| f.folder.clone());
+    by_file.or_else(|| {
+        listing
+            .folders
+            .iter()
+            .find(|folder| model.to_ascii_uppercase().ends_with(&folder.to_ascii_uppercase()))
+            .cloned()
+    })
+}
+
+/// Delete the picked files from the card or folder at `root`.
+pub fn delete(l: &Localizer, root: &Path, picks: &[CamsetRef]) -> Result<usize> {
+    let mut paths = Vec::with_capacity(picks.len());
+    for pick in picks {
+        paths.push(
+            resolve(root, pick).ok_or_else(|| {
+                Error::Operation(l.tr_arg("camset-not-found", "name", &pick.name))
+            })?,
+        );
+    }
+    for path in &paths {
+        std::fs::remove_file(path)?;
+    }
+    Ok(paths.len())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn numbers_are_read_from_names() {
+        assert_eq!(number_of("CAMSET03.DAT"), Some(3));
+        assert_eq!(number_of("A9M2MG10.DAT"), Some(10));
+        assert_eq!(number_of("notes.DAT"), None);
+    }
+
+    #[test]
+    fn a_model_finds_its_folder() {
+        let file = |folder: &str, model: &str| CardCamset {
+            folder: Some(folder.into()),
+            name: "CAMSET01.DAT".into(),
+            number: Some(1),
+            size: 1,
+            model: Some(model.into()),
+            firmware: None,
+            video_system: None,
+            saved: None,
+            sha256: String::new(),
+        };
+        let listing = CamsetListing {
+            root: String::new(),
+            card: true,
+            folders: vec!["7CR".into(), "XYZ".into()],
+            files: vec![file("XYZ", "ILCE-1M2")],
+        };
+        assert_eq!(folder_for(&listing, "ILCE-1M2").as_deref(), Some("XYZ"));
+        assert_eq!(folder_for(&listing, "ILCE-7CR").as_deref(), Some("7CR"));
+        assert_eq!(folder_for(&listing, "ILCE-7M4"), None);
+    }
+
+    #[test]
+    fn a_file_is_written_into_its_model_folder_and_listed_back() {
+        let l = Localizer::new("en-US");
+        let base = std::env::temp_dir().join(format!("pmca-camset-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let card = base.join("card");
+        let folder = card.join("PRIVATE/SONY/SETTING/7CR/CAMSET");
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(
+            folder.join("CAMSET01.DAT"),
+            pmca_core::camset::sample("ILCE-7CR", "20261110_120000"),
+        )
+        .unwrap();
+        let source = base.join("mine.DAT");
+        std::fs::write(&source, pmca_core::camset::sample("ILCE-7CR", "20261205_101500")).unwrap();
+
+        let listing = list(&card).unwrap();
+        assert!(listing.card);
+        assert_eq!(listing.folders, ["7CR"]);
+        assert_eq!(listing.files[0].number, Some(1));
+        assert_eq!(listing.files[0].model.as_deref(), Some("ILCE-7CR"));
+
+        let copy = write(&l, &source, &card, 2, false).unwrap();
+        assert!(!copy.unchanged && folder.join("CAMSET02.DAT").is_file());
+        assert!(write(&l, &source, &card, 2, false).unwrap().unchanged);
+        assert!(write(&l, &source, &card, 1, false).is_err());
+        assert!(write(&l, &source, &card, 1, true).is_ok());
+        assert!(write(&l, &source, &card, 11, true).is_err());
+
+        let other = base.join("other.DAT");
+        std::fs::write(&other, pmca_core::camset::sample("ILCE-1M2", "20261205_101500")).unwrap();
+        assert!(write(&l, &other, &card, 3, false).is_err());
+
+        let pick = CamsetRef { folder: Some("7CR".into()), name: "CAMSET02.DAT".into() };
+        let out = base.join("out");
+        let saved = backup(&l, &card, std::slice::from_ref(&pick), Some(&out)).unwrap();
+        assert!(out.join("CAMSET02.DAT").is_file() && !saved[0].unchanged);
+        assert_eq!(delete(&l, &card, &[pick]).unwrap(), 1);
+        assert_eq!(list(&card).unwrap().files.len(), 1);
+        std::fs::remove_dir_all(base).unwrap();
+    }
+
+    #[test]
+    fn library_names_keep_files_apart() {
+        let data = pmca_core::camset::sample("ILCE-7CR", "20261205_101500");
+        assert_eq!(library_name("CAMSET01.DAT", &data), "ILCE-7CR_CAMSET01_20261205-101500.DAT");
+        assert_eq!(library_name("CAMSET01.DAT", b"junk"), "CAMSET01.DAT");
+    }
+
+    #[test]
+    fn picks_stay_inside_the_settings_folders() {
+        let root = std::env::temp_dir();
+        let escape = CamsetRef { folder: Some("..".into()), name: "x.DAT".into() };
+        assert!(resolve(&root, &escape).is_none());
+        let slash = CamsetRef { folder: None, name: "../x.DAT".into() };
+        assert!(resolve(&root, &slash).is_none());
+    }
+}

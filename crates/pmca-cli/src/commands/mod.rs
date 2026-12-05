@@ -4,6 +4,7 @@
 mod analyze;
 mod backup;
 mod camera;
+mod camsets;
 mod compare;
 mod files;
 mod luts;
@@ -21,6 +22,7 @@ mod wbi;
 pub(crate) use analyze::*;
 pub(crate) use backup::*;
 pub(crate) use camera::*;
+pub(crate) use camsets::*;
 pub(crate) use compare::*;
 pub(crate) use files::*;
 pub(crate) use luts::*;
