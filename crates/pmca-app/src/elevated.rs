@@ -462,7 +462,14 @@ pub fn serve_window(window: Option<crate::broker::WindowEnd>) -> i32 {
         if let Some(home) = std::env::var_os("HOME") {
             let _ = std::env::set_current_dir(home);
         }
-        let Ok(stream) = crate::broker::connect_to_window(&window) else { return 2 };
+        let stream = match crate::broker::connect_to_window(&window) {
+            Ok(stream) => stream,
+            Err(e) => {
+                // `sudo` hands this to the window, which shows it with its own message.
+                eprintln!("pmca-broker: {e}");
+                return 2;
+            }
+        };
         let Ok(reader) = stream.try_clone() else { return 2 };
         let mut sessions = Sessions::default();
         crate::broker::serve(std::io::BufReader::new(reader), stream, |request, sink| {
