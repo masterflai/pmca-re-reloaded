@@ -16,6 +16,7 @@ import { tr, trFill } from "../i18n";
 import { currentCameraModel } from "../nav";
 import { askRisk, riskAction } from "../risk";
 import type { CardPlace, CardSection } from "./card";
+import { takeCardPreset } from "./card";
 import { savedText, sizeText } from "./library/format";
 import type { LibraryView } from "./library/types";
 
@@ -59,6 +60,7 @@ export function camsetSection(place: CardPlace): CardSection {
   const overwrite = make("input", { type: "checkbox" });
   const write = make("button", { className: "primary", i18n: "btn-camset-write" });
   const writeStatus = statusLine();
+  const libraryStatus = statusLine();
   const writeResult = make("div");
 
   let listing: CamsetListing | null = null;
@@ -196,6 +198,13 @@ export function camsetSection(place: CardPlace): CardSection {
     libraryFiles = (view?.listing.files ?? []).filter((f) => f.kind === "camset");
     libraryFiles.sort((a, b) => (b.meta.saved ?? "").localeCompare(a.meta.saved ?? ""));
     drawSources();
+    // Sent here from the library's "Copy to memory card": that file is chosen.
+    const wanted = takeCardPreset("camsets");
+    const radio = wanted ? (sourceList.querySelector(`input[value="${CSS.escape(wanted)}"]`) as HTMLInputElement | null) : null;
+    if (radio) {
+      radio.checked = true;
+      radio.scrollIntoView({ block: "center" });
+    }
     update();
   };
 
@@ -298,6 +307,7 @@ export function camsetSection(place: CardPlace): CardSection {
     card(
       make("h2", { i18n: "camset-write-heading" }),
       make("p", { className: "hint", i18n: "camset-write-intro" }),
+      libraryStatus,
       sourceEmpty,
       sourceList,
       make("div", { className: "row" }, pickFile),
@@ -314,10 +324,16 @@ export function camsetSection(place: CardPlace): CardSection {
   update();
   return {
     element,
-    reload: () =>
-      work(async () => {
-        await load();
+    reload: async () => {
+      await work(load);
+      showBusy(libraryStatus, tr("library-loading"));
+      try {
         await loadLibrary();
-      }),
+        clearStatusState(libraryStatus);
+        libraryStatus.textContent = "";
+      } catch (e) {
+        showError(libraryStatus, e);
+      }
+    },
   };
 }

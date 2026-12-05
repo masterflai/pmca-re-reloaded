@@ -53,7 +53,11 @@ All notable changes to this project are documented here. The format follows
   and "Memory card" (what goes to and from the camera through its card). The
   card or folder is chosen once at the top; a switch picks LUTs, camera
   settings or a firmware file. The firmware section writes an update from the
-  library as `BODYDATA.DAT`, also into a folder chosen there.
+  library as `BODYDATA.DAT`, also into a folder chosen there. A card that comes or goes while the
+  page is open shows up within a few seconds; the card's list can be used as
+  soon as it is read, while the library's files for writing are still being
+  read (with a note saying so). In the library's detail, LUTs and settings
+  files have "Copy to memory card", which opens this page with the file chosen.
 - Camera settings (CAMSET): the "Memory card" page lists the files a camera
   saves with Save/Load Settings (`PRIVATE/SONY/SETTING/<model>/CAMSET`,
   measured on an ILCE-7CR) with model, firmware, video system and save time;
