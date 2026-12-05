@@ -13,15 +13,15 @@ repeated here.
 
 Generated: 2026-12-03
 
-* Packages: **567**
-* With a copyright notice recovered from their sources: **409**
+* Packages: **580**
+* With a copyright notice recovered from their sources: **422**
 * Workspaces read: pmca (CLI, core, USB, market), pmca-gui (Tauri desktop shell)
 
 ## Licences in use
 
 | Licence (SPDX) | Packages |
 | --- | ---: |
-| `MIT OR Apache-2.0` | 260 |
+| `MIT OR Apache-2.0` | 273 |
 | `MIT` | 121 |
 | `Apache-2.0 OR MIT` | 51 |
 | `MIT/Apache-2.0` | 21 |
@@ -3445,6 +3445,13 @@ in executable form must tell the recipients where its source is available
 
   > Copyright (c) 2020-2022 Tauri Programme within The Commons Conservancy
 
+### windows 0.101.0
+
+* Licence: `MIT OR Apache-2.0`
+* Source: https://github.com/microsoft/windows-rs
+
+  > Copyright (c) Microsoft Corporation.
+
 ### windows 0.62.2
 
 * Licence: `MIT OR Apache-2.0`
@@ -3557,7 +3564,21 @@ in executable form must tell the recipients where its source is available
 
   > Copyright (c) Microsoft Corporation.
 
+### windows-collections 0.101.0
+
+* Licence: `MIT OR Apache-2.0`
+* Source: https://github.com/microsoft/windows-rs
+
+  > Copyright (c) Microsoft Corporation.
+
 ### windows-collections 0.3.2
+
+* Licence: `MIT OR Apache-2.0`
+* Source: https://github.com/microsoft/windows-rs
+
+  > Copyright (c) Microsoft Corporation.
+
+### windows-core 0.101.0
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/microsoft/windows-rs
@@ -3571,7 +3592,21 @@ in executable form must tell the recipients where its source is available
 
   > Copyright (c) Microsoft Corporation.
 
+### windows-future 0.101.0
+
+* Licence: `MIT OR Apache-2.0`
+* Source: https://github.com/microsoft/windows-rs
+
+  > Copyright (c) Microsoft Corporation.
+
 ### windows-future 0.3.2
+
+* Licence: `MIT OR Apache-2.0`
+* Source: https://github.com/microsoft/windows-rs
+
+  > Copyright (c) Microsoft Corporation.
+
+### windows-implement 0.101.0
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/microsoft/windows-rs
@@ -3585,7 +3620,21 @@ in executable form must tell the recipients where its source is available
 
   > Copyright (c) Microsoft Corporation.
 
+### windows-interface 0.101.0
+
+* Licence: `MIT OR Apache-2.0`
+* Source: https://github.com/microsoft/windows-rs
+
+  > Copyright (c) Microsoft Corporation.
+
 ### windows-interface 0.59.3
+
+* Licence: `MIT OR Apache-2.0`
+* Source: https://github.com/microsoft/windows-rs
+
+  > Copyright (c) Microsoft Corporation.
+
+### windows-link 0.101.0
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/microsoft/windows-rs
@@ -3599,7 +3648,21 @@ in executable form must tell the recipients where its source is available
 
   > Copyright (c) Microsoft Corporation.
 
+### windows-numerics 0.101.0
+
+* Licence: `MIT OR Apache-2.0`
+* Source: https://github.com/microsoft/windows-rs
+
+  > Copyright (c) Microsoft Corporation.
+
 ### windows-numerics 0.3.1
+
+* Licence: `MIT OR Apache-2.0`
+* Source: https://github.com/microsoft/windows-rs
+
+  > Copyright (c) Microsoft Corporation.
+
+### windows-reference 0.101.0
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/microsoft/windows-rs
@@ -3613,7 +3676,21 @@ in executable form must tell the recipients where its source is available
 
   > Copyright (c) Microsoft Corporation.
 
+### windows-result 0.101.0
+
+* Licence: `MIT OR Apache-2.0`
+* Source: https://github.com/microsoft/windows-rs
+
+  > Copyright (c) Microsoft Corporation.
+
 ### windows-result 0.4.1
+
+* Licence: `MIT OR Apache-2.0`
+* Source: https://github.com/microsoft/windows-rs
+
+  > Copyright (c) Microsoft Corporation.
+
+### windows-strings 0.101.0
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/microsoft/windows-rs
@@ -3662,7 +3739,21 @@ in executable form must tell the recipients where its source is available
 
   > Copyright (c) Microsoft Corporation.
 
+### windows-threading 0.101.0
+
+* Licence: `MIT OR Apache-2.0`
+* Source: https://github.com/microsoft/windows-rs
+
+  > Copyright (c) Microsoft Corporation.
+
 ### windows-threading 0.2.1
+
+* Licence: `MIT OR Apache-2.0`
+* Source: https://github.com/microsoft/windows-rs
+
+  > Copyright (c) Microsoft Corporation.
+
+### windows-time 0.101.0
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/microsoft/windows-rs
