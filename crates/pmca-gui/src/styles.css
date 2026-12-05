@@ -2853,3 +2853,6 @@ rect.imgmap-selection {
 
 /* A chosen .cube file: the full path in the page's font, wrapped where needed. */
 .lut-path { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+/* The table's place while the library is read for the first time. */
+.library-loading { padding: 24px 4px; }
