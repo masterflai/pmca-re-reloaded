@@ -5,6 +5,7 @@
  */
 
 import { invoke } from "@tauri-apps/api/core";
+import { showView } from "../areas";
 import type { LibraryFile } from "../bindings/LibraryFile";
 import { card, make, showBusy, showDone, showError, showNotice, showStatus, statusLine, withProgressTarget } from "../dom";
 import { errorText, tr, trFill } from "../i18n";
@@ -38,6 +39,25 @@ const SECTIONS: SectionId[] = ["luts", "camsets", "firmware"];
 const pickedFolders: string[] = [];
 /** The section shown last, kept while the program runs. */
 let current: SectionId = "luts";
+/** A library file another page asked to write, waiting for its section. */
+let preset: { section: SectionId; id: string } | null = null;
+/** How often the page looks for cards that came or went, in milliseconds. */
+const POLL_MS = 3000;
+
+/** Open this page on `section` with the library file `id` chosen for writing. */
+export function openCardWith(section: "luts" | "camsets", id: string): void {
+  preset = { section, id };
+  current = section;
+  showView("card");
+}
+
+/** The library file waiting for `section`, taken once. */
+export function takeCardPreset(section: SectionId): string | null {
+  if (preset?.section !== section) return null;
+  const id = preset.id;
+  preset = null;
+  return id;
+}
 
 export function viewCard(host: HTMLElement): void {
   const status = statusLine();
@@ -46,8 +66,10 @@ export function viewCard(host: HTMLElement): void {
   const chooseFolder = make("button", { i18n: "btn-lut-choose-folder" });
   const switchMode = make("button", { i18n: "btn-card-switch", hidden: true });
   let scanned: string[] = [];
+  let locked = false;
 
   const lock = (on: boolean): void => {
+    locked = on;
     for (const control of [select, refresh, chooseFolder, switchMode]) control.disabled = on;
   };
   const place: CardPlace = {
@@ -164,6 +186,23 @@ export function viewCard(host: HTMLElement): void {
     body,
   );
   void guard(() => fillPlaces()).then(() => show(current));
+
+  // A camera switched to mass storage or a card put in a reader shows up by
+  // itself: the drives are looked at every few seconds while the page is open.
+  const watch = window.setInterval(async () => {
+    if (!host.isConnected) {
+      window.clearInterval(watch);
+      return;
+    }
+    if (locked || document.visibilityState !== "visible") return;
+    const found = await invoke<Cards>("card_list").catch(() => null);
+    if (!found || locked) return;
+    const roots = found.cards.map((c) => c.root);
+    if (roots.join("|") === scanned.join("|")) return;
+    const before = select.value;
+    await fillPlaces();
+    if (select.value !== before) placeChanged();
+  }, POLL_MS);
 }
 
 /**

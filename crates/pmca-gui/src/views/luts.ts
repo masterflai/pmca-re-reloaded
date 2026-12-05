@@ -18,6 +18,7 @@ import { card, clearStatusState, make, showBusy, showDone, showError, statusLine
 import { tr, trFill } from "../i18n";
 import { askRisk, riskAction } from "../risk";
 import type { CardPlace, CardSection } from "./card";
+import { takeCardPreset } from "./card";
 import { sizeText, sonyText } from "./library/format";
 import type { LibraryView } from "./library/types";
 import { foldSection } from "./sources";
@@ -71,6 +72,7 @@ export function lutSection(place: CardPlace): CardSection {
   const write = make("button", { className: "primary", i18n: "btn-lut-write" });
   const writeStatus = statusLine();
   const writeResult = make("div");
+  const libraryStatus = statusLine();
 
   let listing: LutListing | null = null;
   let rows: { lut: CardLut; check: HTMLInputElement }[] = [];
@@ -214,6 +216,13 @@ export function lutSection(place: CardPlace): CardSection {
     }
     librarySection.setCount(luts.length);
     if (luts.length > 0) librarySection.element.hidden = false;
+    // Sent here from the library's "Copy to memory card": that LUT is ticked.
+    const wanted = takeCardPreset("luts");
+    const entry = wanted ? libraryChecks.get(wanted) : undefined;
+    if (entry) {
+      entry.check.checked = true;
+      entry.check.closest(".plugin-row")?.scrollIntoView({ block: "center" });
+    }
     update();
   };
 
@@ -346,6 +355,7 @@ export function lutSection(place: CardPlace): CardSection {
     card(
       make("h2", { i18n: "lut-write-heading" }),
       make("p", { className: "hint", i18n: "lut-write-intro" }),
+      libraryStatus,
       librarySection.element,
       make("div", { className: "row" }, pickFiles),
       pickedList,
@@ -359,10 +369,18 @@ export function lutSection(place: CardPlace): CardSection {
   update();
   return {
     element,
-    reload: () =>
-      work(async () => {
-        await load();
+    reload: async () => {
+      // The card's list comes first and can be used at once; the library's
+      // LUTs for writing follow, with their own note while they are read.
+      await work(load);
+      showBusy(libraryStatus, tr("library-loading"));
+      try {
         await loadLibrary();
-      }),
+        clearStatusState(libraryStatus);
+        libraryStatus.textContent = "";
+      } catch (e) {
+        showError(libraryStatus, e);
+      }
+    },
   };
 }
