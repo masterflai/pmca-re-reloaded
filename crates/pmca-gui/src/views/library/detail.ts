@@ -7,6 +7,7 @@ import { presetFilePicker } from "../../drop";
 import { showView } from "../../areas";
 import { currentLocale, tr, trFill } from "../../i18n";
 import { askRisk, riskAction } from "../../risk";
+import { openCardWith } from "../card";
 import { copyToCard, deleteFiles, load, verifyFiles, working } from "./actions";
 import { categoryOf, categoryText, isCardUpdate, kindLabel, localTime, metaValue, sizeText, thisPlatform } from "./format";
 import type { LibraryPage } from "./state";
@@ -231,6 +232,10 @@ export function detailCard(page: LibraryPage, file: LibraryFile): HTMLElement {
   );
   const toCard = isCardUpdate(file) ? make("button", { className: "primary", i18n: "btn-card-write" }) : null;
   toCard?.addEventListener("click", () => void copyToCard(page, file));
+  // LUTs and settings files are written on the memory card page, where the card is chosen.
+  const cardSection = file.kind === "lut" ? "luts" : file.kind === "camset" ? "camsets" : null;
+  const toCardPage = cardSection ? make("button", { className: "primary", i18n: "btn-card-write" }) : null;
+  toCardPage?.addEventListener("click", () => openCardWith(cardSection!, file.id));
 
   // What the update changes, in this project's words, and where Sony describes it.
   const changes: HTMLElement[] = [];
@@ -283,6 +288,7 @@ export function detailCard(page: LibraryPage, file: LibraryFile): HTMLElement {
       { className: "row" },
       ...(useIn ? [useIn] : []),
       ...(toCard ? [riskAction("card-write", toCard)] : []),
+      ...(toCardPage ? [toCardPage] : []),
       exportButton,
       reveal,
       copyPath,
