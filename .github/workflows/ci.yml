@@ -103,6 +103,15 @@ jobs:
       - name: cargo test
         run: cargo test --workspace --all-targets
 
+      # The window and the root broker over a real socket, with the hardening
+      # checks (socket owner, listening process, root peer). The runner's
+      # sudo needs no password, so the broker runs as root here as on a Mac.
+      - name: macOS broker handshake (sudo)
+        if: runner.os == 'macOS'
+        run: |
+          cargo build -p pmca-broker
+          PMCA_BROKER_EXE="$PWD/target/debug/pmca-broker" cargo test -p pmca-app --lib broker::tests::the_window_and_a_root_broker_shake_hands -- --ignored --exact --nocapture
+
       # The tests regenerate the window's TypeScript bindings (ts-rs). A Rust
       # DTO changed without committing the regenerated file fails here.
       - name: TypeScript bindings are up to date
