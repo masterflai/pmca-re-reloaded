@@ -178,8 +178,8 @@ pub enum SonyIssue {
     NameTooLong,
     /// The name has a space or a character outside printable ASCII. The Help
     /// Guides ask for letters and digits only, yet an ILCE-7CR imports
-    /// `NK_SONY_LUT-ALBA(Sunrise).cube` and `Sony_Preset_The+Quirky+B&W+33x.cube`;
-    /// only what goes beyond that is flagged.
+    /// `NK_SONY_LUT-ALBA(Sunrise).cube` and `Sony_Preset_The+Quirky+B&W+33x.cube`.
+    /// A name with a space, an `Ä` or an `Ω` it does not even list for import.
     NameCharacters,
     /// The table is incomplete or holds other than numbers.
     Incomplete,
