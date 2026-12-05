@@ -496,4 +496,65 @@ mod tests {
         broker.join().unwrap();
         assert_eq!(seen, ["working", "working"]);
     }
+
+    /// The real exchange between two processes, as the window and the root
+    /// broker have it: the window listens, `sudo` starts `pmca-broker` as
+    /// root, which checks the socket's owner and the listening process
+    /// (`LOCAL_PEERPID`) and connects; the window takes only a root peer and
+    /// sends a request that needs no camera.
+    ///
+    /// Needs `sudo` without a password and the broker binary, so it is left
+    /// out of the normal run; CI's macOS job runs it with
+    /// `PMCA_BROKER_EXE=target/debug/pmca-broker cargo test ... -- --ignored`.
+    #[cfg(target_os = "macos")]
+    #[test]
+    #[ignore = "needs passwordless sudo and PMCA_BROKER_EXE"]
+    fn the_window_and_a_root_broker_shake_hands() {
+        use std::os::unix::net::UnixListener;
+
+        let broker = PathBuf::from(std::env::var("PMCA_BROKER_EXE").expect("PMCA_BROKER_EXE"));
+        let home = PathBuf::from(std::env::var("HOME").unwrap());
+        let socket =
+            std::env::temp_dir().join(format!("pmca-handshake-{}.sock", std::process::id()));
+        let _ = std::fs::remove_file(&socket);
+        let listener = UnixListener::bind(&socket).unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let window = WindowEnd { socket: socket.clone(), pid: std::process::id() };
+        // As in Broker::start, but `-n` instead of the password dialog.
+        let mut args = sudo_args(&home, &broker, &window);
+        args[0] = "-n".into();
+        let mut sudo = std::process::Command::new("/usr/bin/sudo")
+            .args(&args)
+            .stderr(std::process::Stdio::piped())
+            .spawn()
+            .unwrap();
+
+        let started = std::time::Instant::now();
+        let stream = loop {
+            match listener.accept() {
+                Ok((stream, _)) if peer_is_root(&stream) => break stream,
+                Ok(_) => panic!("a peer other than root connected"),
+                Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                    if let Some(status) = sudo.try_wait().unwrap() {
+                        let mut stderr = String::new();
+                        use std::io::Read;
+                        let _ = sudo.stderr.take().unwrap().read_to_string(&mut stderr);
+                        panic!("the broker ended before connecting: {status} {stderr}");
+                    }
+                    assert!(started.elapsed().as_secs() < 60, "the broker never connected");
+                    std::thread::sleep(std::time::Duration::from_millis(100));
+                }
+                Err(e) => panic!("{e}"),
+            }
+        };
+        let _ = std::fs::remove_file(&socket);
+        stream.set_nonblocking(false).unwrap();
+        let mut client = Client::new(BufReader::new(stream.try_clone().unwrap()), stream);
+        let request =
+            serde_json::json!({ "locale": "en-US", "request": { "op": "analysis-state" } });
+        let answer = client.call(&request, &mut |_| {}).map_err(|e| format!("{e:?}")).unwrap();
+        assert_eq!(answer, serde_json::Value::Null);
+        drop(client);
+        assert!(sudo.wait().unwrap().success());
+    }
 }
