@@ -230,8 +230,9 @@ back to make sure it arrived intact.
 Sony's video-capable bodies import user LUTs from the memory card (MENU ›
 Manage User LUTs › Import) and ask which card to take. The file has to lie in
 `PRIVATE/SONY/PRO/LUT` on an SD card and in `SONY/PRO/LUT` on a CFexpress
-Type A card; it has to be a 3D `.cube` with a 17 or 33 grid and a short name
-of letters and digits. *LUTs on cards* lists the LUTs on a card — connected
+Type A card; it has to be a 3D `.cube` with a 17 or 33 grid (an ILCE-7CR
+refuses a 65 grid but takes a 33 grid of 1.2 MB) and a name of at most 63
+characters without spaces. *LUTs on cards* lists the LUTs on a card — connected
 through the camera as mass storage or in a reader — or in any folder, saves
 the chosen ones to the library or a folder, deletes them from the card, and
 writes LUTs from the library or from files into the import folder, reading

@@ -46,9 +46,22 @@ pub struct CardScan {
 /// Look for memory cards: removable volumes, those in a Sony camera first.
 pub fn scan() -> CardScan {
     let mut scan = platform::scan();
+    scan.volumes.retain(|v| !software_drive(v));
+    // A single camera drive has no slot to name.
+    if scan.volumes.iter().filter(|v| v.sony).count() < 2 {
+        for v in &mut scan.volumes {
+            v.slot = None;
+        }
+    }
     number_slots(&mut scan.volumes);
     scan.volumes.sort_by_key(|v| (!v.sony, v.slot, v.root.clone()));
     scan
+}
+
+/// The small read-only drive some Sony bodies show next to the card, with
+/// the PlayMemories Home installer on it: no card, and no slot.
+fn software_drive(volume: &CardVolume) -> bool {
+    volume.sony && volume.label.eq_ignore_ascii_case("PMHOME") && !camera_layout(&volume.root)
 }
 
 /// Several cards of one camera are its slots; without a better source the
@@ -264,12 +277,6 @@ mod platform {
         }
         // SAFETY: restores the mode read above.
         unsafe { SetErrorMode(previous) };
-        // A single camera drive has no slot to name.
-        if scan.volumes.iter().filter(|v| v.sony).count() < 2 {
-            for v in &mut scan.volumes {
-                v.slot = None;
-            }
-        }
         scan
     }
 }
@@ -454,5 +461,13 @@ mod tests {
         let mut single = vec![volume("E:", true)];
         number_slots(&mut single);
         assert_eq!(single[0].slot, None);
+    }
+
+    #[test]
+    fn the_playmemories_drive_is_no_card() {
+        let software = CardVolume { label: "PMHOME".into(), ..volume("Z:\\no-such-drive", true) };
+        assert!(software_drive(&software));
+        let card = CardVolume { label: "PMHOME".into(), ..volume("Z:\\no-such-drive", false) };
+        assert!(!software_drive(&card));
     }
 }
