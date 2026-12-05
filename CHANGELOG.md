@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.19.0-rc.2] - 2026-12-05
+
+Second pre-release of 1.19.0. It adds LUT and CAMSET handling on memory
+cards and in the library, and moves the Windows binding to `windows` 0.101.
+On macOS, please read tweaks once with the camera's USB mode on "Auto" and
+report back, with the file `macos-usb.txt` from the program's data folder.
+
 ### Added
 
 - Community apps and Back up apps: "Read the camera's apps" lists every app on
