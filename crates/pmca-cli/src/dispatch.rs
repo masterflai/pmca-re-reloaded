@@ -140,6 +140,9 @@ pub(crate) fn command_gate(cmd: &Command, yes: bool) -> Option<Gate> {
         Command::Luts { action: LutsAction::Delete { .. } } => {
             Some(gate(Action::LutDelete, Some("lut-delete-warning"), yes))
         }
+        Command::Luts { action: LutsAction::Order { .. } } => {
+            Some(gate(Action::LutOrder, Some("lut-order-warning"), yes))
+        }
         Command::Camsets { action: CamsetsAction::Write { .. } } => {
             Some(gate(Action::CamsetWrite, Some("camset-write-warning"), yes))
         }

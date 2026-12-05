@@ -83,6 +83,8 @@ actions! {
     CamsetList = "camset-list" => Safe,
     /// Copy settings files off a memory card into the library or a folder.
     CamsetBackup = "camset-backup" => Safe,
+    /// Make a camera-ready copy of a LUT in the library.
+    LutPrepare = "lut-prepare" => Safe,
     /// The reading steps of the function analysis.
     AnalysisRead = "analysis-read" => Safe,
     /// Check entries of a reference list against the camera.
@@ -133,6 +135,8 @@ actions! {
     CamsetWrite = "camset-write" => Change,
     /// Delete settings files from a memory card.
     CamsetDelete = "camset-delete" => Change,
+    /// Rebuild a card's LUT import folder in another order.
+    LutOrder = "lut-order" => Change,
 
     /// Write tweaks through the whole backup image.
     TweaksWholeImage = "tweaks-whole-image" => Danger,

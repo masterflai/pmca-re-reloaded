@@ -166,6 +166,7 @@ pub fn list(root: &Path) -> Result<LutListing> {
     if !card {
         files.extend(luts_in(root, LutFolder::Plain));
     }
+    mark_duplicates(&mut files);
     Ok(LutListing {
         root: root.display().to_string(),
         layout,
@@ -222,6 +223,24 @@ fn luts_in(dir: &Path, folder: LutFolder) -> Vec<CardLut> {
         .collect();
     found.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
     found
+}
+
+/// The issue id of a LUT whose content another one of its folder has too.
+pub const DUPLICATE: &str = "duplicate";
+
+/// Mark LUTs of the import folder (or a plain folder) that hold the same
+/// table as another one there: each takes one of the camera's 64 places.
+fn mark_duplicates(files: &mut [CardLut]) {
+    let counted = |f: &CardLut| f.folder != LutFolder::Embedded;
+    let shared: Vec<String> = files
+        .iter()
+        .filter(|f| counted(f))
+        .map(|f| f.sha256.clone())
+        .filter(|sha| files.iter().filter(|f| counted(f) && &f.sha256 == sha).count() > 1)
+        .collect();
+    for file in files.iter_mut().filter(|f| counted(f) && shared.contains(&f.sha256)) {
+        file.issues.push(DUPLICATE.to_string());
+    }
 }
 
 /// How many `.cube` files of the import folder a camera lists: an ILCE-7CR
@@ -434,6 +453,165 @@ pub fn backup(
         });
     }
     Ok(copies)
+}
+
+/// What [`prepare`] made of a LUT.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub struct PreparedLut {
+    /// The new file's name.
+    pub name: String,
+    /// Where it went.
+    pub path: String,
+    /// The grid before and after, equal when only the name changed.
+    pub from_size: u32,
+    /// The grid it has now.
+    pub to_size: u32,
+}
+
+/// A copy of the LUT at `source` that a Sony body imports: a grid other than
+/// 17 or 33 interpolated to 33 points, a name the camera lists. It goes into
+/// the library's LUT folder, or into `target`; the source stays as it is.
+pub fn prepare(l: &Localizer, source: &Path, target: Option<&Path>) -> Result<PreparedLut> {
+    let original = source.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let data = std::fs::read(source)?;
+    let cube = pmca_core::cube::parse(&data)
+        .map_err(|_| Error::Operation(l.tr_arg("lut-not-lut", "name", &original)))?;
+    let table = pmca_core::cube::table(&data)
+        .ok_or_else(|| Error::Operation(l.tr_arg("lut-cannot-prepare", "name", &original)))?;
+    let to_size = pmca_core::cube::sony_grid(table.size);
+    let stem = Path::new(&original).file_stem().map(|s| s.to_string_lossy().into_owned());
+    let stem = stem.unwrap_or_else(|| "LUT".into());
+    let wanted =
+        if to_size == table.size { original.clone() } else { format!("{stem}_{to_size}.cube") };
+    let name = pmca_core::cube::sony_name(&wanted);
+    if to_size == table.size && name == original {
+        return Err(Error::Operation(l.tr_arg("lut-nothing-to-prepare", "name", &original)));
+    }
+    let out = if to_size == table.size {
+        data.clone()
+    } else {
+        let note = format!(
+            "Resampled from {} to {} points from {}",
+            table.size,
+            to_size,
+            pmca_core::cube::sony_name(&original)
+        );
+        let mut comments = cube.comments.clone();
+        comments.push(note);
+        pmca_core::cube::write(
+            cube.title.as_deref(),
+            (cube.domain_min.as_deref(), cube.domain_max.as_deref()),
+            &comments,
+            &table.resampled(to_size),
+        )
+        .into_bytes()
+    };
+    let dir = match target {
+        Some(dir) => dir.to_path_buf(),
+        None => crate::library::save_target(l, crate::library::Tab::Luts, &name)?
+            .parent()
+            .map(Path::to_path_buf)
+            .unwrap_or_default(),
+    };
+    std::fs::create_dir_all(&dir)?;
+    let destination = free_name(&dir, &name);
+    write_verified(&destination, &out)?;
+    Ok(PreparedLut {
+        name: destination.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or(name),
+        path: destination.display().to_string(),
+        from_size: table.size,
+        to_size,
+    })
+}
+
+/// What [`reorder`] left on the card.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub struct LutOrder {
+    /// The files of the import folder in the order the folder now hands them out.
+    pub order: Vec<String>,
+    /// That order is the one asked for. A file system that sorts by itself
+    /// (NTFS, for a folder on the computer) does not keep it.
+    pub kept: bool,
+}
+
+/// The folder files wait in while [`reorder`] rebuilds the import folder.
+const ORDER_TEMP: &str = "LUT.pmca-order";
+
+/// Rebuild the import folder of the card at `root` so that `first` (file
+/// names, those not there are skipped) come first, the rest after them in
+/// their present order. The camera reads the first [`CAMERA_LISTS`] files in
+/// the folder's own order, and a file system appends to a new folder in the
+/// order files arrive: every file moves to a folder beside it, the import
+/// folder is made anew, and the files move back in the order wanted. Nothing
+/// is copied; a run cut short is finished by the next one.
+pub fn reorder(l: &Localizer, root: &Path, first: &[String]) -> Result<LutOrder> {
+    let import = [IMPORT_SD.as_slice(), IMPORT_CFEXPRESS.as_slice()]
+        .iter()
+        .find_map(|parts| descend(root, parts))
+        .ok_or_else(|| Error::Operation(l.tr("lut-no-import-folder")))?;
+    let parent = import.parent().map(Path::to_path_buf).unwrap_or_default();
+    let temp = parent.join(ORDER_TEMP);
+    // A run cut short left files beside the folder: they go back first.
+    if temp.is_dir() {
+        for entry in std::fs::read_dir(&temp)?.filter_map(|e| e.ok()) {
+            std::fs::rename(entry.path(), import.join(entry.file_name()))?;
+        }
+        std::fs::remove_dir(&temp)?;
+    }
+    let mut present = Vec::new();
+    for entry in std::fs::read_dir(&import)?.filter_map(|e| e.ok()) {
+        if !entry.file_type()?.is_file() {
+            return Err(Error::Operation(l.tr("lut-order-subfolder")));
+        }
+        present.push(entry.file_name().to_string_lossy().into_owned());
+    }
+    let mut wanted: Vec<String> = Vec::with_capacity(present.len());
+    for name in first {
+        if let Some(found) = present.iter().find(|p| p.eq_ignore_ascii_case(name))
+            && !wanted.contains(found)
+        {
+            wanted.push(found.clone());
+        }
+    }
+    wanted.extend(present.iter().filter(|p| !wanted.contains(p)).cloned().collect::<Vec<_>>());
+
+    std::fs::create_dir(&temp)?;
+    for name in &present {
+        std::fs::rename(import.join(name), temp.join(name))?;
+    }
+    std::fs::remove_dir(&import)?;
+    std::fs::create_dir(&import)?;
+    for name in &wanted {
+        std::fs::rename(temp.join(name), import.join(name))?;
+    }
+    std::fs::remove_dir(&temp)?;
+
+    let order: Vec<String> = std::fs::read_dir(&import)?
+        .filter_map(|e| e.ok())
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .collect();
+    Ok(LutOrder { kept: order == wanted, order })
+}
+
+/// The test picture of [`pmca_core::cube::test_scene`] before and after the
+/// LUT at `path`, as 8-bit RGB, `width × height` each. `input` names the
+/// encoding the LUT expects (`S-Log3`, `S-Log2`, `HLG`; anything else sRGB).
+pub fn preview(
+    l: &Localizer,
+    path: &Path,
+    input: Option<&str>,
+    width: usize,
+    height: usize,
+) -> Result<(Vec<u8>, Vec<u8>)> {
+    let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let table = pmca_core::cube::table(&std::fs::read(path)?)
+        .ok_or_else(|| Error::Operation(l.tr_arg("lut-cannot-prepare", "name", &name)))?;
+    let encoding = pmca_core::cube::Encoding::from_input(input);
+    Ok(pmca_core::cube::preview(&table, encoding, width, height))
 }
 
 /// Delete the picked LUTs from the card or folder at `root`.
@@ -668,9 +846,60 @@ mod tests {
         assert_eq!(copies.iter().filter(|c| flagged(&c.issues)).count(), 2);
         let listing = list(&card).unwrap();
         assert_eq!(listing.files.iter().filter(|f| flagged(&f.issues)).count(), 2);
+        assert!(listing.files.iter().all(|f| !f.issues.iter().any(|i| i == DUPLICATE)));
+        let import = card.join("PRIVATE/SONY/PRO/LUT");
+        std::fs::copy(import.join("L000.cube"), import.join("Copy.cube")).unwrap();
+        let listing = list(&card).unwrap();
+        let dupes =
+            listing.files.iter().filter(|f| f.issues.iter().any(|i| i == DUPLICATE)).count();
+        assert_eq!(dupes, 2);
+
+        // Reordering keeps every file and leaves no folder behind.
+        let order = reorder(&l, &card, &["L065.cube".into(), "nope.cube".into()]).unwrap();
+        assert_eq!(order.order.len(), CAMERA_LISTS + 3);
+        assert!(!card.join("PRIVATE/SONY/PRO").join(ORDER_TEMP).exists());
+        // A run cut short is finished by the next one.
+        let temp = card.join("PRIVATE/SONY/PRO").join(ORDER_TEMP);
+        std::fs::create_dir(&temp).unwrap();
+        std::fs::rename(import.join("Copy.cube"), temp.join("Copy.cube")).unwrap();
+        let again = reorder(&l, &card, &[]).unwrap();
+        assert!(again.order.iter().any(|n| n == "Copy.cube"));
+        assert!(!temp.exists());
         for dir in [card, source_dir] {
             std::fs::remove_dir_all(dir).unwrap();
         }
+    }
+
+    #[test]
+    fn a_lut_is_prepared_for_the_camera() {
+        let l = Localizer::new("en-US");
+        let dir = temp("prepare");
+        let mut text = String::from("TITLE \"Wide\"\nLUT_3D_SIZE 5\n");
+        for _ in 0..125 {
+            text.push_str("0.25 0.5 0.75\n");
+        }
+        let source = dir.join("Wide Ä.cube");
+        std::fs::write(&source, &text).unwrap();
+        let out = dir.join("out");
+        let done = prepare(&l, &source, Some(&out)).unwrap();
+        assert_eq!((done.from_size, done.to_size, done.name.as_str()), (5, 33, "Wide Ae_33.cube"));
+        let written = std::fs::read(out.join("Wide Ae_33.cube")).unwrap();
+        let cube = pmca_core::cube::parse(&written).unwrap();
+        assert!(cube.complete && cube.size == 33);
+        assert!(pmca_core::cube::sony_issues(&cube, &done.name).is_empty());
+
+        let fine = dir.join("Fine.cube");
+        std::fs::write(&fine, cube_text(17)).unwrap();
+        assert!(prepare(&l, &fine, Some(&out)).is_err());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    fn cube_text(size: u32) -> String {
+        let mut text = format!("LUT_3D_SIZE {size}\n");
+        for _ in 0..size * size * size {
+            text.push_str("0 0 0\n");
+        }
+        text
     }
 
     #[test]

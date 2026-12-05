@@ -282,6 +282,280 @@ pub fn sony_name(name: &str) -> String {
     format!("{stem}{ext}")
 }
 
+/// The values of a 3D table, red changing fastest, as the format lists them.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Table {
+    /// Points per axis.
+    pub size: u32,
+    /// `size³` output colours.
+    pub values: Vec<[f32; 3]>,
+}
+
+impl Table {
+    /// The output for an input colour in `0..=1` per channel (the table's
+    /// domain), interpolated between the eight surrounding points.
+    pub fn apply(&self, rgb: [f32; 3]) -> [f32; 3] {
+        let n = self.size as usize;
+        let last = (n - 1) as f32;
+        let mut base = [0usize; 3];
+        let mut frac = [0f32; 3];
+        for c in 0..3 {
+            let x = rgb[c].clamp(0.0, 1.0) * last;
+            let i = (x.floor() as usize).min(n - 2);
+            base[c] = i;
+            frac[c] = x - i as f32;
+        }
+        let at = |r: usize, g: usize, b: usize| self.values[r + g * n + b * n * n];
+        let mut out = [0f32; 3];
+        for (dr, wr) in [(0, 1.0 - frac[0]), (1, frac[0])] {
+            for (dg, wg) in [(0, 1.0 - frac[1]), (1, frac[1])] {
+                for (db, wb) in [(0, 1.0 - frac[2]), (1, frac[2])] {
+                    let v = at(base[0] + dr, base[1] + dg, base[2] + db);
+                    let w = wr * wg * wb;
+                    for c in 0..3 {
+                        out[c] += v[c] * w;
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// The same table on a `size`-point grid, each point interpolated.
+    pub fn resampled(&self, size: u32) -> Table {
+        let n = size as usize;
+        let step = 1.0 / (n - 1) as f32;
+        let mut values = Vec::with_capacity(n * n * n);
+        for b in 0..n {
+            for g in 0..n {
+                for r in 0..n {
+                    values.push(self.apply([r as f32 * step, g as f32 * step, b as f32 * step]));
+                }
+            }
+        }
+        Table { size, values }
+    }
+}
+
+/// The table of a complete 3D `.cube` file; `None` for a 1D or broken one.
+pub fn table(data: &[u8]) -> Option<Table> {
+    let cube = parse(data).ok()?;
+    if cube.dimensions != 3 || !cube.complete || cube.size < 2 {
+        return None;
+    }
+    let text = std::str::from_utf8(data).ok()?;
+    let mut values = Vec::with_capacity(cube.expected_rows() as usize);
+    for line in text.lines() {
+        let line = line.trim();
+        if line.is_empty()
+            || line.starts_with('#')
+            || line.starts_with(|c: char| c.is_ascii_alphabetic())
+        {
+            continue;
+        }
+        let mut numbers = line.split_whitespace().map(|n| n.parse::<f32>());
+        let (Some(Ok(r)), Some(Ok(g)), Some(Ok(b))) =
+            (numbers.next(), numbers.next(), numbers.next())
+        else {
+            return None;
+        };
+        values.push([r, g, b]);
+    }
+    (values.len() as u64 == cube.expected_rows()).then_some(Table { size: cube.size, values })
+}
+
+/// A `.cube` file of `table`, with `title`, the domain lines of the source
+/// (`DOMAIN_MIN`/`DOMAIN_MAX` as written, when given) and comment lines.
+pub fn write(
+    title: Option<&str>,
+    domain: (Option<&str>, Option<&str>),
+    comments: &[String],
+    table: &Table,
+) -> String {
+    let mut out = String::with_capacity(table.values.len() * 30 + 256);
+    if let Some(title) = title {
+        out.push_str(&format!("TITLE \"{}\"\n", title.replace('"', "'")));
+    }
+    for comment in comments {
+        out.push_str(&format!("# {comment}\n"));
+    }
+    out.push_str(&format!("LUT_3D_SIZE {}\n", table.size));
+    if let Some(min) = domain.0 {
+        out.push_str(&format!("DOMAIN_MIN {min}\n"));
+    }
+    if let Some(max) = domain.1 {
+        out.push_str(&format!("DOMAIN_MAX {max}\n"));
+    }
+    for [r, g, b] in &table.values {
+        out.push_str(&format!("{r:.6} {g:.6} {b:.6}\n"));
+    }
+    out
+}
+
+/// The grid a Sony body takes for a table of `size` points: 17 and 33 stay,
+/// anything else becomes 33.
+pub fn sony_grid(size: u32) -> u32 {
+    if size == 17 || size == 33 { size } else { 33 }
+}
+
+/// How the camera encodes what a LUT expects as input.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Encoding {
+    /// Sony S-Log3 (the gamut is not converted; the preview is a sketch).
+    SLog3,
+    /// Sony S-Log2.
+    SLog2,
+    /// Hybrid Log-Gamma (BT.2100).
+    Hlg,
+    /// Display-referred sRGB, for LUTs that grade a finished picture.
+    Srgb,
+}
+
+impl Encoding {
+    /// The encoding a LUT's input profile names; sRGB when it names none.
+    pub fn from_input(input: Option<&str>) -> Encoding {
+        match input {
+            Some("S-Log3") => Encoding::SLog3,
+            Some("S-Log2") => Encoding::SLog2,
+            Some("HLG") => Encoding::Hlg,
+            _ => Encoding::Srgb,
+        }
+    }
+
+    /// Scene-linear light (0.18 is middle grey) as the camera writes it, 0..1.
+    pub fn encode(self, x: f32) -> f32 {
+        let x = x.max(0.0);
+        let y = match self {
+            Encoding::SLog3 => {
+                if x >= 0.011_25 {
+                    (420.0 + ((x + 0.01) / 0.19).log10() * 261.5) / 1023.0
+                } else {
+                    (x * (171.210_3 - 95.0) / 0.011_25 + 95.0) / 1023.0
+                }
+            }
+            Encoding::SLog2 => {
+                // Sony's S-Log2 curve on reflectance, then to full-range code values.
+                let ire =
+                    0.432_699 * (155.0 * x / 219.0 / 0.9 + 0.037_584).log10() + 0.616_596 + 0.03;
+                (ire * (940.0 - 64.0) + 64.0) / 1023.0
+            }
+            Encoding::Hlg => {
+                // Middle grey to about 26 % of HLG's nominal peak.
+                let e = (x / 0.18 * 0.0265).min(1.0);
+                if e <= 1.0 / 12.0 {
+                    (3.0 * e).sqrt()
+                } else {
+                    0.178_832_77 * (12.0 * e - 0.284_668_92).ln() + 0.559_910_7
+                }
+            }
+            Encoding::Srgb => srgb_encode((x / 0.18 * 0.214).min(1.0)),
+        };
+        y.clamp(0.0, 1.0)
+    }
+}
+
+fn srgb_encode(linear: f32) -> f32 {
+    if linear <= 0.003_130_8 { linear * 12.92 } else { 1.055 * linear.powf(1.0 / 2.4) - 0.055 }
+}
+
+fn srgb_decode(encoded: f32) -> f32 {
+    if encoded <= 0.040_45 { encoded / 12.92 } else { ((encoded + 0.055) / 1.055).powf(2.4) }
+}
+
+/// The 24 fields of the usual colour chart, in sRGB (0–255).
+const CHART: [[u8; 3]; 24] = [
+    [115, 82, 68],
+    [194, 150, 130],
+    [98, 122, 157],
+    [87, 108, 67],
+    [133, 128, 177],
+    [103, 189, 170],
+    [214, 126, 44],
+    [80, 91, 166],
+    [193, 90, 99],
+    [94, 60, 108],
+    [157, 188, 64],
+    [224, 163, 46],
+    [56, 61, 150],
+    [70, 148, 73],
+    [175, 54, 60],
+    [231, 199, 31],
+    [187, 86, 149],
+    [8, 133, 161],
+    [243, 243, 242],
+    [200, 200, 200],
+    [160, 160, 160],
+    [122, 122, 121],
+    [85, 85, 85],
+    [52, 52, 52],
+];
+
+/// A test picture made up here: a sweep of every hue from dark to bright, a
+/// grey step wedge from six stops under to three over middle grey, and the
+/// colour chart. Returned as scene-linear light, `width × height` pixels,
+/// row by row.
+pub fn test_scene(width: usize, height: usize) -> Vec<[f32; 3]> {
+    let sweep = height / 2;
+    let wedge = height / 6;
+    let mut out = Vec::with_capacity(width * height);
+    // sRGB 0.214 encodes 18 % grey; the chart is scaled so its grey field sits there.
+    let from_display = |c: [f32; 3]| c.map(|v| srgb_decode(v) / 0.214 * 0.18);
+    for y in 0..height {
+        for x in 0..width {
+            let fx = x as f32 / (width - 1).max(1) as f32;
+            let pixel = if y < sweep {
+                let value = 1.0 - y as f32 / sweep as f32;
+                let rgb = hsv(fx, 0.75, value);
+                from_display(rgb)
+            } else if y < sweep + wedge {
+                let stops = -6.0 + fx * 9.0;
+                [0.18 * 2f32.powf(stops); 3]
+            } else {
+                let rows = 4;
+                let row =
+                    ((y - sweep - wedge) * rows / (height - sweep - wedge).max(1)).min(rows - 1);
+                let col = (x * 6 / width).min(5);
+                from_display(CHART[row * 6 + col].map(|v| v as f32 / 255.0))
+            };
+            out.push(pixel);
+        }
+    }
+    out
+}
+
+fn hsv(h: f32, s: f32, v: f32) -> [f32; 3] {
+    let i = (h * 6.0).floor();
+    let f = h * 6.0 - i;
+    let (p, q, t) = (v * (1.0 - s), v * (1.0 - f * s), v * (1.0 - (1.0 - f) * s));
+    match i as i32 % 6 {
+        0 => [v, t, p],
+        1 => [q, v, p],
+        2 => [p, v, t],
+        3 => [p, q, v],
+        4 => [t, p, v],
+        _ => [v, p, q],
+    }
+}
+
+/// The test picture as the camera would record it in `encoding` (before) and
+/// after `table`, both as 8-bit RGB, row by row.
+pub fn preview(
+    table: &Table,
+    encoding: Encoding,
+    width: usize,
+    height: usize,
+) -> (Vec<u8>, Vec<u8>) {
+    let mut before = Vec::with_capacity(width * height * 3);
+    let mut after = Vec::with_capacity(width * height * 3);
+    let byte = |v: f32| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
+    for pixel in test_scene(width, height) {
+        let input = pixel.map(|v| encoding.encode(v));
+        before.extend(input.map(byte));
+        after.extend(table.apply(input).map(byte));
+    }
+    (before, after)
+}
+
 fn size(text: &str) -> Result<u32, CubeError> {
     match text.split_whitespace().next().and_then(|n| n.parse::<u32>().ok()) {
         Some(n) if (2..=MAX_SIZE * MAX_SIZE).contains(&n) => Ok(n),
@@ -384,5 +658,54 @@ mod tests {
         assert!(!looks_like_cube(&[0xff, 0x00, 0x12]));
         assert_eq!(parse(b"# only a comment\n"), Err(CubeError::NotCube));
         assert_eq!(parse(b"LUT_3D_SIZE many\n"), Err(CubeError::BadSize));
+    }
+
+    /// The identity table: every point maps to its own position.
+    fn identity(size: u32) -> Table {
+        let n = size as usize;
+        let s = 1.0 / (n - 1) as f32;
+        let mut values = Vec::new();
+        for b in 0..n {
+            for g in 0..n {
+                for r in 0..n {
+                    values.push([r as f32 * s, g as f32 * s, b as f32 * s]);
+                }
+            }
+        }
+        Table { size, values }
+    }
+
+    #[test]
+    fn a_65_point_table_becomes_33_points_and_is_read_back() {
+        let source = identity(65);
+        let small = source.resampled(sony_grid(65));
+        assert_eq!(small.size, 33);
+        assert_eq!(small.values.len(), 33 * 33 * 33);
+        let probe = [0.3, 0.71, 0.05];
+        let out = small.apply(probe);
+        for c in 0..3 {
+            assert!((out[c] - probe[c]).abs() < 1e-4);
+        }
+        let text = write(Some("Look"), (Some("0 0 0"), Some("1 1 1")), &["from 65".into()], &small);
+        let back = table(text.as_bytes()).unwrap();
+        assert_eq!(back.size, 33);
+        let cube = parse(text.as_bytes()).unwrap();
+        assert!(cube.complete && cube.title.as_deref() == Some("Look"));
+        assert!(sony_issues(&cube, "Look.cube").is_empty());
+        assert_eq!(sony_grid(17), 17);
+        assert!(table(b"LUT_1D_SIZE 2\n0 0 0\n1 1 1\n").is_none());
+    }
+
+    #[test]
+    fn the_preview_runs_the_test_picture_through_the_table() {
+        // Middle grey lands where each curve puts it.
+        assert!((Encoding::SLog3.encode(0.18) - 420.0 / 1023.0).abs() < 1e-3);
+        assert!((Encoding::Srgb.encode(0.18) - 0.5).abs() < 0.02);
+        let (before, after) = preview(&identity(17), Encoding::SLog3, 32, 24);
+        assert_eq!(before.len(), 32 * 24 * 3);
+        // The identity table changes nothing beyond interpolation.
+        assert!(before.iter().zip(&after).all(|(a, b)| a.abs_diff(*b) <= 1));
+        assert_eq!(Encoding::from_input(Some("S-Log2")), Encoding::SLog2);
+        assert_eq!(Encoding::from_input(None), Encoding::Srgb);
     }
 }

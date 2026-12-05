@@ -359,3 +359,57 @@ pub(crate) fn library_document_text(
 ) -> Result<String, CommandError> {
     Ok(library::document_text(&state.localizer()?, &id)?)
 }
+
+/// The pictures attached to a library file.
+#[tauri::command(async)]
+pub(crate) fn library_attachments(
+    state: State<'_, AppState>,
+    id: String,
+) -> Result<Vec<library::attachments::Attachment>, CommandError> {
+    Ok(library::attachments::list(&state.localizer()?, &id)?)
+}
+
+/// Let the user pick pictures and attach copies of them to a library file;
+/// the pictures it has afterwards, or `None` when the dialog was dismissed.
+#[tauri::command(async)]
+pub(crate) fn library_attach(
+    app: AppHandle,
+    window: Window,
+    state: State<'_, AppState>,
+    id: String,
+) -> Result<Option<Vec<library::attachments::Attachment>>, CommandError> {
+    let Some(picked) = app
+        .dialog()
+        .file()
+        .set_parent(&window)
+        .add_filter("Image", &["jpg", "jpeg", "png", "webp", "gif"])
+        .blocking_pick_files()
+    else {
+        return Ok(None);
+    };
+    let mut paths = Vec::with_capacity(picked.len());
+    for file in picked {
+        paths.push(file.into_path().map_err(CommandError::internal)?);
+    }
+    Ok(Some(library::attachments::add(&state.localizer()?, &id, &paths)?))
+}
+
+/// Remove a picture from a library file.
+#[tauri::command(async)]
+pub(crate) fn library_attachment_remove(
+    state: State<'_, AppState>,
+    id: String,
+    name: String,
+) -> Result<(), CommandError> {
+    Ok(library::attachments::remove(&state.localizer()?, &id, &name)?)
+}
+
+/// The bytes of one attached picture, to show it.
+#[tauri::command(async)]
+pub(crate) fn library_attachment_data(
+    state: State<'_, AppState>,
+    id: String,
+    name: String,
+) -> Result<tauri::ipc::Response, CommandError> {
+    Ok(tauri::ipc::Response::new(library::attachments::data(&state.localizer()?, &id, &name)?))
+}
