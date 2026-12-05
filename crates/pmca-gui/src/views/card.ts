@@ -40,23 +40,23 @@ const pickedFolders: string[] = [];
 /** The section shown last, kept while the program runs. */
 let current: SectionId = "luts";
 /** A library file another page asked to write, waiting for its section. */
-let preset: { section: SectionId; id: string } | null = null;
+let preset: { section: SectionId; ids: string[] } | null = null;
 /** How often the page looks for cards that came or went, in milliseconds. */
 const POLL_MS = 3000;
 
-/** Open this page on `section` with the library file `id` chosen for writing. */
-export function openCardWith(section: "luts" | "camsets", id: string): void {
-  preset = { section, id };
+/** Open this page on `section` with the library files `ids` chosen for writing. */
+export function openCardWith(section: "luts" | "camsets", ids: string[]): void {
+  preset = { section, ids };
   current = section;
   showView("card");
 }
 
-/** The library file waiting for `section`, taken once. */
-export function takeCardPreset(section: SectionId): string | null {
-  if (preset?.section !== section) return null;
-  const id = preset.id;
+/** The library files waiting for `section`, taken once. */
+export function takeCardPreset(section: SectionId): string[] {
+  if (preset?.section !== section) return [];
+  const ids = preset.ids;
   preset = null;
-  return id;
+  return ids;
 }
 
 export function viewCard(host: HTMLElement): void {

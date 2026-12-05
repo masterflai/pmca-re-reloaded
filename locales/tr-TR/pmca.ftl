@@ -302,6 +302,7 @@ btn-read-apps-install-mode = Bunun yerine uygulama kurulum kipinde sor
 camera-apps-fallback = Uygulama listesi servis kipi üzerinden okunamadı. Kameraya boş bir kurulum görevi üzerinden de sorulabilir; ardından kamera uygulama kurulum kipinde kalır, bu yüzden yedeklemeden önce USB kablosunu çıkarın, kamerayı kapatıp açın ve kabloyu yeniden takın.
 camera-apps-reading-version = { $name } sürümü okunuyor ({ $current }/{ $total })…
 camera-apps-names-loading = Uygulama adları kaynaklarınızdan yükleniyor…
+library-to-card-hint = İşaretli dosyalarla “Hafıza kartı” sayfasını açar: istenen sayıda LUT veya kendi numarasını alan tek bir ayar dosyası.
 page-library-card = Hafıza kartı
 welcome-where-card = Hafıza kartı üzerinden bilgisayar ile kamera arasında taşınanlar: LUT'lar, ayar dosyaları ve bellenim güncellemeleri.
 card-heading = Hafıza kartı

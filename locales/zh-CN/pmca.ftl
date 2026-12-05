@@ -301,6 +301,7 @@ btn-read-apps-install-mode = 改为在应用安装模式下查询
 camera-apps-fallback = 无法通过服务模式读取应用列表。也可以通过一个空的安装任务询问相机；之后相机会停留在应用安装模式，因此备份前请拔下 USB 线，将相机关机再开机，然后重新插上数据线。
 camera-apps-reading-version = 正在读取 { $name } 的版本（{ $current }/{ $total }）…
 camera-apps-names-loading = 正在从您的来源加载应用名称…
+library-to-card-hint = 使用勾选的文件打开“存储卡”页面：LUT 数量不限，设置文件只能选一个，并会获得单独的编号。
 page-library-card = 存储卡
 welcome-where-card = 通过存储卡在电脑和相机之间传递的内容：LUT、设置文件和固件更新。
 card-heading = 存储卡

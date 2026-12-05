@@ -302,6 +302,7 @@ btn-read-apps-install-mode = Interroger plutôt en mode installation d'applicati
 camera-apps-fallback = La liste des applications n'a pas pu être lue via le mode service. L'appareil peut aussi être interrogé par une tâche d'installation vide ; il reste ensuite en mode installation d'application, donc avant la sauvegarde, débranchez le câble USB, éteignez puis rallumez l'appareil et rebranchez le câble.
 camera-apps-reading-version = Lecture de la version de { $name } ({ $current } sur { $total })…
 camera-apps-names-loading = Chargement des noms d’applications depuis vos sources…
+library-to-card-hint = Ouvre la page « Carte mémoire » avec les fichiers cochés : autant de LUT que voulu, ou un seul fichier de réglages, qui reçoit son propre numéro.
 page-library-card = Carte mémoire
 welcome-where-card = Ce qui transite entre l'ordinateur et l'appareil par la carte mémoire : LUT, fichiers de réglages et mises à jour du firmware.
 card-heading = Carte mémoire
