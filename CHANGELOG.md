@@ -95,7 +95,10 @@ report back, with the file `macos-usb.txt` from the program's data folder.
   the camera). Several files can be written at once: each gets the next free
   number, a table shows the plan and lets you choose other numbers; files
   without a free number are not written unless a taken number is chosen for
-  them, which replaces that file after asking. Files go only into a model
+  them, which replaces that file after asking. A file whose very content the
+  card already holds under another number is not written again (it would
+  take one of the ten places twice); choosing a number writes the copy
+  anyway. Files go only into a model
   folder the card already has, as the folder names of other models are not
   known; it warns when the file is from another model than the connected
   camera, which Sony says does not load it. Console:

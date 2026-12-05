@@ -67,40 +67,75 @@ pub(crate) fn camsets_command(
             for file in files {
                 sources.push(pmca_app::library::resolve(l, file)?);
             }
-            let numbers: Vec<u8> = match number {
-                Some(n) if sources.len() == 1 => vec![*n],
+            // `Err(n)`: the same content is already there as number `n`; not written again.
+            let numbers: Vec<std::result::Result<u8, u8>> = match number {
+                Some(n) if sources.len() == 1 => vec![Ok(*n)],
                 Some(_) => return Err(l.tr("camset-number-one-file").into()),
                 None => {
                     // Free numbers per model folder, handed out in order.
                     let listing = pmca_app::camsets::list(&root)?;
                     let mut taken: Vec<(Option<String>, u8)> = Vec::new();
+                    let mut planned: Vec<(Option<String>, String, u8)> = Vec::new();
+                    let mut short = 0usize;
                     let mut out = Vec::with_capacity(sources.len());
                     for source in &sources {
-                        let model = pmca_app::camsets::describe(source, None)
-                            .and_then(|c| c.model)
-                            .unwrap_or_default();
+                        let seen = pmca_app::camsets::describe(source, None);
+                        let model = seen.as_ref().and_then(|c| c.model.clone()).unwrap_or_default();
+                        let sha = seen.map(|c| c.sha256).unwrap_or_default();
                         let folder = pmca_app::camsets::folder_for(&listing, &model);
+                        let twin =
+                            pmca_app::camsets::same_on_card(&listing, source).or_else(|| {
+                                planned
+                                    .iter()
+                                    .find(|(f, s, _)| *f == folder && *s == sha)
+                                    .map(|p| p.2)
+                            });
+                        if let Some(n) = twin {
+                            out.push(Err(n));
+                            continue;
+                        }
                         let free = pmca_app::camsets::free_numbers(&listing, &model);
                         let next =
                             free.into_iter().find(|n| !taken.contains(&(folder.clone(), *n)));
                         let Some(n) = next else {
-                            return Err(l
-                                .tr_args(
-                                    "camset-no-free-numbers",
-                                    &[
-                                        ("count", &sources.len().to_string()),
-                                        ("free", &out.len().to_string()),
-                                    ],
-                                )
-                                .into());
+                            short += 1;
+                            continue;
                         };
-                        taken.push((folder, n));
-                        out.push(n);
+                        taken.push((folder.clone(), n));
+                        planned.push((folder, sha, n));
+                        out.push(Ok(n));
+                    }
+                    if short > 0 {
+                        let writing = out.iter().filter(|n| n.is_ok()).count();
+                        return Err(l
+                            .tr_args(
+                                "camset-no-free-numbers",
+                                &[
+                                    ("count", &(writing + short).to_string()),
+                                    ("free", &writing.to_string()),
+                                ],
+                            )
+                            .into());
                     }
                     out
                 }
             };
             for (source, n) in sources.iter().zip(numbers) {
+                let n = match n {
+                    Ok(n) => n,
+                    Err(n) => {
+                        let name = format!("CAMSET{n:02}.DAT");
+                        let file = source.file_name().map(|f| f.to_string_lossy().into_owned());
+                        println!(
+                            "{}",
+                            l.tr_args(
+                                "camset-already-on-card",
+                                &[("file", &file.unwrap_or_default()), ("name", &name)]
+                            )
+                        );
+                        continue;
+                    }
+                };
                 let copy = pmca_app::camsets::write(l, source, &root, n, *overwrite)?;
                 let key = if copy.unchanged { "lut-copy-unchanged" } else { "camset-written" };
                 println!("{}", l.tr_arg(key, "path", &copy.path));
