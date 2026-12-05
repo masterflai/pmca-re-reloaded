@@ -3,7 +3,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { showView } from "../areas";
 import type { LibraryTab } from "../bindings/LibraryTab";
-import { card, clearStatusState, make, showBusy, showDone, showError, statusLine } from "../dom";
+import { card, make, showBusy, showDone, showError, statusLine } from "../dom";
 import { registerDragDrop, setFileDrop } from "../drop";
 import { tr, trFill } from "../i18n";
 import { currentCameraModel } from "../nav";
@@ -163,8 +163,7 @@ export function viewLibrary(host: HTMLElement): void {
   chooseFolder.addEventListener("click", () => void relocate(page, true));
   defaultFolder.addEventListener("click", () => void relocate(page, false));
   reload.addEventListener("click", () => {
-    clearStatusState(status);
-    status.textContent = "";
+    showBusy(status, tr("library-loading"));
     void load(page);
   });
   search.addEventListener("input", () => draw(page));
