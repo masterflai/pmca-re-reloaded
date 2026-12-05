@@ -87,6 +87,8 @@ pub(crate) fn luts_command(
             let words: Vec<String> =
                 listing.files.iter().map(|file| folder_word(l, file.folder)).collect();
             let folder_width = words.iter().map(|w| w.chars().count()).max().unwrap_or(0);
+            let name_width =
+                listing.files.iter().map(|f| f.name.chars().count()).max().unwrap_or(0);
             for (file, word) in listing.files.iter().zip(&words) {
                 let issues = if file.issues.is_empty() {
                     l.tr("lut-sony-ok")
@@ -94,7 +96,7 @@ pub(crate) fn luts_command(
                     issues_text(l, &file.issues)
                 };
                 println!(
-                    "{:<40} {:<8} {:<folder_width$} {:<8} {}  {}",
+                    "{:<name_width$} {:<8} {:<folder_width$} {:<8} {}  {}",
                     file.name,
                     file.lut,
                     word,
