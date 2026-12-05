@@ -123,6 +123,12 @@ pub struct LutCopy {
     pub path: String,
     /// An identical file was already there; nothing was written.
     pub unchanged: bool,
+    /// The grid of the source, when the copy on the card was interpolated to
+    /// one the camera takes (33 points).
+    pub resampled_from: Option<u32>,
+    /// Not written: it holds no complete 3D table, which the camera refuses
+    /// and nothing here can mend.
+    pub skipped: bool,
     /// What keeps a Sony body from importing it.
     pub issues: Vec<String>,
 }
@@ -301,25 +307,81 @@ fn describe(path: &Path, folder: LutFolder) -> Option<CardLut> {
 struct Planned {
     name: String,
     renamed_from: Option<String>,
+    resampled_from: Option<u32>,
+    skipped: bool,
     data: Vec<u8>,
     issues: Vec<pmca_core::cube::SonyIssue>,
     destination: PathBuf,
 }
 
+/// A camera-ready form of the LUT `original` (its bytes `data`): the name
+/// and the bytes, interpolated to 33 points when its grid is another, and
+/// the grid it had when it was interpolated. `None` when there is no
+/// complete 3D table to work with.
+fn camera_ready(original: &str, data: &[u8]) -> Option<(String, Vec<u8>, Option<u32>)> {
+    let cube = pmca_core::cube::parse(data).ok()?;
+    if cube.dimensions != 3 || !cube.complete {
+        return None;
+    }
+    let to_size = pmca_core::cube::sony_grid(cube.size);
+    if to_size == cube.size {
+        return Some((pmca_core::cube::sony_name(original), data.to_vec(), None));
+    }
+    let table = pmca_core::cube::table(data)?;
+    let stem = Path::new(original).file_stem().map(|s| s.to_string_lossy().into_owned());
+    let name = pmca_core::cube::sony_name(&format!(
+        "{}_{to_size}.cube",
+        stem.unwrap_or_else(|| "LUT".into())
+    ));
+    let note = format!(
+        "Resampled from {} to {to_size} points from {}",
+        table.size,
+        pmca_core::cube::sony_name(original)
+    );
+    let mut comments = cube.comments.clone();
+    comments.push(note);
+    let text = pmca_core::cube::write(
+        cube.title.as_deref(),
+        (cube.domain_min.as_deref(), cube.domain_max.as_deref()),
+        &comments,
+        &table.resampled(to_size),
+    );
+    Some((name, text.into_bytes(), Some(table.size)))
+}
+
+/// Put `data` into the library's LUT folder as `name`, unless a file of that
+/// name and content is there already.
+fn keep_in_library(l: &Localizer, name: &str, data: &[u8]) -> Result<()> {
+    let dir = crate::library::save_target(l, crate::library::Tab::Luts, name)?
+        .parent()
+        .map(Path::to_path_buf)
+        .unwrap_or_default();
+    std::fs::create_dir_all(&dir)?;
+    let existing = dir.join(name);
+    if existing.is_file() && std::fs::read(&existing)? == data {
+        return Ok(());
+    }
+    write_verified(&free_name(&dir, name), data)?;
+    Ok(())
+}
+
 /// Copy `sources` into the import folder of the card at `root`, or straight
 /// into `root` when `layout` is `None` (a plain folder).
 ///
-/// Each file must be a LUT. On a card a name the camera would not list gets
-/// one it does ([`pmca_core::cube::sony_name`]); the source keeps its name. A
-/// file of the same name and content is left as it is; one with other content
-/// is replaced only with `overwrite`. Every copy is written under a temporary
-/// name, renamed and read back.
+/// Each file must be a LUT. On a card every file goes in a form the camera
+/// imports: a grid other than 17 or 33 is interpolated to 33 points (and,
+/// with `keep_copy`, that form is kept in the library too), a name the camera
+/// would not list gets one it does; a file without a complete 3D table is
+/// skipped. The source stays as it is. A file of the same name and content is
+/// left as it is; one with other content is replaced only with `overwrite`.
+/// Every copy is written under a temporary name, renamed and read back.
 pub fn write(
     l: &Localizer,
     sources: &[PathBuf],
     root: &Path,
     layout: Option<CardLayout>,
     overwrite: bool,
+    keep_copy: bool,
     sink: &mut dyn ProgressSink,
 ) -> Result<Vec<LutCopy>> {
     if !root.is_dir() {
@@ -340,32 +402,60 @@ pub fn write(
             source.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
         let cube = pmca_core::cube::parse(&data)
             .map_err(|_| Error::Operation(l.tr_arg("lut-not-lut", "name", &original)))?;
-        let mut name = match layout {
-            Some(_) => pmca_core::cube::sony_name(&original),
-            None => original.clone(),
+        // On a card: the form the camera imports, or nothing at all.
+        let (wanted, data, resampled_from, skipped) = match layout {
+            None => (original.clone(), data, None, false),
+            Some(_) => match camera_ready(&original, &data) {
+                Some((name, bytes, from)) => (name, bytes, from, false),
+                None => (pmca_core::cube::sony_name(&original), data, None, true),
+            },
         };
+        let mut name = wanted.clone();
         // Two sources that end up with one name on the card keep apart.
         let mut n = 2;
-        while planned.iter().any(|p| p.name.eq_ignore_ascii_case(&name)) {
-            let base = pmca_core::cube::sony_name(&original);
-            let (stem, ext) = base.rsplit_once('.').unwrap_or((&base, "cube"));
+        while planned.iter().any(|p| !p.skipped && p.name.eq_ignore_ascii_case(&name)) {
+            let (stem, ext) = wanted.rsplit_once('.').unwrap_or((&wanted, "cube"));
             name = format!("{stem}_{n}.{ext}");
             n += 1;
         }
         let renamed_from = (name != original).then_some(original);
-        let issues = pmca_core::cube::sony_issues(&cube, &name);
+        let issues = match pmca_core::cube::parse(&data) {
+            Ok(written) => pmca_core::cube::sony_issues(&written, &name),
+            Err(_) => pmca_core::cube::sony_issues(&cube, &name),
+        };
         let destination = target.join(&name);
-        if destination.is_file() && !overwrite && std::fs::read(&destination)? != data {
+        if !skipped && destination.is_file() && !overwrite && std::fs::read(&destination)? != data {
             return Err(Error::Operation(l.tr_arg("lut-file-exists", "name", &name)));
         }
-        planned.push(Planned { name, renamed_from, data, issues, destination });
+        planned.push(Planned {
+            name,
+            renamed_from,
+            resampled_from,
+            skipped,
+            data,
+            issues,
+            destination,
+        });
     }
     std::fs::create_dir_all(&target)?;
     let total = planned.len().to_string();
     let mut copies = Vec::with_capacity(planned.len());
-    for (i, Planned { name, renamed_from, data, issues, destination }) in
-        planned.into_iter().enumerate()
-    {
+    for (i, plan) in planned.into_iter().enumerate() {
+        let Planned { name, renamed_from, resampled_from, skipped, data, issues, destination } =
+            plan;
+        let issues: Vec<String> = issues.iter().map(|i| i.id().to_string()).collect();
+        if skipped {
+            copies.push(LutCopy {
+                path: String::new(),
+                name,
+                renamed_from,
+                unchanged: false,
+                resampled_from: None,
+                skipped: true,
+                issues,
+            });
+            continue;
+        }
         sink.emit(ProgressEvent::step(
             ProgressKind::Progress,
             l.tr_args(
@@ -381,12 +471,17 @@ pub fn write(
                 )
             })?;
         }
+        if keep_copy && resampled_from.is_some() {
+            keep_in_library(l, &name, &data)?;
+        }
         copies.push(LutCopy {
             path: destination.display().to_string(),
             name,
             renamed_from,
             unchanged,
-            issues: issues.iter().map(|i| i.id().to_string()).collect(),
+            resampled_from,
+            skipped: false,
+            issues,
         });
     }
     if layout.is_some() {
@@ -449,6 +544,8 @@ pub fn backup(
             name,
             renamed_from: None,
             unchanged,
+            resampled_from: None,
+            skipped: false,
             issues: issues.iter().map(|i| i.id().to_string()).collect(),
         });
     }
@@ -478,36 +575,12 @@ pub fn prepare(l: &Localizer, source: &Path, target: Option<&Path>) -> Result<Pr
     let data = std::fs::read(source)?;
     let cube = pmca_core::cube::parse(&data)
         .map_err(|_| Error::Operation(l.tr_arg("lut-not-lut", "name", &original)))?;
-    let table = pmca_core::cube::table(&data)
+    let (name, out, resampled_from) = camera_ready(&original, &data)
         .ok_or_else(|| Error::Operation(l.tr_arg("lut-cannot-prepare", "name", &original)))?;
-    let to_size = pmca_core::cube::sony_grid(table.size);
-    let stem = Path::new(&original).file_stem().map(|s| s.to_string_lossy().into_owned());
-    let stem = stem.unwrap_or_else(|| "LUT".into());
-    let wanted =
-        if to_size == table.size { original.clone() } else { format!("{stem}_{to_size}.cube") };
-    let name = pmca_core::cube::sony_name(&wanted);
-    if to_size == table.size && name == original {
+    if resampled_from.is_none() && name == original {
         return Err(Error::Operation(l.tr_arg("lut-nothing-to-prepare", "name", &original)));
     }
-    let out = if to_size == table.size {
-        data.clone()
-    } else {
-        let note = format!(
-            "Resampled from {} to {} points from {}",
-            table.size,
-            to_size,
-            pmca_core::cube::sony_name(&original)
-        );
-        let mut comments = cube.comments.clone();
-        comments.push(note);
-        pmca_core::cube::write(
-            cube.title.as_deref(),
-            (cube.domain_min.as_deref(), cube.domain_max.as_deref()),
-            &comments,
-            &table.resampled(to_size),
-        )
-        .into_bytes()
-    };
+    let to_size = pmca_core::cube::sony_grid(cube.size);
     let dir = match target {
         Some(dir) => dir.to_path_buf(),
         None => crate::library::save_target(l, crate::library::Tab::Luts, &name)?
@@ -521,7 +594,7 @@ pub fn prepare(l: &Localizer, source: &Path, target: Option<&Path>) -> Result<Pr
     Ok(PreparedLut {
         name: destination.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or(name),
         path: destination.display().to_string(),
-        from_size: table.size,
+        from_size: cube.size,
         to_size,
     })
 }
@@ -736,6 +809,7 @@ mod tests {
             &card,
             layout(&card),
             false,
+            false,
             &mut crate::NullSink,
         )
         .unwrap();
@@ -747,6 +821,7 @@ mod tests {
             std::slice::from_ref(&source),
             &card,
             layout(&card),
+            false,
             false,
             &mut crate::NullSink,
         )
@@ -761,11 +836,14 @@ mod tests {
                 &card,
                 layout(&card),
                 false,
+                false,
                 &mut crate::NullSink
             )
             .is_err()
         );
-        assert!(write(&l, &[source], &card, layout(&card), true, &mut crate::NullSink).is_ok());
+        assert!(
+            write(&l, &[source], &card, layout(&card), true, false, &mut crate::NullSink).is_ok()
+        );
 
         let embedded = card.join("PRIVATE/M4ROOT/GENERAL/LUT");
         std::fs::create_dir_all(&embedded).unwrap();
@@ -808,9 +886,16 @@ mod tests {
         std::fs::write(&plain, cube("A")).unwrap();
         std::fs::write(&spaced, cube("B")).unwrap();
 
-        let copies =
-            write(&l, &[plain, spaced.clone()], &card, layout(&card), false, &mut crate::NullSink)
-                .unwrap();
+        let copies = write(
+            &l,
+            &[plain, spaced.clone()],
+            &card,
+            layout(&card),
+            false,
+            false,
+            &mut crate::NullSink,
+        )
+        .unwrap();
         assert_eq!(copies[0].name, "My_Lo_k.cube");
         assert_eq!(copies[0].renamed_from, None);
         assert_eq!(copies[1].name, "My_Lo_k_2.cube");
@@ -820,7 +905,7 @@ mod tests {
         assert!(spaced.is_file());
 
         let folder = temp("rename-folder");
-        let kept = write(&l, &[spaced], &folder, None, false, &mut crate::NullSink).unwrap();
+        let kept = write(&l, &[spaced], &folder, None, false, false, &mut crate::NullSink).unwrap();
         assert_eq!(kept[0].name, "My_LoΩk.cube");
         for dir in [card, source_dir, folder] {
             std::fs::remove_dir_all(dir).unwrap();
@@ -841,7 +926,7 @@ mod tests {
             })
             .collect();
         let copies =
-            write(&l, &sources, &card, layout(&card), false, &mut crate::NullSink).unwrap();
+            write(&l, &sources, &card, layout(&card), false, false, &mut crate::NullSink).unwrap();
         let flagged = |issues: &[String]| issues.iter().any(|i| i == NOT_LISTED);
         assert_eq!(copies.iter().filter(|c| flagged(&c.issues)).count(), 2);
         let listing = list(&card).unwrap();
@@ -866,6 +951,46 @@ mod tests {
         assert!(again.order.iter().any(|n| n == "Copy.cube"));
         assert!(!temp.exists());
         for dir in [card, source_dir] {
+            std::fs::remove_dir_all(dir).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_card_gets_the_form_the_camera_imports() {
+        let l = Localizer::new("en-US");
+        let card = temp("ready");
+        std::fs::create_dir_all(card.join("PRIVATE")).unwrap();
+        let source_dir = temp("ready-source");
+        let wide = source_dir.join("Wide.cube");
+        let mut text = String::from("LUT_3D_SIZE 5\n");
+        for _ in 0..125 {
+            text.push_str("0.25 0.5 0.75\n");
+        }
+        std::fs::write(&wide, &text).unwrap();
+        let flat = source_dir.join("Flat.cube");
+        std::fs::write(&flat, "LUT_1D_SIZE 2\n0 0 0\n1 1 1\n").unwrap();
+
+        let copies = write(
+            &l,
+            &[wide.clone(), flat],
+            &card,
+            layout(&card),
+            false,
+            false,
+            &mut crate::NullSink,
+        )
+        .unwrap();
+        assert_eq!((copies[0].name.as_str(), copies[0].resampled_from), ("Wide_33.cube", Some(5)));
+        assert!(copies[0].issues.is_empty());
+        let written = std::fs::read(card.join("PRIVATE/SONY/PRO/LUT/Wide_33.cube")).unwrap();
+        assert_eq!(pmca_core::cube::parse(&written).unwrap().size, 33);
+        assert!(copies[1].skipped && copies[1].path.is_empty());
+        assert!(!card.join("PRIVATE/SONY/PRO/LUT/Flat.cube").exists());
+        // A plain folder takes files as they are.
+        let folder = temp("ready-folder");
+        let kept = write(&l, &[wide], &folder, None, false, false, &mut crate::NullSink).unwrap();
+        assert_eq!((kept[0].name.as_str(), kept[0].resampled_from), ("Wide.cube", None));
+        for dir in [card, source_dir, folder] {
             std::fs::remove_dir_all(dir).unwrap();
         }
     }
