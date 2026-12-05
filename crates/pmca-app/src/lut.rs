@@ -227,7 +227,7 @@ fn luts_in(dir: &Path, folder: LutFolder) -> Vec<CardLut> {
             Some(lut)
         })
         .collect();
-    found.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+    found.sort_by_key(|f| f.name.to_lowercase());
     found
 }
 
