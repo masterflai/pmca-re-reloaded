@@ -58,18 +58,22 @@ All notable changes to this project are documented here. The format follows
   soon as it is read, while the library's files for writing are still being
   read (with a note saying so). In the library's detail, LUTs and settings
   files have "Copy to memory card", which opens this page with the file chosen;
-  the bar for ticked files has it too, for any number of LUTs or one settings
-  file (each settings file is written under a number of its own).
+  the bar for ticked files has it too, for LUTs or settings files.
 - Camera settings (CAMSET): the "Memory card" page lists the files a camera
   saves with Save/Load Settings (`PRIVATE/SONY/SETTING/<model>/CAMSET`,
   measured on an ILCE-7CR) with model, firmware, video system and save time;
   saves them to the library under a name with model and date, deletes them,
-  and writes one from the library or a file as `CAMSET01.DAT` to
-  `CAMSET10.DAT`, showing which numbers are taken. Files go only into a model
+  and writes files from the library or from disk as `CAMSET01.DAT` to
+  `CAMSET10.DAT` (hardware test on an ILCE-7CR: written, listed and loaded by
+  the camera). Several files can be written at once: each gets the next free
+  number, a table shows the plan and lets you choose other numbers; files
+  without a free number are not written unless a taken number is chosen for
+  them, which replaces that file after asking. Files go only into a model
   folder the card already has, as the folder names of other models are not
   known; it warns when the file is from another model than the connected
   camera, which Sony says does not load it. Console:
-  `camsets list|backup|write|delete`.
+  `camsets list|backup|write|delete`; `write` takes several files and stops
+  before writing anything when the free numbers do not suffice.
 
 ### Changed
 
