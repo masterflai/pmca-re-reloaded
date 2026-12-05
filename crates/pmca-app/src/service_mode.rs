@@ -487,7 +487,10 @@ fn await_service_mode(
     if mass_storage {
         return Err(Error::Operation(l.tr("service-switch-refused")));
     }
-    Err(Error::Operation(format!("{} {}", l.tr("service-switch-timeout"), l.tr("usb-mode-advice"))))
+    // Only Windows needs a driver for the service-mode device.
+    let timeout =
+        if cfg!(windows) { "service-switch-timeout" } else { "service-switch-timeout-generic" };
+    Err(Error::Operation(format!("{} {}", l.tr(timeout), l.tr("usb-mode-advice"))))
 }
 
 /// Make sure the camera can be reached with raw USB transfers, assigning
