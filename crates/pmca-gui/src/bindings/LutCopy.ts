@@ -22,6 +22,16 @@ path: string,
  */
 unchanged: boolean, 
 /**
+ * The grid of the source, when the copy on the card was interpolated to
+ * one the camera takes (33 points).
+ */
+resampledFrom: number | null, 
+/**
+ * Not written: it holds no complete 3D table, which the camera refuses
+ * and nothing here can mend.
+ */
+skipped: boolean, 
+/**
  * What keeps a Sony body from importing it.
  */
 issues: Array<string>, };

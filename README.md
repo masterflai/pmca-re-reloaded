@@ -241,7 +241,9 @@ the chosen ones to the library or a folder, deletes them from the card, and
 writes LUTs from the library or from files into the import folder, reading
 each one back. LUTs past the 64th are marked. A name the camera would not
 list gets one it does on the card (`My Look Ä.cube` becomes
-`My Look Ae.cube`); the source keeps its name. A
+`My Look Ae.cube`), a 65- or 64-point grid is interpolated to 33 points
+(and kept in the library as well), and a file without a complete 3D table is
+not written; the source stays as it is. A
 camera cannot hand its user LUTs back; the LUTs it embeds
 next to recordings (`PRIVATE/M4ROOT/GENERAL/LUT`) are listed too.
 
@@ -257,7 +259,7 @@ front* rebuilds the import folder so the chosen LUTs are among the 64.
 ```
 pmca-console luts list   [--slot 1|2 | --dir <folder>]
 pmca-console luts backup [--slot 1|2 | --dir <folder>] [<name>...] [--out <folder>]
-pmca-console luts write  [--slot 1|2 | --dir <folder>] <file|library:<id|name>>... [--sd|--cfexpress] [--overwrite]
+pmca-console luts write  [--slot 1|2 | --dir <folder>] <file|library:<id|name>>... [--sd|--cfexpress] [--overwrite] [--keep-copy]
 pmca-console luts delete [--slot 1|2 | --dir <folder>] <name>...
 pmca-console luts prepare <file|library:<id|name>>... [--out <folder>]
 pmca-console luts order  [--slot 1|2 | --dir <folder>] <name>...

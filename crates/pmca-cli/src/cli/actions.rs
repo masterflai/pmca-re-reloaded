@@ -351,6 +351,9 @@ pub(crate) enum LutsAction {
         /// Replace a LUT of the same name with other content.
         #[arg(long)]
         overwrite: bool,
+        /// Keep the 33-point form of a LUT interpolated for the card in the library too.
+        #[arg(long)]
+        keep_copy: bool,
     },
     /// Delete LUTs from the card. Asks first.
     Delete {

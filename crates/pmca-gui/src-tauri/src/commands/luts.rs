@@ -67,6 +67,7 @@ pub(crate) fn lut_list(
 
 /// Write LUTs to a card's import folder, or straight into a chosen folder when
 /// `layout` is `None`: picked files and library files by id.
+#[allow(clippy::too_many_arguments)]
 #[tauri::command(async)]
 pub(crate) fn lut_write(
     app: AppHandle,
@@ -76,6 +77,7 @@ pub(crate) fn lut_write(
     files: Vec<String>,
     ids: Vec<String>,
     overwrite: bool,
+    keep_copy: bool,
 ) -> Result<Vec<LutCopy>, CommandError> {
     let l = state.localizer()?;
     let target = place(&state, &root)?;
@@ -86,7 +88,15 @@ pub(crate) fn lut_write(
     for id in &ids {
         sources.push(pmca_app::library::path_of(&l, id)?.1);
     }
-    Ok(pmca_app::lut::write(&l, &sources, &target, layout, overwrite, &mut progress(&app))?)
+    Ok(pmca_app::lut::write(
+        &l,
+        &sources,
+        &target,
+        layout,
+        overwrite,
+        keep_copy,
+        &mut progress(&app),
+    )?)
 }
 
 /// Copy LUTs off a card or folder: into the library, or into a chosen folder.

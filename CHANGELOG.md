@@ -45,7 +45,10 @@ All notable changes to this project are documented here. The format follows
   them from the card, or writes LUTs from the library or from files into the
   import folder, read back to check. Names with non-ASCII characters, which
   an ILCE-7CR does not list, are changed on the card (`My Look Ä.cube` →
-  `My Look Ae.cube`). The camera reads only the first 64 `.cube` files of
+  `My Look Ae.cube`); a 65- or 64-point grid, which the camera refuses, is
+  interpolated to 33 points on the way (the list says so beforehand, and the
+  33-point form is kept in the library unless unticked), and a file without
+  a complete 3D table is not written. The camera reads only the first 64 `.cube` files of
   the import folder in the card's own order; the page marks those past the
   64th and says how many there are. If the card's folders do not tell its
   type, the page asks. Console: `luts list|backup|write|delete`.
@@ -56,7 +59,8 @@ All notable changes to this project are documented here. The format follows
   colour chart), encoded as S-Log3, S-Log2, HLG or sRGB, before and after the
   LUT. Photos can be attached to a LUT and are shown in its detail; the user
   slot (User 1–16) a LUT sits in the camera can be noted. On the memory card
-  page a filter narrows the lists to one profile, LUTs with the same content
+  page a filter narrows the lists to one profile and a search finds library
+  LUTs by name, title or tag, LUTs with the same content
   are marked, and "Move ticked to the front" rebuilds the import folder so the
   chosen LUTs are among the 64 the camera lists. Console: `luts prepare`,
   `luts order`.

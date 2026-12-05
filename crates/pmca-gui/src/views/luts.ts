@@ -69,15 +69,38 @@ export function lutSection(place: CardPlace): CardSection {
   }
   const fits = (input: string | null): boolean =>
     filter.value === "" || (filter.value === "-" ? input === null : input === filter.value);
+  /** Show the library LUTs the profile filter and the search let through; ticked ones always stay. */
+  function filterLibrary(): void {
+    const words = librarySearch.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const { file, check } of libraryChecks.values()) {
+      const entry = check.closest(".plugin-row") as HTMLElement | null;
+      if (!entry) continue;
+      const text = `${file.name} ${file.meta.title ?? ""} ${file.tags.join(" ")}`.toLowerCase();
+      const visible = check.checked || (fits(file.meta.input) && words.every((w) => text.includes(w)));
+      entry.hidden = !visible;
+      if (visible) shown++;
+    }
+    const total = libraryChecks.size;
+    libraryShown.textContent = shown < total ? trFill("lut-library-shown", { shown, total }) : "";
+  }
   const result = make("div");
 
   // Writing: LUTs from the library, ticked, and files picked from disk.
   const librarySection = foldSection("lut-library-heading");
   const libraryList = make("div", { className: "plugin-list" });
-  librarySection.body.append(libraryList);
+  // Many LUTs: a search by name or title narrows the list, with the profile filter.
+  const librarySearch = make("input", { type: "search", className: "path-input lut-library-search" });
+  librarySearch.placeholder = tr("lut-library-search");
+  librarySearch.dataset.i18nPlaceholder = "lut-library-search";
+  librarySearch.setAttribute("aria-label", tr("lut-library-search"));
+  const libraryShown = make("p", { className: "hint" });
+  librarySection.body.append(librarySearch, libraryShown, libraryList);
   const pickFiles = make("button", { i18n: "btn-lut-pick-files" });
   const pickedList = make("div", { className: "plugin-list" });
   const overwrite = make("input", { type: "checkbox" });
+  // The 33-point form made for the card is kept in the library too, unless unticked.
+  const keepCopy = make("input", { type: "checkbox", checked: true });
   const write = make("button", { className: "primary", i18n: "btn-lut-write" });
   const writeStatus = statusLine();
   const writeResult = make("div");
@@ -209,9 +232,13 @@ export function lutSection(place: CardPlace): CardSection {
       check.checked = ticked.has(file.id);
       check.addEventListener("change", update);
       const all = file.meta.sony && file.meta.sony !== "ok" ? file.meta.sony.split(",") : [];
-      // Written to a card, such a name is changed to one the camera lists.
+      // Written to a card, such a name is changed to one the camera lists and
+      // such a grid interpolated to 33 points; a table without three
+      // dimensions or incomplete is not written at all.
       const renamed = all.some((id) => id === "name-characters" || id === "name-too-long");
-      const issues = all.filter((id) => id !== "name-characters" && id !== "name-too-long");
+      const resampled = all.includes("grid");
+      const unusable = all.some((id) => id === "not-3d" || id === "incomplete");
+      const issues = all.filter((id) => !["name-characters", "name-too-long", "grid"].includes(id));
       const head = make(
         "label",
         { className: "row" },
@@ -220,13 +247,15 @@ export function lutSection(place: CardPlace): CardSection {
         make("span", { className: "hint", textContent: [file.meta.lut, file.meta.input, sizeText(file.size)].filter(Boolean).join(" · ") }),
       );
       if (issues.length > 0) head.append(make("span", { className: "badge warning", textContent: sonyText(issues) }));
-      if (renamed) head.append(make("span", { className: "hint", i18n: "lut-renamed-on-card" }));
+      if (unusable) head.append(make("span", { className: "badge warning", i18n: "lut-not-written-on-card" }));
+      else if (resampled) head.append(make("span", { className: "hint", i18n: "lut-resampled-on-card" }));
+      else if (renamed) head.append(make("span", { className: "hint", i18n: "lut-renamed-on-card" }));
       const entry = make("div", { className: "plugin-row" }, head);
-      entry.hidden = !fits(file.meta.input);
       libraryList.append(entry);
       libraryChecks.set(file.id, { file, check });
     }
     librarySection.setCount(luts.length);
+    filterLibrary();
     if (luts.length > 0) librarySection.element.hidden = false;
     // Sent here from the library's "Copy to memory card": those LUTs are ticked.
     const wanted = takeCardPreset("luts")
@@ -260,11 +289,16 @@ export function lutSection(place: CardPlace): CardSection {
           "li",
           {},
           make("span", {
-            textContent: copy.unchanged
-              ? trFill("lut-copy-unchanged", { path: copy.path })
-              : copy.renamedFrom
-                ? trFill("lut-copy-renamed", { path: copy.path, original: copy.renamedFrom })
-                : trFill("lut-copy-done", { path: copy.path }),
+            className: copy.skipped ? "warning" : "",
+            textContent: copy.skipped
+              ? trFill("lut-copy-skipped", { name: copy.renamedFrom ?? copy.name })
+              : copy.unchanged
+                ? trFill("lut-copy-unchanged", { path: copy.path })
+                : copy.resampledFrom !== null
+                  ? trFill("lut-copy-resampled", { path: copy.path, from: copy.resampledFrom })
+                  : copy.renamedFrom
+                    ? trFill("lut-copy-renamed", { path: copy.path, original: copy.renamedFrom })
+                    : trFill("lut-copy-done", { path: copy.path }),
           }),
           copy.issues.length > 0
             ? make("span", { className: "warning", textContent: ` — ${trFill("lut-sony-issues", { issues: sonyText(copy.issues) })}` })
@@ -321,9 +355,9 @@ export function lutSection(place: CardPlace): CardSection {
     const layout = listing?.card ? chosenLayout() : null;
     try {
       const copies = await withProgressTarget(writeStatus, () =>
-        invoke<LutCopy[]>("lut_write", { root: place.root(), layout, files: pickedFiles, ids, overwrite: overwriteNow }),
+        invoke<LutCopy[]>("lut_write", { root: place.root(), layout, files: pickedFiles, ids, overwrite: overwriteNow, keepCopy: keepCopy.checked }),
       );
-      showDone(writeStatus, trFill("lut-written", { count: copies.length }));
+      showDone(writeStatus, trFill("lut-written", { count: copies.filter((c) => !c.skipped).length }));
       writeResult.replaceChildren(copiesView(copies));
       if (layout) writeResult.append(make("p", { className: "notice-block", i18n: "lut-import-steps" }));
       await load();
@@ -337,8 +371,17 @@ export function lutSection(place: CardPlace): CardSection {
       const layout = listing?.card ? chosenLayout() : null;
       const folder = layout === "sd" ? "PRIVATE/SONY/PRO/LUT" : layout === "cfexpress" ? "SONY/PRO/LUT" : "";
       const count = pickedFiles.length + [...libraryChecks.values()].filter((v) => v.check.checked).length;
+      // Said before writing: which LUTs go in another form, and which not at all.
+      const ticked = [...libraryChecks.values()].filter((v) => v.check.checked).map((v) => v.file);
+      const sony = (f: LibraryFile): string[] => (f.meta.sony && f.meta.sony !== "ok" ? f.meta.sony.split(",") : []);
+      const skipped = layout ? ticked.filter((f) => sony(f).some((id) => id === "not-3d" || id === "incomplete")) : [];
+      const resampled = layout ? ticked.filter((f) => !skipped.includes(f) && sony(f).includes("grid")) : [];
+      const notes = [
+        resampled.length > 0 ? trFill("lut-write-resample-note", { names: resampled.map((f) => f.name).join(", ") }) : "",
+        skipped.length > 0 ? trFill("lut-write-skip-note", { names: skipped.map((f) => f.name).join(", ") }) : "",
+      ].filter(Boolean);
       const question = {
-        message: `${trFill("lut-write-confirm", { count, place: place.label(), folder: folder || place.root() })}\n\n${tr("lut-write-warning")}`,
+        message: `${trFill("lut-write-confirm", { count, place: place.label(), folder: folder || place.root() })}${notes.map((n) => `\n\n${n}`).join("")}\n\n${tr("lut-write-warning")}`,
         ok: tr("btn-lut-write"),
       };
       if (!(await askRisk("lut-write", question))) return;
@@ -349,11 +392,9 @@ export function lutSection(place: CardPlace): CardSection {
 
   filter.addEventListener("change", () => {
     for (const r of rows) r.row.hidden = !fits(r.lut.input);
-    for (const { file, check } of libraryChecks.values()) {
-      const entry = check.closest(".plugin-row") as HTMLElement | null;
-      if (entry) entry.hidden = !fits(file.meta.input);
-    }
+    filterLibrary();
   });
+  librarySearch.addEventListener("input", filterLibrary);
   toFront.addEventListener("click", () =>
     void work(async () => {
       const first = rows.filter((r) => r.check.checked && r.lut.folder === "import").map((r) => r.lut.name);
@@ -394,6 +435,7 @@ export function lutSection(place: CardPlace): CardSection {
       make("div", { className: "row" }, pickFiles),
       pickedList,
       make("label", { className: "row" }, overwrite, make("span", { i18n: "lut-overwrite" })),
+      make("label", { className: "row" }, keepCopy, make("span", { i18n: "lut-keep-copy" })),
       make("div", { className: "row" }, riskAction("lut-write", write)),
       writeStatus,
       writeResult,
