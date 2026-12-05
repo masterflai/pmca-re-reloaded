@@ -1,12 +1,14 @@
 //! macOS: capture a mass-storage camera through IOKit's IOUSBLib, the way the
 //! Python original and libusb reach it.
 //!
-//! The IOUSBHost device capture in the parent module stops every driver of a
-//! device at once, which macOS 26 allows to root — but on that release opening
-//! the freed *interface* through IOUSBHost hit a wall (measured 01.11. and
-//! 04.11.2026). A libusb probe showed the older IOUSBLib path still works there
-//! as root, reaching an ILCE-5000's mass storage end to end. This module ports
-//! exactly that path, so no libusb (LGPL) enters the build:
+//! Since macOS 26 a plain claim of the mass-storage interface is refused while
+//! the system's disk driver holds it. An IOUSBHost device capture, tried first,
+//! freed the device but could not open the freed *interface* (measured 01.11.
+//! and 04.11.2026) and was later removed. A libusb probe showed the older
+//! IOUSBLib path still works there as root, reaching an ILCE-5000's mass
+//! storage end to end; in the app it reached an ILCE-7RM5 on macOS 26.3.1 at
+//! the first try. This module ports exactly that path, so no libusb (LGPL)
+//! enters the build:
 //!
 //!  1. open the device (`USBDeviceOpenSeize`),
 //!  2. `USBDeviceReEnumerate` with the *capture* flag, which detaches the
