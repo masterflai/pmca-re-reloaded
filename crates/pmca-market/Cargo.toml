@@ -12,7 +12,6 @@ thiserror.workspace = true
 
 # Pure protocol/parsing dependencies (always compiled): JSON handling for the
 # camera install protocol and the community store's GitHub responses.
-serde = { workspace = true }
 serde_json = { workspace = true }
 
 # Real TLS server (behind the `server` feature): terminates the SSL connection

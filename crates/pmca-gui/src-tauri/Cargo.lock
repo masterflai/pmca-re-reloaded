@@ -2930,7 +2930,6 @@ dependencies = [
  "num-bigint",
  "pmca-core",
  "rustls-pki-types",
- "serde",
  "serde_json",
  "sha1",
  "sha2 0.11.3",
