@@ -57,7 +57,9 @@ All notable changes to this project are documented here. The format follows
   page is open shows up within a few seconds; the card's list can be used as
   soon as it is read, while the library's files for writing are still being
   read (with a note saying so). In the library's detail, LUTs and settings
-  files have "Copy to memory card", which opens this page with the file chosen.
+  files have "Copy to memory card", which opens this page with the file chosen;
+  the bar for ticked files has it too, for any number of LUTs or one settings
+  file (each settings file is written under a number of its own).
 - Camera settings (CAMSET): the "Memory card" page lists the files a camera
   saves with Save/Load Settings (`PRIVATE/SONY/SETTING/<model>/CAMSET`,
   measured on an ILCE-7CR) with model, firmware, video system and save time;

@@ -302,6 +302,7 @@ btn-read-apps-install-mode = Místo toho se zeptat v režimu instalace aplikací
 camera-apps-fallback = Seznam aplikací se přes servisní režim nepodařilo načíst. Fotoaparát se lze zeptat i prázdnou instalační úlohou; poté zůstane v režimu instalace aplikací, takže před zálohováním odpojte kabel USB, fotoaparát vypněte a zapněte a kabel znovu připojte.
 camera-apps-reading-version = Načítá se verze { $name } ({ $current } z { $total })…
 camera-apps-names-loading = Načítají se názvy aplikací z vašich zdrojů…
+library-to-card-hint = Otevře stránku „Paměťová karta“ se zaškrtnutými soubory: libovolný počet LUT, nebo jeden soubor nastavení, který dostane vlastní číslo.
 page-library-card = Paměťová karta
 welcome-where-card = Co putuje mezi počítačem a fotoaparátem na paměťové kartě: LUT, soubory nastavení a aktualizace firmwaru.
 card-heading = Paměťová karta

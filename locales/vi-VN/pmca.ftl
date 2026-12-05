@@ -311,6 +311,7 @@ btn-read-apps-install-mode = Hỏi ở chế độ cài đặt ứng dụng thay
 camera-apps-fallback = Không thể đọc danh sách ứng dụng qua chế độ dịch vụ. Cũng có thể hỏi máy ảnh qua một tác vụ cài đặt trống; sau đó máy vẫn ở chế độ cài đặt ứng dụng, vì vậy trước khi sao lưu, hãy rút cáp USB, tắt rồi bật máy ảnh và cắm lại cáp.
 camera-apps-reading-version = Đang đọc phiên bản của { $name } ({ $current }/{ $total })…
 camera-apps-names-loading = Đang tải tên ứng dụng từ các nguồn của bạn…
+library-to-card-hint = Mở trang “Thẻ nhớ” với các tệp đã đánh dấu: số lượng LUT bất kỳ, hoặc một tệp cài đặt, được gán một số riêng.
 page-library-card = Thẻ nhớ
 welcome-where-card = Những gì đi giữa máy tính và máy ảnh qua thẻ nhớ: LUT, tệp cài đặt và bản cập nhật phần sụn.
 card-heading = Thẻ nhớ

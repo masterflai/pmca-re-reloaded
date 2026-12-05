@@ -304,6 +304,7 @@ btn-read-apps-install-mode = In plaats daarvan vragen in de app-installatiemodus
 camera-apps-fallback = De app-lijst kon niet via de servicemodus worden gelezen. De camera kan ook via een lege installatietaak worden bevraagd; daarna blijft hij in de app-installatiemodus, dus maak vóór de back-up de USB-kabel los, zet de camera uit en weer aan en sluit de kabel opnieuw aan.
 camera-apps-reading-version = Versie van { $name } lezen ({ $current } van { $total })…
 camera-apps-names-loading = App-namen worden uit uw bronnen geladen…
+library-to-card-hint = Opent de pagina „Geheugenkaart” met de aangevinkte bestanden: willekeurig veel LUT's, of één instellingenbestand, dat een eigen nummer krijgt.
 page-library-card = Geheugenkaart
 welcome-where-card = Wat via de geheugenkaart tussen computer en camera gaat: LUT's, instellingenbestanden en firmware-updates.
 card-heading = Geheugenkaart

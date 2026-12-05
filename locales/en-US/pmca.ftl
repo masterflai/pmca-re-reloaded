@@ -311,6 +311,7 @@ btn-read-apps-install-mode = Ask in app-install mode instead
 camera-apps-fallback = The app list could not be read in service mode. The camera can also be asked through an empty install task; afterwards it stays in app-install mode, so unplug the USB cable, switch the camera off and on, and plug it in again before backing up.
 camera-apps-reading-version = Reading the version of { $name } ({ $current } of { $total })…
 camera-apps-names-loading = Loading the app names from your sources…
+library-to-card-hint = Opens the memory card page with the ticked files: any number of LUTs, or one settings file, which goes under a number of its own.
 page-library-card = Memory card
 welcome-where-card = What goes between computer and camera on the memory card: LUTs, settings files and firmware updates.
 card-heading = Memory card

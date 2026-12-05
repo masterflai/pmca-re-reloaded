@@ -199,7 +199,7 @@ export function camsetSection(place: CardPlace): CardSection {
     libraryFiles.sort((a, b) => (b.meta.saved ?? "").localeCompare(a.meta.saved ?? ""));
     drawSources();
     // Sent here from the library's "Copy to memory card": that file is chosen.
-    const wanted = takeCardPreset("camsets");
+    const wanted = takeCardPreset("camsets")[0];
     const radio = wanted ? (sourceList.querySelector(`input[value="${CSS.escape(wanted)}"]`) as HTMLInputElement | null) : null;
     if (radio) {
       radio.checked = true;

@@ -235,7 +235,7 @@ export function detailCard(page: LibraryPage, file: LibraryFile): HTMLElement {
   // LUTs and settings files are written on the memory card page, where the card is chosen.
   const cardSection = file.kind === "lut" ? "luts" : file.kind === "camset" ? "camsets" : null;
   const toCardPage = cardSection ? make("button", { className: "primary", i18n: "btn-card-write" }) : null;
-  toCardPage?.addEventListener("click", () => openCardWith(cardSection!, file.id));
+  toCardPage?.addEventListener("click", () => openCardWith(cardSection!, [file.id]));
 
   // What the update changes, in this project's words, and where Sony describes it.
   const changes: HTMLElement[] = [];

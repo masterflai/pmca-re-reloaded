@@ -7,6 +7,7 @@ import { showView } from "../../areas";
 import { errorText, tr, trFill } from "../../i18n";
 import { askRisk, riskAction } from "../../risk";
 import { openCompareNext } from "../analysis";
+import { openCardWith } from "../card";
 import { presetCompareImages } from "../compare";
 import { modelsOf, sizeText } from "./format";
 import { placeDetail } from "./layout";
@@ -243,9 +244,16 @@ export function drawBulk(page: LibraryPage): void {
     checked.clear();
     draw(page);
   });
+  // LUTs go to the card together; a settings file goes alone, under a number of its own.
+  const luts = files.every((f) => f.kind === "lut");
+  const oneCamset = files.length === 1 && files[0].kind === "camset";
+  const toCard = make("button", { i18n: "btn-card-write", disabled: !luts && !oneCamset });
+  toCard.title = tr("library-to-card-hint");
+  toCard.addEventListener("click", () => openCardWith(luts ? "luts" : "camsets", ids));
   bulkBar.replaceChildren(
     make("strong", { textContent: trFill("library-selected-count", { count: ids.length }) }),
     exportAll,
+    toCard,
     riskAction("library-delete", removeAll),
     files.some((f) => !f.protected) ? protect(true) : protect(false),
     verify,

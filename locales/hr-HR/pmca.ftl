@@ -302,6 +302,7 @@ btn-read-apps-install-mode = Umjesto toga pitaj u načinu instalacije aplikacija
 camera-apps-fallback = Popis aplikacija nije se mogao pročitati preko servisnog načina. Fotoaparat se može pitati i preko prazne instalacijske zadaće; nakon toga ostaje u načinu instalacije aplikacija, pa prije sigurnosnog kopiranja odspojite USB kabel, isključite i ponovno uključite fotoaparat te ponovno priključite kabel.
 camera-apps-reading-version = Čitanje verzije aplikacije { $name } ({ $current } od { $total })…
 camera-apps-names-loading = Učitavaju se nazivi aplikacija iz vaših izvora…
+library-to-card-hint = Otvara stranicu „Memorijska kartica” s označenim datotekama: bilo koji broj LUT-ova ili jednu datoteku postavki, koja dobiva vlastiti broj.
 page-library-card = Memorijska kartica
 welcome-where-card = Ono što putuje između računala i fotoaparata na memorijskoj kartici: LUT-ovi, datoteke postavki i ažuriranja firmvera.
 card-heading = Memorijska kartica

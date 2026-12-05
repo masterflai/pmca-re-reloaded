@@ -302,6 +302,7 @@ btn-read-apps-install-mode = Zamiast tego zapytaj w trybie instalacji aplikacji
 camera-apps-fallback = Nie udało się odczytać listy aplikacji przez tryb serwisowy. Aparat można też zapytać za pomocą pustego zadania instalacji; potem pozostaje on w trybie instalacji aplikacji, więc przed utworzeniem kopii zapasowej odłącz kabel USB, wyłącz i włącz aparat, a następnie podłącz kabel ponownie.
 camera-apps-reading-version = Odczytywanie wersji { $name } ({ $current } z { $total })…
 camera-apps-names-loading = Wczytywanie nazw aplikacji z Twoich źródeł…
+library-to-card-hint = Otwiera stronę „Karta pamięci” z zaznaczonymi plikami: dowolną liczbą LUT albo jednym plikiem ustawień, który dostaje własny numer.
 page-library-card = Karta pamięci
 welcome-where-card = To, co wędruje między komputerem a aparatem na karcie pamięci: LUT, pliki ustawień i aktualizacje oprogramowania układowego.
 card-heading = Karta pamięci

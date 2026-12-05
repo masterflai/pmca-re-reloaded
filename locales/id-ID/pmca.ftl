@@ -302,6 +302,7 @@ btn-read-apps-install-mode = Tanyakan dalam mode pemasangan aplikasi sebagai gan
 camera-apps-fallback = Daftar aplikasi tidak dapat dibaca lewat mode servis. Kamera juga dapat ditanya melalui tugas pemasangan kosong; setelah itu kamera tetap dalam mode pemasangan aplikasi, jadi sebelum mencadangkan, cabut kabel USB, matikan dan nyalakan kamera, lalu pasang kembali kabelnya.
 camera-apps-reading-version = Membaca versi { $name } ({ $current } dari { $total })…
 camera-apps-names-loading = Memuat nama aplikasi dari sumber Anda…
+library-to-card-hint = Membuka halaman “Kartu memori” dengan berkas yang dicentang: LUT dalam jumlah berapa pun, atau satu berkas pengaturan yang mendapat nomornya sendiri.
 page-library-card = Kartu memori
 welcome-where-card = Apa yang berpindah antara komputer dan kamera lewat kartu memori: LUT, berkas pengaturan, dan pembaruan firmware.
 card-heading = Kartu memori

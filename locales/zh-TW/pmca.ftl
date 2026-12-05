@@ -311,6 +311,7 @@ btn-read-apps-install-mode = 改為在應用程式安裝模式下查詢
 camera-apps-fallback = 無法透過服務模式讀取應用程式清單。也可以透過一個空白的安裝工作查詢相機；之後相機會停留在應用程式安裝模式，因此備份前請拔下 USB 傳輸線，將相機關機再開機，然後重新接上傳輸線。
 camera-apps-reading-version = 正在讀取 { $name } 的版本（{ $current }/{ $total }）…
 camera-apps-names-loading = 正在從您的來源載入應用程式名稱…
+library-to-card-hint = 以勾選的檔案開啟「記憶卡」頁面：LUT 數量不限，設定檔只能選一個，並會獲得獨立的編號。
 page-library-card = 記憶卡
 welcome-where-card = 透過記憶卡在電腦和相機之間傳遞的內容：LUT、設定檔和韌體更新。
 card-heading = 記憶卡
