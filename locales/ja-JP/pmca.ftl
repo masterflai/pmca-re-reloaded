@@ -301,6 +301,7 @@ btn-read-apps-install-mode = 代わりにアプリインストールモードで
 camera-apps-fallback = サービスモードではアプリ一覧を読み取れませんでした。空のインストール処理を使ってカメラに問い合わせることもできます。その後カメラはアプリインストールモードのままになるため、バックアップの前に USB ケーブルを抜き、カメラの電源を入れ直してから、ケーブルを接続し直してください。
 camera-apps-reading-version = { $name } のバージョンを読み取っています（{ $current }/{ $total }）…
 camera-apps-names-loading = ソースからアプリ名を読み込んでいます…
+library-to-card-hint = チェックを入れたファイルで「メモリーカード」ページを開きます。LUT はいくつでも、設定ファイルは 1 つだけで、設定ファイルには固有の番号が割り当てられます。
 page-library-card = メモリーカード
 welcome-where-card = メモリーカードを介してコンピューターとカメラの間でやり取りするもの: LUT、設定ファイル、ファームウェアのアップデート。
 card-heading = メモリーカード

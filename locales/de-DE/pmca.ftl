@@ -308,6 +308,7 @@ btn-read-apps-install-mode = Stattdessen im App-Installationsmodus abfragen
 camera-apps-fallback = Die App-Liste ließ sich über den Servicemodus nicht lesen. Die Kamera lässt sich auch über einen leeren Installationsauftrag fragen; danach bleibt sie im App-Installationsmodus, ziehen Sie also vor dem Sichern das USB-Kabel, schalten Sie die Kamera aus und wieder ein und stecken Sie das Kabel wieder ein.
 camera-apps-reading-version = Version von { $name } wird gelesen ({ $current } von { $total })…
 camera-apps-names-loading = App-Namen werden aus Ihren Quellen geladen…
+library-to-card-hint = Öffnet die Seite „Speicherkarte“ mit den angekreuzten Dateien: beliebig viele LUTs oder eine Einstellungsdatei, die eine eigene Nummer bekommt.
 page-library-card = Speicherkarte
 welcome-where-card = Was über die Speicherkarte zwischen Computer und Kamera wandert: LUTs, Einstellungsdateien und Firmware-Updates.
 card-heading = Speicherkarte

@@ -302,6 +302,7 @@ btn-read-apps-install-mode = Preguntar en su lugar en el modo de instalación de
 camera-apps-fallback = No se pudo leer la lista de aplicaciones mediante el modo de servicio. También se puede preguntar a la cámara con una tarea de instalación vacía; después permanece en el modo de instalación de aplicaciones, así que antes de la copia de seguridad desconecte el cable USB, apague y encienda la cámara y vuelva a conectar el cable.
 camera-apps-reading-version = Leyendo la versión de { $name } ({ $current } de { $total })…
 camera-apps-names-loading = Cargando los nombres de las aplicaciones desde sus fuentes…
+library-to-card-hint = Abre la página «Tarjeta de memoria» con los archivos marcados: cualquier número de LUT o un archivo de ajustes, que recibe un número propio.
 page-library-card = Tarjeta de memoria
 welcome-where-card = Lo que pasa entre el ordenador y la cámara en la tarjeta de memoria: LUT, archivos de ajustes y actualizaciones de firmware.
 card-heading = Tarjeta de memoria

@@ -216,13 +216,12 @@ export function lutSection(place: CardPlace): CardSection {
     }
     librarySection.setCount(luts.length);
     if (luts.length > 0) librarySection.element.hidden = false;
-    // Sent here from the library's "Copy to memory card": that LUT is ticked.
-    const wanted = takeCardPreset("luts");
-    const entry = wanted ? libraryChecks.get(wanted) : undefined;
-    if (entry) {
-      entry.check.checked = true;
-      entry.check.closest(".plugin-row")?.scrollIntoView({ block: "center" });
-    }
+    // Sent here from the library's "Copy to memory card": those LUTs are ticked.
+    const wanted = takeCardPreset("luts")
+      .map((id) => libraryChecks.get(id))
+      .filter((entry) => entry !== undefined);
+    for (const entry of wanted) entry.check.checked = true;
+    wanted[0]?.check.closest(".plugin-row")?.scrollIntoView({ block: "center" });
     update();
   };
 

@@ -302,6 +302,7 @@ btn-read-apps-install-mode = Spør i appinstallasjonsmodus i stedet
 camera-apps-fallback = Applisten kunne ikke leses via servicemodus. Kameraet kan også spørres via en tom installasjonsjobb; etterpå blir det værende i appinstallasjonsmodus, så koble fra USB-kabelen, slå kameraet av og på, og koble til kabelen igjen før du sikkerhetskopierer.
 camera-apps-reading-version = Leser versjonen av { $name } ({ $current } av { $total }) …
 camera-apps-names-loading = Laster inn appnavnene fra kildene dine…
+library-to-card-hint = Åpner siden «Minnekort» med de avkryssede filene: et hvilket som helst antall LUT-er, eller én innstillingsfil, som får sitt eget nummer.
 page-library-card = Minnekort
 welcome-where-card = Det som går mellom datamaskin og kamera på minnekortet: LUT-er, innstillingsfiler og fastvareoppdateringer.
 card-heading = Minnekort
