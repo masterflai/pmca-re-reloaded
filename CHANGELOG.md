@@ -78,6 +78,9 @@ All notable changes to this project are documented here. The format follows
   shell and its `term` console now read through the same reader.
 - Memory cards: the small PlayMemories Home drive ("PMHOME") some cameras
   show next to their card is no longer offered as card slot 2.
+- Library: while a large library is read for the first time, the list says
+  "Reading the library…" with a progress bar instead of looking empty; "Refresh
+  list" shows the same in the status line.
 
 ## [1.19.0-rc.1] - 2026-12-03
 

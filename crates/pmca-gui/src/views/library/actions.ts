@@ -2,7 +2,7 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import type { LibraryFile } from "../../bindings/LibraryFile";
-import { clearStatusState, confirmed, make, showBusy, showDone, showError, showNotice, withProgressTarget } from "../../dom";
+import { clearStatusState, confirmed, make, showBusy, showDone, showError, showNotice, statusLine, withProgressTarget } from "../../dom";
 import { showView } from "../../areas";
 import { errorText, tr, trFill } from "../../i18n";
 import { askRisk, riskAction } from "../../risk";
@@ -16,9 +16,18 @@ import { PROTECTED_KINDS, type Card, type Cards, type LibraryView, type VerifyRe
 
 export async function load(page: LibraryPage): Promise<void> {
   const { status } = page;
+  // Before the first list there is nothing to show, and an empty table would read
+  // as an empty library: the table's place says that the list is being read.
+  let target = status;
+  if (!page.view) {
+    target = statusLine();
+    showBusy(target, tr("library-loading"));
+    page.tableHost.replaceChildren(make("div", { className: "library-loading" }, target));
+    page.chips.replaceChildren(make("span", { className: "hint", textContent: "…" }));
+  }
   try {
     // New or changed files are read whole first; that can take a while and shows its progress.
-    page.view = await withProgressTarget(status, () => invoke<LibraryView>("library_list"));
+    page.view = await withProgressTarget(target, () => invoke<LibraryView>("library_list"));
     if (status.dataset.state === "busy" && !page.busy) {
       clearStatusState(status);
       status.textContent = "";
@@ -33,7 +42,7 @@ export async function load(page: LibraryPage): Promise<void> {
     draw(page);
     void offerProtection(page);
   } catch (e) {
-    showError(status, e);
+    showError(target, e);
   }
 }
 
