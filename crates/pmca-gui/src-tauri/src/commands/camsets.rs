@@ -3,7 +3,7 @@
 //! Places are named as for LUTs: a card the scan found, or a folder or file a
 //! dialog here returned. Library files are named by their id.
 
-use pmca_app::camsets::{CamsetCopy, CamsetListing, CamsetRef, CardCamset};
+use pmca_app::camsets::{CamsetContents, CamsetCopy, CamsetListing, CamsetRef, CardCamset};
 
 use crate::*;
 
@@ -103,4 +103,18 @@ pub(crate) fn camset_delete(
     let l = state.localizer()?;
     let source = place(&state, &root)?;
     Ok(pmca_app::camsets::delete(&l, &source, &picks)?)
+}
+
+/// The records of a library settings file, named where a table knows them,
+/// compared with a second library file when `against` names one.
+#[tauri::command(async)]
+pub(crate) fn camset_contents(
+    state: State<'_, AppState>,
+    id: String,
+    against: Option<String>,
+) -> Result<CamsetContents, CommandError> {
+    let l = state.localizer()?;
+    let (_, path) = pmca_app::library::path_of(&l, &id)?;
+    let other = against.map(|a| pmca_app::library::path_of(&l, &a).map(|(_, p)| p)).transpose()?;
+    Ok(pmca_app::camsets::contents(&l, &path, other.as_deref())?)
 }

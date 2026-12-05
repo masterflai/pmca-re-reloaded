@@ -14,6 +14,7 @@
 //! What a listing shows is only what the file itself proves. Serial numbers
 //! are never part of it, and of a key file only its name, size and digest.
 
+pub mod attachments;
 mod check;
 mod detect;
 mod edit;

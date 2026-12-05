@@ -360,6 +360,25 @@ pub(crate) enum LutsAction {
         #[command(flatten)]
         place: LutPlace,
     },
+    /// Make camera-ready copies: a grid other than 17 or 33 interpolated to
+    /// 33 points, a name the camera lists. Into the library, or `--out`.
+    Prepare {
+        /// `.cube` files, or library files as `library:<id|name>`.
+        #[arg(required = true)]
+        files: Vec<PathBuf>,
+        /// The folder to put the copies in instead of the library.
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
+    /// Rebuild the card's import folder with these LUTs first, so they are
+    /// among the 64 the camera lists. Asks first.
+    Order {
+        /// File names as `list` shows them, in the order wanted.
+        #[arg(required = true)]
+        first: Vec<String>,
+        #[command(flatten)]
+        place: LutPlace,
+    },
 }
 
 /// What [`Command::Camsets`] should do.
@@ -404,6 +423,18 @@ pub(crate) enum CamsetsAction {
         names: Vec<String>,
         #[command(flatten)]
         place: LutPlace,
+    },
+    /// Show what a settings file holds, record by record, named where an
+    /// installed name table knows the record.
+    Show {
+        /// A settings file, or a library file as `library:<id|name>`.
+        file: PathBuf,
+        /// A second file to compare with.
+        #[arg(long)]
+        against: Option<PathBuf>,
+        /// Only the records whose values differ from `--against`.
+        #[arg(long, requires = "against")]
+        differences: bool,
     },
 }
 

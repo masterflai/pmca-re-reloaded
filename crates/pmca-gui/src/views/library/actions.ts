@@ -250,10 +250,20 @@ export function drawBulk(page: LibraryPage): void {
   const toCard = make("button", { i18n: "btn-card-write", disabled: !luts && !camsets });
   toCard.title = tr("library-to-card-hint");
   toCard.addEventListener("click", () => openCardWith(luts ? "luts" : "camsets", ids));
+  // Camera-ready copies of several LUTs at once.
+  const prepare = make("button", { i18n: "btn-lut-prepare", disabled: !luts });
+  prepare.addEventListener("click", () =>
+    void working(page, async () => {
+      const done = await invoke<{ path: string }[]>("lut_prepare", { ids });
+      await load(page);
+      showDone(status, trFill("lut-prepared-many", { count: done.length }));
+    }),
+  );
   bulkBar.replaceChildren(
     make("strong", { textContent: trFill("library-selected-count", { count: ids.length }) }),
     exportAll,
     toCard,
+    ...(luts ? [riskAction("lut-prepare", prepare)] : []),
     riskAction("library-delete", removeAll),
     files.some((f) => !f.protected) ? protect(true) : protect(false),
     verify,

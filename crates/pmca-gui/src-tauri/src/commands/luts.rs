@@ -4,7 +4,7 @@
 //! scan found, or a folder or file a dialog here returned. Library files are
 //! named by their id.
 
-use pmca_app::lut::{CardLayout, LutCopy, LutListing, LutRef};
+use pmca_app::lut::{CardLayout, LutCopy, LutListing, LutOrder, LutRef, PreparedLut};
 
 use crate::*;
 
@@ -113,4 +113,52 @@ pub(crate) fn lut_delete(
     let l = state.localizer()?;
     let source = place(&state, &root)?;
     Ok(pmca_app::lut::delete(&l, &source, &picks)?)
+}
+
+/// Camera-ready copies of library LUTs, into the library.
+#[tauri::command(async)]
+pub(crate) fn lut_prepare(
+    state: State<'_, AppState>,
+    ids: Vec<String>,
+) -> Result<Vec<PreparedLut>, CommandError> {
+    let l = state.localizer()?;
+    let mut done = Vec::with_capacity(ids.len());
+    for id in &ids {
+        let (_, path) = pmca_app::library::path_of(&l, id)?;
+        done.push(pmca_app::lut::prepare(&l, &path, None)?);
+    }
+    Ok(done)
+}
+
+/// Rebuild a card's LUT import folder with `first` at its start.
+#[tauri::command(async)]
+pub(crate) fn lut_reorder(
+    state: State<'_, AppState>,
+    root: String,
+    first: Vec<String>,
+) -> Result<LutOrder, CommandError> {
+    let l = state.localizer()?;
+    let card = place(&state, &root)?;
+    Ok(pmca_app::lut::reorder(&l, &card, &first)?)
+}
+
+/// Width and height of the preview pictures.
+const PREVIEW: (usize, usize) = (360, 216);
+
+/// The test picture before and after a library LUT, as RGB bytes: first the
+/// picture as `input` encodes it, then after the LUT, each
+/// [`PREVIEW`]`.0 × .1` pixels.
+#[tauri::command(async)]
+pub(crate) fn lut_preview(
+    state: State<'_, AppState>,
+    id: String,
+    input: Option<String>,
+) -> Result<tauri::ipc::Response, CommandError> {
+    let l = state.localizer()?;
+    let (_, path) = pmca_app::library::path_of(&l, &id)?;
+    let (before, mut after) =
+        pmca_app::lut::preview(&l, &path, input.as_deref(), PREVIEW.0, PREVIEW.1)?;
+    let mut bytes = before;
+    bytes.append(&mut after);
+    Ok(tauri::ipc::Response::new(bytes))
 }

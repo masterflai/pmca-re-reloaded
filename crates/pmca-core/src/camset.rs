@@ -547,7 +547,7 @@ fn text(field: &[u8]) -> String {
 }
 
 /// A minimal valid settings file of `model`, saved at `saved`
-/// (`YYYYMMDD_hhmmss`), with one empty section. For tests elsewhere.
+/// (`YYYYMMDD_hhmmss`), with one live record. For tests elsewhere.
 #[doc(hidden)]
 pub fn sample(model: &str, saved: &str) -> Vec<u8> {
     let mut data = vec![0u8; HEADER_SIZE];
@@ -559,7 +559,13 @@ pub fn sample(model: &str, saved: &str) -> Vec<u8> {
     data[0x36] = 2;
     data[0x38] = 1;
     data[HEADER_CHECKSUM_AT] = header_checksum(&data);
-    data.extend_from_slice(&0u32.to_le_bytes());
+    // One live record: number 0x18, one byte, value 1.
+    data.extend_from_slice(&1u32.to_le_bytes());
+    data.extend_from_slice(&0x18u16.to_le_bytes());
+    data.extend_from_slice(&RECORD_MARKER.to_le_bytes());
+    data.extend_from_slice(&1u16.to_le_bytes());
+    data.extend_from_slice(&1u16.to_le_bytes());
+    data.push(1);
     let sum = body_checksum(&data[HEADER_SIZE..]);
     data.extend_from_slice(&sum.to_le_bytes());
     data

@@ -176,6 +176,34 @@ pub(crate) fn luts_command(
             let count = pmca_app::lut::delete(l, &root, &picks)?;
             println!("{}", l.tr_arg("lut-deleted", "count", &count.to_string()));
         }
+        LutsAction::Prepare { files, out } => {
+            for file in files {
+                let source = pmca_app::library::resolve(l, file)?;
+                let done = pmca_app::lut::prepare(l, &source, out.as_deref())?;
+                println!(
+                    "{}",
+                    l.tr_args(
+                        "lut-prepared",
+                        &[
+                            ("path", &done.path),
+                            ("from", &done.from_size.to_string()),
+                            ("to", &done.to_size.to_string()),
+                        ],
+                    )
+                );
+            }
+        }
+        LutsAction::Order { first, place } => {
+            let root = lut_root(l, place)?;
+            let order = pmca_app::lut::reorder(l, &root, first)?;
+            for (i, name) in order.order.iter().enumerate() {
+                let mark = if i < pmca_app::lut::CAMERA_LISTS { " " } else { "-" };
+                println!("{mark} {:>3}  {name}", i + 1);
+            }
+            if !order.kept {
+                println!("{}", l.tr("lut-order-not-kept"));
+            }
+        }
     }
     Ok(())
 }

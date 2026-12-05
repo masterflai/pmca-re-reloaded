@@ -9,6 +9,7 @@ import { currentLocale, tr, trFill } from "../../i18n";
 import { askRisk, riskAction } from "../../risk";
 import { openCardWith } from "../card";
 import { copyToCard, deleteFiles, load, verifyFiles, working } from "./actions";
+import { camsetExtras, lutExtras } from "./extras";
 import { categoryOf, categoryText, isCardUpdate, kindLabel, localTime, metaValue, sizeText, thisPlatform } from "./format";
 import type { LibraryPage } from "./state";
 import { CATEGORIES, USE_IN } from "./types";
@@ -297,6 +298,8 @@ export function detailCard(page: LibraryPage, file: LibraryFile): HTMLElement {
       riskAction("library-delete", remove),
     ),
     ...changes,
+    ...(file.kind === "lut" ? lutExtras(page, file) : []),
+    ...(file.kind === "camset" ? camsetExtras(page, file) : []),
     ...texts,
     ...(file.kind === "document" ? [make("h4", { i18n: "library-field-category" }), categoryRow] : []),
     make("h4", { i18n: "library-field-note" }),

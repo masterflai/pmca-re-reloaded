@@ -2864,3 +2864,25 @@ rect.imgmap-selection {
 .camset-plan td:last-child { width: 1%; white-space: nowrap; }
 .camset-plan tbody th { font-weight: 400; }
 .camset-plan .field-select { margin-bottom: 0; width: 100%; }
+
+/* LUT preview: the test picture before and after, side by side, scaled to the detail's width. */
+.lut-previews { display: flex; gap: 8px; flex-wrap: wrap; }
+.lut-previews figure { margin: 0; flex: 1 1 160px; max-width: 360px; }
+.lut-preview { width: 100%; height: auto; border-radius: var(--radius); display: block; }
+.lut-previews figcaption { color: var(--text-muted); font-size: 0.85rem; margin-top: 2px; }
+
+/* Photos attached to a library file. */
+.library-photos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.library-photos figure { position: relative; margin: 0; }
+.library-photo { width: 120px; height: 80px; object-fit: cover; border-radius: var(--radius); cursor: zoom-in; display: block; }
+.library-photo-remove { position: absolute; top: 2px; right: 2px; padding: 0 6px; line-height: 1.4; }
+.library-photo-large { max-width: 100%; border-radius: var(--radius); cursor: zoom-out; margin-bottom: 8px; }
+
+/* What a settings file holds. */
+.camset-contents { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.camset-contents th, .camset-contents td { padding: 4px 6px; text-align: start; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.camset-contents thead th { position: sticky; top: 0; background: var(--surface-solid); color: var(--text-muted); }
+.camset-contents tr.differs td { color: var(--warning, #e0b000); }
+
+/* A label in a row of controls lines up with them; its gap below is for labels above a field. */
+.row > .field-label { margin-bottom: 0; }
