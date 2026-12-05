@@ -224,6 +224,62 @@ pub fn sony_issues(cube: &Cube, name: &str) -> Vec<SonyIssue> {
     issues
 }
 
+/// `name` as a Sony body lists it for import: spaces become `_`, German
+/// umlauts and common accented letters are spelt out in ASCII, anything else
+/// outside printable ASCII becomes `_`, and the stem is shortened so the name
+/// stays within [`SONY_MAX_NAME`]. A name that already fits is returned as is.
+pub fn sony_name(name: &str) -> String {
+    let (stem, ext) = match name.rfind('.') {
+        Some(dot) => (&name[..dot], &name[dot..]),
+        None => (name, ".cube"),
+    };
+    if stem.chars().all(|c| c.is_ascii_graphic()) && name.chars().count() <= SONY_MAX_NAME {
+        return name.to_string();
+    }
+    let mut out = String::with_capacity(stem.len());
+    for c in stem.chars() {
+        let spelt = match c {
+            'ä' => "ae",
+            'ö' => "oe",
+            'ü' => "ue",
+            'Ä' => "Ae",
+            'Ö' => "Oe",
+            'Ü' => "Ue",
+            'ß' => "ss",
+            'à' | 'á' | 'â' | 'ã' | 'å' => "a",
+            'À' | 'Á' | 'Â' | 'Ã' | 'Å' => "A",
+            'è' | 'é' | 'ê' | 'ë' => "e",
+            'È' | 'É' | 'Ê' | 'Ë' => "E",
+            'ì' | 'í' | 'î' | 'ï' => "i",
+            'Ì' | 'Í' | 'Î' | 'Ï' => "I",
+            'ò' | 'ó' | 'ô' | 'õ' | 'ø' => "o",
+            'Ò' | 'Ó' | 'Ô' | 'Õ' | 'Ø' => "O",
+            'ù' | 'ú' | 'û' => "u",
+            'Ù' | 'Ú' | 'Û' => "U",
+            'ç' => "c",
+            'Ç' => "C",
+            'ñ' => "n",
+            'Ñ' => "N",
+            c if c.is_ascii_graphic() => {
+                out.push(c);
+                continue;
+            }
+            _ => "_",
+        };
+        // One `_` for a run of replaced characters, as in `Look Ω 1`.
+        if spelt == "_" && out.ends_with('_') {
+            continue;
+        }
+        out.push_str(spelt);
+    }
+    let room = SONY_MAX_NAME.saturating_sub(ext.chars().count());
+    let mut stem: String = out.chars().take(room).collect();
+    if stem.is_empty() {
+        stem.push_str("LUT");
+    }
+    format!("{stem}{ext}")
+}
+
 fn size(text: &str) -> Result<u32, CubeError> {
     match text.split_whitespace().next().and_then(|n| n.parse::<u32>().ok()) {
         Some(n) if (2..=MAX_SIZE * MAX_SIZE).contains(&n) => Ok(n),
@@ -296,6 +352,28 @@ mod tests {
         assert!(sony_issues(&fine, "NK_SONY_LUT-ALBA(Sunrise).cube").is_empty());
         assert!(sony_issues(&fine, "Sony_Preset_The+Quirky+B&W+33x.cube").is_empty());
         assert_eq!(sony_issues(&fine, "lutä.cube"), [SonyIssue::NameCharacters]);
+    }
+
+    #[test]
+    fn a_name_the_camera_skips_is_made_one_it_lists() {
+        assert_eq!(
+            sony_name("Shot_by_Alice_Sony LUT-FERN.cube"),
+            "Shot_by_Alice_Sony_LUT-FERN.cube"
+        );
+        assert_eq!(
+            sony_name("Shot_by_Alice_Sony Ä LUT-DAWN.cube"),
+            "Shot_by_Alice_Sony_Ae_LUT-DAWN.cube"
+        );
+        assert_eq!(
+            sony_name("Shot_by_Alice_Sony_LUT-DUSK_Ω.cube"),
+            "Shot_by_Alice_Sony_LUT-DUSK_.cube"
+        );
+        assert_eq!(sony_name("B&W+(1).cube"), "B&W+(1).cube");
+        let long = sony_name(&format!("{} x.cube", "a".repeat(70)));
+        assert_eq!(long.chars().count(), SONY_MAX_NAME);
+        assert!(long.ends_with(".cube"));
+        let fine = parse(cube_3d(17, "x").as_bytes()).unwrap();
+        assert!(sony_issues(&fine, &sony_name("Größe Ω.cube")).is_empty());
     }
 
     #[test]

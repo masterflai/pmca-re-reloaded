@@ -237,7 +237,9 @@ name with a space or an umlaut). *LUTs on cards* lists the LUTs on a card — co
 through the camera as mass storage or in a reader — or in any folder, saves
 the chosen ones to the library or a folder, deletes them from the card, and
 writes LUTs from the library or from files into the import folder, reading
-each one back. A camera cannot hand its user LUTs back; the LUTs it embeds
+each one back. A name the camera would not list gets one it does on the card
+(`My Look Ä.cube` becomes `My_Look_Ae.cube`); the source keeps its name. A
+camera cannot hand its user LUTs back; the LUTs it embeds
 next to recordings (`PRIVATE/M4ROOT/GENERAL/LUT`) are listed too.
 
 ```

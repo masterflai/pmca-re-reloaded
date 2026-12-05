@@ -43,7 +43,9 @@ All notable changes to this project are documented here. The format follows
   `SONY/PRO/LUT` on CFexpress Type A) and the LUTs a camera embeds next to
   recordings — and saves the chosen ones to the library or a folder, deletes
   them from the card, or writes LUTs from the library or from files into the
-  import folder, read back to check. If the card's folders do not tell its
+  import folder, read back to check. Names with spaces or non-ASCII
+  characters, which an ILCE-7CR does not list, are changed on the card
+  (`My Look Ä.cube` → `My_Look_Ae.cube`). If the card's folders do not tell its
   type, the page asks. Console: `luts list|backup|write|delete`.
 
 ### Changed
