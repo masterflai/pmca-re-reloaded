@@ -120,6 +120,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- macOS and Linux: when the camera does not come back in service mode, the
+  message no longer points to WinUSB and Windows' Device Manager.
 - macOS: when the administrator helper cannot connect to the window, it now
   says why, and the window shows that reason instead of an empty
   "Administrator rights could not be obtained ()". CI starts the real helper as
