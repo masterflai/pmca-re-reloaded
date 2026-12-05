@@ -235,7 +235,7 @@ refuses a 65 grid but takes a 33 grid of 1.2 MB) and a name of at most 63
 characters of plain ASCII (an ILCE-7CR does not list a name with an umlaut;
 spaces are fine). The camera reads only the first 64 `.cube` files of the
 folder, in the order they lie on the card, and leaves the rest out of its
-menu without a word. *LUTs on cards* lists the LUTs on a card — connected
+menu without a word. The *LUTs* section of the *Memory card* page lists the LUTs on a card — connected
 through the camera as mass storage or in a reader — or in any folder, saves
 the chosen ones to the library or a folder, deletes them from the card, and
 writes LUTs from the library or from files into the import folder, reading
@@ -254,6 +254,27 @@ pmca-console luts delete [--slot 1|2 | --dir <folder>] <name>...
 
 Without `--slot` or `--dir` the commands take the card of the connected
 camera.
+
+### Camera settings on memory cards
+
+Save/Load Settings in the camera's Setup menu writes up to ten settings
+files per card, `CAMSET01.DAT` to `CAMSET10.DAT`, into one folder per model
+(`PRIVATE/SONY/SETTING/7CR/CAMSET` on an ILCE-7CR). Sony's Help Guides say a
+camera loads only files of its own model, and that a file from another
+system software version may fail to load. The *Camera settings* section of
+the *Memory card* page lists them with model, firmware, video system and save
+time, saves them to the library (named after model and date, so the many
+`CAMSET01.DAT` stay apart), deletes them, and writes one back under a number
+you choose. It writes only into a model folder the card already has: save
+once on the camera so it creates it. The files can hold a title name, lens
+serial numbers and network settings.
+
+```
+pmca-console camsets list   [--slot 1|2 | --dir <folder>]
+pmca-console camsets backup [--slot 1|2 | --dir <folder>] [<name>...] [--out <folder>]
+pmca-console camsets write  [--slot 1|2 | --dir <folder>] <file|library:<id|name>> --number 1..10 [--overwrite]
+pmca-console camsets delete [--slot 1|2 | --dir <folder>] <name>...
+```
 
 ### Files you can trust
 

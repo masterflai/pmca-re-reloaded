@@ -453,7 +453,7 @@ pub fn delete(l: &Localizer, root: &Path, picks: &[LutRef]) -> Result<usize> {
 
 /// Write via a temporary name, then read back: a card pulled half way leaves
 /// no partial LUT under the real name.
-fn write_verified(path: &Path, data: &[u8]) -> std::io::Result<()> {
+pub(crate) fn write_verified(path: &Path, data: &[u8]) -> std::io::Result<()> {
     use std::io::Write;
     let mut part = path.as_os_str().to_owned();
     part.push(".part");
@@ -474,7 +474,7 @@ fn write_verified(path: &Path, data: &[u8]) -> std::io::Result<()> {
 }
 
 /// `dir/name`, or `dir/stem (2).ext` and so on when that is taken.
-fn free_name(dir: &Path, name: &str) -> PathBuf {
+pub(crate) fn free_name(dir: &Path, name: &str) -> PathBuf {
     let first = dir.join(name);
     if !first.exists() {
         return first;
@@ -490,11 +490,11 @@ fn free_name(dir: &Path, name: &str) -> PathBuf {
 
 /// `parts` below `root`, each found whatever its case: a card written on one
 /// system and read on another may spell `PRIVATE` either way.
-fn descend(root: &Path, parts: &[&str]) -> Option<PathBuf> {
+pub(crate) fn descend(root: &Path, parts: &[&str]) -> Option<PathBuf> {
     parts.iter().try_fold(root.to_path_buf(), |dir, part| child(&dir, part))
 }
 
-fn child(dir: &Path, name: &str) -> Option<PathBuf> {
+pub(crate) fn child(dir: &Path, name: &str) -> Option<PathBuf> {
     std::fs::read_dir(dir)
         .ok()?
         .filter_map(|e| e.ok())
@@ -505,7 +505,7 @@ fn child(dir: &Path, name: &str) -> Option<PathBuf> {
         .map(|e| e.path())
 }
 
-fn hex(bytes: &[u8]) -> String {
+pub(crate) fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 

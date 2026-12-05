@@ -4,6 +4,7 @@
 mod analysis;
 mod backup;
 mod camera;
+mod camsets;
 mod compare;
 mod dialogs;
 mod install;
@@ -22,6 +23,7 @@ mod tweaks;
 pub(crate) use analysis::*;
 pub(crate) use backup::*;
 pub(crate) use camera::*;
+pub(crate) use camsets::*;
 pub(crate) use compare::*;
 pub(crate) use dialogs::*;
 pub(crate) use install::*;

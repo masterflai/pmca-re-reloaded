@@ -306,7 +306,7 @@ pub(crate) enum PluginsAction {
     },
 }
 
-/// Where [`Command::Luts`] works: a card slot of the connected camera, or a folder.
+/// Where [`Command::Luts`] and [`Command::Camsets`] work: a card slot of the connected camera, or a folder.
 #[derive(clap::Args, Clone)]
 pub(crate) struct LutPlace {
     /// The card in this slot of the connected camera (1 or 2).
@@ -353,6 +353,47 @@ pub(crate) enum LutsAction {
         overwrite: bool,
     },
     /// Delete LUTs from the card. Asks first.
+    Delete {
+        /// File names as `list` shows them.
+        #[arg(required = true)]
+        names: Vec<String>,
+        #[command(flatten)]
+        place: LutPlace,
+    },
+}
+
+/// What [`Command::Camsets`] should do.
+#[derive(Subcommand)]
+pub(crate) enum CamsetsAction {
+    /// List the settings files on the chosen card or folder.
+    List {
+        #[command(flatten)]
+        place: LutPlace,
+    },
+    /// Copy settings files off the card into the library, or into `--out`.
+    Backup {
+        /// File names as `list` shows them; all files when none is given.
+        names: Vec<String>,
+        #[command(flatten)]
+        place: LutPlace,
+        /// The folder to copy to instead of the library.
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
+    /// Write a settings file to the card as `CAMSETnn.DAT`. Asks first.
+    Write {
+        /// A settings file, or a library file as `library:<id|name>`.
+        file: PathBuf,
+        /// The number to save it under, 1 to 10.
+        #[arg(long)]
+        number: u8,
+        #[command(flatten)]
+        place: LutPlace,
+        /// Replace a file of that number with other content.
+        #[arg(long)]
+        overwrite: bool,
+    },
+    /// Delete settings files from the card. Asks first.
     Delete {
         /// File names as `list` shows them.
         #[arg(required = true)]

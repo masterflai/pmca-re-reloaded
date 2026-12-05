@@ -1,7 +1,7 @@
 /**
- * LUTs on memory cards (library area): list what a card or folder holds, copy
- * LUTs into the library or a folder, delete them from the card, and write
- * LUTs from the library or from files into the card's import folder.
+ * Memory card page, LUT section: list what a card or folder holds, copy LUTs
+ * into the library or a folder, delete them from the card, and write LUTs
+ * from the library or from files into the card's import folder.
  *
  * The camera imports from that folder itself (MENU › Manage User LUTs ›
  * Import, where it asks for the card); it cannot hand its user LUTs back.
@@ -14,32 +14,16 @@ import type { LibraryFile } from "../bindings/LibraryFile";
 import type { LutCopy } from "../bindings/LutCopy";
 import type { LutListing } from "../bindings/LutListing";
 import type { LutRef } from "../bindings/LutRef";
-import {
-  card,
-  clearStatusState,
-  make,
-  showBusy,
-  showDone,
-  showError,
-  showStatus,
-  statusLine,
-  withProgressTarget,
-} from "../dom";
+import { card, clearStatusState, make, showBusy, showDone, showError, statusLine, withProgressTarget } from "../dom";
 import { tr, trFill } from "../i18n";
 import { askRisk, riskAction } from "../risk";
+import type { CardPlace, CardSection } from "./card";
 import { sizeText, sonyText } from "./library/format";
-import type { Cards, LibraryView } from "./library/types";
+import type { LibraryView } from "./library/types";
 import { foldSection } from "./sources";
 
-/** Folders the user picked in this session, offered next to the cards. */
-const pickedFolders: string[] = [];
-
-export function viewLuts(host: HTMLElement): void {
+export function lutSection(place: CardPlace): CardSection {
   const status = statusLine();
-  const place = make("select", { className: "field-select", id: "lut-place" });
-  const refresh = make("button", { i18n: "btn-library-refresh" });
-  const chooseFolder = make("button", { i18n: "btn-lut-choose-folder" });
-  const switchMode = make("button", { i18n: "btn-card-switch", hidden: true });
   const layoutInfo = make("p", { className: "hint" });
   const layoutChoice = make("div", { className: "row", hidden: true });
   const sd = make("input", { type: "radio", name: "lut-layout", value: "sd" });
@@ -113,7 +97,7 @@ export function viewLuts(host: HTMLElement): void {
     const sources = pickedFiles.length + [...libraryChecks.values()].filter((v) => v.check.checked).length;
     const target = listing !== null && (!listing.card || chosenLayout() !== null);
     write.disabled = busy || sources === 0 || !target;
-    for (const control of [place, refresh, chooseFolder, pickFiles, selectAll]) control.disabled = busy;
+    for (const control of [pickFiles, selectAll]) control.disabled = busy;
   };
   selectAll.addEventListener("change", () => {
     for (const row of rows) row.check.checked = selectAll.checked;
@@ -123,6 +107,7 @@ export function viewLuts(host: HTMLElement): void {
 
   const work = async (task: () => Promise<void>): Promise<void> => {
     busy = true;
+    place.lock(true);
     update();
     try {
       await task();
@@ -130,29 +115,8 @@ export function viewLuts(host: HTMLElement): void {
       showError(status, e);
     } finally {
       busy = false;
+      place.lock(false);
       update();
-    }
-  };
-
-  /** The places: cards in the camera first, then other cards, then folders picked. */
-  const fillPlaces = async (keep?: string): Promise<void> => {
-    const found = await invoke<Cards>("card_list");
-    const previous = keep ?? place.value;
-    place.replaceChildren();
-    for (const c of found.cards) {
-      const where = c.inCamera
-        ? c.slot
-          ? trFill("card-in-camera-slot", { slot: c.slot })
-          : tr("card-in-camera")
-        : tr("card-elsewhere");
-      place.append(make("option", { value: c.root, textContent: `${where}: ${c.label || c.root} (${c.root})` }));
-    }
-    for (const folder of pickedFolders) place.append(make("option", { value: folder, textContent: folder }));
-    if ([...place.options].some((o) => o.value === previous)) place.value = previous;
-    const connected = (await invoke<string>("camera_presence").catch(() => "none")) === "connected";
-    switchMode.hidden = found.cards.some((c) => c.inCamera) || found.cameraWithoutCard || !connected;
-    if (place.options.length === 0) {
-      showStatus(status, tr(found.cameraWithoutCard ? "card-camera-empty" : "lut-no-place"));
     }
   };
 
@@ -172,7 +136,7 @@ export function viewLuts(host: HTMLElement): void {
   };
 
   const load = async (): Promise<void> => {
-    const root = place.value;
+    const root = place.root();
     listing = null;
     rows = [];
     tbody.replaceChildren();
@@ -180,6 +144,8 @@ export function viewLuts(host: HTMLElement): void {
     empty.hidden = true;
     listActions.hidden = true;
     limitHint.hidden = true;
+    layoutInfo.textContent = "";
+    layoutChoice.hidden = true;
     if (!root) {
       update();
       return;
@@ -287,41 +253,11 @@ export function viewLuts(host: HTMLElement): void {
       ),
     );
 
-  place.addEventListener("change", () => void work(load));
-  refresh.addEventListener("click", () =>
-    void work(async () => {
-      await fillPlaces();
-      await load();
-      await loadLibrary();
-    }),
-  );
-  chooseFolder.addEventListener("click", () =>
-    void work(async () => {
-      const folder = await invoke<string | null>("lut_pick_folder");
-      if (!folder) return;
-      if (!pickedFolders.includes(folder)) pickedFolders.push(folder);
-      await fillPlaces(folder);
-      await load();
-    }),
-  );
-  switchMode.addEventListener("click", () =>
-    void work(async () => {
-      showBusy(status, tr("card-switching"));
-      await withProgressTarget(status, () => invoke("switch_camera_mode"));
-      for (let attempt = 0; attempt < 10; attempt++) {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        await fillPlaces();
-        if (place.options.length > 0) break;
-      }
-      await load();
-    }),
-  );
-
   toLibrary.addEventListener("click", () =>
     void work(async () => {
       result.replaceChildren();
       showBusy(status, tr("lut-copying"));
-      const copies = await invoke<LutCopy[]>("lut_backup", { root: place.value, picks: selected(), folder: null });
+      const copies = await invoke<LutCopy[]>("lut_backup", { root: place.root(), picks: selected(), folder: null });
       showDone(status, trFill("lut-saved-library", { count: copies.length }));
       result.append(copiesView(copies));
       await loadLibrary();
@@ -333,7 +269,7 @@ export function viewLuts(host: HTMLElement): void {
       const folder = await invoke<string | null>("lut_pick_folder");
       if (!folder) return;
       showBusy(status, tr("lut-copying"));
-      const copies = await invoke<LutCopy[]>("lut_backup", { root: place.value, picks: selected(), folder });
+      const copies = await invoke<LutCopy[]>("lut_backup", { root: place.root(), picks: selected(), folder });
       showDone(status, trFill("lut-saved-folder", { count: copies.length }));
       result.append(copiesView(copies));
     }),
@@ -346,7 +282,7 @@ export function viewLuts(host: HTMLElement): void {
         ok: tr("btn-lut-delete"),
       };
       if (!(await askRisk("lut-delete", question))) return;
-      const count = await invoke<number>("lut_delete", { root: place.value, picks });
+      const count = await invoke<number>("lut_delete", { root: place.root(), picks });
       showDone(status, trFill("lut-deleted", { count }));
       await load();
     }),
@@ -365,7 +301,7 @@ export function viewLuts(host: HTMLElement): void {
     const layout = listing?.card ? chosenLayout() : null;
     try {
       const copies = await withProgressTarget(writeStatus, () =>
-        invoke<LutCopy[]>("lut_write", { root: place.value, layout, files: pickedFiles, ids, overwrite: overwriteNow }),
+        invoke<LutCopy[]>("lut_write", { root: place.root(), layout, files: pickedFiles, ids, overwrite: overwriteNow }),
       );
       showDone(writeStatus, trFill("lut-written", { count: copies.length }));
       writeResult.replaceChildren(copiesView(copies));
@@ -382,7 +318,7 @@ export function viewLuts(host: HTMLElement): void {
       const folder = layout === "sd" ? "PRIVATE/SONY/PRO/LUT" : layout === "cfexpress" ? "SONY/PRO/LUT" : "";
       const count = pickedFiles.length + [...libraryChecks.values()].filter((v) => v.check.checked).length;
       const question = {
-        message: `${trFill("lut-write-confirm", { count, place: place.options[place.selectedIndex]?.textContent ?? place.value, folder: folder || place.value })}\n\n${tr("lut-write-warning")}`,
+        message: `${trFill("lut-write-confirm", { count, place: place.label(), folder: folder || place.root() })}\n\n${tr("lut-write-warning")}`,
         ok: tr("btn-lut-write"),
       };
       if (!(await askRisk("lut-write", question))) return;
@@ -392,12 +328,12 @@ export function viewLuts(host: HTMLElement): void {
   );
 
   listActions.append(riskAction("lut-backup", toLibrary), toFolder, riskAction("lut-delete", remove));
-  host.append(
+  const element = make(
+    "div",
+    {},
     card(
       make("h2", { i18n: "lut-heading" }),
       make("p", { i18n: "lut-intro" }),
-      make("label", { className: "field-label", htmlFor: "lut-place", i18n: "lut-place" }),
-      make("div", { className: "row" }, place, riskAction("lut-list", refresh), chooseFolder, riskAction("mass-storage", switchMode)),
       layoutInfo,
       layoutChoice,
       status,
@@ -421,9 +357,12 @@ export function viewLuts(host: HTMLElement): void {
   );
 
   update();
-  void work(async () => {
-    await fillPlaces();
-    await load();
-    await loadLibrary();
-  });
+  return {
+    element,
+    reload: () =>
+      work(async () => {
+        await load();
+        await loadLibrary();
+      }),
+  };
 }
