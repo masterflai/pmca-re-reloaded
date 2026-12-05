@@ -178,7 +178,8 @@ pub enum SonyIssue {
     NameTooLong,
     /// The name has a space or a character outside printable ASCII. The Help
     /// Guides ask for letters and digits only, yet an ILCE-7CR imports
-    /// `NK_SONY_LUT-ALBA(Sunrise).cube`; only what goes beyond that is flagged.
+    /// `NK_SONY_LUT-ALBA(Sunrise).cube` and `Sony_Preset_The+Quirky+B&W+33x.cube`;
+    /// only what goes beyond that is flagged.
     NameCharacters,
     /// The table is incomplete or holds other than numbers.
     Incomplete,
@@ -293,6 +294,7 @@ mod tests {
         assert_eq!(sony_issues(&fine, &long), [SonyIssue::NameTooLong]);
         assert_eq!(sony_issues(&fine, "my lut.cube"), [SonyIssue::NameCharacters]);
         assert!(sony_issues(&fine, "NK_SONY_LUT-ALBA(Sunrise).cube").is_empty());
+        assert!(sony_issues(&fine, "Sony_Preset_The+Quirky+B&W+33x.cube").is_empty());
         assert_eq!(sony_issues(&fine, "lutä.cube"), [SonyIssue::NameCharacters]);
     }
 
