@@ -1,6 +1,7 @@
 /** The navigation rail: pinning, the overlay, Ctrl+B and the camera card. */
 
 import { invoke } from "@tauri-apps/api/core";
+import type { CamsetCopy } from "./bindings/CamsetCopy";
 import type { CameraPresence } from "./dto";
 import { currentLocale, tr, trFill } from "./i18n";
 import { hostPlatform } from "./platform";
@@ -169,6 +170,40 @@ const PRESENCE_POLL_MS = 3000;
 let presence: CameraPresence = "none";
 /** The model last read in this session, until the camera leaves the bus. */
 let cameraModel: string | null = null;
+/** What the automatic settings read did, shown until the camera leaves. */
+let cameraNote: string | null = null;
+
+const CAMSET_AUTO_KEY = "pmca.camset.autoRead";
+
+/** Whether the camera's settings are read into the library whenever it connects. */
+export function camsetAutoRead(): boolean {
+  try {
+    return localStorage.getItem(CAMSET_AUTO_KEY) === "on";
+  } catch {
+    return false;
+  }
+}
+
+export function setCamsetAutoRead(on: boolean): void {
+  try {
+    localStorage.setItem(CAMSET_AUTO_KEY, on ? "on" : "off");
+  } catch {
+    /* the choice lasts for this session only */
+  }
+}
+
+/** Read the settings of a camera that just connected; quiet unless a new file was kept. */
+async function readCamsetOnConnect(): Promise<void> {
+  const copy = await invoke<CamsetCopy | null>("camset_read_camera", { quiet: true }).catch(() => null);
+  if (!copy || copy.unchanged) return;
+  cameraNote = trFill("camset-auto-saved", { name: copy.path.split(/[\\/]/).pop() ?? copy.path });
+  renderCameraStatus();
+  // The library page, if open, names the file instead of a bare "folder changed".
+  window.dispatchEvent(new CustomEvent(CAMSET_SAVED_EVENT, { detail: cameraNote }));
+}
+
+/** Sent with the note's text when the automatic read kept a new settings file. */
+export const CAMSET_SAVED_EVENT = "pmca:camset-saved";
 
 /** Note a camera that has just answered, so the status can name it. */
 export function rememberCameraModel(model: string | null): void {
@@ -186,10 +221,15 @@ async function pollCameraPresence(): Promise<void> {
   try {
     const next = await invoke<CameraPresence>("camera_presence");
     // Another camera may be plugged in next; only a fresh read may name it.
-    if (next === "none") cameraModel = null;
+    if (next === "none") {
+      cameraModel = null;
+      cameraNote = null;
+    }
     if (next !== presence) {
+      const arrived = next === "connected" && presence !== "connected";
       presence = next;
       renderCameraStatus();
+      if (arrived && camsetAutoRead()) void readCamsetOnConnect();
     }
   } catch {
     /* keep the last answer */
@@ -212,7 +252,8 @@ function renderCameraStatus(): void {
         ? trFill("nav-camera-model", { model: cameraModel })
         : tr("nav-camera-connected")
       : tr(presence === "waiting" ? "nav-camera-waiting" : "nav-camera-none");
-  hint.textContent = tr(presence === "connected" ? "nav-camera-open-info" : "nav-camera-none-hint");
+  hint.textContent =
+    presence === "connected" ? (cameraNote ?? tr("nav-camera-open-info")) : tr("nav-camera-none-hint");
   // Closed to icons, the dot is all that shows; the tooltip says what it means.
   box.title = `${text.textContent} – ${hint.textContent}`;
 }

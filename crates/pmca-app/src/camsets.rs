@@ -295,6 +295,79 @@ pub fn write(
     Ok(CamsetCopy { path: destination.display().to_string(), unchanged: false })
 }
 
+/// Read the connected camera's settings file over USB and keep it in the
+/// library, marked as read from the camera, unless the library already holds
+/// the same file. The camera has to be in its "PC Remote" USB mode; no card
+/// is needed.
+pub fn read_from_camera(l: &Localizer) -> Result<CamsetCopy> {
+    let not_remote = || Error::Operation(l.tr("camset-camera-not-remote"));
+    let (mut camera, info) = match pmca_usb::discovery::open_ptp_camera() {
+        Ok(opened) => opened,
+        Err(pmca_usb::Error::NoDevice) => return Err(not_remote()),
+        Err(e) => return Err(e.into()),
+    };
+    if !pmca_usb::sony_remote::offers_remote(&info) {
+        return Err(not_remote());
+    }
+    let data = match pmca_usb::sony_remote::read_settings(camera.as_mut()) {
+        Ok(data) => data,
+        Err(pmca_usb::Error::Unsupported) => {
+            return Err(Error::Operation(l.tr_arg(
+                "camset-camera-unsupported",
+                "model",
+                &info.model,
+            )));
+        }
+        Err(e) => return Err(e.into()),
+    };
+    drop(camera);
+    if pmca_core::camset::parse(&data).is_err() {
+        return Err(Error::Operation(l.tr_arg("camset-not-camset", "name", &info.model)));
+    }
+    let name = library_name("CAMSET.DAT", &data);
+    let target = crate::library::save_target(l, crate::library::Tab::Camset, &name)?;
+    let dir = target.parent().map(Path::to_path_buf).unwrap_or_default();
+    let (path, unchanged) = keep_once(&dir, &target, &data)?;
+    if !unchanged {
+        crate::library::saved(&path, true)?;
+    }
+    Ok(CamsetCopy { path: path.display().to_string(), unchanged })
+}
+
+/// Write `data` to `target` unless a file in `dir` already holds the same
+/// settings; returns the file that holds them and whether it was there before.
+///
+/// The camera stamps the file with the time it prepared it, and the header
+/// checksum follows from that, so two reads of unchanged settings differ in
+/// those bytes only; they count as the same.
+fn keep_once(dir: &Path, target: &Path, data: &[u8]) -> Result<(PathBuf, bool)> {
+    if let Ok(entries) = std::fs::read_dir(dir) {
+        for entry in entries.filter_map(|e| e.ok()) {
+            let path = entry.path();
+            let same_size =
+                entry.metadata().is_ok_and(|m| m.is_file() && m.len() == data.len() as u64);
+            if same_size && std::fs::read(&path).is_ok_and(|present| same_settings(&present, data))
+            {
+                return Ok((path, true));
+            }
+        }
+    }
+    write_verified(target, data)?;
+    Ok((target.to_path_buf(), false))
+}
+
+/// Whether two settings files hold the same settings, whenever they were saved.
+fn same_settings(a: &[u8], b: &[u8]) -> bool {
+    match (pmca_core::camset::parse(a), pmca_core::camset::parse(b)) {
+        (Ok(mut a), Ok(mut b)) => {
+            a.saved.clear();
+            b.saved.clear();
+            a == b
+        }
+        _ => a == b,
+    }
+}
+
 /// The model folder of the card that holds files of `model`; with a single
 /// folder and no file telling otherwise, that one when its name ends the model
 /// name (`7CR` for `ILCE-7CR`).
@@ -465,6 +538,30 @@ mod tests {
         assert_eq!(number_of("CAMSET03.DAT"), Some(3));
         assert_eq!(number_of("A9M2MG10.DAT"), Some(10));
         assert_eq!(number_of("notes.DAT"), None);
+    }
+
+    #[test]
+    fn a_file_from_the_camera_is_kept_once() {
+        let dir = std::env::temp_dir().join(format!("pmca-camset-once-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let first = pmca_core::camset::sample("ILCE-7CR", "20261206_001537");
+        assert_eq!(
+            keep_once(&dir, &dir.join("a.DAT"), &first).unwrap(),
+            (dir.join("a.DAT"), false)
+        );
+        // Read again five seconds later: only the time stamp and its checksum differ.
+        let again = pmca_core::camset::sample("ILCE-7CR", "20261206_001542");
+        assert_ne!(first, again);
+        assert_eq!(keep_once(&dir, &dir.join("b.DAT"), &again).unwrap(), (dir.join("a.DAT"), true));
+        assert!(!dir.join("b.DAT").exists());
+        // Other settings make a new file.
+        let other = pmca_core::camset::sample("ILCE-1M2", "20261206_001542");
+        assert_eq!(
+            keep_once(&dir, &dir.join("b.DAT"), &other).unwrap(),
+            (dir.join("b.DAT"), false)
+        );
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

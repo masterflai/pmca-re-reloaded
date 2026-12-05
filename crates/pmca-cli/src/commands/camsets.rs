@@ -170,6 +170,45 @@ pub(crate) fn camsets_command(
                 );
             }
         }
+        CamsetsAction::ProbeCamera { out } => probe_camera(out)?,
+        CamsetsAction::ReadCamera => {
+            println!("{}", l.tr("camset-reading-camera"));
+            let copy = pmca_app::camsets::read_from_camera(l)?;
+            let key = if copy.unchanged { "lut-copy-unchanged" } else { "camset-read-done" };
+            println!("{}", l.tr_arg(key, "path", &copy.path));
+        }
+    }
+    Ok(())
+}
+
+/// Hardware probe for reading the settings file over PTP: every step is
+/// printed and every raw answer saved into `out`, the file too when it came.
+fn probe_camera(out: &std::path::Path) -> Result<(), Box<dyn std::error::Error>> {
+    std::fs::create_dir_all(out)?;
+    let (mut camera, info) = pmca_usb::discovery::open_ptp_camera()?;
+    let mut dumps = Vec::new();
+    let mut note = |line: String| println!("{line}");
+    let outcome = pmca_usb::sony_remote::probe(camera.as_mut(), &info, &mut note, &mut dumps);
+    for (name, data) in &dumps {
+        std::fs::write(out.join(format!("{name}.bin")), data)?;
+    }
+    let file = outcome?;
+    let Some(data) = file else {
+        println!("no settings file");
+        return Ok(());
+    };
+    let path = out.join("camera-settings.DAT");
+    std::fs::write(&path, &data)?;
+    println!("saved {} ({} bytes)", path.display(), data.len());
+    match pmca_app::camsets::describe(&path, None) {
+        Some(seen) => println!(
+            "reads as a settings file: {} firmware {}, saved {}, sha256 {}",
+            seen.model.unwrap_or_default(),
+            seen.firmware.unwrap_or_default(),
+            seen.saved.unwrap_or_default(),
+            seen.sha256
+        ),
+        None => println!("does not read as a settings file"),
     }
     Ok(())
 }

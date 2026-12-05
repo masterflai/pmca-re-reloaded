@@ -74,6 +74,7 @@ pub mod senser;
 pub mod senser_camera;
 pub mod sony;
 pub mod sony_extcmd;
+pub mod sony_remote;
 pub mod sony_updater;
 #[cfg(all(windows, feature = "hardware"))]
 pub mod winusb_install;

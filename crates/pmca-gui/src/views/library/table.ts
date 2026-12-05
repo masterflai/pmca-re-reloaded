@@ -52,6 +52,7 @@ export function draw(page: LibraryPage): void {
     }),
   );
   cleanupRow.hidden = filters.currentTab !== "backup";
+  page.camsetRow.hidden = filters.currentTab !== "camset";
   if (filters.currentTab !== "firmware") filters.currentPlatform = null;
   platformChips.hidden = filters.currentTab !== "firmware";
   platformChips.replaceChildren(

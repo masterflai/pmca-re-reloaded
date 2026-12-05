@@ -2,11 +2,12 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import { showView } from "../areas";
+import type { CamsetCopy } from "../bindings/CamsetCopy";
 import type { LibraryTab } from "../bindings/LibraryTab";
 import { card, make, showBusy, showDone, showError, statusLine } from "../dom";
 import { registerDragDrop, setFileDrop } from "../drop";
 import { tr, trFill } from "../i18n";
-import { currentCameraModel } from "../nav";
+import { CAMSET_SAVED_EVENT, camsetAutoRead, currentCameraModel, setCamsetAutoRead } from "../nav";
 import { load, verifyFiles, working } from "./library/actions";
 import { importedAny, relocate, runImport, showFolder } from "./library/import";
 import { makeLayout, placeDetail } from "./library/layout";
@@ -61,6 +62,19 @@ export function viewLibrary(host: HTMLElement): void {
     cleanupButton,
   );
   const bulkBar = make("div", { className: "row library-bulk", hidden: true });
+  const readCamera = make("button", { i18n: "btn-camset-read-camera" });
+  const autoRead = make("input", { type: "checkbox", checked: camsetAutoRead() });
+  const camsetRow = make(
+    "div",
+    { className: "library-cleanup", hidden: true },
+    make(
+      "div",
+      { className: "row" },
+      readCamera,
+      make("label", { className: "row library-toggle" }, autoRead, make("span", { i18n: "camset-auto-read" })),
+    ),
+    make("p", { className: "hint", i18n: "camset-read-camera-hint" }),
+  );
   const page: LibraryPage = {
     status,
     folderPath,
@@ -81,6 +95,7 @@ export function viewLibrary(host: HTMLElement): void {
     sidecar,
     tagChips,
     cleanupRow,
+    camsetRow,
     bulkBar,
     layout: makeLayout(detail, () => placeDetail(page)),
     view: null,
@@ -98,6 +113,33 @@ export function viewLibrary(host: HTMLElement): void {
   const { layoutSwitch, handle, savedWidth } = page.layout;
 
   verifyAll.addEventListener("click", () => void verifyFiles(page, []));
+
+  readCamera.addEventListener("click", () =>
+    void working(page, async () => {
+      showBusy(status, tr("camset-reading-camera"));
+      const copy = await invoke<CamsetCopy | null>("camset_read_camera", { quiet: false });
+      page.busy = false;
+      await load(page);
+      if (copy) showDone(status, trFill(copy.unchanged ? "lut-copy-unchanged" : "camset-read-done", { path: copy.path }));
+    }),
+  );
+  autoRead.addEventListener("change", () => setCamsetAutoRead(autoRead.checked));
+  const onCamsetSaved = (event: Event): void => {
+    if (!host.isConnected) {
+      window.removeEventListener(CAMSET_SAVED_EVENT, onCamsetSaved);
+      return;
+    }
+    const note = (event as CustomEvent<string>).detail;
+    // Said at once; reading the list can take a while in a large library and
+    // shows its progress in the same line, so the note is repeated afterwards.
+    showDone(status, note);
+    void working(page, async () => {
+      page.busy = false;
+      await load(page);
+      showDone(status, note);
+    });
+  };
+  window.addEventListener(CAMSET_SAVED_EVENT, onCamsetSaved);
 
   cleanupButton.addEventListener("click", () =>
     void working(page, async () => {
@@ -215,6 +257,7 @@ export function viewLibrary(host: HTMLElement): void {
       toggle(sidecar, "library-sidecar-export"),
     ),
     cleanupRow,
+    camsetRow,
     bulkBar,
     tableHost,
   );

@@ -542,6 +542,7 @@ pub fn run() {
             camset_pick_files,
             camset_list,
             camset_write,
+            camset_read_camera,
             camset_backup,
             camset_delete,
             camset_contents,

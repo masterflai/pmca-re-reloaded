@@ -779,6 +779,36 @@ pub fn switch_to_mass_storage(camera: &DetectedCamera) -> Result<()> {
     }
 }
 
+/// Opens a Sony camera that speaks PTP, whatever it offers on top: the
+/// external commands of MTP mode, or the remote-control extension of
+/// "PC Remote". Returns the transport with the device info it answered.
+///
+/// On Windows the camera is reached through WPD, as in MTP mode.
+pub fn open_ptp_camera() -> Result<(Box<dyn crate::mtp::PtpCommands>, crate::sony::MtpDeviceInfo)> {
+    fn sony(info: &crate::sony::MtpDeviceInfo) -> bool {
+        info.manufacturer.to_ascii_lowercase().contains("sony")
+    }
+    #[cfg(windows)]
+    if let Some(camera) = crate::wpd::open_camera(sony)? {
+        return Ok((Box::new(camera.device), camera.info));
+    }
+    let mut last = Error::NoDevice;
+    for camera in list_cameras()? {
+        if camera.mode != CameraMode::Mtp {
+            continue;
+        }
+        match open_raw_mtp(&camera) {
+            Ok((mut mtp, info)) if sony(&info) => {
+                mtp.open_session(1)?;
+                return Ok((Box::new(mtp), info));
+            }
+            Ok(_) => {}
+            Err(e) => last = e,
+        }
+    }
+    Err(last)
+}
+
 /// Opens an MTP camera's PTP interface over raw bulk endpoints and reads its
 /// device info, the one request PTP allows without a session.
 ///

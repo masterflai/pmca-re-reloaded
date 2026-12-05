@@ -15,6 +15,18 @@ report back, with the file `macos-usb.txt` from the program's data folder.
 
 ### Added
 
+- Camera settings (CAMSET) straight from the camera, without a card: with
+  the camera's USB connection mode on "PC Remote", "Read from the camera" in
+  the library's CAMSET tab (console: `camsets read-camera`) has the camera
+  prepare the file Save/Load Settings writes to a card and keeps it in the
+  library, marked as read from the camera; a file the library already holds
+  is not kept twice. "Read automatically whenever the camera connects" (off
+  by default) does it on every connection and names the new file in the
+  camera status. Measured on an ILCE-7CR: the same file as on a card, read in
+  half a second. In MTP mode the camera does not offer it; the message says
+  which mode to choose. Sony's remote-control PTP codes as public dissectors
+  list them; thanks to christianbur for the pointer.
+
 - Community apps and Back up apps: "Read the camera's apps" lists every app on
   the camera in a
   table — name, version, source, whether the library holds a copy — with the
