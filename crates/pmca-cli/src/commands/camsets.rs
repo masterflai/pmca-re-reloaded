@@ -114,6 +114,27 @@ pub(crate) fn camsets_command(
             let count = pmca_app::camsets::delete(l, &root, &picks)?;
             println!("{}", l.tr_arg("camset-deleted", "count", &count.to_string()));
         }
+        CamsetsAction::Show { file, against, differences } => {
+            let path = pmca_app::library::resolve(l, file)?;
+            let other = against.as_ref().map(|a| pmca_app::library::resolve(l, a)).transpose()?;
+            let seen = pmca_app::camsets::contents(l, &path, other.as_deref())?;
+            println!(
+                "{}  {}  {}  ({} / {})",
+                seen.model,
+                seen.firmware,
+                seen.saved,
+                l.tr_arg("camset-named-count", "count", &seen.named.to_string()),
+                seen.entries.len()
+            );
+            for entry in seen.entries.iter().filter(|e| !*differences || e.differs) {
+                let name = entry.name.as_ref().map(pmca_app::names::render_fw).unwrap_or_default();
+                let other = entry.other.as_deref().map(|o| format!(" -> {o}")).unwrap_or_default();
+                println!(
+                    "s{} 0x{:04x}  {}{}  {}",
+                    entry.section, entry.id, entry.value, other, name
+                );
+            }
+        }
     }
     Ok(())
 }

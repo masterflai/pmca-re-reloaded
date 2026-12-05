@@ -245,11 +245,22 @@ list gets one it does on the card (`My Look Ä.cube` becomes
 camera cannot hand its user LUTs back; the LUTs it embeds
 next to recordings (`PRIVATE/M4ROOT/GENERAL/LUT`) are listed too.
 
+In the library, a LUT's detail shows a preview — a test picture made up here
+(hue sweep, grey wedge, colour chart), encoded as the LUT expects and run
+through it — and offers *Prepare for the camera*: a copy with a 65- or
+64-point grid interpolated to 33 points and a name the camera lists. Photos
+can be attached to a LUT, and the user slot it sits in can be noted (the
+camera does not report that). On the card, LUTs with the same content are
+marked, a filter narrows the list to one profile, and *Move ticked to the
+front* rebuilds the import folder so the chosen LUTs are among the 64.
+
 ```
 pmca-console luts list   [--slot 1|2 | --dir <folder>]
 pmca-console luts backup [--slot 1|2 | --dir <folder>] [<name>...] [--out <folder>]
 pmca-console luts write  [--slot 1|2 | --dir <folder>] <file|library:<id|name>>... [--sd|--cfexpress] [--overwrite]
 pmca-console luts delete [--slot 1|2 | --dir <folder>] <name>...
+pmca-console luts prepare <file|library:<id|name>>... [--out <folder>]
+pmca-console luts order  [--slot 1|2 | --dir <folder>] <name>...
 ```
 
 Without `--slot` or `--dir` the commands take the card of the connected
@@ -276,7 +287,13 @@ pmca-console camsets list   [--slot 1|2 | --dir <folder>]
 pmca-console camsets backup [--slot 1|2 | --dir <folder>] [<name>...] [--out <folder>]
 pmca-console camsets write  [--slot 1|2 | --dir <folder>] <file|library:<id|name>>... [--number 1..10] [--overwrite]
 pmca-console camsets delete [--slot 1|2 | --dir <folder>] <name>...
+pmca-console camsets show   <file|library:<id|name>> [--against <file>] [--differences]
 ```
+
+A settings file's detail in the library shows what it holds, record by record,
+and compares it with another one. Record *N* of the current settings is the
+backup property `0x02cf000N` (measured on an ILCE-7CR), so a name table for
+the model and firmware — installed as a plugin — names the records.
 
 ### Files you can trust
 

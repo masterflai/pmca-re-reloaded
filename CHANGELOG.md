@@ -49,6 +49,22 @@ All notable changes to this project are documented here. The format follows
   the import folder in the card's own order; the page marks those past the
   64th and says how many there are. If the card's folders do not tell its
   type, the page asks. Console: `luts list|backup|write|delete`.
+- LUT tools: "Prepare for the camera" makes a copy a Sony body imports — a
+  65- or 64-point grid interpolated to 33 points, non-ASCII names spelt out —
+  next to the original in the library (also for several ticked LUTs). The
+  detail shows a preview: a test picture made up here (hue sweep, grey wedge,
+  colour chart), encoded as S-Log3, S-Log2, HLG or sRGB, before and after the
+  LUT. Photos can be attached to a LUT and are shown in its detail; the user
+  slot (User 1–16) a LUT sits in the camera can be noted. On the memory card
+  page a filter narrows the lists to one profile, LUTs with the same content
+  are marked, and "Move ticked to the front" rebuilds the import folder so the
+  chosen LUTs are among the 64 the camera lists. Console: `luts prepare`,
+  `luts order`.
+- Settings files: the library's detail shows what a file holds, record by
+  record, for the current settings and each memory set, with the firmware's
+  name where an installed name table (a plugin) knows the model and firmware,
+  and compares it with another settings file ("Only differences"). Console:
+  `camsets show <file> [--against <file>] [--differences]`.
 - Library area: the tabs are now "Library" (the files kept on this computer)
   and "Memory card" (what goes to and from the camera through its card). The
   card or folder is chosen once at the top; a switch picks LUTs, camera

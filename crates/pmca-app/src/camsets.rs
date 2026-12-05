@@ -11,6 +11,7 @@
 //!
 //! The card is reached as a drive; nothing here talks to the camera itself.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use pmca_i18n::Localizer;
@@ -321,6 +322,112 @@ pub fn free_numbers(listing: &CamsetListing, model: &str) -> Vec<u8> {
         .collect()
 }
 
+/// One record of a settings file, as [`contents`] lists it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub struct CamsetEntry {
+    /// 0 for the live settings, 1 and up for the memory sets.
+    pub section: usize,
+    /// The record number.
+    pub id: u16,
+    /// The backup property it is, `0x02cfNNNN`, for the live settings.
+    pub property: Option<String>,
+    /// The firmware's name for it, where an installed name table has one.
+    pub name: Option<crate::names::FwName>,
+    /// The value: numbers, or the bytes in hex.
+    pub value: String,
+    /// The value in the file compared against, when there is one.
+    pub other: Option<String>,
+    /// The two files hold different values (or only one holds the record).
+    pub differs: bool,
+}
+
+/// What a settings file holds, record by record.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub struct CamsetContents {
+    /// The model that saved it.
+    pub model: String,
+    /// Its system software, `2.00`.
+    pub firmware: String,
+    /// When it was saved.
+    pub saved: String,
+    /// How many memory sets it carries beside the live settings.
+    pub memory_sets: usize,
+    /// How many records an installed name table names.
+    pub named: usize,
+    /// Every record, live settings first.
+    pub entries: Vec<CamsetEntry>,
+}
+
+fn shown(record: &pmca_core::camset::Record) -> String {
+    match record.values() {
+        Some(values) => values.iter().map(i64::to_string).collect::<Vec<_>>().join(", "),
+        None => record.data.iter().map(|b| format!("{b:02x}")).collect::<Vec<_>>().join(" "),
+    }
+}
+
+/// The records of the settings file at `path`, named where an installed
+/// name table for its model and firmware knows them, and compared with the
+/// file at `against` when one is given.
+///
+/// Names come by the rule measured on an ILCE-7CR: record `N` of the live
+/// settings is backup property `0x02cf000N`. Memory-set records are not
+/// named; their place in the backup is another.
+pub fn contents(l: &Localizer, path: &Path, against: Option<&Path>) -> Result<CamsetContents> {
+    let read = |p: &Path| -> Result<pmca_core::camset::Camset> {
+        let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        pmca_core::camset::parse(&std::fs::read(p)?)
+            .map_err(|_| Error::Operation(l.tr_arg("camset-not-camset", "name", &name)))
+    };
+    let file = read(path)?;
+    let other = against.map(read).transpose()?;
+    let firmware = format!("{}.{:02}", file.firmware[0], file.firmware[1]);
+    let key = crate::names::camera_key_of_model(&file.model, Some(&firmware));
+    let view = pmca_platform::names::for_camera(&key);
+    let mut entries = Vec::new();
+    let sections = file.sections.len().max(other.as_ref().map_or(0, |o| o.sections.len()));
+    for section in 0..sections {
+        let mine: BTreeMap<u16, &pmca_core::camset::Record> =
+            file.sections.get(section).into_iter().flatten().map(|r| (r.id, r)).collect();
+        let theirs: BTreeMap<u16, &pmca_core::camset::Record> = other
+            .as_ref()
+            .and_then(|o| o.sections.get(section))
+            .into_iter()
+            .flatten()
+            .map(|r| (r.id, r))
+            .collect();
+        let mut ids: Vec<u16> = mine.keys().chain(theirs.keys()).copied().collect();
+        ids.sort_unstable();
+        ids.dedup();
+        for id in ids {
+            let (a, b) = (mine.get(&id), theirs.get(&id));
+            let property = (pmca_core::camset::BACKUP_SUBSYSTEM << 16) | u32::from(id);
+            let live = section == 0;
+            entries.push(CamsetEntry {
+                section,
+                id,
+                property: live.then(|| format!("0x{property:08x}")),
+                name: if live { crate::names::lookup(&view, property) } else { None },
+                value: a.map(|r| shown(r)).unwrap_or_default(),
+                other: other.as_ref().map(|_| b.map(|r| shown(r)).unwrap_or_default()),
+                differs: other.is_some()
+                    && a.map(|r| (&r.data, r.elem_size)) != b.map(|r| (&r.data, r.elem_size)),
+            });
+        }
+    }
+    Ok(CamsetContents {
+        named: entries.iter().filter(|e| e.name.is_some()).count(),
+        memory_sets: file.sections.len().saturating_sub(1),
+        model: file.model,
+        firmware,
+        saved: file.saved,
+        entries,
+    })
+}
+
 /// Delete the picked files from the card or folder at `root`.
 pub fn delete(l: &Localizer, root: &Path, picks: &[CamsetRef]) -> Result<usize> {
     let mut paths = Vec::with_capacity(picks.len());
@@ -413,6 +520,28 @@ mod tests {
         assert!(out.join("CAMSET02.DAT").is_file() && !saved[0].unchanged);
         assert_eq!(delete(&l, &card, &[pick]).unwrap(), 1);
         assert_eq!(list(&card).unwrap().files.len(), 1);
+        std::fs::remove_dir_all(base).unwrap();
+    }
+
+    #[test]
+    fn contents_list_records_and_their_differences() {
+        let l = Localizer::new("en-US");
+        let base =
+            std::env::temp_dir().join(format!("pmca-camset-contents-{}", std::process::id()));
+        std::fs::create_dir_all(&base).unwrap();
+        let a = base.join("a.DAT");
+        let b = base.join("b.DAT");
+        std::fs::write(&a, pmca_core::camset::sample("ILCE-7CR", "20261110_120000")).unwrap();
+        std::fs::write(&b, pmca_core::camset::sample("ILCE-7CR", "20261205_101500")).unwrap();
+        let seen = contents(&l, &a, Some(&b)).unwrap();
+        assert_eq!((seen.model.as_str(), seen.firmware.as_str()), ("ILCE-7CR", "2.00"));
+        assert_eq!(seen.entries.len(), 1);
+        let entry = &seen.entries[0];
+        assert_eq!(
+            (entry.id, entry.value.as_str(), entry.property.as_deref()),
+            (0x18, "1", Some("0x02cf0018"))
+        );
+        assert!(!entry.differs && entry.other.as_deref() == Some("1"));
         std::fs::remove_dir_all(base).unwrap();
     }
 

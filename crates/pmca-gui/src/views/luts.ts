@@ -13,6 +13,7 @@ import type { CardLut } from "../bindings/CardLut";
 import type { LibraryFile } from "../bindings/LibraryFile";
 import type { LutCopy } from "../bindings/LutCopy";
 import type { LutListing } from "../bindings/LutListing";
+import type { LutOrder } from "../bindings/LutOrder";
 import type { LutRef } from "../bindings/LutRef";
 import { card, clearStatusState, make, showBusy, showDone, showError, statusLine, withProgressTarget } from "../dom";
 import { tr, trFill } from "../i18n";
@@ -60,6 +61,14 @@ export function lutSection(place: CardPlace): CardSection {
   const toLibrary = make("button", { className: "primary", i18n: "btn-lut-to-library" });
   const toFolder = make("button", { i18n: "btn-lut-to-folder" });
   const remove = make("button", { i18n: "btn-lut-delete" });
+  const toFront = make("button", { i18n: "btn-lut-order" });
+  // Narrow both lists to the LUTs for one camera profile.
+  const filter = make("select", { className: "field-select", id: "lut-filter" });
+  for (const [value, key] of [["", "lut-filter-all"], ["S-Log3", ""], ["S-Log2", ""], ["HLG", ""], ["-", "lut-filter-none"]]) {
+    filter.append(make("option", key ? { value, i18n: key } : { value, textContent: value }));
+  }
+  const fits = (input: string | null): boolean =>
+    filter.value === "" || (filter.value === "-" ? input === null : input === filter.value);
   const result = make("div");
 
   // Writing: LUTs from the library, ticked, and files picked from disk.
@@ -75,7 +84,7 @@ export function lutSection(place: CardPlace): CardSection {
   const libraryStatus = statusLine();
 
   let listing: LutListing | null = null;
-  let rows: { lut: CardLut; check: HTMLInputElement }[] = [];
+  let rows: { lut: CardLut; check: HTMLInputElement; row: HTMLElement }[] = [];
   const libraryChecks = new Map<string, { file: LibraryFile; check: HTMLInputElement }>();
   const pickedFiles: string[] = [];
   let busy = false;
@@ -94,6 +103,7 @@ export function lutSection(place: CardPlace): CardSection {
   const update = (): void => {
     const count = selected().length;
     for (const button of [toLibrary, toFolder, remove]) button.disabled = busy || count === 0;
+    toFront.disabled = busy || !listing?.card || !rows.some((r) => r.check.checked && r.lut.folder === "import");
     selectAll.checked = count > 0 && count === rows.length;
     selectAll.indeterminate = count > 0 && count < rows.length;
     const sources = pickedFiles.length + [...libraryChecks.values()].filter((v) => v.check.checked).length;
@@ -164,8 +174,7 @@ export function lutSection(place: CardPlace): CardSection {
       if (lut.title && lut.title !== lut.name) name.append(make("div", { className: "hint", textContent: lut.title }));
       const sony = make("td", { textContent: sonyText(lut.issues) });
       if (lut.issues.length > 0) sony.className = "warning";
-      tbody.append(
-        make(
+      const row = make(
           "tr",
           {},
           make("td", {}, check),
@@ -175,9 +184,10 @@ export function lutSection(place: CardPlace): CardSection {
           make("td", { i18n: `lut-folder-${lut.folder}` }),
           sony,
           make("td", { textContent: sizeText(lut.size) }),
-        ),
-      );
-      return { lut, check };
+        );
+      row.hidden = !fits(lut.input);
+      tbody.append(row);
+      return { lut, check, row };
     });
     table.hidden = rows.length === 0;
     empty.hidden = rows.length > 0;
@@ -211,7 +221,9 @@ export function lutSection(place: CardPlace): CardSection {
       );
       if (issues.length > 0) head.append(make("span", { className: "badge warning", textContent: sonyText(issues) }));
       if (renamed) head.append(make("span", { className: "hint", i18n: "lut-renamed-on-card" }));
-      libraryList.append(make("div", { className: "plugin-row" }, head));
+      const entry = make("div", { className: "plugin-row" }, head);
+      entry.hidden = !fits(file.meta.input);
+      libraryList.append(entry);
       libraryChecks.set(file.id, { file, check });
     }
     librarySection.setCount(luts.length);
@@ -335,13 +347,36 @@ export function lutSection(place: CardPlace): CardSection {
     }),
   );
 
-  listActions.append(riskAction("lut-backup", toLibrary), toFolder, riskAction("lut-delete", remove));
+  filter.addEventListener("change", () => {
+    for (const r of rows) r.row.hidden = !fits(r.lut.input);
+    for (const { file, check } of libraryChecks.values()) {
+      const entry = check.closest(".plugin-row") as HTMLElement | null;
+      if (entry) entry.hidden = !fits(file.meta.input);
+    }
+  });
+  toFront.addEventListener("click", () =>
+    void work(async () => {
+      const first = rows.filter((r) => r.check.checked && r.lut.folder === "import").map((r) => r.lut.name);
+      const question = {
+        message: `${trFill("lut-order-confirm", { count: first.length })}\n\n${tr("lut-order-warning")}`,
+        ok: tr("btn-lut-order"),
+      };
+      if (!(await askRisk("lut-order", question))) return;
+      showBusy(status, tr("lut-ordering"));
+      const order = await invoke<LutOrder>("lut_reorder", { root: place.root(), first });
+      await load();
+      if (order.kept) showDone(status, trFill("lut-order-done", { count: first.length }));
+      else showError(status, tr("lut-order-not-kept"));
+    }),
+  );
+  listActions.append(riskAction("lut-backup", toLibrary), toFolder, riskAction("lut-order", toFront), riskAction("lut-delete", remove));
   const element = make(
     "div",
     {},
     card(
       make("h2", { i18n: "lut-heading" }),
       make("p", { i18n: "lut-intro" }),
+      make("div", { className: "row" }, make("label", { className: "field-label", htmlFor: "lut-filter", i18n: "lut-filter-input" }), filter),
       layoutInfo,
       layoutChoice,
       status,
