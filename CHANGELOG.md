@@ -115,9 +115,15 @@ All notable changes to this project are documented here. The format follows
   first; "Check camera" is gone, its install task is offered only when
   service mode does not work. Apps the library holds a copy of are marked in
   the list.
+- Windows: the `windows` crate (WinUSB driver binding, the administrator
+  helper's named pipe, drive access) moved from 0.62 to 0.101.
 
 ### Fixed
 
+- macOS: when the administrator helper cannot connect to the window, it now
+  says why, and the window shows that reason instead of an empty
+  "Administrator rights could not be obtained ()". CI starts the real helper as
+  root on macOS and checks the whole exchange, tweaks request included.
 - Console: the service shell answered no command once it had asked
   "Continue? [y/N]" — the question's reader kept the next typed line. The
   shell and its `term` console now read through the same reader.
