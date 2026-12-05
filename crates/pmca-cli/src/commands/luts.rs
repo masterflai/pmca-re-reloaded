@@ -37,6 +37,27 @@ fn issues_text(l: &Localizer, issues: &[String]) -> String {
     issues.iter().map(|id| l.tr(&format!("lut-issue-{id}"))).collect::<Vec<_>>().join(", ")
 }
 
+/// What became of one LUT written to a card, in one line.
+fn copy_line(l: &Localizer, copy: &pmca_app::lut::LutCopy) -> String {
+    if copy.skipped {
+        let name = copy.renamed_from.as_deref().unwrap_or(&copy.name);
+        return l.tr_arg("lut-copy-skipped", "name", name);
+    }
+    if copy.unchanged {
+        return l.tr_arg("lut-copy-unchanged", "path", &copy.path);
+    }
+    if let Some(from) = copy.resampled_from {
+        return l
+            .tr_args("lut-copy-resampled", &[("path", &copy.path), ("from", &from.to_string())]);
+    }
+    match &copy.renamed_from {
+        Some(original) => {
+            l.tr_args("lut-copy-renamed", &[("path", &copy.path), ("original", original)])
+        }
+        None => l.tr_arg("lut-copy-done", "path", &copy.path),
+    }
+}
+
 /// The picks `names` stand for in the listing; every LUT when `names` is empty.
 fn picks(
     l: &Localizer,
@@ -126,7 +147,7 @@ pub(crate) fn luts_command(
                 println!("{}", l.tr_arg(key, "path", &copy.path));
             }
         }
-        LutsAction::Write { files, place, sd, cfexpress, overwrite } => {
+        LutsAction::Write { files, place, sd, cfexpress, overwrite, keep_copy } => {
             let root = lut_root(l, place)?;
             let mut sources = Vec::with_capacity(files.len());
             for file in files {
@@ -146,18 +167,12 @@ pub(crate) fn luts_command(
                 }
             };
             let mut sink = |event: pmca_app::ProgressEvent| eprint!("\r{}   ", event.message);
-            let copies = pmca_app::lut::write(l, &sources, &root, layout, *overwrite, &mut sink)?;
+            let copies = pmca_app::lut::write(
+                l, &sources, &root, layout, *overwrite, *keep_copy, &mut sink,
+            )?;
             eprintln!();
             for copy in &copies {
-                let line = match (&copy.renamed_from, copy.unchanged) {
-                    (_, true) => l.tr_arg("lut-copy-unchanged", "path", &copy.path),
-                    (Some(original), false) => l.tr_args(
-                        "lut-copy-renamed",
-                        &[("path", &copy.path), ("original", original)],
-                    ),
-                    (None, false) => l.tr_arg("lut-copy-done", "path", &copy.path),
-                };
-                println!("{line}");
+                println!("{}", copy_line(l, copy));
                 if !copy.issues.is_empty() {
                     println!(
                         "  {}",
