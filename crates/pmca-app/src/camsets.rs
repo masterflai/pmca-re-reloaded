@@ -313,6 +313,18 @@ pub fn folder_for(listing: &CamsetListing, model: &str) -> Option<String> {
     })
 }
 
+/// The number under which the card or folder already holds a file with the
+/// same content as `source`, in the place a file of its model goes to.
+pub fn same_on_card(listing: &CamsetListing, source: &Path) -> Option<u8> {
+    let seen = describe(source, None)?;
+    let folder = if listing.card { folder_for(listing, seen.model.as_deref()?) } else { None };
+    listing
+        .files
+        .iter()
+        .find(|f| f.folder == folder && f.sha256 == seen.sha256)
+        .and_then(|f| f.number)
+}
+
 /// The numbers 1 to 10 that hold no file in the folder a file of `model`
 /// would go to.
 pub fn free_numbers(listing: &CamsetListing, model: &str) -> Vec<u8> {
@@ -505,6 +517,8 @@ mod tests {
 
         let copy = write(&l, &source, &card, 2, false).unwrap();
         assert!(!copy.unchanged && folder.join("CAMSET02.DAT").is_file());
+        assert_eq!(same_on_card(&list(&card).unwrap(), &source), Some(2));
+        assert_eq!(same_on_card(&listing, &source), None);
         assert!(write(&l, &source, &card, 2, false).unwrap().unchanged);
         assert!(write(&l, &source, &card, 1, false).is_err());
         assert!(write(&l, &source, &card, 1, true).is_ok());

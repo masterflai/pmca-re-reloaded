@@ -37,6 +37,8 @@ interface Source {
   model: string | null;
   saved: string | null;
   firmware: string | null;
+  /** SHA-256 of the content, to find the same file on the card. */
+  sha256: string | null;
 }
 
 export function camsetSection(place: CardPlace): CardSection {
@@ -109,8 +111,14 @@ export function camsetSection(place: CardPlace): CardSection {
     const folder = folderFor(model);
     return listing?.files.find((f) => f.number === n && f.folder === folder);
   };
+  /** The number under which the place already holds this very file. */
+  const twin = (source: Source): number | null => {
+    if (!source.sha256 || !writable(source.model)) return null;
+    const folder = folderFor(source.model);
+    return listing?.files.find((f) => f.folder === folder && f.sha256 === source.sha256)?.number ?? null;
+  };
 
-  /** Free numbers go to the files in order; the rest wait for a choice. */
+  /** Free numbers go to the files in order; a file already on the card and the rest wait for a choice. */
   const proposeNumbers = (): void => {
     const used = new Set<string>();
     for (const source of chosen()) {
@@ -120,6 +128,11 @@ export function camsetSection(place: CardPlace): CardSection {
         continue;
       }
       const kept = numbers.get(source.key);
+      // The card has it already: not written again unless a number is chosen.
+      if (kept === undefined && twin(source) !== null) {
+        numbers.set(source.key, SKIP);
+        continue;
+      }
       // A choice made in the table stays, unless another file took that number since.
       if (kept === SKIP) continue;
       if (kept !== undefined && !used.has(`${folderFor(source.model)}:${kept}`)) {
@@ -169,10 +182,14 @@ export function camsetSection(place: CardPlace): CardSection {
       const facts = [source.model, source.firmware, source.saved ? savedText(source.saved) : null].filter(Boolean).join(" · ");
       const name = make("th", { scope: "row" }, make("div", { textContent: source.name }), make("div", { className: "hint", textContent: facts }));
       // Sony: settings load only on the same model.
+      const same = twin(source);
       if (!writable(source.model)) {
         name.append(make("div", { className: "warning", textContent: trFill("camset-no-folder", { model: source.model ?? "?" }) }));
       } else if (source.model && camera && source.model !== camera) {
         name.append(make("div", { className: "warning", textContent: trFill("camset-other-model", { model: source.model, camera }) }));
+      }
+      if (same !== null) {
+        name.append(make("div", { className: "hint", textContent: trFill("camset-plan-on-card", { name: `CAMSET${String(same).padStart(2, "0")}.DAT` }) }));
       }
       body.append(make("tr", {}, name, make("td", {}, select)));
     }
@@ -180,7 +197,7 @@ export function camsetSection(place: CardPlace): CardSection {
       make("thead", {}, make("tr", {}, make("th", { scope: "col", i18n: "lut-col-name" }), make("th", { scope: "col", i18n: "camset-number" }))),
       body,
     );
-    const skipped = files.filter((s) => writable(s.model) && (numbers.get(s.key) ?? SKIP) === SKIP).length;
+    const skipped = files.filter((s) => writable(s.model) && twin(s) === null && (numbers.get(s.key) ?? SKIP) === SKIP).length;
     planNote.hidden = skipped === 0;
     planNote.textContent = skipped > 0 ? trFill("camset-plan-skipped", { count: skipped }) : "";
   };
@@ -303,6 +320,7 @@ export function camsetSection(place: CardPlace): CardSection {
         model: f.meta.model,
         saved: f.meta.saved,
         firmware: f.meta.firmware,
+        sha256: f.sha256,
       }));
     sources = [...library, ...sources.filter((s) => s.file !== null)];
     for (const key of [...ticked]) if (!sources.some((s) => s.key === key)) ticked.delete(key);
@@ -363,7 +381,7 @@ export function camsetSection(place: CardPlace): CardSection {
       for (const [path, info] of picked ?? []) {
         const key = `file:${path}`;
         if (!sources.some((s) => s.key === key)) {
-          sources.push({ key, id: null, file: path, name: path, model: info?.model ?? null, saved: info?.saved ?? null, firmware: info?.firmware ?? null });
+          sources.push({ key, id: null, file: path, name: path, model: info?.model ?? null, saved: info?.saved ?? null, firmware: info?.firmware ?? null, sha256: info?.sha256 ?? null });
         }
         ticked.add(key);
       }
