@@ -439,6 +439,18 @@ pub(crate) enum CamsetsAction {
         #[arg(long, requires = "against")]
         differences: bool,
     },
+    /// Hardware probe: read the settings file from the connected camera over
+    /// PTP, printing every step and saving the raw answers into `--out`.
+    #[command(hide = true)]
+    ProbeCamera {
+        /// The folder for the raw answers and the file.
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Read the settings file straight from the connected camera into the
+    /// library, no card needed. The camera's USB connection has to be set to
+    /// "PC Remote". A file the library already holds is not kept twice.
+    ReadCamera,
 }
 
 /// What [`Command::Apps`] should do.

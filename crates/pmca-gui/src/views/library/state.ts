@@ -43,6 +43,8 @@ export interface LibraryPage {
   sidecar: HTMLInputElement;
   tagChips: HTMLElement;
   cleanupRow: HTMLElement;
+  /** The settings tab's row: read from the camera, and the automatic read. */
+  camsetRow: HTMLElement;
   bulkBar: HTMLElement;
   layout: Layout;
   view: LibraryView | null;

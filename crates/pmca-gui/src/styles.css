@@ -2684,6 +2684,8 @@ rect.imgmap-selection {
 .library-note { width: 100%; box-sizing: border-box; font: inherit; }
 .library-toggle { align-items: center; gap: 6px; }
 .library-cleanup { align-items: center; margin: 8px 0; }
+/* A toggle beside a button: its own row margin would lift it off the button's centre line. */
+.library-cleanup .library-toggle { margin-bottom: 0; }
 .library-changed { margin-bottom: 12px; }
 .library-detail h4 { margin: 16px 0 6px; }
 /* List and detail side by side; the detail stays in view while the list scrolls.

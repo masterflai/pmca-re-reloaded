@@ -79,6 +79,26 @@ pub(crate) fn camset_write(
     Ok(pmca_app::camsets::write(&l, &source, &target, number, overwrite)?)
 }
 
+/// Read the connected camera's settings file into the library. `quiet`, for
+/// the automatic read on connecting, answers `None` instead of an error when
+/// the camera is not in "PC Remote" or does not offer the file.
+#[tauri::command]
+pub(crate) async fn camset_read_camera(
+    app: AppHandle,
+    quiet: bool,
+) -> Result<Option<CamsetCopy>, CommandError> {
+    with_camera(app, move |_, state| {
+        let l = state.localizer()?;
+        let outcome = pmca_app::camsets::read_from_camera(&l);
+        match outcome {
+            Ok(copy) => Ok(Some(copy)),
+            Err(_) if quiet => Ok(None),
+            Err(e) => Err(e.into()),
+        }
+    })
+    .await
+}
+
 /// Copy settings files off a card or folder: into the library, or into a chosen folder.
 #[tauri::command(async)]
 pub(crate) fn camset_backup(

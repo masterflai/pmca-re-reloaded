@@ -290,7 +290,19 @@ pmca-console camsets backup [--slot 1|2 | --dir <folder>] [<name>...] [--out <fo
 pmca-console camsets write  [--slot 1|2 | --dir <folder>] <file|library:<id|name>>... [--number 1..10] [--overwrite]
 pmca-console camsets delete [--slot 1|2 | --dir <folder>] <name>...
 pmca-console camsets show   <file|library:<id|name>> [--against <file>] [--differences]
+pmca-console camsets read-camera
 ```
+
+Newer cameras also hand the settings file out directly over USB, without a
+card, while their USB connection mode is set to *PC Remote*: *Read from the
+camera* in the library's *CAMSET* tab (or `camsets read-camera`) asks the
+camera to prepare it and keeps it in the library, marked as read from the
+camera; a file the library already holds is not kept twice. With *Read
+automatically whenever the camera connects* ticked (off by default), the
+window does that each time a camera in *PC Remote* connects. Measured on an
+ILCE-7CR: the file is the same as the one saved to a card. In MTP or mass
+storage mode the camera does not offer it. Only reading is supported; settings
+go back to the camera through a card.
 
 A settings file's detail in the library shows what it holds, record by record,
 and compares it with another one. Record *N* of the current settings is the
