@@ -2856,3 +2856,11 @@ rect.imgmap-selection {
 
 /* The table's place while the library is read for the first time. */
 .library-loading { padding: 24px 4px; }
+
+/* Settings files to write and their numbers: the number column takes what its select needs. */
+.camset-plan { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+.camset-plan th, .camset-plan td { padding: 6px 8px; text-align: start; vertical-align: middle; border-bottom: 1px solid var(--border); }
+.camset-plan thead th { color: var(--text-muted); font-weight: 600; }
+.camset-plan td:last-child { width: 1%; white-space: nowrap; }
+.camset-plan tbody th { font-weight: 400; }
+.camset-plan .field-select { margin-bottom: 0; width: 100%; }
