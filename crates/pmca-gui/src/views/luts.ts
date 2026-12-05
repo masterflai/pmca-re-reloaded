@@ -225,7 +225,10 @@ export function viewLuts(host: HTMLElement): void {
       const check = make("input", { type: "checkbox" });
       check.checked = ticked.has(file.id);
       check.addEventListener("change", update);
-      const issues = file.meta.sony && file.meta.sony !== "ok" ? file.meta.sony.split(",") : [];
+      const all = file.meta.sony && file.meta.sony !== "ok" ? file.meta.sony.split(",") : [];
+      // Written to a card, such a name is changed to one the camera lists.
+      const renamed = all.some((id) => id === "name-characters" || id === "name-too-long");
+      const issues = all.filter((id) => id !== "name-characters" && id !== "name-too-long");
       const head = make(
         "label",
         { className: "row" },
@@ -234,6 +237,7 @@ export function viewLuts(host: HTMLElement): void {
         make("span", { className: "hint", textContent: [file.meta.lut, file.meta.input, sizeText(file.size)].filter(Boolean).join(" · ") }),
       );
       if (issues.length > 0) head.append(make("span", { className: "badge warning", textContent: sonyText(issues) }));
+      if (renamed) head.append(make("span", { className: "hint", i18n: "lut-renamed-on-card" }));
       libraryList.append(make("div", { className: "plugin-row" }, head));
       libraryChecks.set(file.id, { file, check });
     }
@@ -264,7 +268,13 @@ export function viewLuts(host: HTMLElement): void {
         make(
           "li",
           {},
-          make("span", { textContent: trFill(copy.unchanged ? "lut-copy-unchanged" : "lut-copy-done", { path: copy.path }) }),
+          make("span", {
+            textContent: copy.unchanged
+              ? trFill("lut-copy-unchanged", { path: copy.path })
+              : copy.renamedFrom
+                ? trFill("lut-copy-renamed", { path: copy.path, original: copy.renamedFrom })
+                : trFill("lut-copy-done", { path: copy.path }),
+          }),
           copy.issues.length > 0
             ? make("span", { className: "warning", textContent: ` — ${trFill("lut-sony-issues", { issues: sonyText(copy.issues) })}` })
             : "",

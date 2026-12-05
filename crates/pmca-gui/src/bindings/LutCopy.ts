@@ -9,6 +9,11 @@ export type LutCopy = {
  */
 name: string, 
 /**
+ * The source's own name, when the copy on the card got another one the
+ * camera lists (no spaces, plain ASCII).
+ */
+renamedFrom: string | null, 
+/**
  * Where it went.
  */
 path: string, 

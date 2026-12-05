@@ -138,8 +138,15 @@ pub(crate) fn luts_command(
             let copies = pmca_app::lut::write(l, &sources, &root, layout, *overwrite, &mut sink)?;
             eprintln!();
             for copy in &copies {
-                let key = if copy.unchanged { "lut-copy-unchanged" } else { "lut-copy-done" };
-                println!("{}", l.tr_arg(key, "path", &copy.path));
+                let line = match (&copy.renamed_from, copy.unchanged) {
+                    (_, true) => l.tr_arg("lut-copy-unchanged", "path", &copy.path),
+                    (Some(original), false) => l.tr_args(
+                        "lut-copy-renamed",
+                        &[("path", &copy.path), ("original", original)],
+                    ),
+                    (None, false) => l.tr_arg("lut-copy-done", "path", &copy.path),
+                };
+                println!("{line}");
                 if !copy.issues.is_empty() {
                     println!(
                         "  {}",

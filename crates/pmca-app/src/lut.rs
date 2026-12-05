@@ -116,6 +116,9 @@ pub struct LutRef {
 pub struct LutCopy {
     /// The file as it is named where it went.
     pub name: String,
+    /// The source's own name, when the copy on the card got another one the
+    /// camera lists (no spaces, plain ASCII).
+    pub renamed_from: Option<String>,
     /// Where it went.
     pub path: String,
     /// An identical file was already there; nothing was written.
@@ -234,12 +237,23 @@ fn describe(path: &Path, folder: LutFolder) -> Option<CardLut> {
     })
 }
 
+/// One file [`write`] is about to copy.
+struct Planned {
+    name: String,
+    renamed_from: Option<String>,
+    data: Vec<u8>,
+    issues: Vec<pmca_core::cube::SonyIssue>,
+    destination: PathBuf,
+}
+
 /// Copy `sources` into the import folder of the card at `root`, or straight
 /// into `root` when `layout` is `None` (a plain folder).
 ///
-/// Each file must be a LUT. A file of the same name and content is left as it
-/// is; one with other content is replaced only with `overwrite`. Every copy is
-/// written under a temporary name, renamed and read back.
+/// Each file must be a LUT. On a card a name the camera would not list gets
+/// one it does ([`pmca_core::cube::sony_name`]); the source keeps its name. A
+/// file of the same name and content is left as it is; one with other content
+/// is replaced only with `overwrite`. Every copy is written under a temporary
+/// name, renamed and read back.
 pub fn write(
     l: &Localizer,
     sources: &[PathBuf],
@@ -259,23 +273,39 @@ pub fn write(
         Some(layout) => import_dir(root, layout),
         None => root.to_path_buf(),
     };
-    let mut planned = Vec::with_capacity(sources.len());
+    let mut planned: Vec<Planned> = Vec::with_capacity(sources.len());
     for source in sources {
         let data = std::fs::read(source)?;
-        let name = source.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let original =
+            source.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
         let cube = pmca_core::cube::parse(&data)
-            .map_err(|_| Error::Operation(l.tr_arg("lut-not-lut", "name", &name)))?;
+            .map_err(|_| Error::Operation(l.tr_arg("lut-not-lut", "name", &original)))?;
+        let mut name = match layout {
+            Some(_) => pmca_core::cube::sony_name(&original),
+            None => original.clone(),
+        };
+        // Two sources that end up with one name on the card keep apart.
+        let mut n = 2;
+        while planned.iter().any(|p| p.name.eq_ignore_ascii_case(&name)) {
+            let base = pmca_core::cube::sony_name(&original);
+            let (stem, ext) = base.rsplit_once('.').unwrap_or((&base, "cube"));
+            name = format!("{stem}_{n}.{ext}");
+            n += 1;
+        }
+        let renamed_from = (name != original).then_some(original);
         let issues = pmca_core::cube::sony_issues(&cube, &name);
         let destination = target.join(&name);
         if destination.is_file() && !overwrite && std::fs::read(&destination)? != data {
             return Err(Error::Operation(l.tr_arg("lut-file-exists", "name", &name)));
         }
-        planned.push((name, data, issues, destination));
+        planned.push(Planned { name, renamed_from, data, issues, destination });
     }
     std::fs::create_dir_all(&target)?;
     let total = planned.len().to_string();
     let mut copies = Vec::with_capacity(planned.len());
-    for (i, (name, data, issues, destination)) in planned.into_iter().enumerate() {
+    for (i, Planned { name, renamed_from, data, issues, destination }) in
+        planned.into_iter().enumerate()
+    {
         sink.emit(ProgressEvent::step(
             ProgressKind::Progress,
             l.tr_args(
@@ -294,6 +324,7 @@ pub fn write(
         copies.push(LutCopy {
             path: destination.display().to_string(),
             name,
+            renamed_from,
             unchanged,
             issues: issues.iter().map(|i| i.id().to_string()).collect(),
         });
@@ -345,6 +376,7 @@ pub fn backup(
         copies.push(LutCopy {
             path: destination.display().to_string(),
             name,
+            renamed_from: None,
             unchanged,
             issues: issues.iter().map(|i| i.id().to_string()).collect(),
         });
@@ -531,6 +563,36 @@ mod tests {
         let escape = LutRef { folder: LutFolder::Import, name: "../x.cube".into() };
         assert!(delete(&l, &card, &[escape]).is_err());
         for dir in [card, source_dir, target] {
+            std::fs::remove_dir_all(dir).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_name_the_camera_skips_is_changed_on_the_card_only() {
+        let l = Localizer::new("en-US");
+        let card = temp("rename");
+        std::fs::create_dir_all(card.join("PRIVATE")).unwrap();
+        let source_dir = temp("rename-source");
+        let plain = source_dir.join("My_Look.cube");
+        let spaced = source_dir.join("My Look.cube");
+        std::fs::write(&plain, cube("A")).unwrap();
+        std::fs::write(&spaced, cube("B")).unwrap();
+
+        let copies =
+            write(&l, &[plain, spaced.clone()], &card, layout(&card), false, &mut crate::NullSink)
+                .unwrap();
+        assert_eq!(copies[0].name, "My_Look.cube");
+        assert_eq!(copies[0].renamed_from, None);
+        assert_eq!(copies[1].name, "My_Look_2.cube");
+        assert_eq!(copies[1].renamed_from.as_deref(), Some("My Look.cube"));
+        assert!(copies[1].issues.is_empty());
+        assert!(card.join("PRIVATE/SONY/PRO/LUT/My_Look_2.cube").is_file());
+        assert!(spaced.is_file());
+
+        let folder = temp("rename-folder");
+        let kept = write(&l, &[spaced], &folder, None, false, &mut crate::NullSink).unwrap();
+        assert_eq!(kept[0].name, "My Look.cube");
+        for dir in [card, source_dir, folder] {
             std::fs::remove_dir_all(dir).unwrap();
         }
     }
