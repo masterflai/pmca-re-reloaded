@@ -107,9 +107,14 @@ fn read_listing(
     truncated: bool,
     mut progress: Option<&mut Hashing<'_>>,
 ) -> Result<Listing> {
+    let mut detected = detect_cache::load(root);
     let mut files: Vec<LibraryFile> =
-        paths.iter().filter_map(|path| describe(root, path).ok()).collect();
+        paths.iter().filter_map(|path| describe(root, path, &mut detected).ok()).collect();
     files.sort_by(|a, b| a.path.cmp(&b.path));
+    if !truncated {
+        detected.keep_only(files.iter().map(|f| f.path.as_str()));
+    }
+    detect_cache::save(root, &detected);
 
     let mut loaded = index::load(root);
     let present: BTreeSet<&str> = files.iter().map(|f| f.path.as_str()).collect();
