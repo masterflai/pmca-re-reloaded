@@ -14,6 +14,11 @@ import { categoryOf, categoryText, isCardUpdate, kindLabel, localTime, metaValue
 import type { LibraryPage } from "./state";
 import { CATEGORIES, USE_IN } from "./types";
 
+/** How long "Note saved" stays beside the button. */
+const NOTE_MARK_MS = 4000;
+/** The note saved last; the detail is drawn anew after saving, so the mark is kept here. */
+let lastNoteSaved: { id: string; at: number; cleared: boolean } | null = null;
+
 /** Everything the file says about itself, and what can be done with it. */
 export function detailCard(page: LibraryPage, file: LibraryFile): HTMLElement {
   const { status, sidecar } = page;
@@ -184,14 +189,35 @@ export function detailCard(page: LibraryPage, file: LibraryFile): HTMLElement {
   note.dataset.i18nPlaceholder = "library-note-placeholder";
   note.setAttribute("aria-label", tr("library-field-note"));
   const saveNote = make("button", { i18n: "btn-library-note-save" });
-  saveNote.addEventListener("click", () =>
+  // Active only while there is something to save, so the button tells whether the note is kept.
+  const unchanged = (): boolean => note.value.trim() === (file.note ?? "").trim();
+  saveNote.disabled = unchanged();
+  // Said beside the button, where the eye is; the status line is at the top of the page.
+  const noteMark = make("span", { className: "library-note-saved", hidden: true });
+  if (lastNoteSaved && lastNoteSaved.id === file.id && Date.now() - lastNoteSaved.at < NOTE_MARK_MS) {
+    noteMark.textContent = `✓ ${tr(lastNoteSaved.cleared ? "library-note-cleared" : "library-note-saved")}`;
+    noteMark.hidden = false;
+    window.setTimeout(() => (noteMark.hidden = true), NOTE_MARK_MS - (Date.now() - lastNoteSaved.at));
+  }
+  note.addEventListener("input", () => {
+    saveNote.disabled = unchanged();
+    noteMark.hidden = true;
+  });
+  const doSaveNote = (): void =>
     void working(page, async () => {
       const text = note.value.trim();
       await invoke<LibraryFile>("library_note", { id: file.id, note: text === "" ? null : text });
+      lastNoteSaved = { id: file.id, at: Date.now(), cleared: text === "" };
       showDone(status, tr(text === "" ? "library-note-cleared" : "library-note-saved"));
       await load(page);
-    }),
-  );
+    });
+  saveNote.addEventListener("click", doSaveNote);
+  note.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !unchanged()) {
+      event.preventDefault();
+      doSaveNote();
+    }
+  });
 
   const tagList = make("div", { className: "row library-tags" });
   for (const tag of file.tags) {
@@ -304,7 +330,7 @@ export function detailCard(page: LibraryPage, file: LibraryFile): HTMLElement {
     ...(file.kind === "document" ? [make("h4", { i18n: "library-field-category" }), categoryRow] : []),
     make("h4", { i18n: "library-field-note" }),
     note,
-    make("div", { className: "row" }, saveNote),
+    make("div", { className: "row" }, saveNote, noteMark),
     make("h4", { i18n: "library-field-tags" }),
     tagList,
     make("div", { className: "row" }, newTag, addTag),

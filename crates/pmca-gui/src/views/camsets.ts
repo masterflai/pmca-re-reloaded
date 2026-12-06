@@ -21,6 +21,7 @@ import { askRisk, riskAction } from "../risk";
 import type { CardPlace, CardSection } from "./card";
 import { takeCardPreset } from "./card";
 import { savedText, sizeText } from "./library/format";
+import { openInLibraryButton } from "./library";
 import type { LibraryView } from "./library/types";
 
 /** How many settings files a camera keeps on one card (Sony Help Guides). */
@@ -348,6 +349,7 @@ export function camsetSection(place: CardPlace): CardSection {
       const copies = await invoke<CamsetCopy[]>("camset_backup", { root: place.root(), picks: selected(), folder: null });
       showDone(status, trFill("camset-saved-library", { count: copies.length }));
       result.append(copiesText(copies));
+      if (copies.length > 0) result.append(make("div", { className: "row" }, openInLibraryButton(copies.map((c) => c.path))));
       await loadLibrary();
     }),
   );

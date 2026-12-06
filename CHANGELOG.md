@@ -15,6 +15,20 @@ report back, with the file `macos-usb.txt` from the program's data folder.
 
 ### Added
 
+- "Open in the library" after a file went there: a backup, app backups,
+  settings files read from the camera, LUTs and settings files copied off a
+  card, the usage log and a camera memory image. It opens the library on the
+  file with its details and the cursor in the note field, to say at once why
+  it was made; several files are ticked together. Inside the library, a
+  settings file read from the camera and a camera-ready LUT are selected the
+  same way, and the camera status' note of an automatic settings read leads
+  to the file. For app backups the button appears beside "Back up selected"
+  and "Back up all" once they have saved; the "Show in library" button next
+  to "Read the camera's apps", which showed before anything was saved, is
+  gone.
+- Library: "Save note" is active only while the note has unsaved changes,
+  says "✓ Note saved" beside itself, and Ctrl+Enter saves too.
+
 - Camera settings (CAMSET) straight from the camera, without a card: with
   the camera's USB connection mode on "PC Remote", "Read from the camera" in
   the library's CAMSET tab (console: `camsets read-camera`) has the camera
@@ -163,6 +177,8 @@ report back, with the file `macos-usb.txt` from the program's data folder.
   travels with the folder) for its size and time, so only new or changed
   files are read. Measured with 237 files: 200 ms instead of 1 s, and
   instead of 14 s for the first listing after a start.
+- Labels such as "saved" in the app list: the "g" touched the frame; they
+  have more room below now.
 - macOS and Linux: when the camera does not come back in service mode, the
   message no longer points to WinUSB and Windows' Device Manager.
 - macOS: when the administrator helper cannot connect to the window, it now

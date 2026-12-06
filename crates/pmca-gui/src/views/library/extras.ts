@@ -16,7 +16,7 @@ import type { PreparedLut } from "../../bindings/PreparedLut";
 import { make, showDone, showError, statusLine } from "../../dom";
 import { tr, trFill } from "../../i18n";
 import { riskAction } from "../../risk";
-import { load, working } from "./actions";
+import { load, selectFiles, working } from "./actions";
 import { savedText } from "./format";
 import type { LibraryPage } from "./state";
 
@@ -136,6 +136,7 @@ export function lutExtras(page: LibraryPage, file: LibraryFile): HTMLElement[] {
     void working(page, async () => {
       const done = await invoke<PreparedLut[]>("lut_prepare", { ids: [file.id] });
       await load(page);
+      selectFiles(page, done.map((d) => d.path));
       showDone(page.status, trFill("lut-prepared", { path: done[0].path, from: done[0].fromSize, to: done[0].toSize }));
     }),
   );

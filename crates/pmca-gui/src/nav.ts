@@ -199,11 +199,20 @@ async function readCamsetOnConnect(): Promise<void> {
   cameraNote = trFill("camset-auto-saved", { name: copy.path.split(/[\\/]/).pop() ?? copy.path });
   renderCameraStatus();
   // The library page, if open, names the file instead of a bare "folder changed".
-  window.dispatchEvent(new CustomEvent(CAMSET_SAVED_EVENT, { detail: cameraNote }));
+  window.dispatchEvent(new CustomEvent(CAMSET_SAVED_EVENT, { detail: { note: cameraNote, path: copy.path } }));
+  lastAutoSaved = copy.path;
 }
 
-/** Sent with the note's text when the automatic read kept a new settings file. */
+/** The settings file the automatic read kept last, while its note is shown. */
+export function cameraNoteFile(): string | null {
+  return cameraNote ? lastAutoSaved : null;
+}
+
+/** Sent with the note's text and the file's path when the automatic read kept a new settings file. */
 export const CAMSET_SAVED_EVENT = "pmca:camset-saved";
+
+/** The settings file the automatic read kept last, while its camera is connected. */
+let lastAutoSaved: string | null = null;
 
 /** Note a camera that has just answered, so the status can name it. */
 export function rememberCameraModel(model: string | null): void {
@@ -254,6 +263,8 @@ function renderCameraStatus(): void {
       : tr(presence === "waiting" ? "nav-camera-waiting" : "nav-camera-none");
   hint.textContent =
     presence === "connected" ? (cameraNote ?? tr("nav-camera-open-info")) : tr("nav-camera-none-hint");
+  // The note of an automatic settings read opens that file in the library.
+  hint.classList.toggle("camera-note-link", presence === "connected" && cameraNoteFile() !== null);
   // Closed to icons, the dot is all that shows; the tooltip says what it means.
   box.title = `${text.textContent} – ${hint.textContent}`;
 }

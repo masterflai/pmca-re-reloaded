@@ -3,12 +3,11 @@
 import { invoke } from "@tauri-apps/api/core";
 import { showView } from "../areas";
 import type { CamsetCopy } from "../bindings/CamsetCopy";
-import type { LibraryTab } from "../bindings/LibraryTab";
 import { card, make, showBusy, showDone, showError, statusLine } from "../dom";
 import { registerDragDrop, setFileDrop } from "../drop";
 import { tr, trFill } from "../i18n";
 import { CAMSET_SAVED_EVENT, camsetAutoRead, currentCameraModel, setCamsetAutoRead } from "../nav";
-import { load, verifyFiles, working } from "./library/actions";
+import { load, selectFiles, verifyFiles, working } from "./library/actions";
 import { importedAny, relocate, runImport, showFolder } from "./library/import";
 import { makeLayout, placeDetail } from "./library/layout";
 import { filters, type LibraryPage } from "./library/state";
@@ -17,14 +16,57 @@ import { GROUP_KEY, POLL_MS, SIDECAR_KEY, storedSort, type FileImport, type Libr
 
 export { libraryKindsFor, pickFromLibrary } from "./library/picker";
 
-/** Open the library on `tab`, its list narrowed to `search` (matched against names and paths). */
-export function openLibrary(tab: LibraryTab | "all", search = ""): void {
-  filters.currentTab = tab;
-  filters.presetSearch = search;
+/**
+ * Open the library on files just saved, by their absolute paths: the first
+ * selected with its detail open and the note field focused, so a word about
+ * why it was made goes with it at once; several are ticked as well.
+ */
+export function openInLibrary(paths: string[]): void {
+  filters.presetFiles = paths;
+  filters.presetSearch = "";
   showView("files");
 }
 
+/** A button for a result that went into the library: opens it there, see [`openInLibrary`]. */
+export function openInLibraryButton(paths: string[]): HTMLButtonElement {
+  const button = make("button", { i18n: "btn-open-in-library" });
+  button.title = tr("open-in-library-hint");
+  button.addEventListener("click", () => openInLibrary(paths));
+  return button;
+}
+
+const OFFER_CLASS = "open-in-library-row";
+
+/**
+ * Put the button behind `after` (a status line), replacing one an earlier
+ * result left there; only when the files lie in the library, since a dump or
+ * a backup can also go to a folder of the user's own.
+ */
+export async function offerInLibrary(after: HTMLElement, paths: string[]): Promise<void> {
+  const old = after.nextElementSibling;
+  if (old?.classList.contains(OFFER_CLASS)) old.remove();
+  const folder = await invoke<LibraryFolder>("library_folder").catch(() => null);
+  const norm = (path: string): string => path.replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
+  const root = folder?.path ? `${norm(folder.path)}/` : null;
+  if (!root || paths.length === 0 || !paths.every((p) => norm(p).startsWith(root))) return;
+  after.after(make("div", { className: `row ${OFFER_CLASS}` }, openInLibraryButton(paths)));
+}
+
+/** Select the files another page asked for, once the list is there; `focus` puts the cursor into the note. */
+function applyPresetFiles(page: LibraryPage, focus = true): void {
+  const wanted = filters.presetFiles;
+  filters.presetFiles = null;
+  if (wanted) selectFiles(page, wanted, focus);
+}
+
 export function viewLibrary(host: HTMLElement): void {
+  if (filters.presetFiles) {
+    filters.currentTag = null;
+    filters.currentCategory = null;
+    filters.currentPlatform = null;
+    filters.onlyChanged = false;
+    filters.onlyMine = false;
+  }
   const status = statusLine();
   const folderPath = make("code");
   const chooseFolder = make("button", { i18n: "btn-library-choose-folder" });
@@ -120,7 +162,12 @@ export function viewLibrary(host: HTMLElement): void {
       const copy = await invoke<CamsetCopy | null>("camset_read_camera", { quiet: false });
       page.busy = false;
       await load(page);
-      if (copy) showDone(status, trFill(copy.unchanged ? "lut-copy-unchanged" : "camset-read-done", { path: copy.path }));
+      if (copy) {
+        // The file is there to be described: selected, its note field ready.
+        filters.presetFiles = [copy.path];
+        applyPresetFiles(page);
+        showDone(status, trFill(copy.unchanged ? "lut-copy-unchanged" : "camset-read-done", { path: copy.path }));
+      }
     }),
   );
   autoRead.addEventListener("change", () => setCamsetAutoRead(autoRead.checked));
@@ -129,13 +176,16 @@ export function viewLibrary(host: HTMLElement): void {
       window.removeEventListener(CAMSET_SAVED_EVENT, onCamsetSaved);
       return;
     }
-    const note = (event as CustomEvent<string>).detail;
+    const { note, path } = (event as CustomEvent<{ note: string; path: string }>).detail;
     // Said at once; reading the list can take a while in a large library and
     // shows its progress in the same line, so the note is repeated afterwards.
     showDone(status, note);
     void working(page, async () => {
       page.busy = false;
       await load(page);
+      // Selected, but the cursor stays where the user is typing.
+      filters.presetFiles = [path];
+      applyPresetFiles(page, false);
       showDone(status, note);
     });
   };
@@ -272,7 +322,7 @@ export function viewLibrary(host: HTMLElement): void {
   if (savedWidth > 0) handle.parentElement?.style.setProperty("--detail-width", `${savedWidth}px`);
   placeDetail(page);
   invoke<LibraryFolder>("library_folder").then((folder) => showFolder(page, folder)).catch(() => undefined);
-  void load(page);
+  void load(page).then(() => applyPresetFiles(page));
 
   // Changes made outside the program show up by themselves: the folder is
   // looked at every few seconds while this page is on screen.

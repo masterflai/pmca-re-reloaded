@@ -26,6 +26,7 @@ import {
 } from "../dom";
 import { filePicker, libraryButton } from "../drop";
 import { tr, trFill } from "../i18n";
+import { offerInLibrary } from "./library";
 import { hiddenValue, includeSwitch, revealSensitive, revealSwitch, sensitiveNotice, shownMark } from "../privacy";
 import { askRisk, riskAction } from "../risk";
 import { layoutMap, linksExplanation } from "./image-map";
@@ -73,6 +74,7 @@ async function readCamera(status: HTMLElement): Promise<string | null> {
       includeSensitive: false,
     }),
   );
+  void offerInLibrary(status, [summary.path]);
   return summary.path;
 }
 

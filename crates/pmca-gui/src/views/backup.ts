@@ -23,6 +23,7 @@ import { isCommandError, tr, trFill } from "../i18n";
 import { sensitiveNotice } from "../privacy";
 import { askRisk, riskAction } from "../risk";
 import { layoutMap } from "./image-map";
+import { openInLibraryButton } from "./library";
 
 export function viewBackup(host: HTMLElement): void {
   host.append(
@@ -44,10 +45,12 @@ export function viewBackup(host: HTMLElement): void {
 function createCard(): HTMLElement {
   const status = statusLine();
   const mapHost = make("div");
+  const next = make("div", { className: "row" });
   const button = make("button", { className: "primary", i18n: "btn-backup-save" });
   button.addEventListener("click", async () => {
     button.disabled = true;
     mapHost.replaceChildren();
+    next.replaceChildren();
     try {
       showBusy(status, connectingText());
       const outcome = await withProgressTarget(status, () =>
@@ -58,6 +61,8 @@ function createCard(): HTMLElement {
         status.textContent = "";
       } else {
         showDone(status, trFill("backup-saved-at", { bytes: outcome.bytes, path: outcome.path }));
+        // Straight to the file, to note why it was made.
+        next.replaceChildren(openInLibraryButton([outcome.path]));
         // The map is extra: a file that cannot be read here leaves the saved backup as it is.
         invoke<DumpSummary>("compare_inspect", { path: outcome.path })
           .then((summary) => mapHost.replaceChildren(layoutMap(summary, true)))
@@ -76,6 +81,7 @@ function createCard(): HTMLElement {
     sensitiveNotice(),
     make("div", { className: "row" }, riskAction("backup-save", button)),
     status,
+    next,
     mapHost,
   );
 }

@@ -265,6 +265,8 @@ html[data-theme="dark"] .nav-logo .logo-on-dark { display: inline; }
 .camera-card:hover { background: var(--control-hover); }
 .camera-card-text { display: flex; flex-direction: column; min-width: 0; }
 #camera-status-text { font-size: 0.85rem; font-weight: 600; }
+/* The note of an automatic settings read: a link to the file in the library. */
+#camera-status-hint.camera-note-link { text-decoration: underline; cursor: pointer; }
 .camera-card-hint { font-size: 0.75rem; color: var(--text-muted); }
 .nav-dot {
   width: 9px;
@@ -1541,7 +1543,10 @@ summary {
 .badge {
   display: inline-block;
   margin-inline-start: 6px;
-  padding: 0 6px;
+  /* Room for descenders: Segoe UI sits low, so a "g" touched the frame with
+     even padding; the bottom gets more. */
+  padding: 1px 6px 3px;
+  line-height: 1.35;
   font-size: 0.8em;
   font-weight: normal;
   white-space: nowrap;
@@ -2686,6 +2691,8 @@ rect.imgmap-selection {
 .library-cleanup { align-items: center; margin: 8px 0; }
 /* A toggle beside a button: its own row margin would lift it off the button's centre line. */
 .library-cleanup .library-toggle { margin-bottom: 0; }
+/* "Note saved", beside the button that saved it. */
+.library-note-saved { color: var(--success); font-weight: 600; }
 /* While a library action runs: dimmed and closed to clicks, so it is plain that it runs. */
 .library-working { opacity: 0.55; pointer-events: none; cursor: progress; transition: opacity 0.15s; }
 .library-changed { margin-bottom: 12px; }

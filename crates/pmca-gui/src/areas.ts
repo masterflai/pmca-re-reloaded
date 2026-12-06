@@ -6,8 +6,10 @@
 import type { Risk } from "./bindings/Risk";
 import { make } from "./dom";
 import { tr } from "./i18n";
+import { cameraNoteFile } from "./nav";
 import { advancedMode } from "./preferences";
 import { riskDot } from "./risk";
+import { filters } from "./views/library/state";
 
 /** One page: the area it belongs to, its view, its tab label and the highest risk on it. */
 export interface Page {
@@ -139,7 +141,17 @@ export function setupAreas(renderView: (view: string) => void): void {
   for (const item of document.querySelectorAll<HTMLElement>(".nav-item[data-area]")) {
     item.addEventListener("click", () => showArea(item.dataset.area ?? ""));
   }
-  document.querySelector("#camera-status")?.addEventListener("click", () => showView("info"));
+  document.querySelector("#camera-status")?.addEventListener("click", (event) => {
+    // The note of an automatic settings read leads to that file; the rest of the card to the camera.
+    const saved = cameraNoteFile();
+    if (saved && (event.target as HTMLElement).closest("#camera-status-hint")) {
+      filters.presetFiles = [saved];
+      filters.presetSearch = "";
+      showView("files");
+      return;
+    }
+    showView("info");
+  });
   document.addEventListener("pmca-advanced", refreshWorkshopLock);
   refreshWorkshopLock();
   showView("welcome");
