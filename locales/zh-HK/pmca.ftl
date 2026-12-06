@@ -243,6 +243,7 @@ install-switch-wait = 正在等待相機以應用程式安裝模式重新連接�
 install-switch-timeout = 等待相機進入應用程式安裝模式逾時。請在相機重新連接後再次執行指令。
 install-bad-mode = 相機無法在此模式下使用。請將其切換至 MTP 或大容量儲存模式。
 install-starting = 正在開始安裝…
+install-ssl-retry = 相機拒絕了伺服器的證書。正在使用另一張證書重試…
 install-error = 安裝通訊錯誤
 install-server-failed = 本機安裝伺服器未有接受相機的連接：
 install-done = 工作已順利完成。

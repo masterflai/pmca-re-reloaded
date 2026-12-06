@@ -40,6 +40,8 @@ mod record;
 mod rsa;
 mod selfsigned;
 
+pub use selfsigned::Issuer;
+
 use std::io::{self, Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::path::Path;
@@ -90,7 +92,12 @@ impl Tls10Config {
     /// This is the normal path. Nothing is read from disk and nothing is left
     /// behind; see `selfsigned` for why that is preferable to shipping a key.
     pub fn generate() -> Result<Self> {
-        let generated = selfsigned::generate()?;
+        Self::generate_for(selfsigned::Issuer::GeoTrust)
+    }
+
+    /// [`generate`](Self::generate), naming `issuer` as the certificate's issuer.
+    pub fn generate_for(issuer: selfsigned::Issuer) -> Result<Self> {
+        let generated = selfsigned::generate_for(issuer)?;
         Ok(Tls10Config { certificates: vec![generated.certificate], key: generated.key })
     }
 

@@ -234,6 +234,7 @@ install-switch-wait = Čeká se na opětovné připojení fotoaparátu v režimu
 install-switch-timeout = Vypršel časový limit čekání na přechod fotoaparátu do režimu instalace aplikací. Jakmile se znovu připojí, spusťte příkaz znovu.
 install-bad-mode = Fotoaparát nelze v tomto režimu použít. Přepněte jej do režimu MTP nebo velkokapacitního úložiště.
 install-starting = Spouští se instalace…
+install-ssl-retry = Fotoaparát odmítl certifikát serveru. Nový pokus s jiným certifikátem…
 install-error = Chyba komunikace při instalaci
 install-server-failed = Místní instalační server nepřijal připojení fotoaparátu:
 install-done = Úloha byla úspěšně dokončena.

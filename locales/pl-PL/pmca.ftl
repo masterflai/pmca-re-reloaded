@@ -234,6 +234,7 @@ install-switch-wait = Oczekiwanie na ponowne połączenie aparatu w trybie insta
 install-switch-timeout = Upłynął limit czasu oczekiwania na przejście aparatu w tryb instalacji aplikacji. Uruchom polecenie ponownie, gdy aparat połączy się na nowo.
 install-bad-mode = W tym trybie nie można korzystać z aparatu. Przełącz go w tryb MTP lub pamięci masowej.
 install-starting = Rozpoczynanie instalacji…
+install-ssl-retry = Aparat odrzucił certyfikat serwera. Ponowna próba z innym certyfikatem…
 install-error = Błąd komunikacji podczas instalacji
 install-server-failed = Lokalny serwer instalacji nie przyjął połączenia od aparatu:
 install-done = Zadanie zakończone pomyślnie.

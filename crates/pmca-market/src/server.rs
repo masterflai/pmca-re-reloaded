@@ -238,9 +238,19 @@ mod tls {
         ///
         /// `addr` must be a loopback address.
         pub fn bind(addr: SocketAddr, pem_path: Option<&Path>) -> Result<Self> {
+            Self::bind_with(addr, pem_path, crate::tls10::Issuer::GeoTrust)
+        }
+
+        /// [`bind`](Self::bind), naming `issuer` in a generated certificate;
+        /// ignored when `pem_path` names a certificate.
+        pub fn bind_with(
+            addr: SocketAddr,
+            pem_path: Option<&Path>,
+            issuer: crate::tls10::Issuer,
+        ) -> Result<Self> {
             let config = match pem_path {
                 Some(path) => Tls10Config::from_pem(path)?,
-                None => Tls10Config::generate()?,
+                None => Tls10Config::generate_for(issuer)?,
             };
 
             let listener = crate::tls10::bind_loopback(addr)?;

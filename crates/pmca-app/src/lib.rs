@@ -429,7 +429,7 @@ fn run_install_task(
     request: &InstallRequest<'_>,
     sink: &mut dyn ProgressSink,
 ) -> Result<InstallOutcome> {
-    use pmca_market::server::TlsMarketServer;
+    use pmca_market::tls10::Issuer;
 
     // Checked before the camera switches, which it would otherwise do for nothing.
     require_install_keys(l, request.apk.is_some())?;
@@ -465,6 +465,70 @@ fn run_install_task(
         None => None,
     };
 
+    // An expired root as issuer gets past every camera we measured; one that
+    // still refuses it with "SSL error" is tried once more with the COMODO
+    // root, which works while its clock is unset. A certificate of the user's
+    // own is used as it is.
+    let issuers: &[Issuer] = if request.cert.is_some() {
+        &[Issuer::GeoTrust]
+    } else {
+        &[Issuer::GeoTrust, Issuer::Comodo]
+    };
+    let (apk_data, apk_summary) = match apk {
+        Some((data, summary)) => (Some(data), summary),
+        None => (None, None),
+    };
+    for (attempt, &issuer) in issuers.iter().enumerate() {
+        let last = attempt + 1 == issuers.len();
+        let (complete, server) = install_attempt(l, request, apk_data.as_deref(), issuer, sink)?;
+        if !last && is_ssl_refusal(&complete) {
+            sink.emit(ProgressEvent::step(ProgressKind::Info, l.tr("install-ssl-retry")));
+            continue;
+        }
+        check_result_code(l, &complete)?;
+
+        // 5. Report the device info the server captured.
+        let outcome = match server.result() {
+            Some(result) => InstallOutcome {
+                device: Some(InstalledDevice {
+                    name: result.device.name.clone(),
+                    product_code: result.device.product_code.clone(),
+                    device_id: result.device.device_id.clone(),
+                    firmware_version: result.device.firmware_version.clone(),
+                    free_space: result.device.free_space,
+                    total_space: result.device.total_space,
+                }),
+                apk: apk_summary,
+                raw: Some(result.raw.clone()),
+            },
+            None => InstallOutcome { apk: apk_summary, ..InstallOutcome::default() },
+        };
+        return Ok(outcome);
+    }
+    unreachable!("the last issuer always returns")
+}
+
+/// Whether the camera refused the server's certificate: `201`, "SSL error".
+fn is_ssl_refusal(complete: &serde_json::Value) -> bool {
+    complete.get("resultCode").and_then(|v| v.as_i64()) == Some(201)
+        && complete
+            .get("message")
+            .and_then(|v| v.as_str())
+            .is_some_and(|m| m.to_ascii_uppercase().contains("SSL"))
+}
+
+/// One pass of steps 1 to 4: reach the camera in app-install mode, serve the
+/// task with a certificate naming `issuer`, relay it, and return the camera's
+/// completion result with the server that captured its report.
+fn install_attempt(
+    l: &Localizer,
+    request: &InstallRequest<'_>,
+    apk: Option<&[u8]>,
+    issuer: pmca_market::tls10::Issuer,
+    sink: &mut dyn ProgressSink,
+) -> Result<(serde_json::Value, pmca_market::server::TlsMarketServer)> {
+    use pmca_market::server::TlsMarketServer;
+
     // 1. Obtain an app-install proxy connection, switching modes if needed.
     let camera = discovery::find_single_camera()?;
     let mut app = match camera.mode {
@@ -480,15 +544,14 @@ fn run_install_task(
     };
 
     // 2. Start the local HTTPS market server the camera will talk to.
-    let mut server =
-        TlsMarketServer::bind("127.0.0.1:0".parse().expect("valid literal"), request.cert)?;
-    let apk_summary = match apk {
-        Some((data, summary)) => {
-            server.set_apk(data);
-            summary
-        }
-        None => None,
-    };
+    let mut server = TlsMarketServer::bind_with(
+        "127.0.0.1:0".parse().expect("valid literal"),
+        request.cert,
+        issuer,
+    )?;
+    if let Some(data) = apk {
+        server.set_apk(data.to_vec());
+    }
     server.start()?;
     let addr = server.local_addr();
     let xpd = server.xpd()?;
@@ -519,27 +582,8 @@ fn run_install_task(
         (result, _) => result?,
     };
 
-    // 4. Interpret the camera's completion result.
-    let complete: serde_json::Value = serde_json::from_slice(&complete)?;
-    check_result_code(l, &complete)?;
-
-    // 5. Report the device info the server captured.
-    let outcome = match server.result() {
-        Some(result) => InstallOutcome {
-            device: Some(InstalledDevice {
-                name: result.device.name.clone(),
-                product_code: result.device.product_code.clone(),
-                device_id: result.device.device_id.clone(),
-                firmware_version: result.device.firmware_version.clone(),
-                free_space: result.device.free_space,
-                total_space: result.device.total_space,
-            }),
-            apk: apk_summary,
-            raw: Some(result.raw.clone()),
-        },
-        None => InstallOutcome { apk: apk_summary, ..InstallOutcome::default() },
-    };
-    Ok(outcome)
+    // 4. The camera's completion result.
+    Ok((serde_json::from_slice(&complete)?, server))
 }
 
 /// Emit the APK's identity and, where applicable, a compatibility warning.
@@ -711,6 +755,17 @@ mod tests {
     #[test]
     fn null_sink_discards_events() {
         NullSink.emit(ProgressEvent::step(ProgressKind::Done, "x"));
+    }
+
+    #[test]
+    fn a_camera_refusing_the_certificate_is_told_from_other_failures() {
+        let refused =
+            serde_json::json!({ "resultCode": 201, "message": "Error completed (SSL error)" });
+        assert!(is_ssl_refusal(&refused));
+        let other =
+            serde_json::json!({ "resultCode": 201, "message": "Error completed (timeout)" });
+        assert!(!is_ssl_refusal(&other));
+        assert!(!is_ssl_refusal(&serde_json::json!({ "resultCode": 0 })));
     }
 
     #[test]

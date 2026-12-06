@@ -234,6 +234,7 @@ install-switch-wait = Kameranın uygulama kurulum kipinde yeniden bağlanması b
 install-switch-timeout = Kameranın uygulama kurulum kipine girmesi beklenirken süre doldu. Kamera yeniden bağlandıktan sonra komutu tekrar çalıştırın.
 install-bad-mode = Kamera bu kipte kullanılamaz. Lütfen MTP ya da yığın depolama kipine geçirin.
 install-starting = Kurulum başlatılıyor…
+install-ssl-retry = Kamera sunucunun sertifikasını reddetti. Başka bir sertifikayla yeniden deneniyor…
 install-error = Kurulum sırasında iletişim hatası
 install-server-failed = Yerel kurulum sunucusu kameranın bağlantısını kabul etmedi:
 install-done = Görev başarıyla tamamlandı.

@@ -234,6 +234,7 @@ install-switch-wait = Čeka se ponovno povezivanje fotoaparata u načinu instala
 install-switch-timeout = Isteklo je vrijeme čekanja da fotoaparat prijeđe u način instalacije aplikacija. Pokrenite naredbu ponovno kada se fotoaparat ponovno poveže.
 install-bad-mode = Fotoaparat se ne može koristiti u ovom načinu rada. Prebacite ga u MTP način ili način masovne pohrane.
 install-starting = Pokretanje instalacije…
+install-ssl-retry = Fotoaparat je odbio certifikat poslužitelja. Novi pokušaj s drugim certifikatom…
 install-error = Pogreška u komunikaciji tijekom instalacije
 install-server-failed = Lokalni poslužitelj za instalaciju nije prihvatio vezu s fotoaparatom:
 install-done = Zadatak je uspješno dovršen.

@@ -233,6 +233,7 @@ install-switch-wait = カメラがアプリインストールモードで再接�
 install-switch-timeout = アプリインストールモードへの切り替えがタイムアウトしました。カメラが再接続したらコマンドを再実行してください。
 install-bad-mode = このモードではカメラを使用できません。MTP またはマスストレージモードに切り替えてください。
 install-starting = インストールを開始しています…
+install-ssl-retry = カメラがサーバーの証明書を拒否しました。別の証明書で再試行しています…
 install-error = インストール通信エラー
 install-server-failed = ローカルインストールサーバーがカメラの接続を受け付けませんでした:
 install-done = タスクが正常に完了しました。

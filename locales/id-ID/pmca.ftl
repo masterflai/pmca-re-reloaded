@@ -234,6 +234,7 @@ install-switch-wait = Menunggu kamera terhubung kembali dalam mode pemasangan ap
 install-switch-timeout = Waktu tunggu kamera masuk ke mode pemasangan aplikasi habis. Jalankan perintah lagi setelah kamera terhubung kembali.
 install-bad-mode = Kamera tidak dapat digunakan dalam mode ini. Silakan alihkan ke mode MTP atau penyimpanan massal.
 install-starting = Memulai pemasangan…
+install-ssl-retry = Kamera menolak sertifikat server. Mencoba lagi dengan sertifikat lain…
 install-error = Galat komunikasi saat pemasangan
 install-server-failed = Server pemasangan lokal tidak menerima koneksi dari kamera:
 install-done = Tugas berhasil diselesaikan.

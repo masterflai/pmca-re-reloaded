@@ -234,6 +234,7 @@ install-switch-wait = En attente de la reconnexion de l'appareil en mode install
 install-switch-timeout = Délai d'attente dépassé pour le passage en mode installation d'application. Veuillez relancer la commande une fois l'appareil reconnecté.
 install-bad-mode = L'appareil ne peut pas être utilisé dans ce mode. Veuillez le basculer en mode MTP ou stockage de masse.
 install-starting = Démarrage de l'installation…
+install-ssl-retry = L'appareil a refusé le certificat du serveur. Nouvelle tentative avec un autre certificat…
 install-error = Erreur de communication lors de l'installation
 install-server-failed = Le serveur d'installation local n'a pas accepté la connexion de l'appareil photo :
 install-done = Tâche terminée avec succès.
