@@ -15,20 +15,31 @@
 //!
 //! Not nothing, as this module once assumed — that assumption shipped untested
 //! and every install then failed with the camera's own `201: Error completed
-//! (SSL error)`. Measured on a camera (2026-10-02):
+//! (SSL error)`. Measured on an ILCE-6000 (2026-10-02):
 //!
 //! | Certificate presented | Result |
 //! |---|---|
 //! | Self-signed, any subject | rejected |
 //! | Issuer named after an intermediate the camera does not know | rejected |
 //! | Issuer named after a root the camera knows, signature **invalid** | accepted |
+//! | The same with an authority key identifier of another key | rejected |
 //!
-//! So the camera looks the issuer's *name* up among its built-in roots and
-//! stops there: it never verifies the signature, and ignores both validity
-//! dates and host names. This certificate therefore names a root that camera
-//! firmware of that era carries, [`ISSUER`], and is still signed with its own
-//! throwaway key. Nothing of that root is used except its name — no key, no
-//! certificate bytes — and the signature is invalid for anyone who checks.
+//! The camera's installer verifies the chain with OpenSSL, which stops at the
+//! first error, and lets date errors pass. Logs from an RX100M5 (issue #30)
+//! show what that means: after a cold boot the camera's clock is far in the
+//! past, a root it carries is "not yet valid", that is the first error, and
+//! the invalid signature is never looked at. Once the camera has used Wi-Fi
+//! its clock is set, the root is valid, OpenSSL reaches the signature, and the
+//! install fails. So this certificate names an **expired** root the camera
+//! carries, GeoTrust Global CA: the first error is then a date error whatever
+//! the clock says. Measured on an ILCE-6000 after a cold boot and after Wi-Fi,
+//! and by the reporter on an RX100M5. The COMODO root, used before, stays as a
+//! fallback ([`Issuer::Comodo`]) for a camera that does not know GeoTrust.
+//!
+//! Nothing of either root is used except its name — no key, no certificate
+//! bytes — and the signature is invalid for anyone who checks. The
+//! certificate carries no key identifiers: an authority key identifier would
+//! make the camera look the issuer up by key, find none, and refuse.
 //!
 //! # What this is not
 //!
@@ -72,8 +83,15 @@ pub struct SelfSigned {
 }
 
 /// Generate a 2048-bit RSA key and a certificate for it, signed with that same
-/// key but naming [`ISSUER`] as its issuer.
-pub fn generate() -> Result<SelfSigned> {
+/// key but naming GeoTrust Global CA as its issuer, see [`Issuer`].
+#[cfg(test)]
+fn generate() -> Result<SelfSigned> {
+    generate_for(Issuer::GeoTrust)
+}
+
+/// Generate a 2048-bit RSA key and a certificate for it, signed with that same
+/// key but naming `issuer` as its issuer, see [`Issuer`].
+pub fn generate_for(issuer: Issuer) -> Result<SelfSigned> {
     let sieve = small_primes(SIEVE_LIMIT);
     let half = MODULUS_BITS / 2;
 
@@ -95,7 +113,7 @@ pub fn generate() -> Result<SelfSigned> {
     let d = modinv(&e, &phi)
         .ok_or_else(|| Error::Tls("generated key has no private exponent".into()))?;
 
-    let certificate = build_certificate(&n, &e, &d)?;
+    let certificate = build_certificate(&n, &e, &d, issuer)?;
     let key = RsaPrivateKey::from_components(n, d)
         .ok_or_else(|| Error::Tls("generated key is unusable".into()))?;
     Ok(SelfSigned { certificate, key })
@@ -290,20 +308,48 @@ const OID_STATE: &[u8] = &[0x06, 0x03, 0x55, 0x04, 0x08];
 const OID_ORGANIZATION: &[u8] = &[0x06, 0x03, 0x55, 0x04, 0x0a];
 
 /// The issuer name, in order: the subject of the "COMODO Certification
-/// Authority" root, which the camera accepts as an issuer (see the module
-/// documentation for why the name alone is enough).
+/// Authority" root (valid 2006–2029), which cameras carry.
 ///
 /// Encoded as PrintableString like the root itself, so the bytes match exactly.
 /// The camera also accepted the same text as UTF8String, i.e. it compares
 /// text; a byte-identical name is what keeps a firmware that compares bytes
 /// happy as well.
-const ISSUER: [(&[u8], &str); 5] = [
+const ISSUER_COMODO: &[(&[u8], &str)] = &[
     (OID_COUNTRY, "GB"),
     (OID_STATE, "Greater Manchester"),
     (OID_LOCALITY, "Salford"),
     (OID_ORGANIZATION, "COMODO CA Limited"),
     (OID_COMMON_NAME, "COMODO Certification Authority"),
 ];
+
+/// The subject of the "GeoTrust Global CA" root, which expired on 2022-05-21
+/// and which cameras carry as well; PrintableString like the root.
+const ISSUER_GEOTRUST: &[(&[u8], &str)] = &[
+    (OID_COUNTRY, "US"),
+    (OID_ORGANIZATION, "GeoTrust Inc."),
+    (OID_COMMON_NAME, "GeoTrust Global CA"),
+];
+
+/// The root a certificate names as its issuer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Issuer {
+    /// GeoTrust Global CA, expired: the first error the camera meets is a date
+    /// error whatever its clock says, so the signature is never looked at.
+    GeoTrust,
+    /// COMODO Certification Authority, still valid: works while the camera's
+    /// clock is unset, which makes it not yet valid. Kept for a camera that
+    /// does not know GeoTrust or does not let an expired root pass.
+    Comodo,
+}
+
+impl Issuer {
+    fn name(self) -> &'static [(&'static [u8], &'static str)] {
+        match self {
+            Issuer::GeoTrust => ISSUER_GEOTRUST,
+            Issuer::Comodo => ISSUER_COMODO,
+        }
+    }
+}
 /// `2.5.29.17` — subjectAltName.
 const OID_SUBJECT_ALT_NAME: &[u8] = &[0x06, 0x03, 0x55, 0x1d, 0x11];
 /// `2.5.29.19` — basicConstraints.
@@ -322,9 +368,9 @@ const SHA256_DIGEST_PREFIX: &[u8] = &[
 // ---------------------------------------------------------------------------
 
 /// Build the certificate for the given key, signed with that key.
-fn build_certificate(n: &BigUint, e: &BigUint, d: &BigUint) -> Result<Vec<u8>> {
+fn build_certificate(n: &BigUint, e: &BigUint, d: &BigUint, issuer: Issuer) -> Result<Vec<u8>> {
     let algorithm = seq(&[OID_SHA256_WITH_RSA, DER_NULL]);
-    let tbs = build_tbs_certificate(n, e, &algorithm)?;
+    let tbs = build_tbs_certificate(n, e, &algorithm, issuer)?;
 
     let digest = Sha256::digest(&tbs);
     let modulus_len = n.bits().div_ceil(8) as usize;
@@ -339,7 +385,12 @@ fn build_certificate(n: &BigUint, e: &BigUint, d: &BigUint) -> Result<Vec<u8>> {
 }
 
 /// The TBSCertificate: everything the signature covers.
-fn build_tbs_certificate(n: &BigUint, e: &BigUint, algorithm: &[u8]) -> Result<Vec<u8>> {
+fn build_tbs_certificate(
+    n: &BigUint,
+    e: &BigUint,
+    algorithm: &[u8],
+    issuer: Issuer,
+) -> Result<Vec<u8>> {
     // [0] EXPLICIT version, v3.
     let version = tlv(0xa0, &tlv(0x02, &[0x02]));
 
@@ -349,7 +400,7 @@ fn build_tbs_certificate(n: &BigUint, e: &BigUint, algorithm: &[u8]) -> Result<V
     serial[0] &= 0x7f;
     let serial = tlv(0x02, &serial);
 
-    let issuer = build_issuer();
+    let issuer = build_issuer(issuer);
     let subject = seq(&[&tlv(0x31, &seq(&[OID_COMMON_NAME, &tlv(0x0c, b"127.0.0.1")]))]);
 
     let validity = build_validity()?;
@@ -359,9 +410,10 @@ fn build_tbs_certificate(n: &BigUint, e: &BigUint, algorithm: &[u8]) -> Result<V
     Ok(seq(&[&version, &serial, algorithm, &issuer, &validity, &subject, &public_key, &extensions]))
 }
 
-/// The issuer Name: one RDN per [`ISSUER`] attribute, each a PrintableString.
-fn build_issuer() -> Vec<u8> {
-    let rdns: Vec<Vec<u8>> = ISSUER
+/// The issuer Name: one RDN per attribute of `issuer`, each a PrintableString.
+fn build_issuer(issuer: Issuer) -> Vec<u8> {
+    let rdns: Vec<Vec<u8>> = issuer
+        .name()
         .iter()
         .map(|(oid, value)| tlv(0x31, &seq(&[oid, &tlv(0x13, value.as_bytes())])))
         .collect();
@@ -593,23 +645,46 @@ mod tests {
         assert_eq!(plain, b"pmca");
     }
 
-    /// The camera rejects any certificate whose issuer is not a root it knows,
-    /// so the issuer must stay byte-for-byte the subject of the COMODO root.
-    /// The expected bytes are the issuer field of the real EssentialSSL CA
-    /// intermediate (`openssl asn1parse`), not a re-encoding of [`ISSUER`].
+    /// The issuer must stay byte-for-byte the subject of a root the camera
+    /// carries. The expected bytes are those roots' subjects as their own
+    /// certificates encode them (`openssl asn1parse`), not a re-encoding.
     #[test]
     fn the_issuer_is_the_root_the_camera_knows() {
+        const GEOTRUST_ROOT_SUBJECT: &str = "3042310b30090603550406130255533116\
+            3014060355040a130d47656f547275737420496e632e311b3019060355040313\
+            1247656f547275737420476c6f62616c204341";
+        assert_eq!(issuer_of(&shared().certificate), hex(GEOTRUST_ROOT_SUBJECT));
+    }
+
+    #[test]
+    fn the_fallback_names_the_comodo_root() {
         const COMODO_ROOT_SUBJECT: &str = "308181310b300906035504061302474231\
             1b30190603550408131247726561746572204d616e636865737465723110300e\
             0603550407130753616c666f7264311a3018060355040a1311434f4d4f444f20\
             4341204c696d69746564312730250603550403131e434f4d4f444f2043657274\
             696669636174696f6e20417574686f72697479";
-        let expected: Vec<u8> = (0..COMODO_ROOT_SUBJECT.len())
-            .step_by(2)
-            .map(|i| u8::from_str_radix(&COMODO_ROOT_SUBJECT[i..i + 2], 16).expect("hex"))
-            .collect();
+        // A toy key is enough: only the issuer field is looked at.
+        let tbs = build_tbs_certificate(
+            &BigUint::from(3233u32),
+            &BigUint::from(17u32),
+            &seq(&[OID_SHA256_WITH_RSA, DER_NULL]),
+            Issuer::Comodo,
+        )
+        .expect("a certificate body");
+        let wrapped = seq(&[&tbs]);
+        assert_eq!(issuer_of(&wrapped), hex(COMODO_ROOT_SUBJECT));
+    }
 
-        let (_, certificate, _) = split(&shared().certificate);
+    fn hex(text: &str) -> Vec<u8> {
+        (0..text.len())
+            .step_by(2)
+            .map(|i| u8::from_str_radix(&text[i..i + 2], 16).expect("hex"))
+            .collect()
+    }
+
+    /// The issuer field of a certificate (or a sequence holding a TBSCertificate).
+    fn issuer_of(der: &[u8]) -> Vec<u8> {
+        let (_, certificate, _) = split(der);
         let (_, tbs, _) = split(certificate);
         // version, serial, signature, then the issuer.
         let mut rest = tbs;
@@ -618,8 +693,7 @@ mod tests {
             rest = tail;
         }
         let (_, _, after_issuer) = split(rest);
-        let issuer = &rest[..rest.len() - after_issuer.len()];
-        assert_eq!(issuer, expected.as_slice());
+        rest[..rest.len() - after_issuer.len()].to_vec()
     }
 
     /// Return the value of the tag-length-value at `data`, and the rest.

@@ -236,6 +236,7 @@ install-switch-wait = Wachten tot de camera opnieuw verbinding maakt in de app-i
 install-switch-timeout = Time-out tijdens het wachten tot de camera de app-installatiemodus opent. Voer de opdracht opnieuw uit zodra het toestel weer verbonden is.
 install-bad-mode = De camera kan in deze modus niet worden gebruikt. Schakel het toestel naar de MTP- of massaopslagmodus.
 install-starting = Installatie wordt gestart…
+install-ssl-retry = De camera heeft het certificaat van de server geweigerd. Nieuwe poging met een ander certificaat…
 install-error = Communicatiefout bij de installatie
 install-server-failed = De lokale installatieserver heeft de verbinding van de camera niet geaccepteerd:
 install-done = Taak succesvol afgerond.

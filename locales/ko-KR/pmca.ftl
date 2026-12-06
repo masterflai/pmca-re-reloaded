@@ -243,6 +243,7 @@ install-switch-wait = 카메라가 앱 설치 모드로 다시 연결되기를 �
 install-switch-timeout = 카메라가 앱 설치 모드로 들어가기를 기다리는 동안 시간이 초과되었습니다. 카메라가 다시 연결되면 명령을 다시 실행하십시오.
 install-bad-mode = 이 모드에서는 카메라를 사용할 수 없습니다. 카메라를 MTP 또는 대용량 저장장치 모드로 전환하십시오.
 install-starting = 설치를 시작하는 중…
+install-ssl-retry = 카메라가 서버 인증서를 거부했습니다. 다른 인증서로 다시 시도하는 중…
 install-error = 설치 통신 오류
 install-server-failed = 로컬 설치 서버가 카메라의 연결을 받아들이지 않았습니다:
 install-done = 작업이 완료되었습니다.

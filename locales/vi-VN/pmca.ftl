@@ -243,6 +243,7 @@ install-switch-wait = Đang chờ máy ảnh kết nối lại ở chế độ c
 install-switch-timeout = Đã hết thời gian chờ máy ảnh vào chế độ cài đặt ứng dụng. Vui lòng chạy lại lệnh khi máy ảnh đã kết nối lại.
 install-bad-mode = Không thể sử dụng máy ảnh ở chế độ này. Vui lòng chuyển máy sang chế độ MTP hoặc lưu trữ dung lượng lớn.
 install-starting = Đang bắt đầu cài đặt…
+install-ssl-retry = Máy ảnh đã từ chối chứng chỉ của máy chủ. Đang thử lại với chứng chỉ khác…
 install-error = Lỗi giao tiếp khi cài đặt
 install-server-failed = Máy chủ cài đặt cục bộ không chấp nhận kết nối của máy ảnh:
 install-done = Tác vụ đã hoàn tất thành công.

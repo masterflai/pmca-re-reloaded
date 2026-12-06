@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Installing apps failed with `201: Error completed (SSL error)` once the
+  camera's clock had been set, for example after using Wi-Fi (#30, reported
+  and analysed by @akaBilih on an RX100M5). The camera checks the server's
+  certificate and stops at the first problem it finds; the certificate named
+  a root that is valid by date, so with a correct clock the camera went on to
+  the signature and refused it. It now names an expired root the camera
+  carries, so the first problem is always a date, which the camera lets pass.
+  Measured on an ILCE-6000 with the clock unset and after Wi-Fi. Should a
+  camera still refuse, the install is tried once more with the former
+  certificate.
+
 ## [1.19.0-rc.3] - 2026-12-06
 
 Second published pre-release of 1.19.0. It adds LUT and CAMSET handling on

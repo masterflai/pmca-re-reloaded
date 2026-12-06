@@ -234,6 +234,7 @@ install-switch-wait = Aguardando a câmera se reconectar no modo de instalação
 install-switch-timeout = Tempo esgotado aguardando a câmera entrar no modo de instalação de aplicativos. Execute o comando novamente depois que ela se reconectar.
 install-bad-mode = A câmera não pode ser usada neste modo. Mude-a para o modo MTP ou de armazenamento em massa.
 install-starting = Iniciando a instalação…
+install-ssl-retry = A câmera recusou o certificado do servidor. Tentando novamente com outro certificado…
 install-error = Erro de comunicação durante a instalação
 install-server-failed = O servidor de instalação local não aceitou a conexão da câmera:
 install-done = Tarefa concluída com sucesso.

@@ -240,6 +240,7 @@ install-switch-wait = Warte, bis sich die Kamera im App-Installationsmodus neu v
 install-switch-timeout = Zeitüberschreitung beim Warten auf den App-Installationsmodus. Bitte führen Sie den Befehl erneut aus, sobald die Kamera wieder verbunden ist.
 install-bad-mode = Die Kamera kann in diesem Modus nicht verwendet werden. Bitte in den MTP- oder Massenspeichermodus wechseln.
 install-starting = Installation wird gestartet…
+install-ssl-retry = Die Kamera hat das Zertifikat des Servers abgelehnt. Neuer Versuch mit einem anderen Zertifikat…
 install-error = Kommunikationsfehler bei der Installation
 install-server-failed = Der lokale Installationsserver hat die Verbindung der Kamera nicht angenommen:
 install-done = Aufgabe erfolgreich abgeschlossen.
