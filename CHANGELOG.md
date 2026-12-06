@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.19.0-rc.4] - 2026-12-06
+
+Third published pre-release of 1.19.0. It fixes app installation on cameras
+whose clock is set (#30). On an RX100M5 or another camera that failed with
+"SSL error" after using Wi-Fi, please install an app once more and report
+back. The macOS request of rc.3 still stands: read tweaks once with the
+camera's USB mode on "Auto" and send the file `macos-usb.txt` from the
+program's data folder.
+
+### Changed
+
+- Dependencies updated within their compatible versions: `wasmi` 2.0.5,
+  `wat` 1.264 and `vite` 8.4.1.
+
 ### Fixed
 
 - Installing apps failed with `201: Error completed (SSL error)` once the
