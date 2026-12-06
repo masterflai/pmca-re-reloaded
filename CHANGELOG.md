@@ -158,6 +158,11 @@ report back, with the file `macos-usb.txt` from the program's data folder.
   what runs at once ("Deleting files…"), a deletion counts "x of y", deleted
   rows leave the list at once, and an action no longer reads the whole
   library again when nothing in it has changed since the last listing.
+- Library: listing no longer opens every file. What a file says about itself
+  is kept in the program's data folder (not in the library's index, which
+  travels with the folder) for its size and time, so only new or changed
+  files are read. Measured with 237 files: 200 ms instead of 1 s, and
+  instead of 14 s for the first listing after a start.
 - macOS and Linux: when the camera does not come back in service mode, the
   message no longer points to WinUSB and Windows' Device Manager.
 - macOS: when the administrator helper cannot connect to the window, it now

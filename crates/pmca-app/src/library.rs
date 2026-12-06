@@ -17,6 +17,7 @@
 pub mod attachments;
 mod check;
 mod detect;
+mod detect_cache;
 mod edit;
 mod index;
 pub mod known;
@@ -24,7 +25,7 @@ mod ops;
 mod scan;
 mod settings;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 pub use check::FormatCheck;
 pub use known::Known;
@@ -85,7 +86,7 @@ const MAX_DEPTH: usize = 6;
 const UFU_MAGIC: [u8; 8] = [0x89, 0x55, 0x46, 0x55, 0x0d, 0x0a, 0x1a, 0x0a];
 
 /// What a file is.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export, rename = "LibraryKind"))]
 pub enum Kind {
@@ -238,8 +239,8 @@ impl Kind {
 /// What a file says about itself; every field is optional.
 ///
 /// There is deliberately no serial number here.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export, rename = "LibraryMeta"))]
 pub struct Meta {
     /// Firmware container: `UFU` (encrypted package) or `UDTRFIRM`.
@@ -357,7 +358,7 @@ pub enum Integrity {
 }
 
 /// Why a file was not recognised.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export, rename = "LibraryUnrecognised"))]
 pub enum Unrecognised {
@@ -677,6 +678,22 @@ mod tests {
         let names: Vec<_> =
             std::fs::read_dir(&dir.0).unwrap().map(|e| e.unwrap().file_name()).collect();
         assert_eq!(names.len(), 2);
+    }
+
+    #[test]
+    fn an_unchanged_file_is_described_without_reading_it() {
+        let dir = TempDir::new("detect-cache");
+        let path = dir.0.join("a.bin");
+        std::fs::write(&path, b"first").unwrap();
+        let mut cache = detect_cache::Cache::default();
+        let first = detect::describe(&dir.0, &path, &mut cache).unwrap();
+        assert!(cache.dirty);
+        // A kept result that the content would never give: seen again, so the file was not read.
+        cache.files.get_mut("a.bin").unwrap().kind = Kind::Lut;
+        assert_eq!(detect::describe(&dir.0, &path, &mut cache).unwrap().kind, Kind::Lut);
+        // A changed file is read again.
+        std::fs::write(&path, b"second, longer").unwrap();
+        assert_eq!(detect::describe(&dir.0, &path, &mut cache).unwrap().kind, first.kind);
     }
 
     #[test]

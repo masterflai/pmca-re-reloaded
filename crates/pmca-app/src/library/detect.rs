@@ -63,12 +63,32 @@ pub(super) fn camera_fingerprint(model: &str, serial: &str) -> Option<String> {
     Some(tag.as_ref().iter().take(4).map(|b| format!("{b:02x}")).collect())
 }
 
-/// Describe one file of the library.
-pub(super) fn describe(root: &Path, path: &Path) -> Result<LibraryFile> {
+/// Describe one file of the library, from `cache` when it holds a result for
+/// the file's size and time; otherwise the file is read and the result kept.
+pub(super) fn describe(
+    root: &Path,
+    path: &Path,
+    cache: &mut super::detect_cache::Cache,
+) -> Result<LibraryFile> {
     let meta = std::fs::symlink_metadata(path)?;
     let rel = relative(root, path).ok_or_else(|| Error::Operation(path.display().to_string()))?;
     let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    let (kind, info, unrecognised) = inspect(path, &name, meta.len())?;
+    let modified = modified_nanos(path);
+    let (kind, info, unrecognised) = match cache.fresh(&rel, meta.len(), modified) {
+        Some(d) => (d.kind, d.meta.clone(), d.unrecognised),
+        None => {
+            let (kind, info, unrecognised) = inspect(path, &name, meta.len())?;
+            let detected = super::detect_cache::Detected {
+                size: meta.len(),
+                modified,
+                kind,
+                meta: info.clone(),
+                unrecognised,
+            };
+            cache.put(rel.clone(), detected);
+            (kind, info, unrecognised)
+        }
+    };
     Ok(LibraryFile {
         id: id_of(&rel),
         name,
