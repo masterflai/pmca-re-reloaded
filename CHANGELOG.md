@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-## [1.19.0-rc.2] - 2026-12-05
+## [1.19.0-rc.2] - 2026-12-06
 
 Second pre-release of 1.19.0. It adds LUT and CAMSET handling on memory
 cards and in the library, and moves the Windows binding to `windows` 0.101.
