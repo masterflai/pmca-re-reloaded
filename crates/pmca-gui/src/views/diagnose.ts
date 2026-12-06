@@ -15,6 +15,7 @@ import {
 } from "../dom";
 import type { UsageLogEntry, UsageLogOutcome, UsageLogView } from "../dto";
 import { isCommandError, tr, trFill } from "../i18n";
+import { offerInLibrary } from "./library";
 import { hostPlatform } from "../platform";
 import { riskAction } from "../risk";
 
@@ -141,6 +142,7 @@ function cardUsageLog(): HTMLElement {
         return;
       }
       showDone(status, `${tr("usage-log-written")} ${written.path} (${written.bytes})`);
+      void offerInLibrary(status, [written.path]);
     } catch (e) {
       showUsageLogError(status, e);
     } finally {

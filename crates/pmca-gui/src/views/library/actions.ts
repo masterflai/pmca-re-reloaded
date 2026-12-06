@@ -12,7 +12,7 @@ import { openCardWith } from "../card";
 import { presetCompareImages } from "../compare";
 import { modelsOf, sizeText } from "./format";
 import { placeDetail } from "./layout";
-import type { LibraryPage } from "./state";
+import { filters, type LibraryPage } from "./state";
 import { draw } from "./table";
 import { PROTECTED_KINDS, type Card, type Cards, type LibraryView, type VerifyReport } from "./types";
 
@@ -46,6 +46,33 @@ export async function load(page: LibraryPage): Promise<void> {
   } catch (e) {
     showError(target, e);
   }
+}
+
+/**
+ * Show files by their absolute paths: on their tab, the first selected with
+ * its detail open, several ticked as well; `focus` puts the cursor into the
+ * note field, so a word about why the file was made goes with it at once.
+ * Narrowings from an earlier visit are lifted by the caller before drawing.
+ */
+export function selectFiles(page: LibraryPage, paths: string[], focus = true): void {
+  if (paths.length === 0 || !page.view) return;
+  const norm = (path: string): string => path.replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
+  const root = norm(page.view.listing.root);
+  const asked = new Set(paths.map(norm));
+  const hits = page.view.listing.files.filter((f) => asked.has(`${root}/${f.path.toLowerCase()}`));
+  if (hits.length === 0) return;
+  filters.currentTab = hits[0].tab;
+  page.search.value = "";
+  if (hits.length > 1) for (const file of hits) page.checked.add(file.id);
+  page.selected = hits[0].id;
+  page.refocus = true;
+  draw(page);
+  if (!focus) return;
+  window.requestAnimationFrame(() => {
+    const note = page.detail.querySelector<HTMLTextAreaElement>("textarea.library-note");
+    note?.scrollIntoView({ block: "center" });
+    note?.focus();
+  });
 }
 
 /** Offer once to protect firmware and backups that came in before protection was on. */
@@ -303,6 +330,7 @@ export function drawBulk(page: LibraryPage): void {
     void working(page, async () => {
       const done = await invoke<{ path: string }[]>("lut_prepare", { ids });
       await load(page);
+      selectFiles(page, done.map((d) => d.path));
       showDone(status, trFill("lut-prepared-many", { count: done.length }));
     }),
   );

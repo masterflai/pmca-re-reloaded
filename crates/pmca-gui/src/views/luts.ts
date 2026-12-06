@@ -21,6 +21,7 @@ import { askRisk, riskAction } from "../risk";
 import type { CardPlace, CardSection } from "./card";
 import { takeCardPreset } from "./card";
 import { sizeText, sonyText } from "./library/format";
+import { openInLibraryButton } from "./library";
 import type { LibraryView } from "./library/types";
 import { foldSection } from "./sources";
 
@@ -314,6 +315,8 @@ export function lutSection(place: CardPlace): CardSection {
       const copies = await invoke<LutCopy[]>("lut_backup", { root: place.root(), picks: selected(), folder: null });
       showDone(status, trFill("lut-saved-library", { count: copies.length }));
       result.append(copiesView(copies));
+      const kept = copies.filter((c) => c.path !== "").map((c) => c.path);
+      if (kept.length > 0) result.append(make("div", { className: "row" }, openInLibraryButton(kept)));
       await loadLibrary();
     }),
   );

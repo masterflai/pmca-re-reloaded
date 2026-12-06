@@ -14,7 +14,8 @@ import { make, showBusy, showDone, showError, statusLine, withProgressTarget } f
 import type { CommunityApp, InstallOutcome } from "../dto";
 import { tr, trFill } from "../i18n";
 import { askRisk, riskAction } from "../risk";
-import { runAppBackup } from "./app-backup";
+import { backedUpPaths, runAppBackup } from "./app-backup";
+import { openInLibraryButton } from "./library";
 import { lowRiskCheck } from "./camera";
 import { sizeText } from "./library/format";
 import type { LibraryView } from "./library/types";
@@ -214,6 +215,8 @@ export function cameraAppsPanel(hooks: Hooks): CameraAppsPanel {
     countLabel,
   );
   const backupAll = make("button", { i18n: "btn-backup-all" });
+  /** "Open in the library", beside the buttons that saved, once they have. */
+  const toLibrary = make("span");
   const tbody = make("tbody");
   const table = make(
     "table",
@@ -250,6 +253,7 @@ export function cameraAppsPanel(hooks: Hooks): CameraAppsPanel {
       { className: "row" },
       riskAction("app-backup", backupSelected),
       riskAction("app-backup", backupAll),
+      toLibrary,
     ),
     status,
     result,
@@ -297,8 +301,13 @@ export function cameraAppsPanel(hooks: Hooks): CameraAppsPanel {
     lock(true);
     hooks.lock(true);
     result.replaceChildren();
+    toLibrary.replaceChildren();
     try {
       const outcome = await runAppBackup(status, result, packages);
+      if (outcome) {
+        const paths = backedUpPaths(outcome);
+        if (paths.length > 0) toLibrary.replaceChildren(openInLibraryButton(paths));
+      }
       if (outcome && last) {
         hooks.libraryChanged();
         await show(last.apps, last.entries, last.listed);

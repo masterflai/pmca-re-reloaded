@@ -17,6 +17,7 @@ import {
 } from "../dom";
 import { filePicker } from "../drop";
 import { tr, trFill } from "../i18n";
+import { offerInLibrary } from "./library";
 import { hiddenValue, includeSwitch, revealSensitive, revealSwitch, sensitiveNotice, shownMark } from "../privacy";
 import { riskAction } from "../risk";
 import { compareMap, layoutMap, type ByteRange } from "./image-map";
@@ -342,6 +343,7 @@ export function viewCompare(host: HTMLElement): void {
         source === "camera" ? "compare-source-camera" : "compare-source-image",
       );
       showDone(status, trFill("compare-saved-to", { path: summary.path }));
+      if (source === "camera") void offerInLibrary(status, [summary.path]);
     } catch (e) {
       showError(status, e);
     } finally {

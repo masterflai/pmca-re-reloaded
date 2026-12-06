@@ -28,7 +28,7 @@ import type {
 } from "../dto";
 import { currentLocale, errorText, isCommandError, tr, trFill } from "../i18n";
 import { askRisk, riskAction } from "../risk";
-import { cardAppBackup, showInLibraryButton } from "./app-backup";
+import { cardAppBackup } from "./app-backup";
 import { capableDevices, lowRiskCheck } from "./camera";
 import {
   type CameraApps,
@@ -752,7 +752,6 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
             { className: "row" },
             loadCommunity,
             riskAction("app-list", readApps),
-            showInLibraryButton(),
             search.button,
             make("span", { className: "store-actions-gap" }),
             riskAction("app-install", installSelected),
@@ -868,7 +867,7 @@ export function viewAppBackup(host: HTMLElement): void {
   const camera = make(
     "div",
     {},
-    make("div", { className: "row" }, riskAction("app-list", read), showInLibraryButton()),
+    make("div", { className: "row" }, riskAction("app-list", read)),
     status,
     offer,
     panel.element,

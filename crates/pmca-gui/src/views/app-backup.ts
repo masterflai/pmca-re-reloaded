@@ -16,7 +16,7 @@ import type { AppBackupOutcome } from "../dto";
 import { tr, trFill } from "../i18n";
 import { askRisk, riskAction } from "../risk";
 import { IN_APP_INSTALL_MODE, identifyModel, supportText } from "./camera";
-import { openLibrary } from "./library";
+import { openInLibraryButton } from "./library";
 import { foldSection } from "./sources";
 
 const KEEP_SETTINGS_KEY = "pmca.updater.keepSettings";
@@ -115,6 +115,8 @@ export async function runUpdaterAppBackup(
     );
     showDone(status, doneText(outcome));
     result.append(...outcomeView(outcome));
+    const paths = backedUpPaths(outcome);
+    if (paths.length > 0) result.append(make("div", { className: "row" }, openInLibraryButton(paths)));
     return outcome;
   } finally {
     // Updater mode may have been reached before a failure, so the way back is offered either way.
@@ -243,13 +245,6 @@ export function cardAppBackup(camera: HTMLElement): HTMLElement {
   );
 }
 
-/** A button that opens the library on its app folder, narrowed to `search`. */
-export function showInLibraryButton(search = ""): HTMLButtonElement {
-  const button = make("button", { i18n: "btn-show-in-library" });
-  button.addEventListener("click", () => openLibrary("apps", search));
-  return button;
-}
-
 /** Where the next backup goes (Tauri shell); the backend remembers the choice. */
 interface BackupFolder {
   path: string | null;
@@ -327,12 +322,17 @@ function outcomeView(outcome: AppBackupOutcome): Node[] {
     ),
     make("tbody", {}, ...rows),
   );
-  // In the library the files are one click away; a folder of the user's own is only named.
-  const folderName = outcome.folder.split(/[\\/]/).pop() ?? "";
-  const where = ownFolder
-    ? folderRow(outcome.folder)
-    : make("div", { className: "row" }, showInLibraryButton(folderName));
-  return [make("div", { className: "store-list" }, table), where];
+  // A folder of the user's own is only named; in the library the files are
+  // one click away, from the button beside the one that saved them.
+  const where = ownFolder ? [folderRow(outcome.folder)] : [];
+  return [make("div", { className: "store-list" }, table), ...where];
+}
+
+/** Where the apps of `outcome` lie, when that is the library; none for a folder of the user's own. */
+export function backedUpPaths(outcome: AppBackupOutcome): string[] {
+  if (ownFolder) return [];
+  const sep = outcome.folder.includes("\\") ? "\\" : "/";
+  return outcome.apps.map((app) => `${outcome.folder}${sep}${app.file}`);
 }
 
 /** The backup folder with a copy button: the program opens no file manager. */
