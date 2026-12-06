@@ -103,6 +103,9 @@ pub(crate) enum FilesAction {
         /// Lift the write protection of protected files first.
         #[arg(long)]
         unprotect: bool,
+        /// Delete for good instead, for a selection larger than the recycle bin.
+        #[arg(long)]
+        permanently: bool,
     },
     /// Read files again, every byte, and report changes and damage.
     Verify {

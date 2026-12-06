@@ -2686,6 +2686,8 @@ rect.imgmap-selection {
 .library-cleanup { align-items: center; margin: 8px 0; }
 /* A toggle beside a button: its own row margin would lift it off the button's centre line. */
 .library-cleanup .library-toggle { margin-bottom: 0; }
+/* While a library action runs: dimmed and closed to clicks, so it is plain that it runs. */
+.library-working { opacity: 0.55; pointer-events: none; cursor: progress; transition: opacity 0.15s; }
 .library-changed { margin-bottom: 12px; }
 .library-detail h4 { margin: 16px 0 6px; }
 /* List and detail side by side; the detail stays in view while the list scrolls.

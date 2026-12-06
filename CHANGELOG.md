@@ -148,6 +148,16 @@ report back, with the file `macos-usb.txt` from the program's data folder.
 
 ### Fixed
 
+- Library: deleting more than the recycle bin holds (32 GB of firmware
+  against a 26 GB bin, measured) brought up Windows' "An unknown error
+  occurred" for every file. The window now checks the selection against the
+  bin's size first and, if it does not fit, asks whether to delete for good;
+  the console stops with that explanation unless `--permanently` is given.
+- Library: an action on files showed nothing until it was done, which in a
+  large library (330 files, 36 GB) took seconds. The page now dims and says
+  what runs at once ("Deleting files…"), a deletion counts "x of y", deleted
+  rows leave the list at once, and an action no longer reads the whole
+  library again when nothing in it has changed since the last listing.
 - macOS and Linux: when the camera does not come back in service mode, the
   message no longer points to WinUSB and Windows' Device Manager.
 - macOS: when the administrator helper cannot connect to the window, it now

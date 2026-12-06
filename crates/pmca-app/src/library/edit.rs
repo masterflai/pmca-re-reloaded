@@ -51,8 +51,28 @@ fn unprotected(l: &Localizer, root: &Path, file: &LibraryFile, unprotect: bool) 
     Ok(path)
 }
 
-/// Move the library files with these ids to the recycle bin; their number.
-pub fn delete_many(l: &Localizer, ids: &[String], unprotect: bool) -> Result<usize> {
+/// Move the library files with these ids to the recycle bin, or delete them
+/// for good with `permanently`; their number.
+pub fn delete_many(
+    l: &Localizer,
+    ids: &[String],
+    unprotect: bool,
+    permanently: bool,
+) -> Result<usize> {
+    delete_many_with(l, ids, unprotect, permanently, &mut crate::NullSink)
+}
+
+/// Files handed to the recycle bin at a time, so a long deletion can say how far it is.
+const DELETE_PORTION: usize = 10;
+
+/// [`delete_many`], reporting "x of y" as it goes.
+pub fn delete_many_with(
+    l: &Localizer,
+    ids: &[String],
+    unprotect: bool,
+    permanently: bool,
+    sink: &mut dyn ProgressSink,
+) -> Result<usize> {
     let root = root(l)?;
     let listing = list_in(&root)?;
     let files = ids
@@ -66,8 +86,66 @@ pub fn delete_many(l: &Localizer, ids: &[String], unprotect: bool) -> Result<usi
         .iter()
         .map(|file| unprotected(l, &root, file, unprotect))
         .collect::<Result<Vec<_>>>()?;
-    trash::delete_all(&paths).map_err(trash_error)?;
-    Ok(paths.len())
+    let total = paths.len();
+    let portion = if permanently { 1 } else { DELETE_PORTION };
+    for (n, chunk) in paths.chunks(portion).enumerate() {
+        let done = n * portion;
+        let message = l.tr_args(
+            "library-deleting-progress",
+            &[("done", &(done + chunk.len()).to_string()), ("total", &total.to_string())],
+        );
+        let percent = u8::try_from(done * 100 / total.max(1)).unwrap_or(100);
+        sink.emit(ProgressEvent::progress(message, percent));
+        if permanently {
+            for path in chunk {
+                std::fs::remove_file(path)?;
+            }
+        } else {
+            trash::delete_all(chunk).map_err(trash_error)?;
+        }
+    }
+    Ok(total)
+}
+
+/// Whether these library files fit into the recycle bin together.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub struct BinCheck {
+    /// Their size together, in bytes.
+    #[cfg_attr(test, ts(type = "number"))]
+    pub bytes: u64,
+    /// The bin's maximum size on their volume, where the system says.
+    #[cfg_attr(test, ts(type = "number | null"))]
+    pub capacity: Option<u64>,
+    /// The bin is switched off there.
+    pub off: bool,
+    /// They can go to the bin. Windows will not take a selection larger than
+    /// the bin; it would delete it for good after a question of its own.
+    pub fits: bool,
+}
+
+/// Check the files with these ids against the recycle bin of the library's volume.
+pub fn bin_check(l: &Localizer, ids: &[String]) -> Result<BinCheck> {
+    let root = root(l)?;
+    let listing = list_in(&root)?;
+    let mut bytes = 0u64;
+    for id in ids {
+        bytes += find(&listing, id).map_err(|e| lookup_error(l, id, e))?.size;
+    }
+    Ok(fits_bin(bytes, pmca_usb::recycle_bin::of(&root)))
+}
+
+/// Check `bytes` of library files against the recycle bin of the library's
+/// volume, for a caller that knows their size already: no listing is read.
+pub fn bin_check_bytes(l: &Localizer, bytes: u64) -> Result<BinCheck> {
+    Ok(fits_bin(bytes, pmca_usb::recycle_bin::of(&root(l)?)))
+}
+
+fn fits_bin(bytes: u64, bin: Option<pmca_usb::recycle_bin::RecycleBin>) -> BinCheck {
+    let off = bin.is_some_and(|b| b.off);
+    let capacity = bin.map(|b| b.capacity);
+    BinCheck { bytes, capacity, off, fits: !off && capacity.is_none_or(|c| bytes <= c) }
 }
 
 /// Whether `name` can be a file name in the library: one plain component.
@@ -399,5 +477,25 @@ fn file_digest(path: &Path) -> Option<Vec<u8>> {
             return Some(hasher.finalize().to_vec());
         }
         hasher.update(&buf[..n]);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::fits_bin;
+    use pmca_usb::recycle_bin::RecycleBin;
+
+    const GB: u64 = 1 << 30;
+
+    #[test]
+    fn a_selection_larger_than_the_bin_does_not_fit() {
+        // Measured: 32 GB of firmware against a 26 GB bin raised Windows' error dialog.
+        let bin = Some(RecycleBin { capacity: 26 * GB, off: false });
+        assert!(!fits_bin(32 * GB, bin).fits);
+        assert!(fits_bin(20 * GB, bin).fits);
+        // No setting known: the bin is left to decide, as before.
+        assert!(fits_bin(32 * GB, None).fits);
+        // A bin switched off takes nothing.
+        assert!(!fits_bin(1, Some(RecycleBin { capacity: 26 * GB, off: true })).fits);
     }
 }

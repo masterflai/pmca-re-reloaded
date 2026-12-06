@@ -49,6 +49,28 @@ impl Hashing<'_> {
     }
 }
 
+/// The last listing, with the root and the state it was read in. Reading a
+/// listing opens every file to tell its kind, which in a large library takes
+/// a second or more; every action on a file lists the library first, so it is
+/// kept while nothing changed. See [`state_key`].
+static LAST: std::sync::Mutex<Option<(PathBuf, [u8; 32], Listing)>> = std::sync::Mutex::new(None);
+
+/// What a listing depends on: every file's path, size, time and protection,
+/// and the index (notes, tags, hashes). Cheap: metadata only.
+fn state_key(root: &Path, paths: &[PathBuf]) -> [u8; 32] {
+    let mut hasher = Sha256::new();
+    for path in paths {
+        hasher.update(path.as_os_str().as_encoded_bytes());
+        hasher.update(std::fs::metadata(path).map_or(0, |m| m.len()).to_le_bytes());
+        hasher.update(modified_nanos(path).to_le_bytes());
+        hasher.update([u8::from(is_protected(path))]);
+    }
+    let index = root.join(index::FILE);
+    hasher.update(std::fs::metadata(&index).map_or(0, |m| m.len()).to_le_bytes());
+    hasher.update(modified_nanos(&index).to_le_bytes());
+    hasher.finalize().into()
+}
+
 /// List `root` and bring its index up to date: files that are new or whose
 /// size or time changed are read whole, an entry whose file was renamed
 /// outside the library follows it by content, and entries of files that are
@@ -56,6 +78,35 @@ impl Hashing<'_> {
 fn sync(root: &Path, mut progress: Option<Hashing<'_>>) -> Result<Listing> {
     let mut paths = Vec::new();
     let truncated = if root.is_dir() { walk(root, 0, &mut paths)? } else { false };
+    let key = state_key(root, &paths);
+    if let Ok(last) = LAST.lock()
+        && let Some((seen_root, seen_key, listing)) = last.as_ref()
+        && seen_root == root
+        && *seen_key == key
+    {
+        return Ok(Listing { index_reset: false, ..listing.clone() });
+    }
+    let listing = read_listing(root, &paths, truncated, progress.as_mut())?;
+    // Our own index write changed its time; the key is taken afterwards. A
+    // file is new to one listing only; read again, it is unchanged.
+    if let Ok(mut last) = LAST.lock() {
+        let mut kept = listing.clone();
+        for file in &mut kept.files {
+            if file.integrity == Some(Integrity::New) {
+                file.integrity = Some(Integrity::Unchanged);
+            }
+        }
+        *last = Some((root.to_path_buf(), state_key(root, &paths), kept));
+    }
+    Ok(listing)
+}
+
+fn read_listing(
+    root: &Path,
+    paths: &[PathBuf],
+    truncated: bool,
+    mut progress: Option<&mut Hashing<'_>>,
+) -> Result<Listing> {
     let mut files: Vec<LibraryFile> =
         paths.iter().filter_map(|path| describe(root, path).ok()).collect();
     files.sort_by(|a, b| a.path.cmp(&b.path));

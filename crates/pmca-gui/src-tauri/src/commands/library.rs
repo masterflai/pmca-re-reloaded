@@ -174,14 +174,33 @@ pub(crate) fn library_delete(
     Ok(())
 }
 
-/// Move several library files to the recycle bin; their number.
+/// Move several library files to the recycle bin, or delete them for good
+/// with `permanently`, reporting how far it is; their number.
 #[tauri::command(async)]
 pub(crate) fn library_delete_many(
+    app: AppHandle,
     state: State<'_, AppState>,
     ids: Vec<String>,
     unprotect: bool,
+    permanently: bool,
 ) -> Result<usize, CommandError> {
-    Ok(library::delete_many(&state.localizer()?, &ids, unprotect)?)
+    Ok(library::delete_many_with(
+        &state.localizer()?,
+        &ids,
+        unprotect,
+        permanently,
+        &mut progress(&app),
+    )?)
+}
+
+/// Whether `bytes` of library files fit into the recycle bin together. The
+/// window adds the sizes up from its list, so no listing is read here.
+#[tauri::command(async)]
+pub(crate) fn library_bin_check(
+    state: State<'_, AppState>,
+    bytes: u64,
+) -> Result<library::BinCheck, CommandError> {
+    Ok(library::bin_check_bytes(&state.localizer()?, bytes)?)
 }
 
 /// Copy several library files into a folder the user picks; `None` when dismissed.
