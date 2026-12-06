@@ -72,6 +72,35 @@ fn size_text(size: u64) -> String {
     }
 }
 
+/// Delete library files: to the recycle bin unless `permanently`, and only
+/// when they fit there, since Windows answers a larger selection with an
+/// error dialog per file.
+fn delete_checked(
+    l: &Localizer,
+    ids: &[String],
+    unprotect: bool,
+    permanently: bool,
+) -> Result<usize, Box<dyn std::error::Error>> {
+    if !permanently {
+        let check = library::bin_check(l, ids)?;
+        if !check.fits {
+            let why = if check.off {
+                l.tr("library-bin-off")
+            } else {
+                l.tr_args(
+                    "library-bin-too-small",
+                    &[
+                        ("size", &size_text(check.bytes)),
+                        ("capacity", &size_text(check.capacity.unwrap_or_default())),
+                    ],
+                )
+            };
+            return Err(format!("{why} {}", l.tr("library-bin-permanently-hint")).into());
+        }
+    }
+    Ok(library::delete_many(l, ids, unprotect, permanently)?)
+}
+
 /// Print rows as columns padded to their widest cell.
 fn print_table(rows: &[Vec<String>]) {
     let widths: Vec<usize> = (0..rows.first().map_or(0, Vec::len))
@@ -285,13 +314,13 @@ pub(crate) fn files_command(
             let written = library::export(l, &id, folder, *sha256)?;
             println!("{}", l.tr_arg("library-exported", "path", &written.display().to_string()));
         }
-        FilesAction::Delete { query, unprotect } => {
+        FilesAction::Delete { query, unprotect, permanently } => {
             let listing = library::list(l)?;
             let ids = query
                 .iter()
                 .map(|q| lookup(l, &listing, q).map(|f| f.id.clone()))
                 .collect::<Result<Vec<_>, _>>()?;
-            let count = library::delete_many(l, &ids, *unprotect)?;
+            let count = delete_checked(l, &ids, *unprotect, *permanently)?;
             println!("{}", l.tr_arg("library-deleted-many", "count", &count.to_string()));
         }
         FilesAction::Rename { query, name } => {
@@ -498,7 +527,7 @@ pub(crate) fn files_command(
                 println!("{id}  {path}");
             }
             if *delete {
-                let count = library::delete_many(l, &ids, true)?;
+                let count = delete_checked(l, &ids, true, false)?;
                 println!("{}", l.tr_arg("library-deleted-many", "count", &count.to_string()));
             } else {
                 println!("{}", l.tr("library-cleanup-hint"));

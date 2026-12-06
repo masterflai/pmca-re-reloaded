@@ -31,8 +31,9 @@ pub use known::Known;
 
 pub use detect::detect;
 pub use edit::{
-    VerifyReport, accept, cleanup, delete, delete_many, document_text, duplicates, fingerprint,
-    protect, rename, reveal, set_category, set_note, tag, verify,
+    BinCheck, VerifyReport, accept, bin_check, bin_check_bytes, cleanup, delete, delete_many,
+    delete_many_with, document_text, duplicates, fingerprint, protect, rename, reveal,
+    set_category, set_note, tag, verify,
 };
 pub use ops::{
     BatchExport, FileImport, FolderImport, Lookup, ORIGIN_CAMERA, ORIGIN_CARD, PREFIX, Sidecar,

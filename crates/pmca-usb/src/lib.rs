@@ -68,6 +68,7 @@ pub mod network;
 #[cfg(feature = "hardware")]
 pub mod nusb_backend;
 pub mod platform_shell;
+pub mod recycle_bin;
 #[cfg(all(windows, feature = "hardware"))]
 pub mod scsi_passthrough;
 pub mod senser;

@@ -124,6 +124,9 @@ pub(crate) fn command_gate(cmd: &Command, yes: bool) -> Option<Gate> {
                 yes,
             ))
         }
+        Command::Files { action: FilesAction::Delete { permanently: true, .. } } => {
+            Some(gate(Action::LibraryDelete, Some("library-delete-permanently-warning"), yes))
+        }
         Command::Files { action: FilesAction::Delete { .. } }
         | Command::Files { action: FilesAction::Cleanup { delete: true, .. } } => {
             Some(gate(Action::LibraryDelete, Some("library-delete-warning"), yes))

@@ -317,7 +317,9 @@ the model and firmware — installed as a plugin — names the records.
 * **Important files are write-protected.** Firmware, updaters and backups are
   protected from the start, so they are not renamed or deleted by mistake.
 * **Nothing is lost by a click.** Deleting moves files to the recycle bin,
-  after asking. *Find duplicates* shows files with the same content, and for
+  after asking. A selection larger than the recycle bin holds (Windows will
+  not take it there) is deleted only for good, after a question that says so.
+  *Find duplicates* shows files with the same content, and for
   backups a clean-up keeps the newest ones and offers the rest for removal.
 * **The folder is yours.** Files added, changed or removed outside the program
   show up within a few seconds. A `.sha256` file next to an imported file is
@@ -350,7 +352,7 @@ pmca-console files protect <id|name>... [--off]
 pmca-console files cleanup [--keep 3] [--delete]
 pmca-console files rename <id|name> <new name>
 pmca-console files duplicates
-pmca-console files delete <id|name>... [--unprotect]   # moves to the recycle bin
+pmca-console files delete <id|name>... [--unprotect] [--permanently]   # moves to the recycle bin
 pmca-console backup --restore library:<id|name> --confirm [--other-camera]
 pmca-console backup --save            # into the library
 ```

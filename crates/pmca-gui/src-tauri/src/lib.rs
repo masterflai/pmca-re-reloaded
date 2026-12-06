@@ -664,6 +664,7 @@ pub fn run() {
             library_export,
             library_delete,
             library_delete_many,
+            library_bin_check,
             library_export_many,
             library_rename,
             library_duplicates,

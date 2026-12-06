@@ -1,6 +1,7 @@
 /** Library page: loading the list and the actions on files (delete, protect, verify, write to card, batch bar). */
 
 import { invoke } from "@tauri-apps/api/core";
+import type { BinCheck } from "../../bindings/BinCheck";
 import type { LibraryFile } from "../../bindings/LibraryFile";
 import { clearStatusState, confirmed, make, showBusy, showDone, showError, showNotice, statusLine, withProgressTarget } from "../../dom";
 import { showView } from "../../areas";
@@ -65,26 +66,39 @@ async function offerProtection(page: LibraryPage): Promise<void> {
   });
 }
 
-/** Run an action with the page marked busy, so the folder watch waits. */
-export async function working(page: LibraryPage, work: () => Promise<void>): Promise<void> {
+/**
+ * Run an action with the page marked busy, so the folder watch waits. The
+ * list, the bar and the detail are dimmed and take no clicks meanwhile, so
+ * a slow action in a large library shows at once that it runs; `label`
+ * says which, in the status line, until the action reports something itself.
+ */
+export async function working(page: LibraryPage, work: () => Promise<void>, label?: string): Promise<void> {
   page.busy = true;
+  const parts = [page.bulkBar, page.detail, page.tableHost];
+  for (const part of parts) part.classList.add("library-working");
+  if (label) showBusy(page.status, label);
   try {
     await work();
   } catch (e) {
     showError(page.status, e);
   } finally {
     page.busy = false;
+    for (const part of parts) part.classList.remove("library-working");
+    if (label && page.status.dataset.state === "busy" && page.status.textContent?.includes(label)) {
+      clearStatusState(page.status);
+      page.status.textContent = "";
+    }
   }
 }
 
-/** Ask before moving files to the recycle bin; protected ones are named. */
-const confirmDelete = (message: string, protectedCount: number): Promise<boolean> =>
+/** Ask before deleting files; protected ones are named, and a deletion for good says so on its button. */
+const confirmDelete = (message: string, protectedCount: number, permanently = false): Promise<boolean> =>
   askRisk("library-delete", {
     message:
       protectedCount > 0
         ? `${message}\n\n${trFill("library-delete-protected", { count: protectedCount })}`
         : message,
-    ok: tr("btn-library-delete"),
+    ok: tr(permanently ? "btn-library-delete-permanently" : "btn-library-delete"),
   });
 
 /**
@@ -175,23 +189,52 @@ export async function copyToCard(page: LibraryPage, file: LibraryFile): Promise<
 }
 
 /**
-/** Move files to the recycle bin after asking; from the list, the bar, the detail or the Delete key. */
+ * Delete files after asking; from the list, the bar, the detail or the Delete key.
+ * They go to the recycle bin, or, when they do not fit there, for good after
+ * a question that says so.
+ */
 export async function deleteFiles(page: LibraryPage, ids: string[]): Promise<void> {
   if (!page.view || ids.length === 0) return;
   const files = page.view.listing.files.filter((f) => ids.includes(f.id));
   const protectedCount = files.filter((f) => f.protected).length;
-  const message =
+  // Windows will not take a selection larger than its recycle bin: it answers
+  // with an error dialog per file. So that question is asked here instead.
+  // The sizes are in the list already; the backend only knows the bin.
+  const bytes = files.reduce((sum, f) => sum + f.size, 0);
+  const bin = await invoke<BinCheck>("library_bin_check", { bytes }).catch(() => null);
+  const permanently = bin !== null && !bin.fits;
+  let message =
     files.length === 1
       ? trFill("library-delete-confirm", { name: files[0].name })
       : trFill("library-delete-many-confirm", { count: files.length });
-  if (!(await confirmDelete(message, protectedCount))) return;
-  await working(page, async () => {
-    const count = await invoke<number>("library_delete_many", { ids, unprotect: protectedCount > 0 });
-    showDone(page.status, trFill("library-deleted-many", { count }));
-    for (const id of ids) page.checked.delete(id);
-    if (page.selected !== null && ids.includes(page.selected)) page.selected = null;
-    await load(page);
-  });
+  if (bin !== null && permanently) {
+    const why = bin.off
+      ? tr("library-bin-off")
+      : trFill("library-bin-too-small", { size: sizeText(bin.bytes), capacity: sizeText(bin.capacity ?? 0) });
+    message = `${why}\n\n${trFill("library-delete-permanently-confirm", { count: files.length })}`;
+  }
+  if (!(await confirmDelete(message, protectedCount, permanently))) return;
+  let done = "";
+  await working(
+    page,
+    async () => {
+      const count = await withProgressTarget(page.status, () =>
+        invoke<number>("library_delete_many", { ids, unprotect: protectedCount > 0, permanently }),
+      );
+      done = trFill(permanently ? "library-deleted-permanently" : "library-deleted-many", { count });
+      // The rows go at once; the full list follows when it has been read again.
+      if (page.view) page.view.listing.files = page.view.listing.files.filter((f) => !ids.includes(f.id));
+      for (const id of ids) page.checked.delete(id);
+      if (page.selected !== null && ids.includes(page.selected)) page.selected = null;
+      placeDetail(page);
+      draw(page);
+      showDone(page.status, done);
+    },
+    tr("library-deleting"),
+  );
+  if (!done) return;
+  await load(page);
+  showDone(page.status, done);
 }
 
 /** The actions for the ticked files, shown while any are ticked. */
@@ -218,11 +261,15 @@ export function drawBulk(page: LibraryPage): void {
   const protect = (on: boolean): HTMLElement => {
     const button = make("button", { i18n: on ? "btn-library-protect" : "btn-library-unprotect" });
     button.addEventListener("click", () =>
-      void working(page, async () => {
-        const count = await invoke<number>("library_protect", { ids, on });
-        showDone(status, trFill(on ? "library-protected-many" : "library-unprotected-many", { count }));
-        await load(page);
-      }),
+      void working(
+        page,
+        async () => {
+          const count = await invoke<number>("library_protect", { ids, on });
+          showDone(status, trFill(on ? "library-protected-many" : "library-unprotected-many", { count }));
+          await load(page);
+        },
+        tr(on ? "library-protecting" : "library-unprotecting"),
+      ),
     );
     return button;
   };
