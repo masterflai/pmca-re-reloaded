@@ -11,9 +11,9 @@ this file is for. It ships alongside `LICENSE.txt` in every release archive.
 The licence of this project itself is in [LICENSE.txt](LICENSE.txt) and is not
 repeated here.
 
-Generated: 2026-12-03
+Generated: 2026-12-06
 
-* Packages: **580**
+* Packages: **579**
 * With a copyright notice recovered from their sources: **422**
 * Workspaces read: pmca (CLI, core, USB, market), pmca-gui (Tauri desktop shell)
 
@@ -24,7 +24,7 @@ Generated: 2026-12-03
 | `MIT OR Apache-2.0` | 273 |
 | `MIT` | 121 |
 | `Apache-2.0 OR MIT` | 51 |
-| `MIT/Apache-2.0` | 21 |
+| `MIT/Apache-2.0` | 20 |
 | `Zlib OR Apache-2.0 OR MIT` | 18 |
 | `Unicode-3.0` | 18 |
 | `Unlicense OR MIT` | 15 |
@@ -3289,7 +3289,7 @@ in executable form must tell the recipients where its source is available
 
   > Copyright (c) 2014 Alex Crichton
 
-### wasm-encoder 0.263.0
+### wasm-encoder 0.264.0
 
 * Licence: `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT`
 * Source: https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasm-encoder
@@ -3298,11 +3298,6 @@ in executable form must tell the recipients where its source is available
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/MattiasBuelens/wasm-streams/
-
-### wasmi 2.0.4
-
-* Licence: `MIT/Apache-2.0`
-* Source: https://github.com/wasmi-labs/wasmi
 
 ### wasmi 2.0.5
 
@@ -3329,17 +3324,17 @@ in executable form must tell the recipients where its source is available
 * Licence: `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT`
 * Source: https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasmparser
 
-### wasmparser 0.263.0
+### wasmparser 0.264.0
 
 * Licence: `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT`
 * Source: https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasmparser
 
-### wast 263.0.0
+### wast 264.0.0
 
 * Licence: `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT`
 * Source: https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wast
 
-### wat 1.263.0
+### wat 1.264.0
 
 * Licence: `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT`
 * Source: https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wat
