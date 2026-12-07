@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-07
+
+Everything from the pre-releases 1.19.0-rc.1 to rc.4 in one place. The
+library gains LUTs and camera settings (CAMSET) on memory cards, reads
+settings straight from the camera and opens files just saved, ready for a
+note; app backups run in service mode; the compatibility list can carry
+notes per model. App installation works again on cameras whose clock is
+set (#30), and the macOS administrator helper hands files back safely.
+
 ### Added
 
 - Compatibility: a model can carry notes beyond the list's columns, such as
@@ -17,47 +26,6 @@ All notable changes to this project are documented here. The format follows
   switching a Japanese unit to English menus (#29).
 - The HDR-TG5V camcorder in *More devices*: its service shell was reached
   with the original tool (#29, reported by @jzjeanes).
-
-## [1.19.0-rc.4] - 2026-12-06
-
-Third published pre-release of 1.19.0. It fixes app installation on cameras
-whose clock is set (#30). On an RX100M5 or another camera that failed with
-"SSL error" after using Wi-Fi, please install an app once more and report
-back. The macOS request of rc.3 still stands: read tweaks once with the
-camera's USB mode on "Auto" and send the file `macos-usb.txt` from the
-program's data folder.
-
-### Changed
-
-- Dependencies updated within their compatible versions: `wasmi` 2.0.5,
-  `wat` 1.264 and `vite` 8.4.1.
-
-### Fixed
-
-- Installing apps failed with `201: Error completed (SSL error)` once the
-  camera's clock had been set, for example after using Wi-Fi (#30, reported
-  and analysed by @akaBilih on an RX100M5). The camera checks the server's
-  certificate and stops at the first problem it finds; the certificate named
-  a root that is valid by date, so with a correct clock the camera went on to
-  the signature and refused it. It now names an expired root the camera
-  carries, so the first problem is always a date, which the camera lets pass.
-  Measured on an ILCE-6000 with the clock unset and after Wi-Fi. Should a
-  camera still refuse, the install is tried once more with the former
-  certificate.
-
-## [1.19.0-rc.3] - 2026-12-06
-
-Second published pre-release of 1.19.0. It adds LUT and CAMSET handling on
-memory cards and in the library, reads settings straight from the camera,
-and moves the Windows binding to `windows` 0.101. On macOS, please read
-tweaks once with the camera's USB mode on "Auto" and report back, with the
-file `macos-usb.txt` from the program's data folder.
-
-There is no 1.19.0-rc.2 release: its tag exists, but the build stopped
-because the GUI's `@tauri-apps/api` (2.13) did not match the `tauri` crate
-(2.12); both are on 2.12 again.
-
-### Added
 
 - "Open in the library" after a file went there: a backup, app backups,
   settings files read from the camera, LUTs and settings files copied off a
@@ -175,7 +143,16 @@ because the GUI's `@tauri-apps/api` (2.13) did not match the `tauri` crate
   `camsets list|backup|write|delete`; `write` takes several files and stops
   before writing anything when the free numbers do not suffice.
 
+- Camera compatibility: "Find my camera" reads the connected camera (or uses
+  the one read earlier in this session) and shows only its entry, marked,
+  with a link to Camera info; a model without an entry says so and asks for
+  a report. A camera read earlier is marked as soon as the page opens, and
+  "Show all" brings the full list back.
+
 ### Changed
+
+- Dependencies updated within their compatible versions: `wasmi` 2.0.5,
+  `wat` 1.264 and `vite` 8.4.1.
 
 - macOS: a camera in mass-storage mode is now reached only the way libusb
   does it (IOUSBLib capture), in every one of the three attempts. The
@@ -204,7 +181,48 @@ because the GUI's `@tauri-apps/api` (2.13) did not match the `tauri` crate
 - Windows: the `windows` crate (WinUSB driver binding, the administrator
   helper's named pipe, drive access) moved from 0.62 to 0.101.
 
+- The "Values that may be sensitive" box reads more easily: space under its
+  heading, the heading in the box's warning colour, the files that always hold
+  everything named in bold like the kinds of value above them, and the
+  introduction in a clearer order (what is replaced, how it is shown and
+  exported, then why it cannot be exact).
+
+### Security
+
+- macOS: the administrator helper no longer gives a user files that were not
+  made for them. Handing files back after a run under `sudo` now changes the
+  owner only of what root itself created, only beneath your home folder or in
+  a folder you own, never a file with a second hard link, and never through a
+  link someone else could have placed. Before, another program running under
+  your account could have used this, while you entered your password, to take
+  over a system file such as `/etc/sudoers`.
+- macOS: the service and updater shells hand back only files a command
+  actually created, no longer every path named on its command line.
+- macOS: the administrator helper only talks to the window that started it.
+  It checks which process listens on the window's socket, and the window only
+  accepts root at the other end, so another program cannot take the
+  connection over while the password dialog is open.
+- The window can no longer choose where the converters, the camera image
+  export and the comparison export write: only a place picked in a dialog of
+  the same session is accepted.
+- Plugin signatures refuse file names with control characters, so one set of
+  signed files cannot be presented as another.
+- `serde_json` 1.0.157, which closes RUSTSEC-2026-0649 (a raw value taken
+  from a map skipped JSON validation) and RUSTSEC-2026-0650 (deeply nested
+  input could overflow the stack).
+
 ### Fixed
+
+- Installing apps failed with `201: Error completed (SSL error)` once the
+  camera's clock had been set, for example after using Wi-Fi (#30, reported
+  and analysed by @akaBilih on an RX100M5). The camera checks the server's
+  certificate and stops at the first problem it finds; the certificate named
+  a root that is valid by date, so with a correct clock the camera went on to
+  the signature and refused it. It now names an expired root the camera
+  carries, so the first problem is always a date, which the camera lets pass.
+  Measured on an ILCE-6000 with the clock unset and after Wi-Fi. Should a
+  camera still refuse, the install is tried once more with the former
+  certificate.
 
 - Library: deleting more than the recycle bin holds (32 GB of firmware
   against a 26 GB bin, measured) brought up Windows' "An unknown error
@@ -237,52 +255,6 @@ because the GUI's `@tauri-apps/api` (2.13) did not match the `tauri` crate
 - Library: while a large library is read for the first time, the list says
   "Reading the library…" with a progress bar instead of looking empty; "Refresh
   list" shows the same in the status line.
-
-## [1.19.0-rc.1] - 2026-12-03
-
-Pre-release for testing on macOS. It changes how the administrator helper
-talks to the window and hands files back to you after a step that needed your
-password; please try a backup, a camera image and the service shell, and
-report back.
-
-### Added
-
-- Camera compatibility: "Find my camera" reads the connected camera (or uses
-  the one read earlier in this session) and shows only its entry, marked,
-  with a link to Camera info; a model without an entry says so and asks for
-  a report. A camera read earlier is marked as soon as the page opens, and
-  "Show all" brings the full list back.
-
-### Changed
-
-- The "Values that may be sensitive" box reads more easily: space under its
-  heading, the heading in the box's warning colour, the files that always hold
-  everything named in bold like the kinds of value above them, and the
-  introduction in a clearer order (what is replaced, how it is shown and
-  exported, then why it cannot be exact).
-
-### Security
-
-- macOS: the administrator helper no longer gives a user files that were not
-  made for them. Handing files back after a run under `sudo` now changes the
-  owner only of what root itself created, only beneath your home folder or in
-  a folder you own, never a file with a second hard link, and never through a
-  link someone else could have placed. Before, another program running under
-  your account could have used this, while you entered your password, to take
-  over a system file such as `/etc/sudoers`.
-- macOS: the service and updater shells hand back only files a command
-  actually created, no longer every path named on its command line.
-- macOS: the administrator helper only talks to the window that started it.
-  It checks which process listens on the window's socket, and the window only
-  accepts root at the other end, so another program cannot take the
-  connection over while the password dialog is open.
-- The window can no longer choose where the converters, the camera image
-  export and the comparison export write: only a place picked in a dialog of
-  the same session is accepted.
-- Plugin signatures refuse file names with control characters, so one set of
-  signed files cannot be presented as another.
-
-### Fixed
 
 - macOS: a backup, a camera image and the safety copies taken before a write
   belong to you as soon as the step is done, not only when the program
@@ -1596,6 +1568,7 @@ and Linux.
 - **Device list** in the app with the functions each known model supports,
   plus community reports for further models.
 
+[1.19.0]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.18.2...v1.19.0
 [1.18.2]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.18.1...v1.18.2
 [1.18.1]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.18.0...v1.18.1
 [1.18.0]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.17.0...v1.18.0
