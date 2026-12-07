@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PMCA-RE RELOADED – USB toolkit for Sony cameras (successor to Sony-PMCA-RE)</title>
-<meta name="description" content="Free, open-source desktop app for Sony cameras over USB on Windows, macOS and Linux: camera info, shutter count, install PlayMemories camera apps such as OpenMemories Tweak, firmware updates and hidden settings. A Rust rewrite of Sony-PMCA-RE.">
+<title>PMCA-RE RELOADED – everything around your Sony camera, in one toolkit (successor to Sony-PMCA-RE)</title>
+<meta name="description" content="Free, open-source desktop toolkit for Sony cameras on Windows, macOS and Linux: keep camera settings files (CAMSET), LUTs, backups, apps and firmware in one library, write LUTs and settings to the memory card the way the camera takes them, install PlayMemories camera apps such as OpenMemories Tweak, read the shutter count and change hidden settings. A Rust rewrite of Sony-PMCA-RE.">
 <link rel="canonical" href="https://masterflai.github.io/pmca-re-reloaded/">
 <link rel="icon" type="image/png" href="images/icon.png">
 <meta name="theme-color" content="#0078d4">
@@ -12,8 +12,8 @@
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PMCA-RE RELOADED">
-<meta property="og:title" content="PMCA-RE RELOADED – USB toolkit for Sony cameras">
-<meta property="og:description" content="Camera info, shutter count, PlayMemories camera apps, firmware and hidden settings for Sony cameras – on Windows, macOS and Linux. Open source, MIT license.">
+<meta property="og:title" content="PMCA-RE RELOADED – everything around your Sony camera, in one toolkit">
+<meta property="og:description" content="Keep your Sony camera's settings files, LUTs, backups, apps and firmware safe, prepare them for the memory card, install camera apps and change hidden settings – on Windows, macOS and Linux. Open source, MIT license.">
 <meta property="og:url" content="https://masterflai.github.io/pmca-re-reloaded/">
 <meta property="og:image" content="https://masterflai.github.io/pmca-re-reloaded/images/social-preview.png">
 <meta property="og:image:width" content="1280">
@@ -26,7 +26,16 @@
   "@type": "SoftwareApplication",
   "name": "PMCA-RE RELOADED",
   "alternateName": ["pmca-re-reloaded", "PMCA-RE Reloaded"],
-  "description": "Desktop toolkit for Sony cameras over USB: camera information, shutter count, installing PlayMemories camera apps, firmware updates and access to the camera's settings memory. A from-scratch Rust implementation of the ideas of Sony-PMCA-RE.",
+  "description": "Desktop toolkit for Sony cameras: a library for camera settings files (CAMSET), LUTs, backups, apps and firmware; LUTs and settings written to the memory card the way the camera takes them; camera information and shutter count; installing PlayMemories camera apps; firmware updates and access to the camera's settings memory. A from-scratch Rust implementation of the ideas of Sony-PMCA-RE.",
+  "featureList": [
+    "Library for camera settings files, LUTs, backups, apps and firmware, with checksums and write protection",
+    "LUTs converted to a grid and a name the camera takes, within the 64 files it lists",
+    "Camera settings files (CAMSET) saved, compared and written back to the memory card",
+    "Official Sony firmware recognised by its checksum",
+    "Installing and backing up PlayMemories camera apps",
+    "Camera information and shutter count",
+    "Hidden settings, backed up and reversible"
+  ],
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Windows, macOS, Linux",
   "softwareVersion": "1.19.0",
@@ -130,7 +139,7 @@ footer { border-top: 1px solid var(--border); padding: 28px 0 48px; color: var(-
 <header class="hero">
   <img class="logo" src="images/icon.png" width="96" height="96" alt="PMCA-RE RELOADED logo">
   <h1>PMCA-RE RELOADED</h1>
-  <p class="tagline">A free desktop toolkit for Sony cameras over plain USB: camera information, shutter count, camera apps, firmware, the camera's settings memory and a library for all your camera files, in one application.</p>
+  <p class="tagline">Everything around your Sony camera, in one toolkit — keep its data safe, prepare it for the next shoot, and go beyond its menu. Settings files, LUTs, backups, apps and firmware in one library; camera information, apps and hidden settings beside it.</p>
   <div class="buttons">
     <a class="btn primary" href="https://github.com/masterflai/pmca-re-reloaded/releases/latest">Download</a>
     <a class="btn secondary" href="https://github.com/masterflai/pmca-re-reloaded">Source code on GitHub</a>
@@ -140,10 +149,17 @@ footer { border-top: 1px solid var(--border); padding: 28px 0 48px; color: var(-
   <div class="shots">
     <figure style="margin:0">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="images/camera-info-dark.png">
-        <img src="images/camera-info-light.png" width="1920" height="1350" alt="Overview area: the camera card at the top of the menu and the camera info of a connected Sony camera with model, product code, serial number, firmware version and lens (example data)">
+        <source media="(prefers-color-scheme: dark)" srcset="images/library-dark.png">
+        <img src="images/library-light.png" width="1920" height="1350" alt="Library: backups, camera settings files, LUTs, firmware, an app and a changelog in one list; a LUT open beside it with a preview before and after, its user slot and a note (example data)">
       </picture>
-      <figcaption>Camera info: model, firmware, serial number, lens</figcaption>
+      <figcaption>The library: settings files, LUTs, backups, apps and firmware</figcaption>
+    </figure>
+    <figure style="margin:0">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="images/card-write-dark.png">
+        <img src="images/card-write-light.png" width="1920" height="1350" alt="Memory card page writing LUTs from the library: a 65-point LUT is interpolated to 33 points on the card, a LUT with an umlaut in its name gets a name the camera lists (example data)" loading="lazy">
+      </picture>
+      <figcaption>LUTs to the card, converted and named so the camera takes them</figcaption>
     </figure>
     <figure style="margin:0">
       <picture>
@@ -154,10 +170,10 @@ footer { border-top: 1px solid var(--border); padding: 28px 0 48px; color: var(-
     </figure>
     <figure style="margin:0">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="images/library-dark.png">
-        <img src="images/library-light.png" width="1920" height="1350" alt="Library: official Sony firmware for Windows, macOS and memory card, backups, a camera settings file, an app, a usage log and a changelog in one list, the Windows updater for the connected camera open beside it (example data)" loading="lazy">
+        <source media="(prefers-color-scheme: dark)" srcset="images/camera-info-dark.png">
+        <img src="images/camera-info-light.png" width="1920" height="1350" alt="Overview area: the camera card at the top of the menu and the camera info of a connected Sony camera with model, product code, serial number, firmware version and lens (example data)" loading="lazy">
       </picture>
-      <figcaption>The library: firmware, backups and more, recognised and checked</figcaption>
+      <figcaption>Camera info: model, firmware, serial number, lens</figcaption>
     </figure>
   </div>
 </header>
@@ -166,11 +182,12 @@ footer { border-top: 1px solid var(--border); padding: 28px 0 48px; color: var(-
   <h2>What PMCA-RE RELOADED does</h2>
   <p>PMCA-RE RELOADED talks to Sony cameras and other Sony imaging devices through their USB interfaces, from early NEX and Alpha bodies to current models, and from compact cameras to action cameras. It is a new implementation, written from scratch in Rust, of the ideas behind <a href="https://github.com/ma1co/Sony-PMCA-RE">Sony-PMCA-RE</a> by ma1co. It needs neither Python nor Zadig.</p>
   <div class="grid">
+    <div class="card"><h3>Library</h3><p>One folder for camera settings files, LUTs, backups, apps, firmware, logs and documents. Official Sony firmware is recognised by its checksum, with model, version, platform and any intermediate version it needs; changed files are noticed, and important ones are write-protected.</p></div>
+    <div class="card"><h3>LUTs and camera settings on the card</h3><p>LUTs go to the memory card in a form the camera imports: a 65-point grid interpolated to 33, a name it lists, and among the 64 files it reads. Settings files saved with Save/Load Settings are kept, compared record by record and written back to a free number.</p></div>
     <div class="card"><h3>Camera information</h3><p>Model, firmware version, serial number and USB mode. The shutter count is read from any ARW, JPEG or HEIF photo, and the usage log is decoded. No keys and no driver change needed.</p></div>
     <div class="card"><h3>Install camera apps</h3><p>Sony's PlayMemories Camera Apps store is closed, but installing apps still works: install an <code>.apk</code> you have, for example <a href="https://github.com/ma1co/OpenMemories-Tweak">OpenMemories: Tweak</a>, or pick one from an app source. Installed apps can be backed up and restored.</p></div>
     <div class="card"><h3>Firmware</h3><p>Check an official Sony firmware file against the connected camera and install it, or start the updater shell without touching the installed firmware.</p></div>
     <div class="card"><h3>Hidden settings</h3><p>Change settings the camera has but does not show in its menu, such as the video recording limit (30-minute limit), all menu languages or PAL/NTSC. Every change is backed up, verified and reversible.</p></div>
-    <div class="card"><h3>Library</h3><p>One folder for firmware, backups, apps, logs and documents. Official Sony firmware is recognised by its checksum, with model, version, platform and any intermediate version it needs; changed files are noticed, and important ones are write-protected.</p></div>
     <div class="card"><h3>Compare settings memories</h3><p>Save a camera's whole settings memory as a readable JSON file and lay two or more side by side. Each value is marked as the same everywhere, nearly the same, different, apparently unused or missing on one camera &mdash; which is how a setting that one body has and another lacks becomes visible. Works on saved files alone.</p></div>
     <div class="card"><h3>Plugins and app sources</h3><p>Anyone can publish camera apps and plugins from their own GitHub repository. There is no store and no approval. Plugins run as sandboxed WebAssembly.</p></div>
     <div class="card"><h3>Updates itself</h3><p>The desktop app and <code>pmca-console</code> can fetch a newer release, check its signature against a key built into the program, and install it on your word &mdash; never on their own.</p></div>
