@@ -68,6 +68,42 @@ pub enum CommunityReport {
     Disputed,
 }
 
+/// How much what a [`DeviceNote`] describes puts the camera at risk, on the
+/// scale the program's own actions use.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub enum NoteRisk {
+    /// Reads only.
+    Safe,
+    /// Changes something that can be taken back.
+    Change,
+    /// Can leave the camera unusable.
+    Danger,
+}
+
+/// Something known about one model beyond the columns of the lists, mostly a
+/// community finding; from `data/device-notes.tsv`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub struct DeviceNote {
+    /// Names the catalogue messages `devnote-<id>-title` and `devnote-<id>-text`.
+    pub id: String,
+    /// The risk of what the note describes, where it describes doing something.
+    pub risk: Option<NoteRisk>,
+    /// When it was reported, `YYYY-MM-DD`.
+    pub reported: Option<String>,
+    /// Who reported it.
+    pub reporter: Option<String>,
+    /// The tool it was found with.
+    pub tool: Option<String>,
+    /// The camera firmware it was found on.
+    pub firmware: Option<String>,
+    /// Where to read more.
+    pub links: Vec<String>,
+}
+
 /// A model of the original project's list.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -83,6 +119,8 @@ pub struct CompatModel {
     pub apps: Option<String>,
     /// Whether the updater shell reaches the model.
     pub updater: bool,
+    /// What else is known about the model.
+    pub notes: Vec<DeviceNote>,
 }
 
 /// A further Sony model, outside the original project's list.
@@ -103,6 +141,8 @@ pub struct MoreModel {
     pub apps: Option<bool>,
     /// The community's report, if there is one.
     pub report: Option<CommunityReport>,
+    /// What else is known about the model.
+    pub notes: Vec<DeviceNote>,
 }
 
 /// A model with a GPS receiver.
@@ -157,6 +197,7 @@ fn compat_model(&(model, arch, apps, updater): &Compat) -> CompatModel {
         arch: arch.into(),
         apps: apps.map(Into::into),
         updater,
+        notes: notes_of(model),
     }
 }
 
@@ -167,7 +208,48 @@ fn more_model(&(model, arch, apps, report): &More) -> MoreModel {
         arch: arch.map(Into::into),
         apps,
         report,
+        notes: notes_of(model),
     }
+}
+
+const NOTES: &str = include_str!("../data/device-notes.tsv");
+
+/// The notes on `model`, as a list names it.
+fn notes_of(model: &str) -> Vec<DeviceNote> {
+    note_rows().filter(|(name, _)| name.eq_ignore_ascii_case(model)).map(|(_, note)| note).collect()
+}
+
+/// Every row of `device-notes.tsv` that parses, with the model it is about.
+fn note_rows() -> impl Iterator<Item = (&'static str, DeviceNote)> {
+    let given = |column: &str| (column != "-" && !column.is_empty()).then(|| column.to_string());
+    NOTES.lines().filter(|line| !line.trim().is_empty() && !line.starts_with('#')).filter_map(
+        move |line| {
+            let columns: Vec<&str> = line.split('\t').collect();
+            let [model, id, risk, reported, reporter, tool, firmware, links] = columns[..] else {
+                return None;
+            };
+            let risk = match risk {
+                "safe" => Some(NoteRisk::Safe),
+                "change" => Some(NoteRisk::Change),
+                "danger" => Some(NoteRisk::Danger),
+                _ => None,
+            };
+            let note = DeviceNote {
+                id: id.into(),
+                risk,
+                reported: given(reported),
+                reporter: given(reporter),
+                tool: given(tool),
+                firmware: given(firmware),
+                links: links
+                    .split(' ')
+                    .filter(|l| !l.is_empty() && *l != "-")
+                    .map(Into::into)
+                    .collect(),
+            };
+            Some((model, note))
+        },
+    )
 }
 
 /// The name Sony sells `model` under, where it says more than the model name.
@@ -679,6 +761,62 @@ mod tests {
         let updater = capable(Capability::Updater);
         assert!(updater.compat.iter().flat_map(|g| &g.models).all(|m| m.updater));
         assert!(updater.more.is_empty());
+    }
+
+    #[test]
+    fn every_device_note_is_complete() {
+        let l = Localizer::new("en-US");
+        let mut rows = 0;
+        for line in NOTES.lines().filter(|l| !l.trim().is_empty() && !l.starts_with('#')) {
+            let columns: Vec<&str> = line.split('\t').collect();
+            assert_eq!(columns.len(), 8, "{line}");
+            assert!(["safe", "change", "danger", "-"].contains(&columns[2]), "risk in {line}");
+            rows += 1;
+        }
+        let parsed: Vec<_> = note_rows().collect();
+        assert_eq!(parsed.len(), rows);
+        for (model, note) in parsed {
+            let listed = find(COMPAT, |r| r.0, model)
+                .map(|r| r.0)
+                .or_else(|| find(MORE, |r| r.0, model).map(|r| r.0));
+            assert_eq!(listed, Some(model), "{model} is in no list under that name");
+            for part in ["title", "text"] {
+                let key = format!("devnote-{}-{part}", note.id);
+                assert_ne!(l.tr(&key), key, "missing message {key}");
+            }
+            assert!(
+                note.links.iter().all(|link| link.starts_with("https://")),
+                "{model}: {:?}",
+                note.links
+            );
+            if let Some(date) = &note.reported {
+                assert!(
+                    date.len() == 10 && date.as_bytes()[4] == b'-' && date.as_bytes()[7] == b'-',
+                    "{date}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_model_carries_its_notes() {
+        let all = lists();
+        let tg5v = all
+            .more
+            .iter()
+            .flat_map(|g| &g.models)
+            .find(|m| m.model == "HDR-TG5V")
+            .expect("listed");
+        assert_eq!(tg5v.notes.len(), 1);
+        assert_eq!(tg5v.notes[0].risk, Some(NoteRisk::Danger));
+        assert_eq!(tg5v.notes[0].firmware.as_deref(), Some("02.98.00"));
+        let a6000 = all
+            .compat
+            .iter()
+            .flat_map(|g| &g.models)
+            .find(|m| m.model == "ILCE-6000")
+            .expect("listed");
+        assert!(a6000.notes.is_empty());
     }
 
     #[test]
