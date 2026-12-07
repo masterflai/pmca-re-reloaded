@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Updater shell: the label "Payload file (optional)" no longer touches the
+  buttons below it.
+
 ## [1.19.0] - 2026-12-07
 
 Everything from the pre-releases 1.19.0-rc.1 to rc.4 in one place. The
