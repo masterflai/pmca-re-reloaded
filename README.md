@@ -5,8 +5,8 @@
 <h1 align="center">PMCA-RE RELOADED</h1>
 
 <p align="center">
-  <b>A desktop toolkit for Sony cameras — over plain USB, on Windows, macOS and Linux.</b><br>
-  Camera information, apps, firmware, backups and a library for all your camera files, in one application.
+  <b>Everything around your Sony camera, in one toolkit — keep its data safe, prepare it for the next shoot, and go beyond its menu.</b><br>
+  Settings files, LUTs, backups, apps and firmware in one library; camera information, apps, hidden settings and analysis beside it — over plain USB, on Windows, macOS and Linux.
 </p>
 
 <p align="center">
@@ -20,6 +20,7 @@
 <p align="center">
   <a href="https://github.com/masterflai/pmca-re-reloaded/releases/latest"><b>Download</b></a> ·
   <a href="#getting-started">Getting started</a> ·
+  <a href="#your-cameras-data-always-at-hand">Your camera's data</a> ·
   <a href="#what-it-does">What it does</a> ·
   <a href="#library">Library</a> ·
   <a href="#supported-devices">Supported devices</a> ·
@@ -31,32 +32,46 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/library-dark.png">
-    <img src="docs/images/library-light.png" width="49%" alt="Library: firmware, backups, a camera settings file, an app, a usage log and a changelog in one list; the official Windows updater for the connected ILCE-6000 is open beside it, marked as official, newest and for my camera">
+    <img src="docs/images/library-light.png" width="49%" alt="Library: backups, settings files of a DSC-RX1RM3, LUTs, firmware, an app and a changelog in one list; the LUT Warm Street is open beside it with a preview before and after, its user slot User 1 and a note">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/library-firmware-dark.png">
-    <img src="docs/images/library-firmware-light.png" width="49%" alt="Library, firmware only, grouped by model: a Windows updater for the ILCE-6000, a macOS updater for the ILCE-7M3, and two memory-card updates for the ILCE-7M4, of which the intermediate version 1.05 is open and says to install it before 6.02">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/card-write-dark.png">
+    <img src="docs/images/card-write-light.png" width="49%" alt="Memory card page, writing LUTs from the library: a 65-point LUT is marked to be interpolated to 33 points on the card, a LUT with an umlaut in its name to get a name the camera lists">
   </picture>
 </p>
 
 <p align="center">
   <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/card-luts-dark.png">
+    <img src="docs/images/card-luts-light.png" width="49%" alt="Memory card page: the LUTs on the SD card in a DSC-RX1RM3, with a warning that three of them lie beyond the 64 files the camera lists, and a copy marked as the same content as another LUT">
+  </picture>
+  <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/app-install-dark.png">
     <img src="docs/images/app-install-light.png" width="49%" alt="Applications area: apps from several sources in one list, three selected apps being installed one after another, the second at 64 percent">
   </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/camera-info-dark.png">
-    <img src="docs/images/camera-info-light.png" width="49%" alt="Overview area: the camera card at the top of the menu and the camera info of a connected ILCE-6000 with example data">
-  </picture>
 </p>
 
-PMCA-RE RELOADED talks to Sony cameras and other Sony imaging devices through
-their USB interfaces — from early NEX and Alpha bodies to current models, and
-from compact cameras to action cameras. What a device offers depends on its
-generation; the *Camera info* page shows what applies to the one connected.
-It reads what the device knows about itself, installs apps although Sony's app
-store has closed, runs firmware updates, and gives careful, reversible access
-to the settings memory.
+PMCA-RE RELOADED is a toolkit for Sony cameras and other Sony imaging devices,
+from early NEX and Alpha bodies to current models, and from compact cameras to
+action cameras. It does five things:
+
+* **Keep** — one library for everything that belongs to your cameras:
+  settings files, LUTs, backups, apps, firmware and logs. Each file is checked,
+  the important ones are write-protected, and all of them are found again in
+  seconds.
+* **Prepare** — get LUTs, settings files and firmware onto the memory card in
+  a form the camera accepts, with names it lists and within the number of
+  files it reads.
+* **Extend** — install apps although Sony's app store has closed, and back up
+  the ones on the camera.
+* **Tune** — careful, reversible access to settings the camera has but does
+  not show in its menu.
+* **Understand and repair** — camera information, analysis of the settings
+  memory, diagnosis, firmware updates and expert shells.
+
+What a device offers depends on its generation; the *Camera info* page shows
+what applies to the one connected. The data the program keeps is the
+camera's own: settings, LUTs, apps and firmware, not your photos and videos.
 It is a desktop application with a command line beside it, written from scratch
 in Rust, and it needs neither Python nor extra driver tools.
 
@@ -67,14 +82,34 @@ in Rust, and it needs neither Python nor extra driver tools.
 > camera and may affect your warranty — read [Safety](#safety) first. The
 > software comes without warranty; see [LICENSE.txt](LICENSE.txt).
 
+## Your camera's data, always at hand
+
+A camera holds more than pictures: the settings you spent an afternoon on, the
+LUTs a project is graded with, the apps you installed, the firmware it runs.
+The library keeps all of it on your computer, checked and protected, so it is
+there when a camera is reset, replaced, sold or lent out.
+
+| When | What to keep | How |
+|---|---|---|
+| A new camera is set up, or before a trip | Its settings (CAMSET) and, where the camera allows, a full backup | Save/Load Settings on the camera, then *Save to library* on the *Memory card* page; *Backup* |
+| Before a firmware update | The settings, and the update file itself | The same, and the official file in the library, recognised and write-protected |
+| For each project or client | The LUT set | Tag the LUTs, then *Copy to memory card*: converted where needed, named so the camera lists them, within the 64 files it reads |
+| Before changing a hidden setting | A safety copy of the settings memory | Taken by itself before every write, and reversible |
+| Before the camera goes to service | Its settings and apps | Save/Load Settings as above; *Read the camera's apps*, then *Back up all* |
+
+Everything that comes from the camera is marked as such, and the library tells
+you the moment a file is no longer the file it was. See [Library](#library).
+
 ## Why PMCA-RE RELOADED
 
 | | |
 |---|---|
+| **Always a copy** | What the program reads from a camera lands in the library, and the settings memory is copied there before every change: checked, write-protected where it matters, and marked as straight from the camera. |
+| **One place for camera files** | Settings files, LUTs, backups, apps, firmware, logs and documents together; Sony's official firmware recognised by its checksum, LUTs and settings files shown with what they hold. [More](#library) |
+| **Made for the memory card** | LUTs and settings files go to the card the way the camera wants them: in the right folder, a grid it takes, a name it lists, a free number, read back to check. |
 | **One app, three systems** | A desktop app for Windows, macOS and Linux, plus `pmca-console` for scripts and experts. Both share the same core. |
 | **No driver hunting** | Most tasks use the drivers your system already has. Where raw USB is unavoidable, the program assigns the driver itself — no Zadig — and removes it again afterwards. |
 | **Safety net built in** | Every write to the settings memory is preceded by a saved copy, read back and compared, and can be rolled back. Every action is marked as safe, changing or dangerous before you start it. |
-| **One place for camera files** | The library keeps firmware, backups, apps, logs and documents together, recognises Sony's official firmware files and notices when a file changes. [More](#library) |
 | **Your keys, not ours** | No Sony key material and no Sony firmware files ship with the program. Functions that need keys use material you import yourself. |
 | **Private by design** | No telemetry, no account. The network is used only by the features that obviously need it, and only when you use them. |
 | **Keeps itself current** | The desktop app updates itself through a signed, in-app updater; the command line does the same with `pmca-console update`. Each verifies the download against a key built into the program before installing it. |
@@ -87,7 +122,7 @@ in Rust, and it needs neither Python nor extra driver tools.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/demo-dark.gif">
-    <img src="docs/images/demo-light.gif" width="720" alt="Short demo: reading the camera info, loading the app list from several sources, installing three apps, opening the library, and narrowing it to firmware grouped by model">
+    <img src="docs/images/demo-light.gif" width="720" alt="Short demo with a DSC-RX1RM3: reading the camera info, opening the library on a LUT with its preview, a 65-point LUT the camera refuses and the copy it takes, two settings files compared, and the memory card with its LUTs and the LUTs about to be written">
   </picture>
 </p>
 
@@ -102,8 +137,15 @@ carries a mark — **safe** (only reads), **changes** (asks once) or **danger**
 | **Applications** | Community apps, app from a file, APK ↔ SPK, back up apps, projects |
 | **Camera settings** | Tweaks, GPS, access points, live streaming |
 | **Back up and check** | Backup, analysis, file tools |
-| **Library** | Your camera files — see [Library](#library) |
+| **Library** | Your camera files, and the memory card — see [Library](#library) |
 | **Workshop** | Firmware update, service shell, updater shell, diagnosis |
+
+**Library** — one folder for every file that belongs to your cameras, with
+official Sony firmware recognised by its checksum. Settings files show what
+they hold and compare with each other; LUTs show a preview before and after.
+The *Memory card* page puts LUTs, settings files and firmware updates on the
+card the way the camera wants them, and saves what is on a card into the
+library. See [Library](#library).
 
 **Camera information** — model, firmware version, serial number and USB mode at
 a glance, and what the compatibility list says about the model; plus the
@@ -136,9 +178,6 @@ PAL/NTSC video system. Each change is backed up, verified and reversible.
 **Backup** — save the camera's whole settings memory as one file, and write it
 back later. The file lands in the library, marked as read straight from the
 camera.
-
-**Library** — one folder for every file that belongs to your cameras, with
-official Sony firmware recognised by its checksum. See [Library](#library).
 
 **Network settings** — GPS assist data, and the access points and settings of
 the live-streaming feature.
@@ -175,9 +214,11 @@ it on your word — never on their own. See [Updating](#updating).
 ## Library
 
 The library keeps every file that belongs to your cameras in one folder —
-firmware, backups, apps, logs and documents — and tells you what each file
-is, which camera it is for and whether it is still the file it was. In the app
-it is the *Library* area; the console calls it `files`.
+settings files, LUTs, backups, apps, firmware, logs and documents — and tells
+you what each file is, which camera it is for and whether it is still the file
+it was. Its *Memory card* page moves LUTs, settings files and firmware updates
+between the library and the card. In the app it is the *Library* area; the
+console calls it `files`.
 
 ### What goes in
 
@@ -210,7 +251,14 @@ Windows updater, macOS updater, or memory card. Marks in the list tell you at a
 glance which file is *Official*, the *Newest* for its model, an *Intermediate*
 version, or for *My camera* — the one that is connected.
 
-The pictures at the top show the three cases:
+The picture shows the three cases:
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/library-firmware-dark.png">
+    <img src="docs/images/library-firmware-light.png" width="720" alt="Library, firmware only, grouped by model: a Windows updater for the ILCE-6000, a macOS updater for the ILCE-7M3, and two memory-card updates for the ILCE-7M4, of which the intermediate version 1.05 is open and says to install it before 6.02">
+  </picture>
+</p>
 
 * an older body such as the α6000 is updated with Sony's Windows `.exe`;
 * the same kind of updater exists as a `.dmg` for macOS — on another system
@@ -225,36 +273,50 @@ firmware update* opens the firmware page with the file already chosen; *Copy
 to memory card* writes a card update as `BODYDATA.DAT` to the card and reads it
 back to make sure it arrived intact.
 
-### LUTs on memory cards
+### LUTs, ready for the camera
 
 Sony's video-capable bodies import user LUTs from the memory card (MENU ›
-Manage User LUTs › Import) and ask which card to take. The file has to lie in
-`PRIVATE/SONY/PRO/LUT` on an SD card and in `SONY/PRO/LUT` on a CFexpress
-Type A card; it has to be a 3D `.cube` with a 17 or 33 grid (an ILCE-7CR
-refuses a 65 grid but takes a 33 grid of 1.2 MB) and a name of at most 63
-characters of plain ASCII (an ILCE-7CR does not list a name with an umlaut;
-spaces are fine). The camera reads only the first 64 `.cube` files of the
-folder, in the order they lie on the card, and leaves the rest out of its
-menu without a word. The *LUTs* section of the *Memory card* page lists the LUTs on a card — connected
-through the camera as mass storage or in a reader — or in any folder, saves
-the chosen ones to the library or a folder, deletes them from the card, and
-writes LUTs from the library or from files into the import folder, reading
-each one back. LUTs past the 64th are marked. A name the camera would not
-list gets one it does on the card (`My Look Ä.cube` becomes
-`My Look Ae.cube`), a 65- or 64-point grid is interpolated to 33 points
-(and kept in the library as well), and a file without a complete 3D table is
-not written; the source stays as it is. A
-camera cannot hand its user LUTs back; the LUTs it embeds
-next to recordings (`PRIVATE/M4ROOT/GENERAL/LUT`) are listed too.
+Manage User LUTs › Import) into up to 16 user slots, and they are strict about
+the file. The library and the *Memory card* page take care of every rule:
 
-In the library, a LUT's detail shows a preview — a test picture made up here
-(hue sweep, grey wedge, colour chart), encoded as the LUT expects and run
-through it — and offers *Prepare for the camera*: a copy with a 65- or
-64-point grid interpolated to 33 points and a name the camera lists. Photos
-can be attached to a LUT, and the user slot it sits in can be noted (the
-camera does not report that). On the card, LUTs with the same content are
-marked, a filter narrows the list to one profile, and *Move ticked to the
-front* rebuilds the import folder so the chosen LUTs are among the 64.
+| The camera wants | What PMCA does |
+|---|---|
+| A 3D `.cube` with a 17 or 33 grid | Interpolates a 65- or 64-point grid to 33 points on the way and keeps that copy in the library too; a 1D or incomplete table is not written |
+| A name of at most 63 plain ASCII characters | Gives the file a name the camera lists on the card (`My Look Ä.cube` becomes `My Look Ae.cube`); the source stays as it is |
+| The file in `PRIVATE/SONY/PRO/LUT` on SD, `SONY/PRO/LUT` on CFexpress Type A | Writes it there and reads it back; asks for the card type when the folders do not tell |
+| At most 64 files in that folder — it lists only the first 64, in the card's own order, and leaves the rest out without a word | Marks the files past the 64th and says how many there are; *Move ticked to the front* rebuilds the folder so the chosen LUTs are among them |
+| — It does not tell which LUT sits in which user slot | Keeps the slot with the LUT, as your note: *User 1* to *User 16* |
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/lut-prepare-dark.png">
+    <img src="docs/images/lut-prepare-light.png" width="720" alt="Library, LUTs only: a 65-point LUT is open, marked grid not 17 or 33, with a preview of a test picture before and after it and the button Prepare for the camera">
+  </picture>
+</p>
+
+1. **Collect.** Import `.cube` files into the library, or save the LUTs of a
+   card with *Save to library*. Each shows its title, table, input profile and
+   whether a Sony camera imports it.
+2. **Look and prepare.** A LUT's detail shows a test picture made up here —
+   hue sweep, grey wedge, colour chart — encoded as S-Log3, S-Log2, HLG or sRGB,
+   before and after the LUT. *Prepare for the camera* makes a copy the camera
+   takes, next to the original. Note the user slot, attach photos made with
+   it, and tag LUTs by project.
+3. **Copy to the card.** *Copy to memory card* (one LUT or several ticked) opens
+   the *Memory card* page with them chosen; *Write to card* puts them in the
+   import folder, converted and renamed where needed, and reads each one back.
+
+On the card, LUTs with the same content are marked and a filter narrows the
+list to one profile. A camera cannot hand its user LUTs back; the LUTs it embeds
+next to recordings (`PRIVATE/M4ROOT/GENERAL/LUT`) are listed too, so they can be
+saved.
+
+<details>
+<summary>Measured on an ILCE-7CR, and the console commands</summary>
+
+An ILCE-7CR refuses a 65 grid but takes a 33 grid of 1.2 MB, does not list a
+name with an umlaut, and takes spaces in names. Sony's Help Guide for the
+DSC-RX1RM3 names the same folder, grids and name rule, and 16 user slots.
 
 ```
 pmca-console luts list   [--slot 1|2 | --dir <folder>]
@@ -268,21 +330,50 @@ pmca-console luts order  [--slot 1|2 | --dir <folder>] <name>...
 Without `--slot` or `--dir` the commands take the card of the connected
 camera.
 
-### Camera settings on memory cards
+</details>
 
-Save/Load Settings in the camera's Setup menu writes up to ten settings
-files per card, `CAMSET01.DAT` to `CAMSET10.DAT`, into one folder per model
-(`PRIVATE/SONY/SETTING/7CR/CAMSET` on an ILCE-7CR). Sony's Help Guides say a
-camera loads only files of its own model, and that a file from another
-system software version may fail to load. The *Camera settings* section of
-the *Memory card* page lists them with model, firmware, video system and save
-time, saves them to the library (named after model and date, so the many
-`CAMSET01.DAT` stay apart), deletes them, and writes them back: several at
-once, each to the next free number, with a table to choose other numbers; a
-file without a free number is not written unless a taken number is chosen for
-it, which replaces that file. It writes only into a model folder the card already has: save
-once on the camera so it creates it. The files can hold a title name, lens
-serial numbers and network settings.
+### Camera settings, saved and compared
+
+Save/Load Settings in the camera's Setup menu saves everything you set up as a
+file on the card — up to ten per card, `CAMSET01.DAT` to `CAMSET10.DAT`, in
+one folder per model (`PRIVATE/SONY/SETTING/7CR/CAMSET` on an ILCE-7CR). Kept
+in the library, such a file brings a reset, repaired or second body of the same
+model back to your settings.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/camset-compare-dark.png">
+    <img src="docs/images/camset-compare-light.png" width="720" alt="A settings file of a DSC-RX1RM3 in the library, compared with a second one of the same camera, showing only the records that differ">
+  </picture>
+</p>
+
+1. **Save.** The *Camera settings (CAMSET)* section of the *Memory card* page
+   lists the files on a card with model, firmware, video system and save time;
+   *Save to library* keeps them under a name with model and date, so the many
+   `CAMSET01.DAT` stay apart. Newer cameras also hand the file out over USB,
+   without a card, while their USB connection mode is *PC Remote*: *Read from
+   the camera* in the library's *CAMSET* tab, or automatically on every
+   connection if you tick it (measured on an ILCE-7CR: the same file as on a
+   card).
+2. **Compare.** A settings file's detail shows what it holds, record by
+   record, for the current settings and each memory set, and compares it with
+   another one (*Only differences*). An installed name table — a plugin — names
+   the records for its model and firmware.
+3. **Write back.** Several files at once, each to the next free number; a
+   table shows the plan and lets you choose other numbers. The ten places are
+   checked first: a file without a free number is not written unless a taken
+   number is chosen for it, which replaces that file after asking, and a file
+   the card already holds under another number is not written twice.
+
+Sony's Help Guides say a camera loads only files of its own model, and that a
+file from another system software version may fail to load; the page warns
+when a file is from another model than the connected camera. It writes only
+into a model folder the card already has: save once on the camera so it
+creates it. The files can hold a title name, lens serial numbers and network
+settings.
+
+<details>
+<summary>Console commands, and how records are named</summary>
 
 ```
 pmca-console camsets list   [--slot 1|2 | --dir <folder>]
@@ -293,21 +384,12 @@ pmca-console camsets show   <file|library:<id|name>> [--against <file>] [--diffe
 pmca-console camsets read-camera
 ```
 
-Newer cameras also hand the settings file out directly over USB, without a
-card, while their USB connection mode is set to *PC Remote*: *Read from the
-camera* in the library's *CAMSET* tab (or `camsets read-camera`) asks the
-camera to prepare it and keeps it in the library, marked as read from the
-camera; a file the library already holds is not kept twice. With *Read
-automatically whenever the camera connects* ticked (off by default), the
-window does that each time a camera in *PC Remote* connects. Measured on an
-ILCE-7CR: the file is the same as the one saved to a card. In MTP or mass
-storage mode the camera does not offer it. Only reading is supported; settings
-go back to the camera through a card.
+Record *N* of the current settings is the backup property `0x02cf000N`
+(measured on an ILCE-7CR), so a name table for the model and firmware names the
+records. Only reading is supported over USB; settings go back to the camera
+through a card. In MTP or mass storage mode the camera does not offer the file.
 
-A settings file's detail in the library shows what it holds, record by record,
-and compares it with another one. Record *N* of the current settings is the
-backup property `0x02cf000N` (measured on an ILCE-7CR), so a name table for
-the model and firmware — installed as a plugin — names the records.
+</details>
 
 ### Files you can trust
 
@@ -337,6 +419,9 @@ matching files, those for the connected camera first.
 
 ### From the console
 
+<details>
+<summary>The <code>files</code> commands</summary>
+
 ```
 pmca-console files list [--tab firmware|camset|backup|apps|luts|memory|logs|keys|other] [--json]
 pmca-console files info <id|name>
@@ -362,6 +447,8 @@ another model is never written to a camera. One read from another camera or
 another region of the same model is written only after a warning
 (`--other-camera` in the console); another camera's serial number is replaced
 by the connected camera's own.
+
+</details>
 
 ## Getting started
 
