@@ -486,7 +486,7 @@ function cardUpdaterShell(): HTMLElement {
   const input = make("input", { type: "text", className: "shell-input", spellcheck: false });
   input.disabled = true;
 
-  const fdatInput = make("input", { type: "text", className: "path-input", placeholder: ".dat" });
+  const fdatInput = make("input", { type: "text", className: "path-input", placeholder: ".dat", id: "updater-fdat" });
 
   const connect = make("button", { className: "primary", i18n: "btn-service-open" });
   const disconnect = make("button", { i18n: "btn-service-close" });
@@ -638,7 +638,7 @@ function cardUpdaterShell(): HTMLElement {
 
   return card(
     make("h2", { i18n: "nav-updater" }),
-    make("label", { i18n: "updater-fdat-label" }),
+    make("label", { className: "field-label", htmlFor: "updater-fdat", i18n: "updater-fdat-label" }),
     make("div", { className: "row" }, browseFdat, fdatFromLibrary, fdatInput),
     keep.element,
     make("div", { className: "row" }, riskAction("updater-shell", connect), disconnect),
