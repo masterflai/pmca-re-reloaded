@@ -8,6 +8,7 @@ import {
   connectingText,
   fieldList,
   make,
+  riskBadge,
   showBusy,
   showDone,
   showError,
@@ -21,6 +22,7 @@ import type {
   CompatModel,
   DeviceGroup,
   DeviceLists,
+  DeviceNote,
   MoreModel,
   PhotoSummary,
   PluginCompat,
@@ -98,6 +100,7 @@ export function viewCompatibility(host: HTMLElement): void {
   const status = statusLine();
   const findMine = make("button", { i18n: "btn-devices-find-mine" });
   const showAll = make("button", { i18n: "btn-devices-show-all", hidden: true });
+  const withNotes = make("input", { type: "checkbox" });
   const all = deviceLists();
   const devices = filledLater(
     all,
@@ -110,6 +113,7 @@ export function viewCompatibility(host: HTMLElement): void {
     make("h2", { i18n: "docs-compatibility" }),
     make("label", { className: "field-label", i18n: "devices-search" }),
     make("div", { className: "row devices-search-row" }, search, riskAction("camera-info", findMine), showAll),
+    make("label", { className: "row" }, withNotes, make("span", { i18n: "devices-notes-filter" })),
     status,
     count,
     devices,
@@ -117,22 +121,24 @@ export function viewCompatibility(host: HTMLElement): void {
   );
 
   const apply = (): void => {
-    filterDevices(page, normalized(search.value), count, moreNote);
+    filterDevices(page, normalized(search.value), withNotes.checked, count, moreNote);
     showAll.hidden = search.value === "";
   };
-  /** Mark the rows of `model`; the first one is scrolled into view. Whether any was found. */
+  /** Mark the rows of `model` and open their notes; the first one is scrolled into view. Whether any was found. */
   const mark = (model: string | null): boolean => {
     const key = model ? normalized(model) : "";
     let first: HTMLElement | null = null;
     for (const row of page.querySelectorAll<HTMLTableRowElement>("table.device-table tbody tr")) {
       const mine = key !== "" && row.dataset.model === key;
       row.classList.toggle("device-mine", mine);
+      if (mine) showNotes(row, true);
       if (mine && !first) first = row;
     }
     first?.scrollIntoView({ block: "center" });
     return first !== null;
   };
   search.addEventListener("input", apply);
+  withNotes.addEventListener("change", apply);
   showAll.addEventListener("click", () => {
     search.value = "";
     apply();
@@ -187,17 +193,26 @@ function normalized(text: string): string {
 }
 
 /**
- * Show only the rows whose model or sales name contains `query`, hide tables
- * (and their headings) left empty, and say how many rows remain.
+ * Show only the rows whose model, sales name or notes contain `query` (and,
+ * with `withNotes`, that have notes), hide tables (and their headings) left
+ * empty, and say how many rows remain. A row's notes follow the row.
  */
-function filterDevices(page: HTMLElement, query: string, count: HTMLElement, moreNote: HTMLElement): void {
+function filterDevices(
+  page: HTMLElement,
+  query: string,
+  withNotes: boolean,
+  count: HTMLElement,
+  moreNote: HTMLElement,
+): void {
   let shown = 0;
   let total = 0;
   for (const table of page.querySelectorAll<HTMLTableElement>("table.device-table")) {
     let visible = 0;
     for (const row of table.tBodies[0]?.rows ?? []) {
-      const match = (row.dataset.search ?? "").includes(query);
+      if (row.classList.contains("device-detail")) continue;
+      const match = (row.dataset.search ?? "").includes(query) && (!withNotes || row.dataset.notes === "1");
       row.hidden = !match;
+      showNotes(row, row.dataset.open === "1");
       if (match) visible += 1;
       total += 1;
     }
@@ -386,8 +401,8 @@ function compatTable(rows: CompatModel[]): HTMLTableElement {
   return deviceRows(
     "device-table compat",
     COMPAT_COLUMNS,
-    rows.map(({ model, salesName, arch, apps, updater }) => [
-      { model, salesName },
+    rows.map(({ model, salesName, arch, apps, updater, notes }) => [
+      { model, salesName, notes },
       make("td", { textContent: arch }),
       markCell(apps !== null, apps ?? undefined),
       markCell(updater),
@@ -404,8 +419,8 @@ function moreTable(rows: MoreModel[]): HTMLTableElement {
   return deviceRows(
     "device-table more",
     [...COMPAT_COLUMNS, "devices-col-confirmed"],
-    rows.map(({ model, salesName, arch, apps, report }) => [
-      { model, salesName },
+    rows.map(({ model, salesName, arch, apps, report, notes }) => [
+      { model, salesName, notes },
       arch === null ? markCell(null) : make("td", { textContent: arch }),
       markCell(apps),
       markCell(false),
@@ -415,10 +430,11 @@ function moreTable(rows: MoreModel[]): HTMLTableElement {
   );
 }
 
-/** A row's model, with the name Sony sells it under where that differs. */
+/** A row's model, with the name Sony sells it under where that differs, and what else is known. */
 interface ModelName {
   model: string;
   salesName: string | null;
+  notes?: DeviceNote[];
 }
 
 /**
@@ -443,16 +459,105 @@ function deviceRows(
     make(
       "tbody",
       {},
-      ...rows.map(([name, ...cells]) => {
+      ...rows.flatMap(([name, ...cells]) => {
         const head = make("th", { scope: "row", textContent: name.model });
         if (name.salesName) head.append(make("span", { className: "sales-name", textContent: name.salesName }));
         const row = make("tr", {}, head, ...cells);
-        row.dataset.search = searchKeys(name);
+        const notes = name.notes ?? [];
+        row.dataset.search = [searchKeys(name), ...notes.map((n) => normalized(noteWords(n)))].join(" ");
         row.dataset.model = normalized(name.model);
-        return row;
+        if (notes.length === 0) return [row];
+
+        const toggle = make("button", {
+          type: "button",
+          className: "badge device-note-toggle",
+          title: tr("devices-notes-toggle"),
+        });
+        toggle.dataset.label = trFill("devices-notes-badge", { count: notes.length });
+        toggle.textContent = `▸ ${toggle.dataset.label}`;
+        toggle.setAttribute("aria-expanded", "false");
+        head.append(toggle);
+        row.classList.add("has-notes");
+        row.dataset.notes = "1";
+        const detail = make(
+          "tr",
+          { className: "device-detail", hidden: true },
+          make("td", { colSpan: columns.length }, ...notes.map(noteBlock)),
+        );
+        row.addEventListener("click", () => showNotes(row, row.dataset.open !== "1"));
+        return [row, detail];
       }),
     ),
   );
+}
+
+/** Open or close the notes under `row`; a hidden row keeps them closed but remembers. */
+function showNotes(row: HTMLTableRowElement, open: boolean): void {
+  const detail = row.nextElementSibling;
+  if (!(detail instanceof HTMLTableRowElement) || !detail.classList.contains("device-detail")) return;
+  row.dataset.open = open ? "1" : "0";
+  detail.hidden = row.hidden || !open;
+  const toggle = row.querySelector<HTMLElement>(".device-note-toggle");
+  if (toggle) {
+    toggle.textContent = `${open ? "▾" : "▸"} ${toggle.dataset.label ?? ""}`;
+    toggle.setAttribute("aria-expanded", String(open));
+  }
+}
+
+/** The words of a note a search should find. */
+function noteWords(note: DeviceNote): string {
+  return [tr(`devnote-${note.id}-title`), tr(`devnote-${note.id}-text`), note.reporter ?? "", note.tool ?? ""].join(" ");
+}
+
+/**
+ * One note: title, risk, text, who reported it with what, and its links.
+ *
+ * Links can only be copied, like every address in this program: opening a
+ * browser from here would need a plug-in allowed to launch programs.
+ */
+function noteBlock(note: DeviceNote): HTMLElement {
+  const title = make("div", { className: "device-note-title" }, make("strong", { i18n: `devnote-${note.id}-title` }));
+  if (note.risk) title.append(riskBadge(note.risk));
+  const date = note.reported
+    ? new Date(`${note.reported}T00:00:00`).toLocaleDateString(currentLocale, { dateStyle: "medium" })
+    : null;
+  const origin = [
+    note.reporter && date
+      ? trFill("devnote-reported", { reporter: note.reporter, date })
+      : note.reporter
+        ? trFill("devnote-reported-by", { reporter: note.reporter })
+        : date
+          ? trFill("devnote-reported-date", { date })
+          : "",
+    note.tool ? trFill("devnote-tool", { tool: note.tool }) : "",
+    note.firmware ? trFill("devnote-firmware", { firmware: note.firmware }) : "",
+  ].filter((part) => part !== "");
+  return make(
+    "div",
+    { className: "device-note" },
+    title,
+    make("p", { i18n: `devnote-${note.id}-text` }),
+    ...note.links.map(noteLink),
+    ...(origin.length === 0 ? [] : [make("p", { className: "hint", textContent: origin.join(" · ") })]),
+    make("p", { className: "hint", i18n: "devnote-disclaimer" }),
+  );
+}
+
+/** A link of a note, with a button that copies it and says so beside it. */
+function noteLink(url: string): HTMLElement {
+  const copy = make("button", { type: "button", i18n: "btn-copy-url" });
+  const done = make("span", { className: "device-note-copied" });
+  copy.addEventListener("click", async (event) => {
+    event.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(url);
+      done.textContent = `✓ ${tr("msg-url-copied")}`;
+      window.setTimeout(() => (done.textContent = ""), 4000);
+    } catch (e) {
+      done.textContent = String(e);
+    }
+  });
+  return make("div", { className: "device-note-link" }, make("code", { textContent: url }), copy, done);
 }
 
 /** Model and serial number of the camera last read on this page. */

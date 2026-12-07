@@ -1318,6 +1318,53 @@ summary {
 .device-table tbody tr.device-mine > th { font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
 .devices-search-row { margin-bottom: 4px; }
 
+/* A model with notes: the row opens a detail row beneath it. */
+.device-table tbody tr.has-notes { cursor: pointer; }
+.device-table tbody tr.has-notes:hover > * { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+/* The badge after the model is the switch; the model names stay aligned. */
+.content button.device-note-toggle {
+  padding: 1px 6px 3px;
+  font-size: 0.8em;
+  line-height: 1.35;
+  color: var(--accent);
+  background: none;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+}
+.content button.device-note-toggle:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.device-table tbody tr.device-detail > td {
+  padding: 8px 12px 12px;
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+  border-inline-start: 3px solid var(--accent);
+}
+.device-note + .device-note {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.device-note p { margin: 6px 0; }
+.device-note-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.device-note-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.device-note-link code {
+  font-size: 0.9em;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+.device-note-copied { color: var(--success); }
+
 .mark.yes {
   color: var(--success);
 }

@@ -37,6 +37,7 @@ export type { MemoryRow } from "./bindings/MemoryRow";
 export type { MemorySlot } from "./bindings/MemorySlot";
 export type { OwnName } from "./bindings/OwnName";
 export type { MoreModel } from "./bindings/MoreModel";
+export type { DeviceNote } from "./bindings/DeviceNote";
 export type { NameTableInfo } from "./bindings/NameTableInfo";
 export type { Support } from "./bindings/Support";
 export type { CommunityApp } from "./bindings/CommunityApp";

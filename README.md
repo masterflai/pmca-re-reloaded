@@ -390,7 +390,9 @@ What works depends on the camera's generation, not on this program:
 The exact list is in the app: the page *Camera compatibility* shows every
 known model with its processor generation and which functions apply, and
 *More devices* adds further models together with what the community has
-reported. Before a function changes anything, the program checks the
+reported. Where more is known about a model, such as a community finding,
+its row opens notes with the details and links to the source. Before a
+function changes anything, the program checks the
 connected model against this list and warns when it is untested.
 
 The shutter count does not even need the camera: it is read from any photo

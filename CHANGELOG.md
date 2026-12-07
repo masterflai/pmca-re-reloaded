@@ -8,6 +8,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Compatibility: a model can carry notes beyond the list's columns, such as
+  a community finding. The row shows "▸ Notes: 1"; a click opens the notes
+  beneath it, with what they describe, its risk, who reported it with which
+  tool and firmware, and links to copy. The search finds words in the notes,
+  "Only models with notes" narrows the list to them, and "Find my camera"
+  opens the notes of the connected model. The first note is on the HDR-TG5V:
+  switching a Japanese unit to English menus (#29).
 - The HDR-TG5V camcorder in *More devices*: its service shell was reached
   with the original tool (#29, reported by @jzjeanes).
 

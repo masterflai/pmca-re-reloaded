@@ -1,0 +1,7 @@
+# Notes on single models, beyond what the columns of the device lists say.
+# Title and text are catalogue messages devnote-<id>-title and devnote-<id>-text,
+# in this project's own words; what others published is only linked to.
+# Columns: model (as a list names it), id, risk (safe, change, danger or -),
+# reported (YYYY-MM-DD), reporter, tool, firmware, links (https addresses,
+# separated by spaces). "-" leaves a column empty.
+HDR-TG5V	tg5v-language	danger	2026-12-06	@jzjeanes	Sony-PMCA-RE	02.98.00	https://github.com/masterflai/pmca-re-reloaded/issues/29
