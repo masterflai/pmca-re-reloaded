@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The HDR-TG5V camcorder in *More devices*: its service shell was reached
+  with the original tool (#29, reported by @jzjeanes).
+
 ## [1.19.0-rc.4] - 2026-12-06
 
 Third published pre-release of 1.19.0. It fixes app installation on cameras

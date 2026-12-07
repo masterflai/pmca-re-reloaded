@@ -567,7 +567,14 @@ const MORE: &[(&str, &[More])] = &[
             ("ZV-1M2", Some("CXD90045"), Some(false), Some(CommunityReport::Works)),
         ],
     ),
-    ("gps-devices-camcorder", &[("HDR-PJ30E", None, Some(false), Some(CommunityReport::Works))]),
+    (
+        "gps-devices-camcorder",
+        &[
+            ("HDR-PJ30E", None, Some(false), Some(CommunityReport::Works)),
+            // Issue #29: service shell reached with the original tool.
+            ("HDR-TG5V", None, Some(false), Some(CommunityReport::Works)),
+        ],
+    ),
 ];
 
 const GPS: &[(&str, &[Gps])] = &[
@@ -681,7 +688,7 @@ mod tests {
             groups.iter().map(|g| g.models.len()).sum::<usize>()
         };
         assert_eq!(count(&all.compat), 143);
-        assert_eq!(all.more.iter().map(|g| g.models.len()).sum::<usize>(), 61);
+        assert_eq!(all.more.iter().map(|g| g.models.len()).sum::<usize>(), 62);
         assert_eq!(all.gps.iter().map(|g| g.models.len()).sum::<usize>(), 26);
         assert_eq!(all.gps_untested.len(), 17);
     }
