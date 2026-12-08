@@ -2,6 +2,7 @@
 set -euo pipefail
 
 builder="$(cd -- "$(dirname -- "$0")" && pwd)/build-apt-repo.sh"
+verifier="$(dirname -- "$builder")/verify-apt-snapshot.sh"
 temp=$(mktemp -d)
 trap 'gpgconf --kill gpg-agent; rm -r -- "$temp"' EXIT
 export GNUPGHOME="$temp/gnupg"
@@ -40,6 +41,8 @@ apt_options=(
 for version in 1.0.0 1.1.0; do
   repo="$temp/repo-$version"
   bash "$builder" "$repo" "$key" "$temp/$version.deb"
+  bash "$verifier" "$repo" "$key" "$temp/publish-$version"
+  repo="$temp/publish-$version"
   cat > "$temp/pmca.sources" <<EOF
 Types: deb
 URIs: file:$repo
@@ -62,6 +65,16 @@ EOF
 done
 apt-get "${apt_options[@]}" --simulate --only-upgrade install pmca-re-reloaded \
   | grep -F 'Inst pmca-re-reloaded [1.0.0] (1.1.0'
+
+if bash "$verifier" "$repo" 0000000000000000000000000000000000000000 "$temp/wrong-key"; then
+  echo 'The publisher accepted an unpinned key' >&2
+  exit 1
+fi
+printf 'modified package\n' >> "$repo/pool/main/p/pmca-re-reloaded/pmca-re-reloaded_1.1.0_amd64.deb"
+if bash "$verifier" "$repo" "$key" "$temp/modified-package"; then
+  echo 'The publisher accepted a modified package' >&2
+  exit 1
+fi
 
 sed -i 's/^Origin:.*/Origin: Modified/' "$repo/dists/stable/InRelease"
 if apt-get "${apt_options[@]}" -o APT::Update::Error-Mode=any update; then

@@ -49,6 +49,6 @@ gzip -n -c "$index" > "$index.gz"
 mv -- Release "$suite/Release"
 gpg --batch --export "$key" > pmca-re-reloaded-archive-keyring.gpg
 [[ -s pmca-re-reloaded-archive-keyring.gpg ]] || die "could not export the requested public key"
-gpg --batch --local-user "$key" --digest-algo SHA256 \
+gpg --local-user "$key" --digest-algo SHA256 \
   --output "$suite/InRelease" --clearsign "$suite/Release"
 gpgv --keyring "$PWD/pmca-re-reloaded-archive-keyring.gpg" "$suite/InRelease"
