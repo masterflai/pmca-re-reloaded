@@ -69,7 +69,7 @@ jobs:
         run: |
           set -euo pipefail
           useradd --create-home pmca-smoke
-          runuser -u pmca-smoke -- dbus-run-session -- xvfb-run -a bash -euc '
+          runuser -u pmca-smoke -- env LC_ALL=C.UTF-8 dbus-run-session -- xvfb-run -a bash -euc '
             openbox &
             wm=$!
             pmca-gui &
@@ -77,9 +77,13 @@ jobs:
             trap '\''kill "$app" "$wm" 2>/dev/null || true; wait || true'\'' EXIT
             for ((i = 0; i < 30; i++)); do
               kill -0 "$app"
-              if xdotool search --onlyvisible --all --pid "$app" --name "."; then
-                exit 0
-              fi
+              for window in $(xdotool search --onlyvisible --class "^pmca-gui$"); do
+                width=$(xwininfo -id "$window" | awk "/Width:/ {print \$2}")
+                if (( width >= 600 )); then
+                  printf "Visible PMCA window %s (%s px wide)\n" "$window" "$width"
+                  exit 0
+                fi
+              done
               sleep 1
             done
             xwininfo -root -tree
