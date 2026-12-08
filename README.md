@@ -538,6 +538,11 @@ firmware from Windows or with Sony's own updater.
 [`scripts/linux-prepare.sh`](scripts/linux-prepare.sh) sets up the udev rule
 for Sony's vendor id and stops the desktop from claiming the camera.
 
+The signed APT channel for Debian and Ubuntu (amd64) is not live yet. The
+[APT build script](scripts/build-apt-repo.sh) prepares a static archive from
+the final `.deb` release assets. The manual `.deb` and AppImage downloads
+remain available in the meantime.
+
 The Linux build of version 1.2.0 has been tried on a Sony α6000 (ILCE-6000,
 firmware 3.21) with *USB Connection* set to *Auto*: reading the camera
 information, reading and changing the settings memory and installing apps all
@@ -594,6 +599,59 @@ arrived intact. The updater's installers and the command-line archives
 additionally carry a `.sig`, a minisign signature over the file that the in-app
 updater and `pmca-console update` check against a key built into the program;
 see [Updating](#updating).
+
+Releases that include `SHA256SUMS` and `SHA256SUMS.sig` also provide a signed
+list of checksums for the binary downloads, including those not used by the
+updaters. To verify a manual download, get the release's two checksum files
+and the [project's verifier](tools/verify-release-signature.mjs) from the
+source repository. Save the value of `plugins.updater.pubkey` from the
+repository's [Tauri configuration](crates/pmca-gui/src-tauri/tauri.conf.json)
+to `project.pub`, then run:
+
+```sh
+node verify-release-signature.mjs project.pub SHA256SUMS SHA256SUMS.sig
+```
+
+If verification succeeds, compare the SHA-256 of your download with its
+entry in `SHA256SUMS`. This authenticates the download against the project
+key, not against Apple's or Microsoft's publisher trust systems.
+
+#### Preparing the APT archive
+
+On Debian or Ubuntu, install `apt-utils` and `gnupg`. Verify each `.deb`
+against the release's signed checksum list before indexing it. Then build
+the archive in a new directory with the full fingerprint of a dedicated
+project OpenPGP signing key:
+
+```sh
+bash scripts/build-apt-repo.sh /path/to/new-apt-snapshot FINGERPRINT /path/to/release.deb
+```
+
+The snapshot contains `dists/stable/InRelease`, `pool/`, and the public
+`pmca-re-reloaded-archive-keyring.gpg`. The private key stays in the signer
+keyring and is never copied to the snapshot. The
+[Pages workflow](.github/workflows/pages.yml) can build and serve the snapshot
+at `https://masterflai.github.io/pmca-re-reloaded/apt/`. It refreshes daily
+once APT publishing is enabled, even without a new release, and can also run
+manually. The daily run picks up new stable releases and renews metadata
+before its 14-day expiry. A failed build does not replace the live website.
+
+APT publishing is off by default. Configure the `apt-publish` environment
+for `main` only, with the public `APT_SIGNING_FINGERPRINT` and an approved
+dedicated signing subkey made available as `APT_SIGNING_KEY`. Keep the
+primary key offline. Set the repository variable `APT_PUBLISH=true` only after the signer is
+ready. Monitor failed runs and signing-subkey expiry: the last published
+metadata remains usable only until its `Valid-Until` date. Before announcing
+the channel, verify the first deployment over HTTPS and publish the full
+public-key fingerprint via the established project channel so users can
+verify it before trusting it.
+
+After the live URL and key are published, clients should configure a
+dedicated `.sources` entry with `Suites: stable`, `Components: main`,
+`Architectures: amd64`, and
+`Signed-By: /etc/apt/keyrings/pmca-re-reloaded-archive-keyring.gpg`. Use
+`sudo apt update` and `sudo apt install pmca-re-reloaded`. Do not add the
+key to APT's global trust store.
 
 Some virus scanners judge unsigned programs by heuristics and now and then
 report a release as malware; CleanMyMac, for example, once named the macOS

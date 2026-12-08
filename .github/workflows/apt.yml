@@ -1,0 +1,91 @@
+name: APT repository
+
+on:
+  push:
+    paths: &apt_paths
+      - "scripts/*apt*.sh"
+      - "tools/verify-release-signature.mjs"
+      - "crates/pmca-gui/src-tauri/tauri.conf.json"
+      - ".github/workflows/apt.yml"
+  pull_request:
+    paths: *apt_paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: APT trust chain (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [ubuntu:24.04, debian:trixie]
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install APT repository tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            apt-utils at-spi2-core ca-certificates curl dbus-daemon gnupg gpgv \
+            jq nodejs openbox x11-utils xauth xdotool xvfb
+      - name: Check publishing and consumption with a disposable key
+        run: bash scripts/test-apt-repo.sh
+      - name: Install the published package from a signed test archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_dir=$(mktemp -d)
+          export GNUPGHOME="$test_dir/gnupg"
+          chmod 755 "$test_dir"
+          mkdir -m 700 "$GNUPGHOME"
+          gpg --batch --passphrase '' --quick-generate-key 'PMCA APT Test' rsa2048 sign 1d
+          key=$(gpg --batch --with-colons --fingerprint --list-secret-keys | awk -F: '$1 == "fpr" { print $10; exit }')
+
+          deb="$test_dir/pmca.deb"
+          bash scripts/fetch-apt-package.sh "$deb"
+          version=$(dpkg-deb -f "$deb" Version)
+
+          repo="$test_dir/repo"
+          bash scripts/build-apt-repo.sh "$repo" "$key" "$deb"
+          cat > /etc/apt/sources.list.d/pmca-smoke.sources <<EOF
+          Types: deb
+          URIs: file:$repo
+          Suites: stable
+          Components: main
+          Architectures: amd64
+          Signed-By: $repo/pmca-re-reloaded-archive-keyring.gpg
+          EOF
+          apt-get -o APT::Update::Error-Mode=any update
+          apt-get install -y --no-install-recommends "pmca-re-reloaded=$version"
+          test "$(dpkg-query -W -f='${Status} ${Version}' pmca-re-reloaded)" = "install ok installed $version"
+      - name: Open the installed GUI on a virtual display
+        shell: bash
+        run: |
+          set -euo pipefail
+          useradd --create-home pmca-smoke
+          runuser -u pmca-smoke -- env LC_ALL=C.UTF-8 dbus-run-session -- xvfb-run -a bash -euc '
+            openbox &
+            wm=$!
+            pmca-gui &
+            app=$!
+            trap '\''kill "$app" "$wm" 2>/dev/null || true; wait || true'\'' EXIT
+            for ((i = 0; i < 30; i++)); do
+              kill -0 "$app"
+              for window in $(xdotool search --onlyvisible --class "^pmca-gui$"); do
+                width=$(xwininfo -id "$window" | awk "/Width:/ {print \$2}")
+                if (( width >= 600 )); then
+                  printf "Visible PMCA window %s (%s px wide)\n" "$window" "$width"
+                  exit 0
+                fi
+              done
+              sleep 1
+            done
+            xwininfo -root -tree
+            exit 1
+          '
