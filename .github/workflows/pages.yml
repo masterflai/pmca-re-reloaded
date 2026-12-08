@@ -11,10 +11,7 @@ on:
     paths:
       - "docs/**"
       - ".github/workflows/pages.yml"
-      - "scripts/build-apt-repo.sh"
-      - "scripts/fetch-apt-package.sh"
-      - "tools/verify-release-signature.mjs"
-      - "crates/pmca-gui/src-tauri/tauri.conf.json"
+      - "scripts/verify-apt-snapshot.*"
   schedule:
     - cron: "23 4 * * *"
   workflow_dispatch:
@@ -43,10 +40,8 @@ jobs:
           ref: main
           sparse-checkout: |
             docs/
-            scripts/build-apt-repo.sh
-            scripts/fetch-apt-package.sh
-            tools/verify-release-signature.mjs
-            crates/pmca-gui/src-tauri/tauri.conf.json
+            scripts/verify-apt-snapshot.sh
+            scripts/verify-apt-snapshot.mjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
@@ -65,30 +60,19 @@ jobs:
         run: |
           : "${APT_SIGNING_FINGERPRINT:?Missing APT signing fingerprint}"
 
-      - name: Install APT archive tools
+      - name: Check out the signed snapshot
         if: vars.APT_PUBLISH == 'true'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends apt-utils gnupg gpgv
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: apt-snapshot
+          path: apt-snapshot
+          persist-credentials: false
 
-      - name: Verify the latest stable package
-        if: vars.APT_PUBLISH == 'true'
-        run: bash scripts/fetch-apt-package.sh "$RUNNER_TEMP/pmca.deb"
-
-      - name: Sign and verify the APT archive
+      - name: Verify and stage the signed APT snapshot
         if: vars.APT_PUBLISH == 'true'
         env:
           APT_SIGNING_FINGERPRINT: ${{ vars.APT_SIGNING_FINGERPRINT }}
-          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
-        run: |
-          set -euo pipefail
-          : "${APT_SIGNING_KEY:?Missing APT signing subkey}"
-          export GNUPGHOME
-          GNUPGHOME=$(mktemp -d)
-          trap 'gpgconf --kill gpg-agent; rm -f -- "$RUNNER_TEMP/pmca.deb"' EXIT
-          printf '%s\n' "$APT_SIGNING_KEY" | gpg --batch --import
-          unset APT_SIGNING_KEY
-          bash scripts/build-apt-repo.sh _site/apt "$APT_SIGNING_FINGERPRINT" "$RUNNER_TEMP/pmca.deb"
+        run: bash scripts/verify-apt-snapshot.sh apt-snapshot "$APT_SIGNING_FINGERPRINT" _site/apt
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
 

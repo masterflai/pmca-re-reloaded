@@ -4,6 +4,7 @@ on:
   push:
     paths: &apt_paths
       - "scripts/*apt*.sh"
+      - "scripts/verify-apt-snapshot.mjs"
       - "tools/verify-release-signature.mjs"
       - "crates/pmca-gui/src-tauri/tauri.conf.json"
       - ".github/workflows/apt.yml"

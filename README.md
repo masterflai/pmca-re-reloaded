@@ -618,7 +618,8 @@ key, not against Apple's or Microsoft's publisher trust systems.
 
 #### Preparing the APT archive
 
-On Debian or Ubuntu, install `apt-utils` and `gnupg`. Verify each `.deb`
+On a trusted Debian or Ubuntu signing machine, install `apt-utils`, `gnupg`
+and `gpgv`. Verify each `.deb`
 against the release's signed checksum list before indexing it. Then build
 the archive in a new directory with the full fingerprint of a dedicated
 project OpenPGP signing key:
@@ -627,24 +628,26 @@ project OpenPGP signing key:
 bash scripts/build-apt-repo.sh /path/to/new-apt-snapshot FINGERPRINT /path/to/release.deb
 ```
 
-The snapshot contains `dists/stable/InRelease`, `pool/`, and the public
-`pmca-re-reloaded-archive-keyring.gpg`. The private key stays in the signer
-keyring and is never copied to the snapshot. The
-[Pages workflow](.github/workflows/pages.yml) can build and serve the snapshot
-at `https://masterflai.github.io/pmca-re-reloaded/apt/`. It refreshes daily
-once APT publishing is enabled, even without a new release, and can also run
-manually. The daily run picks up new stable releases and renews metadata
-before its 14-day expiry. A failed build does not replace the live website.
+Run this from an interactive terminal so GnuPG can request the signing
+subkey's passphrase. Keep the primary key offline.
 
-APT publishing is off by default. Configure the `apt-publish` environment
-for `main` only, with the public `APT_SIGNING_FINGERPRINT` and an approved
-dedicated signing subkey made available as `APT_SIGNING_KEY`. Keep the
-primary key offline. Set the repository variable `APT_PUBLISH=true` only after the signer is
-ready. Monitor failed runs and signing-subkey expiry: the last published
-metadata remains usable only until its `Valid-Until` date. Before announcing
-the channel, verify the first deployment over HTTPS and publish the full
-public-key fingerprint via the established project channel so users can
-verify it before trusting it.
+The snapshot contains `dists/stable/InRelease`, `pool/`, and the public
+`pmca-re-reloaded-archive-keyring.gpg`. Put only the generated snapshot files
+at the root of the `apt-snapshot` branch. Do not put the GnuPG home directory,
+private keys, passphrases, or backups in that branch or in GitHub Secrets.
+On the [Pages workflow](.github/workflows/pages.yml), only `main` can verify
+and publish a snapshot to `https://masterflai.github.io/pmca-re-reloaded/apt/`.
+GitHub checks the pinned key, signature, expiry, index hashes, and package
+hashes before staging the archive. A failed check does not replace the live site.
+
+APT publishing is off by default. Configure `APT_SIGNING_FINGERPRINT` in
+the `apt-publish` environment with the full public primary fingerprint.
+Set the repository variable `APT_PUBLISH=true` only after approval. Pages
+checks for the latest snapshot daily once enabled and can also be started
+manually. It does not sign or extend expiry: create and push a fresh signed
+snapshot after each stable release and at least weekly, before the 14-day
+expiry. Verify the first HTTPS deployment before announcing the channel
+and publish the primary fingerprint separately via the established project channel.
 
 After the live URL and key are published, clients should configure a
 dedicated `.sources` entry with `Suites: stable`, `Components: main`,
