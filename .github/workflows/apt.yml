@@ -2,9 +2,13 @@ name: APT repository
 
 on:
   push:
-    paths: [scripts/build-apt-repo.sh, scripts/test-apt-repo.sh, .github/workflows/apt.yml]
+    paths: &apt_paths
+      - "scripts/*apt*.sh"
+      - "tools/verify-release-signature.mjs"
+      - "crates/pmca-gui/src-tauri/tauri.conf.json"
+      - ".github/workflows/apt.yml"
   pull_request:
-    paths: [scripts/build-apt-repo.sh, scripts/test-apt-repo.sh, .github/workflows/apt.yml]
+    paths: *apt_paths
   workflow_dispatch:
 
 permissions:
@@ -29,7 +33,7 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends \
             apt-utils at-spi2-core ca-certificates curl dbus-daemon gnupg gpgv \
-            openbox x11-utils xauth xdotool xvfb
+            jq nodejs openbox x11-utils xauth xdotool xvfb
       - name: Check publishing and consumption with a disposable key
         run: bash scripts/test-apt-repo.sh
       - name: Install the published package from a signed test archive
@@ -43,13 +47,9 @@ jobs:
           gpg --batch --passphrase '' --quick-generate-key 'PMCA APT Test' rsa2048 sign 1d
           key=$(gpg --batch --with-colons --fingerprint --list-secret-keys | awk -F: '$1 == "fpr" { print $10; exit }')
 
-          # Pin the known public package, rather than trusting a mutable URL.
           deb="$test_dir/pmca.deb"
-          curl --fail --silent --show-error --location \
-            https://github.com/masterflai/pmca-re-reloaded/releases/download/v1.19.0/PMCA-RE.RELOADED_1.19.0_amd64.deb \
-            --output "$deb"
-          printf '%s  %s\n' 07464977c08cb39bf9fa418929881af29bba86d567ba65a4ad6351bcee68aa5b "$deb" \
-            | sha256sum --strict --check
+          bash scripts/fetch-apt-package.sh "$deb"
+          version=$(dpkg-deb -f "$deb" Version)
 
           repo="$test_dir/repo"
           bash scripts/build-apt-repo.sh "$repo" "$key" "$deb"
@@ -62,8 +62,8 @@ jobs:
           Signed-By: $repo/pmca-re-reloaded-archive-keyring.gpg
           EOF
           apt-get -o APT::Update::Error-Mode=any update
-          apt-get install -y --no-install-recommends pmca-re-reloaded=1.19.0
-          test "$(dpkg-query -W -f='${Status} ${Version}' pmca-re-reloaded)" = 'install ok installed 1.19.0'
+          apt-get install -y --no-install-recommends "pmca-re-reloaded=$version"
+          test "$(dpkg-query -W -f='${Status} ${Version}' pmca-re-reloaded)" = "install ok installed $version"
       - name: Open the installed GUI on a virtual display
         shell: bash
         run: |
