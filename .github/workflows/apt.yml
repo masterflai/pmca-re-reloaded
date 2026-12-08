@@ -27,7 +27,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends \
-            apt-utils ca-certificates curl dbus-daemon gnupg xauth xdotool xvfb
+            apt-utils ca-certificates curl dbus-daemon gnupg gpgv xauth xdotool xvfb
       - name: Check publishing and consumption with a disposable key
         run: bash scripts/test-apt-repo.sh
       - name: Install the published package from a signed test archive
