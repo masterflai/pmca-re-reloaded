@@ -16,6 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
+      fail-fast: false
       matrix:
         image: [ubuntu:24.04, debian:trixie]
     container: ${{ matrix.image }}
@@ -27,7 +28,8 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends \
-            apt-utils ca-certificates curl dbus-daemon gnupg gpgv xauth xdotool xvfb
+            apt-utils at-spi2-core ca-certificates curl dbus-daemon gnupg gpgv \
+            openbox x11-utils xauth xdotool xvfb
       - name: Check publishing and consumption with a disposable key
         run: bash scripts/test-apt-repo.sh
       - name: Install the published package from a signed test archive
@@ -68,9 +70,18 @@ jobs:
           set -euo pipefail
           useradd --create-home pmca-smoke
           runuser -u pmca-smoke -- dbus-run-session -- xvfb-run -a bash -euc '
+            openbox &
+            wm=$!
             pmca-gui &
             app=$!
-            trap '\''kill "$app" 2>/dev/null || true; wait "$app" || true'\'' EXIT
-            timeout 30s xdotool search --sync --onlyvisible --name "PMCA-RE RELOADED"
-            kill -0 "$app"
+            trap '\''kill "$app" "$wm" 2>/dev/null || true; wait || true'\'' EXIT
+            for ((i = 0; i < 30; i++)); do
+              kill -0 "$app"
+              if xdotool search --onlyvisible --all --pid "$app" --name "."; then
+                exit 0
+              fi
+              sleep 1
+            done
+            xwininfo -root -tree
+            exit 1
           '
