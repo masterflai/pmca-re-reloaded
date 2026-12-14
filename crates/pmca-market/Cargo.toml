@@ -33,7 +33,8 @@ md-5 = { workspace = true, optional = true }
 getrandom = { workspace = true, optional = true }
 
 # Real HTTP client (behind the `client` feature): fetches the community app
-# list, APKs and GPS assist data over HTTPS. Pure-Rust via ureq + rustls.
+# list, APKs and GPS assist data over HTTPS via ureq + rustls (aws-lc-rs
+# provider, see the workspace manifest).
 ureq = { workspace = true, optional = true }
 
 [features]
