@@ -11,7 +11,7 @@ this file is for. It ships alongside `LICENSE.txt` in every release archive.
 The licence of this project itself is in [LICENSE.txt](LICENSE.txt) and is not
 repeated here.
 
-Generated: 2026-12-08
+Generated: 2026-12-14
 
 * Packages: **590**
 * With a copyright notice recovered from their sources: **424**
@@ -2436,17 +2436,17 @@ in executable form must tell the recipients where its source is available
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/dtolnay/semver
 
-### serde 1.0.229
+### serde 1.0.230
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/serde-rs/serde
 
-### serde_core 1.0.229
+### serde_core 1.0.230
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/serde-rs/serde
 
-### serde_derive 1.0.229
+### serde_derive 1.0.230
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/serde-rs/serde
