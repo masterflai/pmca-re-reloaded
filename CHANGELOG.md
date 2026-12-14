@@ -24,6 +24,9 @@ All notable changes to this project are documented here. The format follows
   tables on different bodies, so the single table per region used so far could
   restore the wrong set. Where the table of a model is not known, the languages
   can still be unlocked, and Undo restores the table from before the change.
+- Tweaks: the note on the application menu switch says it was checked on the
+  NEX-6, NEX-5R and NEX-5T only; other models hold the setting, but its effect
+  there has not been checked.
 
 ### Security
 
