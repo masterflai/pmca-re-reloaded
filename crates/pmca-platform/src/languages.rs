@@ -129,9 +129,30 @@ const TABLES: &[(&str, &str)] = &[
 ///
 /// `region` is the part of the backup header's region string after the first
 /// underscore (e.g. `"CE3"` for `"EU_CE3"`), or [`ALL_LANGUAGES`].
+///
+/// One table per region, measured on a DSC-RX1R/RX1RM2. Other bodies often use
+/// a different table under the same key, so the tweaks restore the factory
+/// state from [`factory_languages`] instead.
 pub fn default_languages(region: &str) -> Option<Vec<u8>> {
     let bits = TABLES.iter().find(|(name, _)| *name == region)?.1;
     Some(bits.bytes().map(|b| if b == b'1' { LANG_ENABLED } else { LANG_DISABLED }).collect())
+}
+
+/// Sony's factory language selection for this model and region string, as
+/// backup property bytes, if it is known.
+///
+/// `model` is the model name (e.g. `"ILCE-7CR"`) and `region` the full region
+/// string from the backup header (e.g. `"CX89801_CEC"`).
+pub fn factory_languages(model: &str, region: &str) -> Option<Vec<u8>> {
+    let &(_, _, index) = crate::language_tables::FACTORY
+        .iter()
+        .find(|(m, r, _)| m.eq_ignore_ascii_case(model) && *r == region)?;
+    let mask = crate::language_tables::TABLES[usize::from(index)];
+    Some(
+        (0..LANGUAGE_COUNT)
+            .map(|slot| if mask >> slot & 1 == 1 { LANG_ENABLED } else { LANG_DISABLED })
+            .collect(),
+    )
 }
 
 /// Extract the region key from a backup header region string.
@@ -306,5 +327,20 @@ mod tests {
             JAPAN_UNSUPPORTED.map(|s| LANGUAGE_CODES[s]),
             [Some("zh-Hans"), Some("zh-Hant")]
         );
+    }
+
+    #[test]
+    fn the_factory_table_depends_on_the_model() {
+        let shown = |model, region| {
+            factory_languages(model, region).unwrap().iter().filter(|&&l| l == LANG_ENABLED).count()
+        };
+        // Same region key, different tables.
+        assert_eq!(shown("ILCE-7CR", "CX89800_KR2"), 7);
+        assert_eq!(shown("ILCE-7RM5", "CX89200_KR2"), 12);
+        assert_eq!(shown("ilce-7cr", "CX89801_CEC"), 18);
+        // Two firmware versions disagree here, so no table is claimed.
+        assert!(factory_languages("ILCE-7M4", "CX89101_AP2").is_none());
+        // Sony never shipped this combination.
+        assert!(factory_languages("ILCE-7CR", "CX89801_UC2").is_none());
     }
 }
