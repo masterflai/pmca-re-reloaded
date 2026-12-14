@@ -12,6 +12,7 @@ use crate::languages::{
     LANG_DISABLED, LANG_ENABLED, LANGUAGE_COUNT, default_languages, has_unsupported_languages,
     region_key, unlockable_languages,
 };
+use crate::tweak_models::{APP_MENU, REC_LIMIT, REC_LIMIT_4K, USB_APP_INSTALLER};
 use crate::{Error, Result, Settings};
 
 /// How a tweak derives its values and renders its state.
@@ -40,25 +41,27 @@ struct Def {
     prop: &'static str,
     kind: Kind,
     /// Model names the tweak is meant for; empty means any model.
+    ///
+    /// Empty only for tweaks whose property means the same thing on every
+    /// generation; the others list the models from [`crate::tweak_models`].
     models: &'static [&'static str],
 }
 
 const TWEAKS: &[Def] = &[
-    Def { id: "recLimit", prop: "recLimit", kind: Kind::RecLimit, models: &[] },
-    Def { id: "recLimit4k", prop: "recLimit4k", kind: Kind::RecLimit4k, models: &[] },
+    Def { id: "recLimit", prop: "recLimit", kind: Kind::RecLimit, models: REC_LIMIT },
+    Def { id: "recLimit4k", prop: "recLimit4k", kind: Kind::RecLimit4k, models: REC_LIMIT_4K },
     Def { id: "language", prop: "language", kind: Kind::Language, models: &[] },
     Def { id: "palNtscSelector", prop: "palNtscSelector", kind: Kind::Boolean, models: &[] },
     Def { id: "palNtsc", prop: "palNtsc", kind: Kind::PalNtsc, models: &[] },
     // BIONZ XR bodies: same menu entry as `palNtscSelector`, different property.
     Def { id: "palNtscSelectorXR", prop: "palNtscSelectorXR", kind: Kind::Boolean, models: &[] },
-    Def { id: "usbAppInstaller", prop: "usbAppInstaller", kind: Kind::Boolean, models: &[] },
-    // The id is unmapped elsewhere and may mean something else on other bodies.
     Def {
-        id: "appMenu",
-        prop: "appMenu",
+        id: "usbAppInstaller",
+        prop: "usbAppInstaller",
         kind: Kind::Boolean,
-        models: &["NEX-6", "NEX-5R", "NEX-5T"],
+        models: USB_APP_INSTALLER,
     },
+    Def { id: "appMenu", prop: "appMenu", kind: Kind::Boolean, models: APP_MENU },
 ];
 
 /// Video recording limit when disabled: 29m50s, Sony's factory value.
@@ -308,10 +311,12 @@ fn is_available(d: &Def, patch: &(impl Settings + ?Sized)) -> Result<bool> {
                 && data.iter().all(|&l| l == LANG_ENABLED || l == LANG_DISABLED)
                 && off_value(d, patch).is_ok()
         }
-        // The recording limits are free-form durations; any readable value is
-        // acceptable, matching the reference's `checkValue = False`. Reaching
-        // this point already proves the property exists and has the right size.
-        Kind::RecLimit | Kind::RecLimit4k => !data.is_empty(),
+        // The recording limits must hold the factory limit or the unlocked
+        // value. Any other duration is a setting this tweak did not make, and
+        // on a body outside the list it would not even be a duration.
+        Kind::RecLimit | Kind::RecLimit4k => {
+            data == off_value(d, patch)? || data == on_value(d, patch, false)?
+        }
     })
 }
 
@@ -448,7 +453,7 @@ mod tests {
 
     #[test]
     fn the_application_menu_switch_stays_away_from_other_models() {
-        let mut p = patch_for_model("ILCE-6000", 0);
+        let mut p = patch_for_model("ILCE-7CR", 0);
         assert!(list(&p).iter().all(|t| t.id != "appMenu"));
         assert!(matches!(set_enabled(&mut p, "appMenu", true, false), Err(Error::Unavailable(_))));
     }
@@ -477,18 +482,45 @@ mod tests {
     #[test]
     fn lists_the_tweaks_the_sample_camera_supports() {
         let ids: Vec<String> = list(&patch()).into_iter().map(|t| t.id).collect();
-        // The sample image has no `language` property, so it must be skipped.
+        // The sample image has no `language` property, so it must be skipped,
+        // and an ILCE-5100 has no two-byte 4K limit.
         assert_eq!(
             ids,
             vec![
                 "recLimit",
-                "recLimit4k",
                 "palNtscSelector",
                 "palNtsc",
                 "palNtscSelectorXR",
-                "usbAppInstaller"
+                "usbAppInstaller",
+                "appMenu"
             ]
         );
+    }
+
+    #[test]
+    fn the_recording_limit_is_not_offered_where_the_factory_has_none() {
+        // Newer bodies come without a limit; the off value would introduce one.
+        let mut p = patch_for_model("ILCE-7CR", 0);
+        assert!(list(&p).iter().all(|t| t.id != "recLimit"));
+        assert!(matches!(
+            set_enabled(&mut p, "recLimit", false, false),
+            Err(Error::Unavailable(_))
+        ));
+        assert_eq!(p.read("recLimit").unwrap(), REC_LIMIT_OFF);
+    }
+
+    #[test]
+    fn the_recording_limit_needs_a_value_this_tweak_knows() {
+        let mut p = patch();
+        p.write("recLimit", &[1, 0, 0]).unwrap();
+        assert!(list(&p).iter().all(|t| t.id != "recLimit"));
+        assert!(set_enabled(&mut p, "recLimit", true, false).is_err());
+    }
+
+    #[test]
+    fn the_4k_limit_is_offered_only_where_it_is_a_number_of_seconds() {
+        assert!(list(&patch()).iter().all(|t| t.id != "recLimit4k"));
+        assert!(list(&patch_for_model("DSC-RX100M4", 0)).iter().any(|t| t.id == "recLimit4k"));
     }
 
     #[test]
@@ -563,7 +595,7 @@ mod tests {
 
     #[test]
     fn rec_limit_4k_renders_seconds_as_a_duration() {
-        let mut p = patch();
+        let mut p = patch_for_model("DSC-RX100M4", 0);
         let before = list(&p).into_iter().find(|t| t.id == "recLimit4k").unwrap();
         assert_eq!(before.value, "0h 05m 00s");
         set_enabled(&mut p, "recLimit4k", true, false).unwrap();
