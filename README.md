@@ -667,10 +667,10 @@ report a release as malware; CleanMyMac, for example, once named the macOS
 download "Morcut" ([#5](https://github.com/masterflai/pmca-re-reloaded/issues/5)).
 Every download is built from the public source by the
 [release workflow](.github/workflows/release.yml) and published by
-`github-actions[bot]`. If the release page shows that and the file's SHA-256
-(`shasum -a 256 <file>` on macOS and Linux, `Get-FileHash <file>` on Windows)
-matches its `.sha256` file, the report is a false positive. Please report it
-to the scanner's vendor, and feel free to open an issue here.
+`github-actions[bot]`. A matching SHA-256 (`shasum -a 256 <file>` on macOS and
+Linux, `Get-FileHash <file>` on Windows) confirms that you have the expected
+file; it does not prove a security alert is a false positive. Report unexpected
+alerts to the scanner's vendor or open an issue here.
 
 ## Key material
 
@@ -849,6 +849,10 @@ flashing firmware can in principle leave one that does not start. Using this
 program may affect your warranty. Whether studying a device's interface to make
 an independent program work with it is permitted depends on where you are; use
 the program at your own risk.
+
+**If something looks wrong after a write: [Recovery](docs/recovery.md)** covers
+what to try first (it is almost always a ten-second battery pull or undoing
+one setting) and what is different about firmware flashing.
 
 ## Sensitive data
 
