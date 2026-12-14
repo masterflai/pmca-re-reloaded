@@ -19,6 +19,11 @@ All notable changes to this project are documented here. The format follows
   menu switches are offered only on models whose firmware holds the setting at
   that place. Menu languages and the PAL/NTSC switches stay available on every
   model where the camera reports a matching value.
+- Tweaks: switching the menu languages back restores the factory table of the
+  camera's own model and region. The same region key stands for different
+  tables on different bodies, so the single table per region used so far could
+  restore the wrong set. Where the table of a model is not known, the languages
+  can still be unlocked, and Undo restores the table from before the change.
 
 ### Security
 
