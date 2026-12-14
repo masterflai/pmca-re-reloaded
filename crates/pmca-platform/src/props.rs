@@ -4,6 +4,32 @@
 //! Every setting is one or more consecutive backup properties of equal size;
 //! compound settings (the recording limit, the language table) are read and
 //! written as a single contiguous byte string, exactly as the reference does.
+//!
+//! # Subsystem landmap
+//!
+//! A property id is `subsystem << 16 | index`; the subsystem groups loosely
+//! by theme (confirmed by the settings already in [`PROPERTIES`] and by
+//! checks on many models, not an official Sony document –
+//! treat it as a rough map when placing a new setting, not as a guarantee
+//! that every index in a subsystem fits the theme):
+//!
+//! | Subsystem | Seen holding |
+//! |---|---|
+//! | `0x0003` | Early NEX-era style parameters |
+//! | `0x003c` | Recording / 4K time limits |
+//! | `0x003e` | Model name, memory-set slot count |
+//! | `0x00a5` | Region: radio band code |
+//! | `0x00e7` | Model code, serial number |
+//! | `0x0107` | Menu/app toggles, the PAL/NTSC selector and value |
+//! | `0x010d` | The 35-entry language table |
+//! | `0x0164` | PMCA app installer |
+//! | `0x0166` | PMCA platform version |
+//! | `0x013e` | Region: certification flags |
+//! | `0x02cf` | BIONZ-XR bodies: CAMSET records (`0x02cf000N`), region flags, Creative Look slots, copyright/photographer strings |
+//!
+//! Region-related settings are split across three subsystems (`0x00a5`,
+//! `0x013e`, `0x02cf`); a tool that only reads `0x02cf` will miss the other
+//! two.
 
 /// Definition of a named setting.
 ///
