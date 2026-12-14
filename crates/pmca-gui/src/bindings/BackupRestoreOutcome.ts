@@ -9,6 +9,6 @@ export type BackupRestoreOutcome = {
  */
 bytes: number, 
 /**
- * Where the camera's previous image was kept, if it could be saved.
+ * Where the camera's previous image was saved before writing.
  */
 safetyCopy: string | null, };

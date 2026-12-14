@@ -16,6 +16,7 @@ pmca-platform = { path = "../pmca-platform" }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
+cap-std = "4"
 ring = "0.17"
 thiserror.workspace = true
 # Reads the archive a key source may come as (e.g. a repository zip).
