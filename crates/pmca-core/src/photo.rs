@@ -15,6 +15,12 @@
 //! The container (JPEG, TIFF-based raw such as ARW, HEIF) is unpacked by the
 //! `kamadak-exif` crate; walking Sony's maker note is done here, with every
 //! offset bounds-checked before use.
+//!
+//! Besides the shutter count, [`PhotoInfo`] also reports what the lens told
+//! the camera about itself: model, serial number and its focal-length/aperture
+//! range. These are standard Exif fields (`LensModel`, `LensSerialNumber`,
+//! `LensSpecification`), not a Sony maker-note layout, so they need no
+//! per-model table and are not scrambled.
 
 use std::io::Cursor;
 
@@ -70,6 +76,14 @@ pub struct PhotoInfo {
     pub software: Option<String>,
     /// Lens model, if the lens reported one.
     pub lens: Option<String>,
+    /// Lens serial number, where the lens reports one (standard Exif
+    /// `LensSerialNumber`; most third-party and some Sony lenses leave it
+    /// blank).
+    pub lens_serial: Option<String>,
+    /// Focal length and aperture range the lens reported, e.g.
+    /// `24-70 mm, f/2.8-2.8` (standard Exif `LensSpecification`: a prime lens
+    /// repeats the same value twice). `None` when the lens did not report it.
+    pub lens_spec: Option<String>,
     /// Body serial number, where the camera writes it into the file.
     pub serial: Option<String>,
     /// Capture time as `YYYY-MM-DD hh:mm:ss`, with the UTC offset appended
@@ -156,6 +170,11 @@ fn from_exif(exif: &exif::Exif) -> PhotoInfo {
         .map(|t| format_time(&t, text(Tag::OffsetTimeOriginal).as_deref()));
     // Sony writes "----" for a lens that does not identify itself.
     let lens = text(Tag::LensModel).filter(|l| !l.trim_matches('-').is_empty());
+    let lens_serial = text(Tag::LensSerialNumber).filter(|s| !s.trim().is_empty());
+    let lens_spec = exif
+        .get_field(Tag::LensSpecification, In::PRIMARY)
+        .map(|f| f.display_value().to_string())
+        .filter(|s| !s.trim().is_empty());
 
     let sony = make.as_deref().is_some_and(|m| m.to_ascii_uppercase().starts_with("SONY"));
     let (shutter_count, shutter) = if sony {
@@ -174,6 +193,8 @@ fn from_exif(exif: &exif::Exif) -> PhotoInfo {
         model,
         software: text(Tag::Software),
         lens,
+        lens_serial,
+        lens_spec,
         serial: text(Tag::BodySerialNumber).filter(|s| !s.trim().is_empty()),
         taken,
         shutter_count,
@@ -438,6 +459,10 @@ mod tests {
         note.extend(block_at.to_le_bytes());
         note.extend(0u32.to_le_bytes());
 
+        let lens_spec: Vec<u8> = [(24u32, 1u32), (70, 1), (28, 10), (28, 10)]
+            .iter()
+            .flat_map(|(n, d)| n.to_le_bytes().into_iter().chain(d.to_le_bytes()))
+            .collect();
         let exif_ifd = put_ifd(
             &mut buf,
             &[
@@ -445,7 +470,9 @@ mod tests {
                 (0x9011, 2, b"+02:00\0".to_vec()),
                 (0x927c, 7, note),
                 (0xa431, 2, b"3456789\0".to_vec()),
+                (0xa432, 5, lens_spec),
                 (0xa434, 2, b"E 35mm F1.8 OSS\0".to_vec()),
+                (0xa435, 2, b"9988776\0".to_vec()),
             ],
         );
         let mut model_z = model.as_bytes().to_vec();
@@ -512,6 +539,8 @@ mod tests {
         assert_eq!(info.model.as_deref(), Some("ILCE-5100"));
         assert_eq!(info.software.as_deref(), Some("ILCE-5100 v3.10"));
         assert_eq!(info.lens.as_deref(), Some("E 35mm F1.8 OSS"));
+        assert_eq!(info.lens_serial.as_deref(), Some("9988776"));
+        assert_eq!(info.lens_spec.as_deref(), Some("24-70 mm, f/2.8-2.8"));
         assert_eq!(info.serial.as_deref(), Some("3456789"));
         assert_eq!(info.taken.as_deref(), Some("2026-01-02 10:20:30 (UTC+02:00)"));
         assert_eq!(info.shutter_count, ShutterCount::Counted(12_345));
