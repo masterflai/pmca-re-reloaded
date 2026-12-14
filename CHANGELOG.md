@@ -11,6 +11,16 @@ All notable changes to this project are documented here. The format follows
 - Updater shell: the label "Payload file (optional)" no longer touches the
   buttons below it.
 
+### Security
+
+- Backup restore now stops before writing to the camera if its current image
+  could not be saved as a safety copy.
+- Library attachments stay within the selected library, never replace an
+  existing picture, and enforce the size limit while reading.
+- The local app-install server limits HTTP request sizes and concurrent
+  connections, times out idle socket I/O, and closes active connections
+  when it stops.
+
 ## [1.19.0] - 2026-12-07
 
 Everything from the pre-releases 1.19.0-rc.1 to rc.4 in one place. The
