@@ -60,7 +60,9 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # The camera-facing install server speaks TLS 1.0, which rustls will not do, so
 # it is implemented in `pmca-market::tls10`. rustls is still used for the public
-# internet, but only transitively through `ureq`.
+# internet, but only transitively through `ureq`. Since ureq 3.6 its crypto
+# provider is aws-lc-rs (a C library built with cmake), which brings hybrid
+# post-quantum key exchange; rustls has deprecated the ring provider for lacking it.
 #
 # The PEM parser comes from `rustls-pki-types` rather than `rustls-pemfile`,
 # which is unmaintained (RUSTSEC-2025-0134). `ureq` already pulls this crate in,
