@@ -25,6 +25,7 @@ pub mod analysis;
 pub mod compare;
 pub mod direct;
 pub mod identity;
+mod language_tables;
 pub mod languages;
 pub mod names;
 pub mod props;
@@ -55,6 +56,13 @@ pub enum Error {
     /// The setting exists but this camera cannot use it.
     #[error("setting not available on this camera: {0}")]
     Unavailable(String),
+    /// The setting cannot be set back to the factory value, because that value
+    /// is not known for this camera. The value from before the change can
+    /// still be restored from the saved copy.
+    #[error(
+        "the factory value of {0} is not known for this camera; use Undo to restore the value from before the change"
+    )]
+    NoFactoryValue(String),
 }
 
 /// Convenience result alias.
