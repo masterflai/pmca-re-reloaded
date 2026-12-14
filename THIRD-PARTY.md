@@ -13,39 +13,40 @@ repeated here.
 
 Generated: 2026-12-14
 
-* Packages: **590**
-* With a copyright notice recovered from their sources: **424**
+* Packages: **594**
+* With a copyright notice recovered from their sources: **428**
 * Workspaces read: pmca (CLI, core, USB, market), pmca-gui (Tauri desktop shell)
 
 ## Licences in use
 
 | Licence (SPDX) | Packages |
 | --- | ---: |
-| `MIT OR Apache-2.0` | 275 |
+| `MIT OR Apache-2.0` | 277 |
 | `MIT` | 121 |
 | `Apache-2.0 OR MIT` | 51 |
 | `MIT/Apache-2.0` | 20 |
+| `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | 18 |
 | `Zlib OR Apache-2.0 OR MIT` | 18 |
 | `Unicode-3.0` | 18 |
-| `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | 18 |
 | `Unlicense OR MIT` | 15 |
 | `MPL-2.0` | 7 |
 | `Apache-2.0` | 4 |
 | `Apache-2.0/MIT` | 4 |
-| `Zlib` | 3 |
-| `BSD-3-Clause` | 3 |
-| `ISC` | 3 |
 | `Apache-2.0 OR ISC OR MIT` | 3 |
-| `MIT OR Apache-2.0 OR Zlib` | 2 |
+| `Zlib` | 3 |
+| `ISC` | 3 |
+| `BSD-3-Clause` | 3 |
 | `Unlicense/MIT` | 2 |
-| `MIT OR Apache-2.0 OR LGPL-2.1-or-later` | 2 |
+| `BSD-2-Clause` | 2 |
 | `MIT OR Zlib OR Apache-2.0` | 2 |
+| `MIT OR Apache-2.0 OR Zlib` | 2 |
 | `BSD-3-Clause OR MIT OR Apache-2.0` | 2 |
 | `CC0-1.0 OR MIT-0 OR Apache-2.0` | 2 |
-| `BSD-2-Clause` | 2 |
-| `Apache-2.0 WITH LLVM-exception` | 2 |
 | `CDLA-Permissive-2.0` | 2 |
+| `MIT OR Apache-2.0 OR LGPL-2.1-or-later` | 2 |
+| `Apache-2.0 WITH LLVM-exception` | 2 |
 | `BSD-3-Clause/MIT` | 1 |
+| `ISC AND (Apache-2.0 OR ISC)` | 1 |
 | `BSD-3-Clause AND MIT` | 1 |
 | `BSD-2-Clause OR MIT OR Apache-2.0` | 1 |
 | `Apache-2.0 OR GPL-2.0-only` | 1 |
@@ -53,6 +54,7 @@ Generated: 2026-12-14
 | `Apache-2.0 AND ISC` | 1 |
 | `Apache-2.0 / MIT` | 1 |
 | `0BSD OR MIT OR Apache-2.0` | 1 |
+| `ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0)` | 1 |
 | `(MIT OR Apache-2.0) AND Unicode-3.0` | 1 |
 
 A slash or `OR` means the package offers a choice; this project relies on the
@@ -176,6 +178,30 @@ in executable form must tell the recipients where its source is available
 * Source: https://github.com/cuviper/autocfg
 
   > Copyright (c) 2018 Josh Stone
+
+### aws-lc-rs 1.20.0
+
+* Licence: `ISC AND (Apache-2.0 OR ISC)`
+* Source: https://github.com/aws/aws-lc-rs
+
+  > Copyright Amazon.com, Inc. or its affiliates.
+
+### aws-lc-sys 0.48.0
+
+* Licence: `ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0)`
+* Source: https://github.com/aws/aws-lc-rs
+
+  > Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+  > Copyright (c) 2014-2024 Google Inc.
+  > Copyright (c) 2025-2026 Google Inc.
+  > Copyright (c) 1998-2011 The OpenSSL Project. All rights reserved.
+  > Copyright (c) 1995-1998 Eric Young (eay@cryptsoft.com). All rights reserved.
+  > Copyright (c) The mlkem-native project authors.
+  > Copyright (c) The mldsa-native project authors.
+  > Copyright (c) 2015-2020 the fiat-crypto authors.
+  > Copyright (C) 2017 - 2025, Stephan Mueller <smueller@chronox.de>.
+  > Copyright 2008 Google Inc.
+  > Copyright (c) The Go Authors. All rights reserved.
 
 ### base64 0.21.7
 
@@ -444,6 +470,13 @@ in executable form must tell the recipients where its source is available
 
   > Copyright Individual contributors
   > Copyright (c) Individual contributors
+
+### cmake 0.1.58
+
+* Licence: `MIT OR Apache-2.0`
+* Source: https://github.com/rust-lang/cmake-rs
+
+  > Copyright (c) 2014 Alex Crichton
 
 ### cmov 0.5.4
 
@@ -1035,7 +1068,7 @@ in executable form must tell the recipients where its source is available
   > Copyright (c) 2018-2025 The rust-random Project Developers
   > Copyright (c) 2014 The Rust Project Developers
 
-### getrandom 0.4.3
+### getrandom 0.4.4
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/rust-random/getrandom
@@ -1517,6 +1550,13 @@ in executable form must tell the recipients where its source is available
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/jni-rs/jni-sys
+
+### jobserver 0.1.35
+
+* Licence: `MIT OR Apache-2.0`
+* Source: https://github.com/rust-lang/jobserver-rs
+
+  > Copyright (c) 2014 Alex Crichton
 
 ### js-sys 0.3.107
 
@@ -2173,7 +2213,7 @@ in executable form must tell the recipients where its source is available
 * Licence: `MIT OR Apache-2.0 OR LGPL-2.1-or-later`
 * Source: https://github.com/r-efi/r-efi
 
-### r-efi 6.0.0
+### r-efi 7.2.0
 
 * Licence: `MIT OR Apache-2.0 OR LGPL-2.1-or-later`
 * Source: https://github.com/r-efi/r-efi
@@ -2298,7 +2338,7 @@ in executable form must tell the recipients where its source is available
 * Licence: `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT`
 * Source: https://github.com/sunfishcode/rustix-linux-procfs
 
-### rustls 0.23.46
+### rustls 0.23.49
 
 * Licence: `Apache-2.0 OR ISC OR MIT`
 * Source: https://github.com/rustls/rustls
@@ -3187,14 +3227,14 @@ in executable form must tell the recipients where its source is available
 * Licence: `ISC`
 * Source: https://github.com/briansmith/untrusted
 
-### ureq 3.5.2
+### ureq 3.6.0
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/algesten/ureq
 
   > Copyright (c) 2019 Martin Algesten
 
-### ureq-proto 0.7.1
+### ureq-proto 0.7.2
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/algesten/ureq-proto
