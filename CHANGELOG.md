@@ -10,6 +10,15 @@ All notable changes to this project are documented here. The format follows
 
 - Updater shell: the label "Payload file (optional)" no longer touches the
   buttons below it.
+- Tweaks: the recording limit switch is offered only on bodies whose factory
+  limit is 29m50s. Newer bodies have no limit from the factory, and switching
+  the tweak off there would have introduced one. The 4K limit switch is offered
+  only on the DSC-RX100M4, and both switches now require the factory or the
+  unlocked value before they write.
+- Tweaks: the recording limit, 4K limit, USB app installer and application
+  menu switches are offered only on models whose firmware holds the setting at
+  that place. Menu languages and the PAL/NTSC switches stay available on every
+  model where the camera reports a matching value.
 
 ### Security
 

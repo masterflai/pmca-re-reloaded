@@ -28,6 +28,7 @@ pub mod identity;
 pub mod languages;
 pub mod names;
 pub mod props;
+pub mod tweak_models;
 pub mod tweaks;
 
 pub use direct::DirectPatch;

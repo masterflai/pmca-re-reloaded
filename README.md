@@ -172,8 +172,11 @@ same option guards the updater shell.
 takes, or unwrap one, straight into the library (needs the SPK key material).
 
 **Settings memory** — read and change settings the camera has but does not show
-in its menu, such as the video recording limit, all menu languages or the
-PAL/NTSC video system. Each change is backed up, verified and reversible.
+in its menu. Which switches appear depends on the model: all menu languages and
+the PAL/NTSC video system wherever the camera holds them, the video recording
+limit only on bodies that still have one from the factory (newer cameras record
+without it), and a few others only on the models known to store them in that
+place. Each change is backed up, verified and reversible.
 
 **Backup** — save the camera's whole settings memory as one file, and write it
 back later. The file lands in the library, marked as read straight from the
@@ -478,9 +481,12 @@ The exact list is in the app: the page *Camera compatibility* shows every
 known model with its processor generation and which functions apply, and
 *More devices* adds further models together with what the community has
 reported. Where more is known about a model, such as a community finding,
-its row opens notes with the details and links to the source. Before a
-function changes anything, the program checks the
-connected model against this list and warns when it is untested.
+its row opens notes with the details and links to the source. Before apps,
+firmware or GPS data are written, the program checks the connected model
+against this list and warns when it is untested. Settings switches are checked
+per model instead: a switch is offered only where the camera holds the setting
+with a value the program recognises, and the model-specific ones only on the
+models known to store them in that place.
 
 The shutter count does not even need the camera: it is read from any photo
 the camera took. If you have used the program with a model, a
