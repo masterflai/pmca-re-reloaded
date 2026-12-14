@@ -24,7 +24,7 @@
 //! step nothing has left the camera's memory, so a write that fails part way
 //! leaves the stored settings as they were.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use pmca_i18n::Localizer;
 use pmca_platform::BackupPatch;
@@ -54,7 +54,7 @@ pub struct BackupSaveOutcome {
 pub struct BackupRestoreOutcome {
     /// The image size written back, in bytes.
     pub bytes: usize,
-    /// Where the camera's previous image was kept, if it could be saved.
+    /// Where the camera's previous image was saved before writing.
     pub safety_copy: Option<String>,
 }
 
@@ -132,23 +132,45 @@ pub fn restore(
     let current_patch = BackupPatch::new(current).map_err(|e| Error::Operation(e.to_string()))?;
     let other_body = direct::camera_key(&current_patch) != file_key;
     image = checked_image(l, &patch, &current_patch, image, other_body, allow_other_camera)?;
-    let safety = tweaks::save_original(&current_patch).ok().map(|p| p.display().to_string());
+    let safety = restore_with_safety_copy(
+        l,
+        || tweaks::save_original(&current_patch),
+        || write_restored_image(&mut cam.0, l, sink, current_patch.original(), &image),
+    )?;
+    drop(cam);
 
+    sink.emit(ProgressEvent::step(ProgressKind::Done, l.tr("backup-restored")));
+    Ok(BackupRestoreOutcome { bytes: image.len(), safety_copy: Some(safety) })
+}
+
+fn restore_with_safety_copy(
+    l: &Localizer,
+    save: impl FnOnce() -> std::io::Result<PathBuf>,
+    write: impl FnOnce() -> Result<()>,
+) -> Result<String> {
+    let safety = save()
+        .map_err(|e| Error::Operation(format!("{} ({e})", l.tr("tweaks-rollback-unsaved"))))?;
+    write()?;
+    Ok(safety.display().to_string())
+}
+
+fn write_restored_image(
+    cam: &mut SenserCamera<NusbBackend>,
+    l: &Localizer,
+    sink: &mut dyn ProgressSink,
+    current: &[u8],
+    image: &[u8],
+) -> Result<()> {
     sink.emit(ProgressEvent::step(ProgressKind::Info, l.tr("tweaks-writing")));
-    cam.0.set_backup_preset_data(tweaks::BACKUP_PROTECT_MODE, &image)?;
-    let written = cam.0.get_backup_preset_data(true)?;
+    cam.set_backup_preset_data(tweaks::BACKUP_PROTECT_MODE, image)?;
+    let written = cam.get_backup_preset_data(true)?;
     if written.len() != image.len()
         || written[tweaks::VERIFY_SKIP..] != image[tweaks::VERIFY_SKIP..]
     {
         // Clocks and counters run on during the transfer; only those may differ.
-        let kept = pmca_platform::camera_kept(
-            current_patch.original(),
-            &image,
-            &written,
-            tweaks::VERIFY_SKIP,
-        )
-        .map_err(|e| Error::Operation(e.to_string()))?
-        .ok_or_else(|| Error::Operation(l.tr("tweaks-write-failed")))?;
+        let kept = pmca_platform::camera_kept(current, image, &written, tweaks::VERIFY_SKIP)
+            .map_err(|e| Error::Operation(e.to_string()))?
+            .ok_or_else(|| Error::Operation(l.tr("tweaks-write-failed")))?;
         if !kept.is_empty() {
             let ids: Vec<String> = kept
                 .iter()
@@ -167,11 +189,8 @@ pub fn restore(
             ));
         }
     }
-    cam.0.save_backup(0)?;
-    drop(cam);
-
-    sink.emit(ProgressEvent::step(ProgressKind::Done, l.tr("backup-restored")));
-    Ok(BackupRestoreOutcome { bytes: image.len(), safety_copy: safety })
+    cam.save_backup(0)?;
+    Ok(())
 }
 
 /// The image to write, after checking where it came from.
@@ -230,4 +249,55 @@ pub(crate) fn model_name(patch: &BackupPatch) -> String {
         .find(|v| v.id == "modelName")
         .map(|v| v.value.clone())
         .unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::cell::Cell;
+
+    #[test]
+    fn restore_does_not_write_when_safety_copy_fails() {
+        let l = Localizer::new("en-US");
+        let mut wrote = false;
+        let result = restore_with_safety_copy(
+            &l,
+            || Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, "test failure")),
+            || {
+                wrote = true;
+                Ok(())
+            },
+        );
+
+        assert!(!wrote, "camera write must not start without a safety copy");
+        match result {
+            Err(Error::Operation(message)) => {
+                assert!(message.contains(&l.tr("tweaks-rollback-unsaved")));
+                assert!(message.contains("test failure"));
+            }
+            other => panic!("expected a safety-copy error, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn restore_writes_after_saving_and_reports_the_copy() {
+        let l = Localizer::new("en-US");
+        let saved = Cell::new(false);
+        let mut writes = 0;
+        let result = restore_with_safety_copy(
+            &l,
+            || {
+                saved.set(true);
+                Ok(PathBuf::from("safety-copy.bin"))
+            },
+            || {
+                assert!(saved.get());
+                writes += 1;
+                Ok(())
+            },
+        );
+
+        assert_eq!(writes, 1);
+        assert_eq!(result.unwrap(), "safety-copy.bin");
+    }
 }
