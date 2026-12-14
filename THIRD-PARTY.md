@@ -11,24 +11,24 @@ this file is for. It ships alongside `LICENSE.txt` in every release archive.
 The licence of this project itself is in [LICENSE.txt](LICENSE.txt) and is not
 repeated here.
 
-Generated: 2026-12-07
+Generated: 2026-12-14
 
-* Packages: **579**
-* With a copyright notice recovered from their sources: **422**
+* Packages: **590**
+* With a copyright notice recovered from their sources: **424**
 * Workspaces read: pmca (CLI, core, USB, market), pmca-gui (Tauri desktop shell)
 
 ## Licences in use
 
 | Licence (SPDX) | Packages |
 | --- | ---: |
-| `MIT OR Apache-2.0` | 273 |
+| `MIT OR Apache-2.0` | 275 |
 | `MIT` | 121 |
 | `Apache-2.0 OR MIT` | 51 |
 | `MIT/Apache-2.0` | 20 |
 | `Zlib OR Apache-2.0 OR MIT` | 18 |
 | `Unicode-3.0` | 18 |
+| `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | 18 |
 | `Unlicense OR MIT` | 15 |
-| `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | 10 |
 | `MPL-2.0` | 7 |
 | `Apache-2.0` | 4 |
 | `Apache-2.0/MIT` | 4 |
@@ -43,11 +43,11 @@ Generated: 2026-12-07
 | `BSD-3-Clause OR MIT OR Apache-2.0` | 2 |
 | `CC0-1.0 OR MIT-0 OR Apache-2.0` | 2 |
 | `BSD-2-Clause` | 2 |
+| `Apache-2.0 WITH LLVM-exception` | 2 |
 | `CDLA-Permissive-2.0` | 2 |
 | `BSD-3-Clause/MIT` | 1 |
 | `BSD-3-Clause AND MIT` | 1 |
 | `BSD-2-Clause OR MIT OR Apache-2.0` | 1 |
-| `Apache-2.0 WITH LLVM-exception` | 1 |
 | `Apache-2.0 OR GPL-2.0-only` | 1 |
 | `Apache-2.0 AND MIT` | 1 |
 | `Apache-2.0 AND ISC` | 1 |
@@ -98,6 +98,11 @@ in executable form must tell the recipients where its source is available
 
 * Licence: `BSD-3-Clause`
 * Source: https://github.com/dropbox/rust-alloc-no-stdlib
+
+### ambient-authority 0.0.2
+
+* Licence: `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT`
+* Source: https://github.com/sunfishcode/ambient-authority
 
 ### android_system_properties 0.1.6
 
@@ -318,6 +323,16 @@ in executable form must tell the recipients where its source is available
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/camino-rs/camino
+
+### cap-primitives 4.0.3
+
+* Licence: `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT`
+* Source: https://github.com/bytecodealliance/cap-std
+
+### cap-std 4.0.3
+
+* Licence: `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT`
+* Source: https://github.com/bytecodealliance/cap-std
 
 ### cargo_metadata 0.19.2
 
@@ -893,6 +908,11 @@ in executable form must tell the recipients where its source is available
 
   > Copyright (c) 2013-2016 The rust-url developers
 
+### fs-set-times 0.20.4
+
+* Licence: `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT`
+* Source: https://github.com/bytecodealliance/fs-set-times
+
 ### futures-channel 0.3.34
 
 * Licence: `MIT OR Apache-2.0`
@@ -1329,6 +1349,11 @@ in executable form must tell the recipients where its source is available
 
   > Copyright 2017 Mozilla
 
+### io-extras 0.19.1
+
+* Licence: `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT`
+* Source: https://github.com/sunfishcode/io-extras
+
 ### io-kit-sys 0.5.0
 
 * Licence: `MIT OR Apache-2.0`
@@ -1336,7 +1361,24 @@ in executable form must tell the recipients where its source is available
 
   > Copyright (c) 2017-2018 Junji Takakura
 
+### io-lifetimes 2.0.4
+
+* Licence: `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT`
+* Source: https://github.com/sunfishcode/io-lifetimes
+
+### io-lifetimes 3.0.2
+
+* Licence: `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT`
+* Source: https://github.com/sunfishcode/io-lifetimes
+
 ### ipnet 2.12.2
+
+* Licence: `MIT OR Apache-2.0`
+* Source: https://github.com/krisprice/ipnet
+
+  > Copyright 2017 Juniper Networks, Inc.
+
+### ipnet 2.12.3
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/krisprice/ipnet
@@ -1623,6 +1665,14 @@ in executable form must tell the recipients where its source is available
 * Source: https://github.com/servo/html5ever
 
   > Copyright (c) 2014 The html5ever Project Developers
+
+### maybe-owned 0.3.4
+
+* Licence: `MIT OR Apache-2.0`
+* Source: https://github.com/rustonaut/maybe-owned
+
+  > Copyright 2016 Philipp Korber
+  > Copyright (c) 2016 Philipp Korber
 
 ### md-5 0.11.0
 
@@ -2243,6 +2293,11 @@ in executable form must tell the recipients where its source is available
 * Licence: `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT`
 * Source: https://github.com/bytecodealliance/rustix
 
+### rustix-linux-procfs 0.1.1
+
+* Licence: `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT`
+* Source: https://github.com/sunfishcode/rustix-linux-procfs
+
 ### rustls 0.23.46
 
 * Licence: `Apache-2.0 OR ISC OR MIT`
@@ -2381,17 +2436,17 @@ in executable form must tell the recipients where its source is available
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/dtolnay/semver
 
-### serde 1.0.229
+### serde 1.0.230
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/serde-rs/serde
 
-### serde_core 1.0.229
+### serde_core 1.0.230
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/serde-rs/serde
 
-### serde_derive 1.0.229
+### serde_derive 1.0.230
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/serde-rs/serde
@@ -3785,6 +3840,11 @@ in executable form must tell the recipients where its source is available
 * Source: https://github.com/BenjaminRi/winresource
 
   > Copyright 2016 Max Resch
+
+### winx 0.36.5
+
+* Licence: `Apache-2.0 WITH LLVM-exception`
+* Source: https://github.com/sunfishcode/winx
 
 ### wit-bindgen 0.57.1
 

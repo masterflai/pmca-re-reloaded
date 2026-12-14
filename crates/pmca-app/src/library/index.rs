@@ -7,7 +7,11 @@
 //! file's content says, so no serial number can end up here.
 
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::{io::Write, path::Path};
+
+use cap_std::ambient_authority;
+use cap_std::fs::{Dir, OpenOptions};
+use ring::rand::{SecureRandom, SystemRandom};
 
 use serde::{Deserialize, Serialize};
 
@@ -18,8 +22,6 @@ pub const FILE: &str = ".pmca-index.json";
 
 /// Where an unreadable index is moved, so nothing is lost silently.
 const BROKEN: &str = ".pmca-index.json.broken";
-
-const TEMPORARY: &str = ".pmca-index.json.tmp";
 
 /// The version of the index format this build writes.
 const SCHEMA: u32 = 1;
@@ -73,8 +75,10 @@ pub(super) struct Loaded {
 /// Read the index of `root`. A missing one is empty; an unreadable one is
 /// moved to `.pmca-index.json.broken` and replaced by an empty one.
 pub(super) fn load(root: &Path) -> Loaded {
-    let path = root.join(FILE);
-    let text = match std::fs::read(&path) {
+    let Ok(root) = Dir::open_ambient_dir(root, ambient_authority()) else {
+        return Loaded { index: Index::default(), reset: false, frozen: false };
+    };
+    let text = match root.read(FILE) {
         Ok(text) => text,
         Err(_) => return Loaded { index: Index::default(), reset: false, frozen: false },
     };
@@ -84,16 +88,32 @@ pub(super) fn load(root: &Path) -> Loaded {
             Loaded { index, reset: false, frozen }
         }
         Err(_) => {
-            let _ = std::fs::rename(&path, root.join(BROKEN));
+            let _ = root.rename(FILE, &root, BROKEN);
             Loaded { index: Index::default(), reset: true, frozen: false }
         }
     }
 }
 
+pub(super) fn is_hex(value: &str, len: usize) -> bool {
+    value.len() == len && value.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
 /// Write the index of `root` in one step: a crash leaves the old one or the new one.
 pub(super) fn save(root: &Path, index: &mut Index) -> std::io::Result<()> {
     index.schema = SCHEMA;
-    let temporary = root.join(TEMPORARY);
-    std::fs::write(&temporary, serde_json::to_vec_pretty(index)?)?;
-    std::fs::rename(&temporary, root.join(FILE))
+    let data = serde_json::to_vec_pretty(index)?;
+    let root = Dir::open_ambient_dir(root, ambient_authority())?;
+    let mut nonce = [0u8; 16];
+    SystemRandom::new()
+        .fill(&mut nonce)
+        .map_err(|_| std::io::Error::other("could not generate an index temporary name"))?;
+    let temporary = format!(".pmca-index-{:032x}.tmp", u128::from_ne_bytes(nonce));
+    let mut file = root.open_with(&temporary, OpenOptions::new().write(true).create_new(true))?;
+    let result = file.write_all(&data);
+    drop(file);
+    let result = result.and_then(|()| root.rename(&temporary, &root, FILE));
+    if result.is_err() {
+        let _ = root.remove_file(&temporary);
+    }
+    result
 }

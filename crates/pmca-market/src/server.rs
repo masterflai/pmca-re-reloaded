@@ -12,7 +12,8 @@
 //! 3. To fetch the app the camera **GET**s the SPK-packed APK.
 //!
 //! [`MarketServer`] implements this protocol as pure functions. Behind the
-//! `server` feature, [`TlsMarketServer`] wraps it in a real `rustls` listener.
+//! `server` feature, [`TlsMarketServer`] wraps it in a loopback-only TLS 1.0
+//! listener for legacy cameras.
 
 use serde_json::{Value, json};
 
@@ -197,15 +198,21 @@ impl MarketServer {
 #[cfg(feature = "server")]
 mod tls {
     use std::io::{BufRead, BufReader, Write};
-    use std::net::{SocketAddr, TcpListener, TcpStream};
+    use std::net::{Shutdown, SocketAddr, TcpListener, TcpStream};
     use std::path::Path;
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::{Arc, Mutex};
     use std::thread::{self, JoinHandle};
+    use std::time::Duration;
 
     use super::{HttpReply, InstallResult, MarketServer};
     use crate::tls10::{Tls10Config, Tls10Stream};
     use crate::{Error, Result};
+
+    const MAX_CONNECTIONS: usize = 4;
+    const SOCKET_TIMEOUT: Duration = Duration::from_secs(30);
+    const MAX_HEADER_BYTES: u64 = 16 * 1024;
+    const MAX_BODY_BYTES: usize = 1024 * 1024;
 
     /// A TLS 1.0 HTTPS server wrapping [`MarketServer`].
     ///
@@ -309,35 +316,68 @@ mod tls {
             let stop = Arc::clone(&self.stop);
             let last_error = Arc::clone(&self.last_error);
 
-            self.handle = Some(thread::spawn(move || {
-                while !stop.load(Ordering::Relaxed) {
-                    match listener.accept() {
-                        Ok((stream, _peer)) => {
-                            let state = Arc::clone(&state);
-                            let config = Arc::clone(&config);
-                            let last_error = Arc::clone(&last_error);
-                            let _ = stream.set_nonblocking(false);
-                            thread::spawn(move || {
-                                if let Err(e) = handle_connection(stream, config, state) {
-                                    *last_error.lock().expect("mutex not poisoned") =
-                                        Some(e.to_string());
+            let handle = thread::Builder::new()
+                .spawn(move || {
+                    let mut workers: Vec<(TcpStream, JoinHandle<()>)> = Vec::new();
+                    while !stop.load(Ordering::Relaxed) {
+                        reap_workers(&mut workers, &last_error);
+                        match listener.accept() {
+                            Ok((stream, _peer)) => {
+                                if workers.len() >= MAX_CONNECTIONS {
+                                    continue;
                                 }
-                            });
+                                let socket = match prepare_socket(&stream) {
+                                    Ok(socket) => socket,
+                                    Err(e) => {
+                                        record_error(&last_error, e);
+                                        continue;
+                                    }
+                                };
+                                let state = Arc::clone(&state);
+                                let config = Arc::clone(&config);
+                                let worker_error = Arc::clone(&last_error);
+                                let worker_stop = Arc::clone(&stop);
+                                match thread::Builder::new().spawn(move || {
+                                    if let Err(e) = handle_connection(stream, config, state)
+                                        && !worker_stop.load(Ordering::Relaxed)
+                                    {
+                                        record_error(&worker_error, e);
+                                    }
+                                }) {
+                                    Ok(worker) => workers.push((socket, worker)),
+                                    Err(e) => record_error(&last_error, e),
+                                }
+                            }
+                            Err(ref e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                                thread::sleep(Duration::from_millis(20));
+                            }
+                            Err(e) => {
+                                record_error(&last_error, e);
+                                break;
+                            }
                         }
-                        Err(ref e) if e.kind() == std::io::ErrorKind::WouldBlock => {
-                            thread::sleep(std::time::Duration::from_millis(20));
-                        }
-                        Err(_) => break,
                     }
-                }
-            }));
+                    drop(listener);
+                    for (socket, _) in &workers {
+                        // It may already be disconnected.
+                        let _ = socket.shutdown(Shutdown::Both);
+                    }
+                    for (_, worker) in workers {
+                        join_worker(worker, &last_error);
+                    }
+                })
+                .map_err(|e| Error::Io(e.to_string()))?;
+            self.handle = Some(handle);
             Ok(())
         }
 
-        /// Signal the accept loop to stop. Running connections finish on their
-        /// own; this returns immediately.
+        /// Close the listener and all active connections before returning.
         pub fn stop(&mut self) {
             self.stop.store(true, Ordering::Relaxed);
+            drop(self.listener.take());
+            if let Some(handle) = self.handle.take() {
+                join_worker(handle, &self.last_error);
+            }
         }
     }
 
@@ -347,21 +387,42 @@ mod tls {
         }
     }
 
+    fn prepare_socket(stream: &TcpStream) -> std::io::Result<TcpStream> {
+        stream.set_nonblocking(false)?;
+        stream.set_read_timeout(Some(SOCKET_TIMEOUT))?;
+        stream.set_write_timeout(Some(SOCKET_TIMEOUT))?;
+        stream.try_clone()
+    }
+
+    fn record_error(last_error: &Mutex<Option<String>>, error: impl std::fmt::Display) {
+        *last_error.lock().expect("mutex not poisoned") = Some(error.to_string());
+    }
+
+    fn join_worker(worker: JoinHandle<()>, last_error: &Mutex<Option<String>>) {
+        if worker.join().is_err() {
+            record_error(last_error, "install server thread panicked");
+        }
+    }
+
+    fn reap_workers(workers: &mut Vec<(TcpStream, JoinHandle<()>)>, error: &Mutex<Option<String>>) {
+        let mut i = 0;
+        while i < workers.len() {
+            if workers[i].1.is_finished() {
+                let (_, worker) = workers.swap_remove(i);
+                join_worker(worker, error);
+            } else {
+                i += 1;
+            }
+        }
+    }
+
     fn handle_connection(
         stream: TcpStream,
         config: Arc<Tls10Config>,
         state: Arc<Mutex<MarketServer>>,
     ) -> Result<()> {
-        let mut tls = Tls10Stream::accept(stream, &config)?;
-        // Keep-Alive: serve requests on this connection until the peer closes it
-        // or a request cannot be read.
-        loop {
-            let mut reader = BufReader::new(&mut tls);
-            let request = match read_request(&mut reader)? {
-                Some(req) => req,
-                None => return Ok(()), // connection closed
-            };
-
+        let mut reader = BufReader::new(Tls10Stream::accept(stream, &config)?);
+        while let Some(request) = read_request(&mut reader)? {
             let reply = {
                 let mut server = state.lock().expect("mutex not poisoned");
                 match request.method.as_str() {
@@ -371,8 +432,9 @@ mod tls {
                 }
             };
 
-            write_reply(&mut tls, &reply)?;
+            write_reply(reader.get_mut(), &reply)?;
         }
+        Ok(())
     }
 
     struct HttpRequest {
@@ -383,36 +445,58 @@ mod tls {
     /// Read a single HTTP/1.1 request (request line + headers + optional body).
     /// Returns `None` when the connection has been closed cleanly.
     fn read_request<R: BufRead>(reader: &mut R) -> Result<Option<HttpRequest>> {
-        let mut request_line = String::new();
-        let n = reader.read_line(&mut request_line).map_err(|e| Error::Io(e.to_string()))?;
-        if n == 0 {
+        let mut headers = std::io::Read::take(&mut *reader, MAX_HEADER_BYTES);
+        let mut line = Vec::new();
+        if headers.read_until(b'\n', &mut line).map_err(|e| Error::Io(e.to_string()))? == 0 {
             return Ok(None);
         }
-        let method = request_line.split_whitespace().next().unwrap_or("").to_string();
+        let method = header_line(&line)?
+            .split_ascii_whitespace()
+            .next()
+            .ok_or_else(|| Error::Io("missing HTTP method".into()))?
+            .to_owned();
 
-        let mut content_length = 0usize;
+        let mut content_length = None;
         loop {
-            let mut line = String::new();
-            let n = reader.read_line(&mut line).map_err(|e| Error::Io(e.to_string()))?;
-            if n == 0 {
-                return Ok(None);
-            }
-            let line = line.trim_end();
+            line.clear();
+            headers.read_until(b'\n', &mut line).map_err(|e| Error::Io(e.to_string()))?;
+            let line = header_line(&line)?;
             if line.is_empty() {
                 break;
             }
-            if let Some((name, value)) = line.split_once(':')
-                && name.trim().eq_ignore_ascii_case("content-length")
-            {
-                content_length = value.trim().parse().unwrap_or(0);
+            let (name, value) =
+                line.split_once(':').ok_or_else(|| Error::Io("invalid HTTP header".into()))?;
+            if name.trim().eq_ignore_ascii_case("transfer-encoding") {
+                return Err(Error::Io("unsupported HTTP transfer encoding".into()));
+            }
+            if name.trim().eq_ignore_ascii_case("content-length") {
+                if content_length.is_some() {
+                    return Err(Error::Io("duplicate HTTP Content-Length".into()));
+                }
+                let value = value.trim();
+                let length: usize = value
+                    .parse()
+                    .ok()
+                    .filter(|_| value.bytes().all(|b| b.is_ascii_digit()))
+                    .ok_or_else(|| Error::Io("invalid HTTP Content-Length".into()))?;
+                if length > MAX_BODY_BYTES {
+                    return Err(Error::Io("HTTP request body exceeds its size limit".into()));
+                }
+                content_length = Some(length);
             }
         }
 
-        let mut body = vec![0u8; content_length];
-        if content_length > 0 {
-            reader.read_exact(&mut body).map_err(|e| Error::Io(e.to_string()))?;
-        }
+        let mut body = vec![0u8; content_length.unwrap_or(0)];
+        reader.read_exact(&mut body).map_err(|e| Error::Io(e.to_string()))?;
         Ok(Some(HttpRequest { method, body }))
+    }
+
+    fn header_line(line: &[u8]) -> Result<&str> {
+        let line = line.strip_suffix(b"\n").ok_or_else(|| {
+            Error::Io("incomplete HTTP header or header size limit exceeded".into())
+        })?;
+        std::str::from_utf8(line.strip_suffix(b"\r").unwrap_or(line))
+            .map_err(|e| Error::Io(e.to_string()))
     }
 
     fn write_reply<W: Write>(writer: &mut W, reply: &HttpReply) -> Result<()> {
@@ -429,6 +513,84 @@ mod tls {
         writer.write_all(&reply.body).map_err(|e| Error::Io(e.to_string()))?;
         writer.flush().map_err(|e| Error::Io(e.to_string()))?;
         Ok(())
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        use std::io::Cursor;
+
+        #[test]
+        fn keep_alive_preserves_the_next_request() {
+            let mut input = BufReader::new(Cursor::new(
+                b"POST / HTTP/1.1\r\nContent-Length: 2\r\n\r\n{}GET / HTTP/1.1\r\n\r\n",
+            ));
+            let post = read_request(&mut input).unwrap().unwrap();
+            let get = read_request(&mut input).unwrap().unwrap();
+            assert_eq!((post.method.as_str(), &post.body[..]), ("POST", &b"{}"[..]));
+            assert_eq!((get.method.as_str(), get.body.len()), ("GET", 0));
+            assert!(read_request(&mut input).unwrap().is_none());
+        }
+
+        #[test]
+        fn request_limits_accept_the_boundary_and_reject_larger_input() {
+            let head = b"GET / HTTP/1.1\r\nX-Test: ";
+            let tail = b"\r\n\r\n";
+            for extra in [0, 1] {
+                let mut input = head.to_vec();
+                input.resize(MAX_HEADER_BYTES as usize + extra - tail.len(), b'a');
+                input.extend(tail);
+                assert_eq!(read_request(&mut Cursor::new(input)).is_ok(), extra == 0);
+            }
+
+            let head = |len| format!("POST / HTTP/1.1\r\nContent-Length: {len}\r\n\r\n");
+            let mut input = head(MAX_BODY_BYTES).into_bytes();
+            input.resize(input.len() + MAX_BODY_BYTES, b'a');
+            assert_eq!(
+                read_request(&mut Cursor::new(input)).unwrap().unwrap().body.len(),
+                MAX_BODY_BYTES
+            );
+            assert!(matches!(
+                read_request(&mut Cursor::new(head(MAX_BODY_BYTES + 1))),
+                Err(Error::Io(message)) if message.contains("size limit")
+            ));
+        }
+
+        #[test]
+        fn invalid_or_ambiguous_request_framing_is_rejected() {
+            for headers in [
+                "Content-Length: unknown\r\n\r\n",
+                "Content-Length: 0\r\nContent-Length: 0\r\n\r\n",
+                "Transfer-Encoding: chunked\r\n\r\n",
+                "Host: localhost\r\n",
+            ] {
+                let request = format!("POST / HTTP/1.1\r\n{headers}");
+                assert!(read_request(&mut Cursor::new(request)).is_err());
+            }
+        }
+
+        #[test]
+        fn stop_closes_listener_and_connected_peer() {
+            let mut server = TlsMarketServer::bind("127.0.0.1:0".parse().unwrap(), None).unwrap();
+            let addr = server.local_addr();
+            server.start().unwrap();
+            let mut peer = TcpStream::connect(addr).unwrap();
+            let test_timeout = Duration::from_secs(2);
+            peer.set_read_timeout(Some(test_timeout)).unwrap();
+
+            server.stop();
+
+            assert!(TcpStream::connect_timeout(&addr, test_timeout).is_err());
+            match std::io::Read::read(&mut peer, &mut [0]) {
+                Ok(0) => {}
+                Err(e)
+                    if matches!(
+                        e.kind(),
+                        std::io::ErrorKind::ConnectionReset | std::io::ErrorKind::ConnectionAborted
+                    ) => {}
+                result => panic!("expected a closed connection, got {result:?}"),
+            }
+        }
     }
 }
 
