@@ -225,10 +225,7 @@ jobs:
       # renamed first to the name GitHub gives the asset (spaces become dots),
       # because the .zsync file refers to it by name. Tool and runtime are pinned.
       #
-      # Repacking changes the AppImage's bytes, so the signature the bundler
-      # wrote over the original no longer matches. The old `.sig` is dropped and
-      # a fresh one is signed over the repacked file, so the updater verifies
-      # exactly what it downloads.
+      # The finalization job signs the repacked AppImage, not the bundle.
       - name: Embed AppImage update information
         if: matrix.label == 'linux'
         shell: bash
@@ -239,8 +236,6 @@ jobs:
           RUNTIME_URL: https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64
           RUNTIME_SHA256: 2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d
           UPDATE_INFORMATION: gh-releases-zsync|masterflai|pmca-re-reloaded|latest|PMCA-RE.RELOADED_*_amd64.AppImage.zsync
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           built=(*.AppImage)
@@ -265,14 +260,6 @@ jobs:
           chmod +x "$name"
           "./$name" --appimage-extract >/dev/null
           rm -rf squashfs-root
-          # Re-sign the repacked image; the CLI writes "$name.sig". The version
-          # binding matches what `tauri build` put in the other artifacts' sigs.
-          ver=$(jq -r .version "$GITHUB_WORKSPACE/crates/pmca-gui/src-tauri/tauri.conf.json")
-          npm --prefix "$GITHUB_WORKSPACE/crates/pmca-gui" run tauri -- \
-            signer sign --private-key "$TAURI_SIGNING_PRIVATE_KEY" \
-            --password "$TAURI_SIGNING_PRIVATE_KEY_PASSWORD" \
-            --app-version "$ver" "$PWD/$name"
-          [ -f "$name.sig" ] || { echo "the repacked AppImage was not signed"; exit 1; }
 
       # Windows is the one platform where "portable" is not the default: both
       # bundles above install. macOS ships a .app and Linux an AppImage, which
@@ -320,20 +307,12 @@ jobs:
           path: gui-artifacts/*
           if-no-files-found: error
 
-  # Detached minisign signatures for the command-line archives, so
-  # `pmca-console update` can verify a download against the key compiled into
-  # the binary before it replaces itself. The same release-signing key and the
-  # same manual approval gate as the desktop updater; the signer is the Tauri
-  # CLI, which produces exactly the signature format the console verifies.
-  #
-  # The signatures are made over the archives the build job produced. While
-  # SignPath is inactive those are the archives that get published, so the
-  # signatures match. If SignPath is enabled it repackages the Windows console
-  # archive (its bytes change), and that archive's signature would then have to
-  # be refreshed after the sign job — the same caveat as the Windows installer.
-  sign-console:
-    name: Sign console downloads
-    needs: build
+  finalize:
+    name: Sign and verify final downloads
+    needs: [build, gui, sign]
+    if: >-
+      !cancelled() && needs.build.result == 'success' && needs.gui.result == 'success'
+      && (needs.sign.result == 'success' || needs.sign.result == 'skipped')
     runs-on: ubuntu-latest
     environment: release
     permissions:
@@ -341,7 +320,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          sparse-checkout: crates/pmca-gui
+          sparse-checkout: |
+            crates/pmca-gui
+            crates/pmca-cli/src/commands/update.rs
+            tools/verify-release-signature.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -351,15 +335,48 @@ jobs:
         working-directory: crates/pmca-gui
         run: npm ci
 
-      - name: Download console archives
+      - name: Download build artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: pmca-console-*
-          path: console
-          merge-multiple: true
+          path: artifacts
 
-      - name: Sign each archive
-        working-directory: console
+      - name: Select final bytes
+        shell: bash
+        env:
+          NATIVE_SIGNING: ${{ needs.sign.result }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          mkdir release
+          copy_payloads() {
+            local source name
+            for source in "$1"/*; do
+              name="${source##*/}"
+              case "$name" in *.sha256|*.sig) continue ;; esac
+              name="${name// /.}"
+              if [[ "$2" == replace ]]; then
+                [[ -f "release/$name" ]] || { echo "unexpected signed artifact: $name"; exit 1; }
+              else
+                [[ ! -e "release/$name" ]] || { echo "duplicate download: $name"; exit 1; }
+              fi
+              cp "$source" "release/$name"
+            done
+          }
+          for dir in artifacts/pmca-console-* artifacts/pmca-gui-*; do
+            copy_payloads "$dir" add
+          done
+          if [[ "$NATIVE_SIGNING" == success ]]; then
+            signed=(artifacts/windows-signed/*-setup.exe artifacts/windows-signed/*.msi
+              artifacts/windows-signed/pmca-console-x86_64-windows.zip
+              artifacts/windows-signed/pmca-gui-portable-x86_64-windows.zip)
+            [[ "${#signed[@]}" -eq 4 ]] || { echo "expected four signed Windows files"; exit 1; }
+            for file in "${signed[@]}"; do test -f "$file"; done
+            copy_payloads artifacts/windows-signed replace
+          fi
+
+      - name: Sign downloads and checksum list
+        shell: bash
+        working-directory: release
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
@@ -367,23 +384,44 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
           ver="${GITHUB_REF_NAME#v}"
-          archives=( *.zip *.tar.gz )
-          [ "${#archives[@]}" -gt 0 ] || { echo "no console archive to sign"; exit 1; }
-          for archive in "${archives[@]}"; do
-            npm --prefix "$GITHUB_WORKSPACE/crates/pmca-gui" run tauri -- \
-              signer sign --private-key "$TAURI_SIGNING_PRIVATE_KEY" \
-              --password "$TAURI_SIGNING_PRIVATE_KEY_PASSWORD" \
-              --app-version "$ver" "$PWD/$archive"
-            [ -f "$archive.sig" ] || { echo "signing produced no $archive.sig"; exit 1; }
-            sha256sum "$archive.sig" > "$archive.sig.sha256"
+          updates=( *-setup.exe *.app.tar.gz *.AppImage pmca-console-*.zip pmca-console-*.tar.gz )
+          [[ "${#updates[@]}" -eq 7 ]] || { echo "expected seven updater payloads"; exit 1; }
+          [[ ! -e SHA256SUMS ]] || { echo "reserved artifact name: SHA256SUMS"; exit 1; }
+          payloads=( * )
+          sha256sum -- "${payloads[@]}" > SHA256SUMS
+          for file in "${updates[@]}" SHA256SUMS; do
+            node "$GITHUB_WORKSPACE/crates/pmca-gui/node_modules/@tauri-apps/cli/tauri.js" \
+              signer sign --app-version "$ver" "$PWD/$file"
           done
-          ls -l
+          for file in "${payloads[@]}" "${updates[@]/%/.sig}"; do
+            sha256sum -- "$file" > "$file.sha256"
+          done
 
-      - name: Upload signatures
+      - name: Verify final downloads
+        shell: bash
+        working-directory: release
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          key=$(mktemp)
+          trap 'rm -f "$key"' EXIT
+          jq -er .plugins.updater.pubkey "$GITHUB_WORKSPACE/crates/pmca-gui/src-tauri/tauri.conf.json" > "$key"
+          cli_key=$(sed -n 's/^const UPDATE_PUBKEY: &str = "\(.*\)";$/\1/p' \
+            "$GITHUB_WORKSPACE/crates/pmca-cli/src/commands/update.rs")
+          gui_key=$(base64 --decode "$key" | sed -n '2p')
+          [[ -n "$cli_key" && "$cli_key" == "$gui_key" ]] || { echo "updater keys differ"; exit 1; }
+          signatures=( *.sig )
+          [[ "${#signatures[@]}" -eq 8 && -f SHA256SUMS.sig ]] || { echo "missing release signature"; exit 1; }
+          for sig in "${signatures[@]}"; do
+            node "$GITHUB_WORKSPACE/tools/verify-release-signature.mjs" "$key" "${sig%.sig}" "$sig"
+          done
+          sha256sum --strict --check SHA256SUMS
+
+      - name: Upload verified downloads
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: console-signatures
-          path: console/*.sig*
+          name: release-final
+          path: release/*
           if-no-files-found: error
 
   # Authenticode signing of the Windows downloads through SignPath.io (free for
@@ -472,17 +510,11 @@ jobs:
 
   release:
     name: Publish release
-    needs: [build, gui, sign-console, sign]
+    needs: [finalize, sign]
     runs-on: ubuntu-latest
-    # `sign` is skipped while signing is not set up; that must not stop the
-    # release. `sign-console` uses the same key as the desktop updater, so if
-    # the GUI build signed, it signed too; its signatures let the command line
-    # update itself, so a final release requires them.
     if: >-
-      always() && startsWith(github.ref, 'refs/tags/v')
-      && needs.build.result == 'success' && needs.gui.result == 'success'
-      && needs.sign-console.result == 'success'
-      && (needs.sign.result == 'success' || needs.sign.result == 'skipped')
+      !cancelled() && startsWith(github.ref, 'refs/tags/v')
+      && needs.finalize.result == 'success'
     permissions:
       contents: write
     steps:
@@ -494,41 +526,20 @@ jobs:
       - name: Download artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          path: artifacts
+          name: release-final
+          path: release
 
-      # One folder per artifact. The signed Windows files replace their
-      # unsigned namesakes; the input to the signing request is not published.
-      - name: Assemble release files
+      - name: Check copied payloads before publishing
         shell: bash
-        run: |
-          mkdir -p release
-          for dir in artifacts/*/; do
-            case "$dir" in
-              artifacts/windows-signed/|artifacts/signpath-input/) ;;
-              *) cp "$dir"* release/ ;;
-            esac
-          done
-          if [ -d artifacts/windows-signed ]; then
-            cp artifacts/windows-signed/* release/
-            echo "SIGNED=1" >> "$GITHUB_ENV"
-          fi
-          ls -l release
+        working-directory: release
+        run: sha256sum --strict --check SHA256SUMS
 
       # The updater fetches this file from the "latest" release and compares
       # its version with the running one. It is written only for final tags:
       # a pre-release is never the "latest" release the endpoint resolves to,
       # so it must not carry an updater manifest that would offer itself.
       #
-      # The signature of each platform's artifact is the detached minisign
-      # signature the build (or, for the AppImage, the re-sign after repacking)
-      # produced; it is carried inline here, so the updater has everything it
-      # needs to verify the download before running it. GitHub turns spaces in
-      # an asset name into dots, so the download URL uses the dotted form.
-      #
-      # Windows points at the NSIS installer. While SignPath is inactive the
-      # published installer is the one the bundler signed, so its signature
-      # matches; enabling SignPath repackages the installer and would need its
-      # updater signature refreshed too (see the sign job).
+      # Inline the signatures verified by the finalization job.
       - name: Build updater manifest
         if: ${{ !contains(github.ref_name, '-') }}
         shell: bash
@@ -577,6 +588,8 @@ jobs:
 
       - name: Release notes
         shell: bash
+        env:
+          NATIVE_SIGNING: ${{ needs.sign.result }}
         run: |
           {
             # The section of CHANGELOG.md for this version, without its heading.
@@ -599,27 +612,23 @@ jobs:
           ### Signatures
 
           EOF
-            if [ -n "$SIGNED" ]; then
+            if [ "$NATIVE_SIGNING" = success ]; then
               echo 'The Windows downloads are signed. Free code signing provided by'
               echo '[SignPath.io](https://about.signpath.io/), certificate by'
               echo '[SignPath Foundation](https://signpath.org/). See the'
               echo '[code signing policy](https://github.com/masterflai/pmca-re-reloaded#code-signing-policy).'
             else
-              echo 'The Windows downloads of this release are not signed. Windows shows a'
-              echo 'SmartScreen warning; choose *More info* → *Run anyway*.'
+              echo 'The Windows downloads do not have a trusted Authenticode signature.'
+              echo 'Windows can show a SmartScreen warning.'
             fi
             cat <<'EOF'
 
-          macOS downloads are not signed. macOS refuses to open the app on first
-          start or calls it damaged. It is not — the file carries a quarantine
-          flag. Open *System Settings → Privacy & Security* and click *Open
-          Anyway* (macOS 15 and later no longer offer right-click → *Open*), or run
-          `xattr -dr com.apple.quarantine "/Applications/PMCA-RE RELOADED.app"`.
-          Linux packages start without complaint.
+          macOS downloads do not have a trusted Developer ID signature and
+          notarization. Gatekeeper may block the first launch.
 
-          Each file has a `.sha256` beside it. That confirms the download
-          arrived intact, not who produced it. Some virus scanners flag unsigned
-          programs by heuristics; see
+          `SHA256SUMS` and `SHA256SUMS.sig` let you verify the final downloads
+          with the project's update key. This does not replace a trusted
+          operating system signature. See
           [Signatures](https://github.com/masterflai/pmca-re-reloaded#signatures).
           EOF
           } > notes.raw
