@@ -151,14 +151,16 @@ mod tests {
     }
 
     fn sample() -> DirectPatch {
+        // An ILCE-7M3: its factory recording limit is 29m50s, so it is one of
+        // the bodies the recording limit tweak is offered on.
         let values = BTreeMap::from([
             (0x0107_04fd, vec![0]),
             (0x003c_0373, vec![0]),
             (0x003c_0374, vec![29]),
             (0x003c_0375, vec![50]),
-            (0x003e_0005, b"ILCE-7M4\0\0\0\0\0\0\0\0".to_vec()),
+            (0x003e_0005, b"ILCE-7M3\0\0\0\0\0\0\0\0".to_vec()),
         ]);
-        DirectPatch::new("CH89101_CEC", values)
+        DirectPatch::new("CX62201_CEC", values)
     }
 
     #[test]
