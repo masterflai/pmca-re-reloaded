@@ -1764,6 +1764,7 @@ publish-fetch-failed = Could not read this repository.
 btn-publish-download = Save as file…
 publish-copied = Copied to the clipboard.
 publish-saved = Written to
+sources-yaml-package-hint = An app's package name is in its APK (package=…); add it with --package.
 btn-plugin-install = Install plugin…
 plugin-install-confirm = This plugin may:
 btn-confirm-plugin-install = Install plugin
@@ -2102,6 +2103,7 @@ library-badge-from-camera-hint = PMCA read this file straight from the camera, a
 file-filter-backup = Backup image
 reference-from-report = From a shared report
 reference-manual = Enter fields by hand
+reference-cli-writable = write test possible: { $command }
 tools-drop-hint = Drop a file here or browse for one
 tools-output = Output file
 nav-gps = GPS

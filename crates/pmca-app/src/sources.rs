@@ -396,10 +396,132 @@ pub(crate) fn check_signer(
     }
 }
 
+/// The fields of a `pmca-source.yaml` entry; empty ones are left out.
+///
+/// The window builds the same entry in its publish form; both write every
+/// value as a double-quoted scalar, which is valid YAML whatever it holds.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct EntryFields {
+    /// A plugin rather than an app.
+    pub plugin: bool,
+    /// The app's package name (from its APK manifest) or the plugin's id.
+    pub package: String,
+    /// Display name.
+    pub name: String,
+    /// Author.
+    pub author: String,
+    /// One-line description.
+    pub desc: String,
+    /// Website.
+    pub homepage: String,
+    /// GitHub owner the releases come from.
+    pub gh_user: String,
+    /// GitHub repository the releases come from.
+    pub gh_repo: String,
+    /// The app's signing certificate, SHA-256 (apps only).
+    pub cert_sha256: String,
+}
+
+impl EntryFields {
+    /// Fill every field still empty from the repository's description on
+    /// GitHub, as the window's publish form does.
+    pub fn fill_from(&mut self, repo: &SourceRepo) {
+        let owner = repo.id.split('/').next().unwrap_or_default();
+        let fill = |field: &mut String, value: &str| {
+            if field.trim().is_empty() && !value.is_empty() {
+                *field = value.to_string();
+            }
+        };
+        fill(&mut self.gh_user, owner);
+        fill(&mut self.gh_repo, &repo.name);
+        fill(&mut self.name, &repo.name);
+        fill(&mut self.author, owner);
+        fill(&mut self.desc, repo.description.as_deref().unwrap_or_default());
+        fill(&mut self.homepage, repo.homepage.as_deref().unwrap_or_default());
+        if self.plugin {
+            fill(&mut self.package, &plugin_id_from(&repo.name));
+        }
+    }
+
+    /// The entry as YAML. `release` is left out unless both GitHub fields are
+    /// given: the entry is then listed but cannot be installed.
+    pub fn to_yaml(&self) -> String {
+        let scalar = |value: &str| serde_json::to_string(value).unwrap_or_default();
+        let mut lines = vec!["---".to_string()];
+        if self.plugin {
+            lines.push("kind: plugin".to_string());
+        }
+        for (key, value) in [
+            ("package", &self.package),
+            ("name", &self.name),
+            ("author", &self.author),
+            ("desc", &self.desc),
+            ("homepage", &self.homepage),
+        ] {
+            if !value.trim().is_empty() {
+                lines.push(format!("{key}: {}", scalar(value.trim())));
+            }
+        }
+        let (user, repo) = (self.gh_user.trim(), self.gh_repo.trim());
+        if !user.is_empty() && !repo.is_empty() {
+            lines.push("release:".to_string());
+            lines.push("  type: github".to_string());
+            lines.push(format!("  user: {}", scalar(user)));
+            lines.push(format!("  repo: {}", scalar(repo)));
+        }
+        if !self.plugin && !self.cert_sha256.trim().is_empty() {
+            lines.push(format!("cert_sha256: {}", scalar(self.cert_sha256.trim())));
+        }
+        lines.join("\n")
+    }
+}
+
+/// A repository name turned into a valid plugin id (`^[a-z][a-z0-9-]{1,31}$`),
+/// or an empty string where none can be derived.
+pub fn plugin_id_from(name: &str) -> String {
+    let mut slug = String::new();
+    for c in name.to_ascii_lowercase().chars() {
+        if c.is_ascii_alphanumeric() {
+            slug.push(c);
+        } else if !slug.ends_with('-') {
+            slug.push('-');
+        }
+    }
+    let slug: String = slug.trim_matches('-').chars().take(32).collect();
+    if slug.starts_with(|c: char| c.is_ascii_lowercase()) { slug } else { String::new() }
+}
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    #[test]
+    fn an_entry_is_built_like_the_windows_publish_form() {
+        let mut fields = EntryFields { desc: "Interval \"shots\"".into(), ..Default::default() };
+        let repo = SourceRepo {
+            id: "janedoe/timelapse".into(),
+            url: String::new(),
+            name: "timelapse".into(),
+            description: Some("ignored, desc was given".into()),
+            homepage: None,
+            stars: 0,
+            pushed_at: None,
+            archived: false,
+            added: false,
+        };
+        fields.fill_from(&repo);
+        fields.package = "com.example.timelapse".into();
+        assert_eq!(
+            fields.to_yaml(),
+            "---\npackage: \"com.example.timelapse\"\nname: \"timelapse\"\nauthor: \"janedoe\"\n\
+             desc: \"Interval \\\"shots\\\"\"\nrelease:\n  type: github\n  user: \"janedoe\"\n  \
+             repo: \"timelapse\""
+        );
+        // A plugin gets its kind and an id derived from the repository name.
+        let mut plugin = EntryFields { plugin: true, ..Default::default() };
+        plugin.fill_from(&SourceRepo { name: "Lens_Notes Plugin".into(), ..repo });
+        assert!(plugin.to_yaml().starts_with("---\nkind: plugin\npackage: \"lens-notes-plugin\""));
+        assert_eq!(plugin_id_from("9lives"), "");
+    }
     #[test]
     fn reads_what_users_type() {
         let pair = |o: &str, r: &str| Some((o.to_string(), r.to_string()));

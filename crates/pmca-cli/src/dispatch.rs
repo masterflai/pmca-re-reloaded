@@ -15,6 +15,7 @@ pub(crate) fn uses_camera(cmd: &Command) -> bool {
         | Command::Analyze { .. }
         | Command::Backup { .. }
         | Command::Fonts { .. }
+        | Command::Reference { .. }
         | Command::Gps { .. }
         | Command::Wifi { .. }
         | Command::Stream { .. }
@@ -98,6 +99,13 @@ pub(crate) fn command_gate(cmd: &Command, yes: bool) -> Option<Gate> {
         Command::Backup { restore: Some(_), .. } => {
             Some(gate(Action::BackupRestore, Some("backup-restore-warning"), yes))
         }
+        // The write test asks for its confirmation word itself, at the moment of writing.
+        Command::Reference { write, restore, .. } if write.is_some() || *restore => Some(Gate {
+            action: Action::ReferenceWrite,
+            warning: None,
+            confirmed: false,
+            asks_itself: true,
+        }),
         Command::Fonts { restore: Some(_), confirm } => {
             Some(gate(Action::FontsRestore, Some("fonts-restore-confirm"), yes || *confirm))
         }
@@ -358,6 +366,15 @@ pub(crate) fn run(
             {
                 pmca_app::library::saved(path, true)?;
             }
+        }
+        Command::Reference { file, write, value, out, restore } => {
+            reference_command(
+                l,
+                file.as_deref(),
+                write.zip(value.as_deref()),
+                out.as_deref(),
+                *restore,
+            )?;
         }
         Command::Fonts { restore, .. } => {
             fonts_command(l, restore.as_deref())?;

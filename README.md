@@ -216,8 +216,9 @@ shown as numbers, and saved as a file if you like.
 
 **Analysis** *(for the curious)* — tools for people who want to look inside the
 settings memory: browse it by group, find out where a menu setting is stored,
-or lay the memory of two cameras side by side. They work on saved files too,
-and only read unless you ask for a write test.
+check a finding shared from another camera against yours (`pmca-console
+reference`), or lay the memory of two cameras side by side. They work on saved
+files too, and only read unless you ask for a write test.
 
 **Expert shells** — the service shell and the updater shell give direct access
 to the camera's Linux system. Hidden behind an *Advanced mode* switch in the
@@ -791,7 +792,9 @@ in your own GitHub repository, under your name and your license:
 2. **Release** it on GitHub: attach the `.apk` or `.pmcaplugin` to a release
    of the repository it is developed in.
 3. **Describe** it in a `pmca-source.yaml` at the root of a public repository
-   — the same repository or one that lists several of your projects.
+   — the same repository or one that lists several of your projects. The app's
+   *Publish your own source* form or `pmca-console sources yaml owner/repository`
+   builds the entry from the repository's details.
 4. **Tag** that repository with the topic `pmca-source`, so the search in the
    app finds it, and tell your users its name (`owner/repository`).
 

@@ -1747,6 +1747,7 @@ publish-fetch-failed = এই রিপোজিটরি পড়া যায
 btn-publish-download = ফাইল হিসেবে সংরক্ষণ করুন…
 publish-copied = ক্লিপবোর্ডে কপি করা হয়েছে।
 publish-saved = এখানে লেখা হয়েছে
+sources-yaml-package-hint = অ্যাপের প্যাকেজ নাম তার APK-তে থাকে (package=…); এটি --package দিয়ে দিন।
 btn-plugin-install = প্লাগইন ইনস্টল করুন…
 plugin-install-confirm = এই প্লাগইন যা করতে পারে:
 btn-confirm-plugin-install = প্লাগইন ইনস্টল করুন
@@ -2085,6 +2086,7 @@ library-badge-from-camera-hint = PMCA এই ফাইলটি সরাসর�
 file-filter-backup = ব্যাকআপ ইমেজ
 reference-from-report = একটি শেয়ার করা রিপোর্ট থেকে
 reference-manual = ক্ষেত্রগুলো হাতে লিখুন
+reference-cli-writable = পরীক্ষামূলক লেখা সম্ভব: { $command }
 tools-drop-hint = এখানে একটি ফাইল টেনে আনুন বা ব্রাউজ করে বেছে নিন
 tools-output = আউটপুট ফাইল
 nav-gps = GPS
