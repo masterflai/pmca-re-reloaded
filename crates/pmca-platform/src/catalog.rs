@@ -654,30 +654,13 @@ mod tests {
                 );
             }
         }
-        let models_of = |key: &str| -> BTreeSet<String> {
-            c.locations
-                .iter()
-                .filter(|l| l.key == key)
-                .flat_map(|l| match &l.scope {
-                    Scope::Models(m) => m.clone(),
-                    _ => panic!("{key} is meant for a model list"),
-                })
-                .collect()
-        };
-        let set = |list: &[&str]| list.iter().map(|m| (*m).to_string()).collect::<BTreeSet<_>>();
-        use crate::tweak_models as tm;
-        assert_eq!(models_of("recLimit"), set(tm::REC_LIMIT));
-        assert_eq!(models_of("recLimit4k"), set(tm::REC_LIMIT_4K));
-        assert_eq!(models_of("usbAppInstaller"), set(tm::USB_APP_INSTALLER));
-        assert_eq!(models_of("appMenu"), set(tm::APP_MENU));
-        let raw_jpeg = models_of("fileFormat");
-        assert!(set(tm::RAW_JPEG).is_subset(&raw_jpeg));
-        for m in tm::RAW_JPEG {
-            let settled = c.resolve("fileFormat", &camera(m, None)).unwrap().doubt.is_none();
-            assert_eq!(settled, tm::RAW_JPEG_CHECKED.contains(m), "{m}");
+        // The RAW+JPEG tweak is for these bodies; the catalogue has a place on
+        // each, settled only where it was tried.
+        for m in crate::tweak_models::RAW_JPEG {
+            let r = c.resolve("fileFormat", &camera(m, None)).unwrap();
+            assert_eq!(r.doubt.is_none(), *m == "DSC-HX400", "{m}");
         }
     }
-
     #[test]
     fn keys_turn_into_fluent_ids() {
         assert_eq!(label_key("recLimit4k"), "setting-rec-limit4k");

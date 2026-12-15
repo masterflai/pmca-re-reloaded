@@ -365,7 +365,21 @@ fn camset_bridge_report(l: &Localizer, file: &camset::Camset, data: &[u8]) -> Re
     let firmware = format!("{}.{:02}", file.firmware[0], file.firmware[1]);
     let names = crate::names::for_image(&image, Some(&firmware));
     let name_fn = |id: u32| names.get(id).filter(|n| !n.conflict).map(|n| n.name);
-    let set_fn = |id: u32| names.get(id).filter(|n| !n.conflict).and_then(|n| n.entry.memory_set);
+    let camera = pmca_platform::catalog::CameraKey {
+        model: Some(file.model.clone()),
+        firmware: Some(firmware.clone()),
+        ..Default::default()
+    };
+    let catalogued = |id: u32| {
+        pmca_platform::catalog::catalog()
+            .at(id, &camera)
+            .filter(|r| r.doubt.is_none() && r.location.id == id)
+            .and_then(|r| r.location.memory_set)
+    };
+    let set_fn = |id: u32| {
+        catalogued(id)
+            .or_else(|| names.get(id).filter(|n| !n.conflict).and_then(|n| n.entry.memory_set))
+    };
     let bridge = camset::bridge_with_names(file, &image, &name_fn, &set_fn)
         .map_err(|e| invalid(l, "tools-backup-invalid", &e))?;
     let mut out = String::new();

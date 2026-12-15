@@ -80,6 +80,14 @@ pub type Result<T> = std::result::Result<T, Error>;
 pub trait Settings {
     /// The camera's region string (e.g. `"EU_CE3"`).
     fn region(&self) -> &str;
+    /// What is known about the camera: model, and firmware and platform where
+    /// the caller supplied them. Decides where each setting is read.
+    fn camera(&self) -> &catalog::CameraKey;
+    /// Why the place of setting `name` is not settled for this camera, if it
+    /// is not.
+    fn doubt(&self, name: &str) -> Option<catalog::Doubt> {
+        props::locate(name, self.camera()).ok().and_then(|l| l.doubt)
+    }
     /// Read a named setting, concatenating its parts.
     fn read(&self, name: &str) -> Result<Vec<u8>>;
     /// Stage a change to a named setting.
@@ -89,6 +97,10 @@ pub trait Settings {
 impl Settings for BackupPatch {
     fn region(&self) -> &str {
         BackupPatch::region(self)
+    }
+
+    fn camera(&self) -> &catalog::CameraKey {
+        &self.camera
     }
 
     fn read(&self, name: &str) -> Result<Vec<u8>> {
@@ -108,14 +120,33 @@ impl Settings for BackupPatch {
 pub struct BackupPatch {
     image: Vec<u8>,
     region: String,
+    camera: catalog::CameraKey,
     patch: BTreeMap<u32, Vec<u8>>,
+}
+
+/// The model name an image holds, without its padding.
+fn model_of(file: &BackupFile<&[u8]>) -> Option<String> {
+    let at = props::locate("modelName", &catalog::CameraKey::default()).ok()?;
+    let raw = file.get_property(at.base).ok()?.data;
+    let model = pmca_core::util::latin1_trim_nul(&raw);
+    (!model.trim().is_empty()).then(|| model.trim().to_string())
 }
 
 impl BackupPatch {
     /// Parse a backup image read from the camera.
     pub fn new(image: Vec<u8>) -> Result<Self> {
-        let region = BackupFile::new(&image[..])?.region();
-        Ok(Self { image, region, patch: BTreeMap::new() })
+        let file = BackupFile::new(&image[..])?;
+        let region = file.region();
+        let camera = catalog::CameraKey { model: model_of(&file), ..Default::default() };
+        Ok(Self { image, region, camera, patch: BTreeMap::new() })
+    }
+
+    /// Tell the patch the camera's firmware version and processor family,
+    /// which the image itself does not say. Where a setting sits can depend
+    /// on both.
+    pub fn set_camera(&mut self, firmware: Option<String>, platform: Option<String>) {
+        self.camera.firmware = firmware;
+        self.camera.platform = platform;
     }
 
     /// The camera's region string (e.g. `"EU_CE3"`), as read.
@@ -152,7 +183,7 @@ impl BackupPatch {
 
     /// Read a named setting, concatenating its parts.
     pub fn read(&self, name: &str) -> Result<Vec<u8>> {
-        let def = props::find(name).ok_or_else(|| Error::Unknown(name.to_string()))?;
+        let def = props::locate(name, &self.camera)?;
         let mut out = Vec::with_capacity(def.size());
         for id in def.ids() {
             let part = self.read_prop(id)?;
@@ -170,7 +201,7 @@ impl BackupPatch {
 
     /// Stage a change to a named setting, splitting it across its parts.
     pub fn write(&mut self, name: &str, data: &[u8]) -> Result<()> {
-        let def = props::find(name).ok_or_else(|| Error::Unknown(name.to_string()))?;
+        let def = props::locate(name, &self.camera)?;
         if data.len() != def.size() {
             return Err(Error::Size {
                 name: name.to_string(),
@@ -278,7 +309,9 @@ fn images(buf: &[u8]) -> Result<Images<'_>> {
 /// A copy of `image` with the named setting replaced; attributes, header flags
 /// and every other byte stay as they are, and the checksum is renewed.
 pub fn replace_setting(image: &[u8], name: &str, data: &[u8]) -> Result<Vec<u8>> {
-    let def = props::find(name).ok_or_else(|| Error::Unknown(name.to_string()))?;
+    let camera =
+        catalog::CameraKey { model: model_of(&BackupFile::new(image)?), ..Default::default() };
+    let def = props::locate(name, &camera)?;
     if data.len() != def.size() {
         return Err(Error::Size {
             name: name.to_string(),

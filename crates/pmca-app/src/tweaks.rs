@@ -172,7 +172,7 @@ impl TweakSession {
             }
             BackupPath::Direct(region) => {
                 sink.emit(ProgressEvent::step(ProgressKind::Info, l.tr("tweaks-reading")));
-                let patch = direct::read(&mut self.cam, &region)?;
+                let patch = read_direct(&mut self.cam, &region)?;
                 let listed = report(&mut self.cam, &patch, true);
                 Ok(TweakReport { direct_forced: self.direct_forced, ..listed })
             }
@@ -204,7 +204,7 @@ impl TweakSession {
         match self.path() {
             BackupPath::Image => apply_to_open_camera(&mut self.cam, l, changes, sink),
             BackupPath::Direct(region) => {
-                let mut patch = direct::read(&mut self.cam, &region)?;
+                let mut patch = read_direct(&mut self.cam, &region)?;
                 for change in changes {
                     let accept_caution = accept_caution_for(&mut self.cam, change);
                     tweaks::set_enabled(&mut patch, &change.id, change.enabled, accept_caution)
@@ -534,7 +534,43 @@ pub(crate) fn download<B: UsbBackend>(
     let image = cam.get_backup_preset_data(true).map_err(|e| {
         Error::Operation(l.tr_arg("tweaks-full-read-failed", "detail", &e.to_string()))
     })?;
-    BackupPatch::new(image).map_err(|e| Error::Operation(e.to_string()))
+    let mut patch = BackupPatch::new(image).map_err(|e| Error::Operation(e.to_string()))?;
+    let (firmware, platform) = identify(cam, patch.camera().model.as_deref());
+    patch.set_camera(firmware, platform);
+    Ok(patch)
+}
+
+/// Read the settings one property at a time, telling the result what the
+/// values do not say: the firmware version and the processor family.
+fn read_direct(
+    cam: &mut SenserCamera<NusbBackend>,
+    region: &str,
+) -> Result<pmca_platform::DirectPatch> {
+    let mut patch = direct::read(cam, region)?;
+    let (firmware, platform) = identify(cam, patch.camera().model.as_deref());
+    patch.set_camera(firmware, platform);
+    Ok(patch)
+}
+
+/// The camera's firmware version and processor family, where they can be
+/// told. Where a setting sits can depend on both. The version comes from the
+/// register the camera reports it from; a camera that answers neither file
+/// route simply has none, and settings whose place depends on it are offered
+/// with a caution.
+fn identify<B: UsbBackend>(
+    cam: &mut SenserCamera<B>,
+    model: Option<&str>,
+) -> (Option<String>, Option<String>) {
+    let path = crate::firmware::VERSION_REGISTER_PATH;
+    let raw =
+        cam.jiritsu_read_file(path).ok().flatten().or_else(|| cam.read_file_buffered(path).ok());
+    let firmware = match raw.as_deref() {
+        // Stored as [minor, major].
+        Some(&[minor, major]) => Some(crate::firmware::version_string(major, minor)),
+        _ => None,
+    };
+    let platform = model.and_then(crate::devices::arch_of).map(str::to_string);
+    (firmware, platform)
 }
 
 /// Write one complete backup image back and verify that the staged changes

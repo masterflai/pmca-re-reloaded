@@ -80,6 +80,10 @@ function parseFtl(text: string): Catalog {
     if (eq === -1) continue;
     out[line.slice(0, eq).trim()] = line.slice(eq + 1).trim();
   }
+  // `{ other-message }` (no `$`) refers to another message of the same file.
+  for (const [key, value] of Object.entries(out)) {
+    out[key] = value.replace(/\{\s*([A-Za-z][A-Za-z0-9_-]*)\s*\}/g, (whole, name: string) => out[name] ?? whole);
+  }
   return out;
 }
 

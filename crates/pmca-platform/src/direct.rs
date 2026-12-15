@@ -13,6 +13,7 @@ use std::collections::BTreeMap;
 
 use pmca_core::util::latin1_trim_nul;
 
+use crate::catalog::CameraKey;
 use crate::{Error, Result, Settings, props};
 
 /// Offset of the region string in the backup status block (`PDT_STAT`).
@@ -59,6 +60,7 @@ pub struct DirectWrite {
 /// A staged editor over property values read individually from the camera.
 pub struct DirectPatch {
     region: String,
+    camera: CameraKey,
     values: BTreeMap<u32, Vec<u8>>,
     patch: BTreeMap<u32, Vec<u8>>,
 }
@@ -66,19 +68,36 @@ pub struct DirectPatch {
 impl DirectPatch {
     /// Wrap the values read for [`Self::wanted_ids`]; missing ids are fine.
     pub fn new(region: impl Into<String>, values: BTreeMap<u32, Vec<u8>>) -> Self {
-        Self { region: region.into(), values, patch: BTreeMap::new() }
+        let model = props::locate("modelName", &CameraKey::default())
+            .ok()
+            .and_then(|at| values.get(&at.base))
+            .map(|raw| latin1_trim_nul(raw).trim().to_string())
+            .filter(|m| !m.is_empty());
+        let camera = CameraKey { model, ..Default::default() };
+        Self { region: region.into(), camera, values, patch: BTreeMap::new() }
     }
 
-    /// Every property id a known setting uses, i.e. what to read first.
+    /// Tell the patch the camera's firmware version and processor family.
+    pub fn set_camera(&mut self, firmware: Option<String>, platform: Option<String>) {
+        self.camera.firmware = firmware;
+        self.camera.platform = platform;
+    }
+
+    /// Every property id a known setting can use on any camera, i.e. what to
+    /// read first.
     pub fn wanted_ids() -> impl Iterator<Item = u32> {
-        props::all().flat_map(|p| p.ids())
+        props::all_ids()
     }
 
     /// The property ids that tell one camera from another: model name and
     /// code, serial number and platform version. Enough to recognise a body
     /// without reading every setting.
     pub fn identity_ids() -> impl Iterator<Item = u32> {
-        props::IDENTITY.iter().filter_map(|name| props::find(name)).flat_map(|p| p.ids())
+        let any = CameraKey::default();
+        props::IDENTITY
+            .iter()
+            .filter_map(move |name| props::locate(name, &any).ok())
+            .flat_map(|p| p.ids().collect::<Vec<_>>())
     }
 
     /// The staged changes that differ from what the camera holds.
@@ -98,8 +117,12 @@ impl Settings for DirectPatch {
         &self.region
     }
 
+    fn camera(&self) -> &CameraKey {
+        &self.camera
+    }
+
     fn read(&self, name: &str) -> Result<Vec<u8>> {
-        let def = props::find(name).ok_or_else(|| Error::Unknown(name.to_string()))?;
+        let def = props::locate(name, &self.camera)?;
         let mut out = Vec::with_capacity(def.size());
         for id in def.ids() {
             let part = self
@@ -120,7 +143,7 @@ impl Settings for DirectPatch {
     }
 
     fn write(&mut self, name: &str, data: &[u8]) -> Result<()> {
-        let def = props::find(name).ok_or_else(|| Error::Unknown(name.to_string()))?;
+        let def = props::locate(name, &self.camera)?;
         if data.len() != def.size() {
             return Err(Error::Size {
                 name: name.to_string(),
