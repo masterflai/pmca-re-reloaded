@@ -181,6 +181,14 @@ does not offer (found by Major); the HX60, WX220, WX350, HX20, QX10 and QX100
 have the same setting and offer it behind a precaution until someone tries it.
 Each change is backed up, verified and reversible.
 
+The program names settings with its own keys and words. Where a setting is
+stored on which models, and on which firmware versions where that matters, is
+kept in a catalogue ([`crates/pmca-platform/data`](crates/pmca-platform/data));
+every entry cites what it rests on: a test on a real camera, the function
+analysis, a camera's settings file, or a public report such as an issue or
+another project. A place seen only on a related body is marked as such. See
+[CONTRIBUTING](CONTRIBUTING.md#report-where-a-setting-is-stored) to add one.
+
 **Chinese menu fonts** — many Japanese-region cameras lack the two fonts the
 menu draws Chinese in, and restart when the language list scrolls to Chinese.
 The language switch checks, read-only, whether the camera has Sony's files, and
