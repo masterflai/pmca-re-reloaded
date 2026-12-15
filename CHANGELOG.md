@@ -6,8 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Console: `pmca-console fonts` checks, read-only, whether the camera has the
+  two Chinese menu fonts many Japanese-region cameras lack (they restart when
+  the language list scrolls to Chinese); `fonts --restore <folder> --confirm`
+  writes missing ones from the camera's official firmware update, only Sony's
+  files by size and checksum, never over a file that is there, each read back.
+  It goes through the camera's "Jiritsu" file commands, which still answer on
+  the ILCE-7CM2 and ILCE-7CR where the usual service-mode file access does not.
+
 ### Fixed
 
+- Tweaks: on such cameras, the language switch now confirms the Chinese fonts
+  are present and then offers Chinese without the precaution; the check never
+  got an answer there before.
 - Service mode: a camera still waiting on its display for the USB mode to be
   chosen is now waited for, with a request to choose "Mass Storage (MSC)",
   instead of ending the run at once. A change that reads the camera before it
