@@ -783,6 +783,38 @@ tweak-raw-jpeg-off = JPEG
 tweak-raw-jpeg-on = RAW+JPEG
 tweak-raw-jpeg-note = Uz svaki JPEG sprema i RAW datoteku (ARW, komprimiranu). Odabir kvalitete u izborniku fotoaparata (Fina, Standardna) ponovno isključuje RAW. Otkrio Major na DSC-HX400V (firmver 2.10). Nudi se samo RAW+JPEG: samo RAW tjera ove fotoaparate da javljaju punu karticu.
 
+# Settings catalogue
+setting-android-platform-version = { info-android-version }
+setting-model-code = { info-product-code }
+setting-model-name = { info-model }
+setting-serial-number = { info-serial }
+setting-rec-limit = Ograničenje snimanja videa
+setting-rec-limit4k = Ograničenje snimanja 4K
+setting-pal-ntsc-selector = Odabir PAL/NTSC u izborniku
+setting-pal-ntsc = { tweak-pal-ntsc-mode }
+setting-pal-ntsc-selector-xr = Odabir PAL/NTSC u izborniku (noviji modeli)
+setting-language = Jezici izbornika
+setting-usb-app-installer = Instalacija aplikacija putem USB-a
+setting-app-menu = Izbornik Aplikacije
+setting-file-format = Format datoteke
+setting-photographer1 = { info-photographer }
+setting-photographer2 = { info-photographer } 2
+setting-copyright1 = { info-copyright }
+setting-copyright2 = { info-copyright } 2
+setting-photographer1-alt = { info-photographer }
+setting-copyright1-alt = { info-copyright }
+setting-pal-ntsc-value-pal = PAL
+setting-pal-ntsc-value-ntsc = NTSC
+setting-file-format-value-jpeg = JPEG
+setting-file-format-value-raw = RAW
+setting-file-format-value-raw-jpeg = RAW+JPEG
+setting-category-identity = Identitet
+setting-category-video = Video
+setting-category-system = Sustav
+setting-category-apps = Aplikacije
+setting-category-still = Fotografija
+setting-category-owner = Vlasnik
+
 # Tijek primjene prilagodbi
 tweaks-warning = Upozorenje: primjena prilagodbi ponovno zapisuje memoriju sigurnosne kopije fotoaparata. Prekinuto zapisivanje može trajno oštetiti fotoaparat.
 tweaks-info-toggle = Čemu služe prilagodbe?

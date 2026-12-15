@@ -782,6 +782,38 @@ tweak-raw-jpeg-off = JPEG
 tweak-raw-jpeg-on = RAW+JPEG
 tweak-raw-jpeg-note = JPEG ごとに RAW ファイル（ARW、圧縮）も記録します。カメラのメニューで画質（ファイン、スタンダード）を選ぶと RAW は再びオフになります。Major が DSC-HX400V（ファームウェア 2.10）で発見しました。RAW+JPEG のみを提供します。RAW のみにするとこれらのカメラはカードがいっぱいと表示します。
 
+# Settings catalogue
+setting-android-platform-version = { info-android-version }
+setting-model-code = { info-product-code }
+setting-model-name = { info-model }
+setting-serial-number = { info-serial }
+setting-rec-limit = 動画記録の制限
+setting-rec-limit4k = 4K 記録の制限
+setting-pal-ntsc-selector = メニューの PAL/NTSC 切替
+setting-pal-ntsc = { tweak-pal-ntsc-mode }
+setting-pal-ntsc-selector-xr = メニューの PAL/NTSC 切替（新しい機種）
+setting-language = メニュー言語
+setting-usb-app-installer = USB 経由のアプリインストール
+setting-app-menu = アプリケーションメニュー
+setting-file-format = ファイル形式
+setting-photographer1 = { info-photographer }
+setting-photographer2 = { info-photographer } 2
+setting-copyright1 = { info-copyright }
+setting-copyright2 = { info-copyright } 2
+setting-photographer1-alt = { info-photographer }
+setting-copyright1-alt = { info-copyright }
+setting-pal-ntsc-value-pal = PAL
+setting-pal-ntsc-value-ntsc = NTSC
+setting-file-format-value-jpeg = JPEG
+setting-file-format-value-raw = RAW
+setting-file-format-value-raw-jpeg = RAW+JPEG
+setting-category-identity = 識別情報
+setting-category-video = 動画
+setting-category-system = システム
+setting-category-apps = アプリ
+setting-category-still = 写真
+setting-category-owner = 所有者
+
 # 調整の流れ
 tweaks-warning = 警告: 調整の適用はカメラのバックアップメモリーを書き換えます。書き込みが中断されるとカメラが恒久的に損傷する可能性があります。
 tweaks-info-toggle = 調整で何ができますか？

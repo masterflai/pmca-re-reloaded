@@ -795,6 +795,38 @@ tweak-raw-jpeg-off = JPEG
 tweak-raw-jpeg-on = RAW+JPEG
 tweak-raw-jpeg-note = 모든 JPEG 옆에 RAW 파일(ARW, 압축)도 저장합니다. 카메라 메뉴에서 화질(파인, 스탠다드)을 선택하면 RAW가 다시 꺼집니다. Major가 DSC-HX400V(펌웨어 2.10)에서 발견했습니다. RAW+JPEG만 제공합니다. RAW만 사용하면 이 카메라들은 카드가 가득 찼다고 표시합니다.
 
+# Settings catalogue
+setting-android-platform-version = { info-android-version }
+setting-model-code = { info-product-code }
+setting-model-name = { info-model }
+setting-serial-number = { info-serial }
+setting-rec-limit = 동영상 녹화 제한
+setting-rec-limit4k = 4K 녹화 제한
+setting-pal-ntsc-selector = 메뉴의 PAL/NTSC 선택
+setting-pal-ntsc = { tweak-pal-ntsc-mode }
+setting-pal-ntsc-selector-xr = 메뉴의 PAL/NTSC 선택 (신형 바디)
+setting-language = 메뉴 언어
+setting-usb-app-installer = USB를 통한 앱 설치
+setting-app-menu = 애플리케이션 메뉴
+setting-file-format = 파일 형식
+setting-photographer1 = { info-photographer }
+setting-photographer2 = { info-photographer } 2
+setting-copyright1 = { info-copyright }
+setting-copyright2 = { info-copyright } 2
+setting-photographer1-alt = { info-photographer }
+setting-copyright1-alt = { info-copyright }
+setting-pal-ntsc-value-pal = PAL
+setting-pal-ntsc-value-ntsc = NTSC
+setting-file-format-value-jpeg = JPEG
+setting-file-format-value-raw = RAW
+setting-file-format-value-raw-jpeg = RAW+JPEG
+setting-category-identity = 식별 정보
+setting-category-video = 동영상
+setting-category-system = 시스템
+setting-category-apps = 앱
+setting-category-still = 사진
+setting-category-owner = 소유자
+
 # 트윅 작업 흐름
 tweaks-warning = 경고: 트윅을 적용하면 카메라의 백업 메모리를 다시 씁니다. 쓰기가 중단되면 카메라가 영구적으로 손상될 수 있습니다.
 tweaks-info-toggle = 트윅은 무엇을 하나요?
