@@ -14,7 +14,7 @@
 //! Reported working on an ILCE-7CM2 and an ILCE-7CR with firmware 2.01.
 //!
 //! The update packages of 55 model and firmware pairs ship the files there
-//! (see [`crate::fonts_table`]); the same file name holds different bytes on
+//! (listed in `fonts_table.rs`); the same file name holds different bytes on
 //! different firmware, so a file counts as Sony's when it is one of those, and
 //! a restore takes only the files of the camera's own model.
 
