@@ -8,6 +8,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Backups: writing a backup back now also restores the values the camera marks
+  read-only, such as the PAL/NTSC selector or region settings. The camera
+  ignored them before, and the restore ended with "The camera did not store
+  the new settings as sent". They are now written in two steps, as a tweak
+  does.
 - Updater shell: the label "Payload file (optional)" no longer touches the
   buttons below it.
 - Tweaks: the recording limit switch is offered only on bodies whose factory
