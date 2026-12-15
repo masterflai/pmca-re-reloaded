@@ -21,7 +21,7 @@ import { offerInLibrary } from "./library";
 import { hiddenValue, includeSwitch, revealSensitive, revealSwitch, sensitiveNotice, shownMark } from "../privacy";
 import { riskAction } from "../risk";
 import { compareMap, layoutMap, type ByteRange } from "./image-map";
-import { fwNameLabel } from "./names";
+import { fwNameLabel, settingLabel } from "./names";
 
 /** The most dumps one comparison takes; mirrors `MAX_SOURCES` in `pmca-app`. */
 const MAX_SOURCES = 8;
@@ -772,7 +772,7 @@ function grid(report: CompareReport, rows: CompareRow[], labels: string[]): HTML
   );
   const tbody = make("tbody", {});
   for (const row of rows) {
-    const name = make("td", { textContent: row.name ?? "" });
+    const name = make("td", { textContent: row.name ? settingLabel(row.name) : "", title: row.name ?? "" });
     if (row.shape !== "plain") {
       const key = row.shape === "switch" ? "compare-shape-switch" : "compare-shape-choice";
       name.prepend(

@@ -30,7 +30,7 @@ import { offerInLibrary } from "./library";
 import { hiddenValue, includeSwitch, revealSensitive, revealSwitch, sensitiveNotice, shownMark } from "../privacy";
 import { askRisk, riskAction } from "../risk";
 import { layoutMap, linksExplanation } from "./image-map";
-import { fetchNames, fwNameLabel, tablesText } from "./names";
+import { fetchNames, fwNameLabel, settingLabel, tablesText } from "./names";
 import { addReferenceEntry } from "./reference";
 
 /** Rows fetched per page of a group. */
@@ -485,10 +485,15 @@ function rowNodes(row: MemoryRow, mode: Display, actions: RowActions): HTMLEleme
   return [tr_, detailRow];
 }
 
+/** `firmwareUnknown` as `firmware-unknown`. */
+function kebabOf(token: string): string {
+  return token.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+}
+
 /** The toolkit's name, the firmware's name and the user's own, as far as known. */
 function nameNodes(row: MemoryRow): Node[] {
   const nodes: Node[] = [];
-  if (row.name) nodes.push(make("div", { textContent: row.name }));
+  if (row.name) nodes.push(make("div", { textContent: settingLabel(row.name), title: row.name }));
   const fw = fwNameLabel(row.fwName);
   if (fw !== null) nodes.push(make("div", {}, fw));
   if (row.own?.name) {
@@ -547,6 +552,15 @@ function detailNodes(
     facts.push([tr("memory-detail-fw-value"), `${v.name} · ${tr(`names-evidence-${v.evidence}`)} · ${v.table}`]);
   }
   if (d.partner && !d.partner.memorySets) facts.push([tr("memory-detail-setting"), `${d.partner.id} · ${d.partner.hex}`]);
+  if (d.origin) {
+    const o = d.origin;
+    const state = o.doubt ? tr(`memory-detail-origin-doubt-${kebabOf(o.doubt)}`) : tr("memory-detail-origin-settled");
+    facts.push([tr("memory-detail-origin"), `${tr(o.labelKey)} (${o.key}) · ${state}`]);
+    for (const seen of o.observations) {
+      const where = [seen.model, seen.firmware].filter((s) => s && s !== "*").join(" ");
+      facts.push(["", [tr(`memory-detail-origin-method-${seen.method}`), where, seen.source].filter(Boolean).join(" · ")]);
+    }
+  }
   const factTable = make(
     "table",
     { className: "analysis-table" },
@@ -658,7 +672,7 @@ function detailNodes(
 
     const check = make("button", { i18n: "btn-memory-check-elsewhere" });
     check.addEventListener("click", () => {
-      const label = d.row.own?.name || d.row.name || d.row.fwName?.name || d.row.id;
+      const label = d.row.own?.name || (d.row.name ? settingLabel(d.row.name) : "") || d.row.fwName?.name || d.row.id;
       addReferenceEntry({ id: d.row.id, label, variants: [{ label: tr("memory-current-value"), hex: d.hex }] });
       actions.openReference();
     });

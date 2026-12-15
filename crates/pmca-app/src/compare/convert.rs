@@ -241,12 +241,24 @@ pub(super) fn compare_row(row: &cmp::Row, image: usize) -> CompareRow {
     }
 }
 
-/// The toolkit's name for a setting, matched the way the text dump matches it.
+/// The toolkit's name for a setting at `id` with parts of `size` bytes: the
+/// catalogue's key where it places exactly one setting there on any camera, or
+/// the name a plugin gave it.
 fn prop_name(id: u32, size: usize) -> Option<String> {
-    props::PROPERTIES
+    let c = pmca_platform::catalog::catalog();
+    let keys: std::collections::BTreeSet<&str> = c
+        .locations
         .iter()
-        .find(|p| p.part_size == size && p.ids().any(|i| i == id))
-        .map(|p| p.name.to_string())
+        .filter(|l| l.part_size == size && l.covers(id))
+        .map(|l| l.key.as_str())
+        .collect();
+    match keys.len() {
+        1 => keys.into_iter().next().map(str::to_string),
+        0 => props::all()
+            .find(|p| p.part_size == size && p.ids().any(|i| i == id))
+            .map(|p| p.name.to_string()),
+        _ => None,
+    }
 }
 
 /// A value that matches itself across dumps of one camera and says nothing
