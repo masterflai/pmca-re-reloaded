@@ -776,7 +776,7 @@ tweaks-set-not-a-choice = { $id } bir seçim değil, bir anahtardır. --enable v
 tweaks-needs-set = { $id } bir anahtar değil, bir seçimdir. --set { $id }=DEĞER ile şunlardan birini kullanın: { $options }
 tweak-usb-installer = USB uygulama kurucusunu etkinleştir
 tweak-app-menu = “Uygulama” menüsünü göster
-tweak-app-menu-note = Bir uygulamanın AEL düğmesine veya yazılım tuşu B'ye atanıp atanamayacağını da belirler. Kurulum → İlkleme, değeri kameranın bölgesinin fabrika değerine döndürür; bu da menüyü yeniden gizleyebilir. Tuşa tek bir uygulama atamak için önce tuşu “Download Appli.” olarak ayarlayın, ardından uygulamayı “Select Application” altında seçin.
+tweak-app-menu-note = NEX-6, NEX-5R ve NEX-5T üzerinde doğrulandı; diğer modellerin bellenim yazılımında bu ayar bulunur, ancak orada ne yaptığı henüz denetlenmedi. Bir uygulamanın AEL düğmesine veya yazılım tuşu B'ye atanıp atanamayacağını da belirler. Kurulum → İlkleme, değeri kameranın bölgesinin fabrika değerine döndürür; bu da menüyü yeniden gizleyebilir. Tuşa tek bir uygulama atamak için önce tuşu “Download Appli.” olarak ayarlayın, ardından uygulamayı “Select Application” altında seçin.
 
 # İnce ayar akışı
 tweaks-warning = Uyarı: ince ayarların uygulanması kameranın yedek belleğini yeniden yazar. Yarıda kesilen bir yazma işlemi kameranıza kalıcı zarar verebilir.
@@ -817,7 +817,24 @@ tweaks-undo-done = Kayıtlı değerler geri yazıldı. Kamerayı kapatıp yenide
 tweaks-undo-available = İlk değişiklikten önceki değerler kayıtlıdır ve geri yazılabilir.
 btn-undo-tweaks = Değişiklikleri geri al
 tweaks-identity-heading = Kamera kimliği (salt okunur)
-tweaks-caution-languages = Bu kamera iki dili — büyük olasılıkla Çince (Basitleştirilmiş) ve Çince (Geleneksel) — gösteremiyor. Bunlara kaydırıldığında dil menüsü yeniden başlıyor, bu yüzden önlem olarak kapalı bırakılıyorlar.
+tweaks-caution-languages = Çince (basitleştirilmiş) ve Çince (geleneksel) kapalı kalır: Japonya bölgesi kameralarında bunların gösterildiği iki yazı tipi çoğu zaman yoktur ve onlara kaydırıldığında kamera yeniden başlar. `pmca-console fonts` bu kamerada olup olmadıklarını denetler; `--restore` ile Sony'nin dosyalarını geri koyar.
+fonts-checking = Çince menü yazı tipleri denetleniyor…
+fonts-writing = { $name } yazılıyor…
+fonts-layout-unknown = Bu kamera Çince menü yazı tiplerini /tmp/images içinde tutmuyor; bu yüzden program onları ne denetleyebilir ne de geri yükleyebilir.
+fonts-source-missing = { $name }, { $dir } içinde yok. Onu bu kameranın resmî bellenim güncellemesinden alın. Hiçbir şey yazılmadı.
+fonts-source-wrong = { $dir } içindeki { $name }, { $model } için Sony'nin dosyası değil: boyutu veya sağlama toplamı farklı. Hiçbir şey yazılmadı.
+fonts-model-unknown = Program { $model } için Sony'nin yazı tipi dosyalarını bilmiyor; bu yüzden bu kamerada hiçbirini geri yüklemez.
+fonts-verify-failed = { $name } yazıldığı gibi geri okunamadı.
+fonts-state-missing = { $name }: eksik
+fonts-state-official = { $name }: mevcut, Sony'nin dosyası
+fonts-state-other = { $name }: mevcut, ancak programın tanıdığı bir dosya değil; olduğu gibi bırakıldı
+fonts-restored = Yazılan ve geri okunan dosyalar: { $count }
+fonts-chinese-ready = İki Çince yazı tipi de mevcut: dil ayarı, kamera yeniden başlamadan Çinceyi (basitleştirilmiş) ve Çinceyi (geleneksel) açabilir.
+fonts-chinese-not-ready = İki Çince yazı tipinin ikisi birden mevcut değil: Çinceyi (basitleştirilmiş) ve Çinceyi (geleneksel) kapalı bırakın.
+fonts-restore-confirm = Bu işlem, Sony'nin eksik menü yazı tiplerini belirttiğiniz klasörden kameraya yazar. Yalnızca eksik dosyalar yazılır; her biri önce Sony'nin boyutu ve sağlama toplamıyla karşılaştırılır, sonra geri okunur.
+btn-fonts-check = Çince yazı tiplerini denetle
+btn-fonts-restore = Yazı tiplerini geri yükle…
+fonts-gui-hint = Japonya bölgesi kameralarında Çincenin gösterildiği iki yazı tipi çoğu zaman yoktur. Bu kamerada olup olmadıklarını denetleyin. Eksik olan, kameranın resmî bellenim güncellemesinden geri konabilir: Sony'nin yazı tipi dosyalarının bulunduğu klasörü seçin.
 tweaks-caution-accept = Bu iki dili yine de etkinleştir (sorumluluk size ait)
 tweaks-caution-confirm = Bu iki dil, kameranın dil menüsünün yeniden başlamasına yol açabilir. Şimdiye kadarki testlerde hiçbir şey bozulmadı ve değişiklik geri alınabildi, ancak ayarı baştan bulmanız gerekebilir. Yine de etkinleştirilsin mi?
 
@@ -1736,6 +1753,7 @@ publish-fetch-failed = Bu depo okunamadı.
 btn-publish-download = Dosya olarak kaydet…
 publish-copied = Panoya kopyalandı.
 publish-saved = Şuraya yazıldı
+sources-yaml-package-hint = Bir uygulamanın paket adı APK'sında yazar (package=…); --package ile belirtin.
 btn-plugin-install = Eklenti kur…
 plugin-install-confirm = Bu eklenti şunları yapabilir:
 btn-confirm-plugin-install = Eklentiyi kur
@@ -2074,6 +2092,7 @@ library-badge-from-camera-hint = PMCA bu dosyayı doğrudan kameradan okudu ve d
 file-filter-backup = Yedek görüntüsü
 reference-from-report = Paylaşılan bir rapordan
 reference-manual = Alanları elle girin
+reference-cli-writable = deneme yazımı mümkün: { $command }
 tools-drop-hint = Buraya bir dosya sürükleyin veya göz atarak seçin
 tools-output = Çıktı dosyası
 nav-gps = GPS

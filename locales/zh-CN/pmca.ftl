@@ -771,7 +771,7 @@ tweaks-set-not-a-choice = { $id } 是开关，不是选项。请使用 --enable 
 tweaks-needs-set = { $id } 是选项，不是开关。请使用 --set { $id }=VALUE，取值为下列之一：{ $options }
 tweak-usb-installer = 启用 USB 应用安装器
 tweak-app-menu = 显示“应用程序”菜单
-tweak-app-menu-note = 这也决定了应用能否被指定给 AEL 按钮或功能键 B。设置→初始化会将其恢复为相机所在地区的出厂值，这可能会再次隐藏该菜单。要将某个应用指定给按键，请先将按键设为“Download Appli.”，再在“Select Application”中选择该应用。
+tweak-app-menu-note = 已在 NEX-6、NEX-5R 和 NEX-5T 上验证；其他型号的固件中也有此设置，但其效果尚未验证。这也决定了应用能否被指定给 AEL 按钮或功能键 B。设置→初始化会将其恢复为相机所在地区的出厂值，这可能会再次隐藏该菜单。要将某个应用指定给按键，请先将按键设为“Download Appli.”，再在“Select Application”中选择该应用。
 
 # 调整流程
 tweaks-warning = 警告：应用调整会重写相机的备份存储区。写入过程中断可能会永久损坏相机。
@@ -812,7 +812,24 @@ tweaks-undo-done = 已写回保存的值。请关闭并重新打开相机。
 tweaks-undo-available = 第一次更改前的值已保存，可以写回。
 btn-undo-tweaks = 撤销更改
 tweaks-identity-heading = 相机标识（只读）
-tweaks-caution-languages = 本相机无法显示两种语言（可能是简体中文和繁体中文）。滚动到它们时语言菜单会重新开始，因此出于谨慎将其保持关闭。
+tweaks-caution-languages = 简体中文和繁体中文保持关闭：日本地区的相机常常缺少显示它们所用的两种字体，滚动到这些语言时相机会重新启动。`pmca-console fonts` 可检查此相机是否具有这些字体；加上 `--restore` 可放回索尼的文件。
+fonts-checking = 正在检查中文菜单字体…
+fonts-writing = 正在写入 { $name }…
+fonts-layout-unknown = 此相机未将中文菜单字体存放在 /tmp/images 中，因此程序既无法检查也无法恢复它们。
+fonts-source-missing = { $dir } 中没有 { $name }。请从此相机的官方固件更新中提取。未写入任何内容。
+fonts-source-wrong = { $dir } 中的 { $name } 不是索尼为 { $model } 提供的文件：大小或校验和不符。未写入任何内容。
+fonts-model-unknown = 程序不了解索尼为 { $model } 提供的字体文件，因此不会在此相机上恢复任何文件。
+fonts-verify-failed = { $name } 读回的内容与写入的不一致。
+fonts-state-missing = { $name }：缺失
+fonts-state-official = { $name }：存在，为索尼的文件
+fonts-state-other = { $name }：存在，但不是程序已知的文件；保持原样
+fonts-restored = 已写入并读回的文件：{ $count }
+fonts-chinese-ready = 两种中文字体均已存在：语言调整可开启简体中文和繁体中文，相机不会重新启动。
+fonts-chinese-not-ready = 两种中文字体并非都存在：请保持简体中文和繁体中文为关闭状态。
+fonts-restore-confirm = 此操作会从您指定的文件夹将索尼缺失的菜单字体写入相机。仅写入缺失的文件；每个文件先与索尼的大小和校验和核对，写入后再读回。
+btn-fonts-check = 检查中文字体
+btn-fonts-restore = 恢复字体…
+fonts-gui-hint = 日本地区的相机常常缺少显示中文所用的两种字体。请检查此相机是否具有这些字体。缺失的字体可从相机的官方固件更新中放回：请选择包含索尼字体文件的文件夹。
 tweaks-caution-accept = 仍然启用这两种语言（后果自负）
 tweaks-caution-confirm = 这两种语言可能导致相机的语言菜单重新启动。在迄今为止的测试中没有造成损坏，更改也可以撤销，但您可能需要从头开始查找该设置。仍要启用吗？
 
@@ -1728,6 +1745,7 @@ publish-fetch-failed = 无法读取此仓库。
 btn-publish-download = 另存为文件…
 publish-copied = 已复制到剪贴板。
 publish-saved = 已写入
+sources-yaml-package-hint = 应用的包名位于其 APK 中（package=…）；请用 --package 指定。
 btn-plugin-install = 安装插件…
 plugin-install-confirm = 此插件可以：
 btn-confirm-plugin-install = 安装插件
@@ -2066,6 +2084,7 @@ library-badge-from-camera-hint = PMCA 直接从相机读取了此文件，此后
 file-filter-backup = 备份映像
 reference-from-report = 从共享报告
 reference-manual = 手动输入字段
+reference-cli-writable = 可进行写入测试：{ $command }
 tools-drop-hint = 将文件拖到此处，或浏览选择
 tools-output = 输出文件
 nav-gps = GPS

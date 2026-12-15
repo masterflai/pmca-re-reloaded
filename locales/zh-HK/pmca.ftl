@@ -788,7 +788,7 @@ tweaks-set-not-a-choice = { $id } 是開關，而非選項。請使用 --enable 
 tweaks-needs-set = { $id } 是選項，而非開關。請使用 --set { $id }=VALUE，數值為以下其中一項：{ $options }
 tweak-usb-installer = 啟用 USB 應用程式安裝程式
 tweak-app-menu = 顯示「應用程式」選單
-tweak-app-menu-note = 這也決定應用程式能否指定給 AEL 按鈕或軟鍵 B。設定→初始化會將其還原為相機所在地區的出廠值，這可能會再次隱藏此選單。如要將單一應用程式指定給按鍵，請先將按鍵設為「Download Appli.」，再於「Select Application」中選擇該應用程式。
+tweak-app-menu-note = 已在 NEX-6、NEX-5R 及 NEX-5T 上驗證；其他型號的韌體亦有此設定，但其效果尚未驗證。這也決定應用程式能否指定給 AEL 按鈕或軟鍵 B。設定→初始化會將其還原為相機所在地區的出廠值，這可能會再次隱藏此選單。如要將單一應用程式指定給按鍵，請先將按鍵設為「Download Appli.」，再於「Select Application」中選擇該應用程式。
 
 # 調整流程
 tweaks-warning = 警告：套用調整會重寫相機的備份記憶體。寫入中斷可能會永久損壞您的相機。
@@ -829,7 +829,24 @@ tweaks-undo-done = 已將儲存的數值寫回。請將相機關機再開機。
 tweaks-undo-available = 首次變更前的數值已儲存，可以寫回。
 btn-undo-tweaks = 還原變更
 tweaks-identity-heading = 相機身分（唯讀）
-tweaks-caution-languages = 此相機無法顯示其中兩種語言——可能是中文（簡體）及中文（繁體）。捲動至這兩種語言時，語言選單會重新啟動，因此為審慎起見，這兩種語言會保持關閉。
+tweaks-caution-languages = 簡體中文和繁體中文保持關閉：日本地區的相機常常缺少顯示它們所用的兩種字型，捲動到這些語言時相機會重新啟動。`pmca-console fonts` 可檢查此相機是否有這些字型；加上 `--restore` 可放回 Sony 的檔案。
+fonts-checking = 正在檢查中文選單字型…
+fonts-writing = 正在寫入 { $name }…
+fonts-layout-unknown = 此相機沒有將中文選單字型存放在 /tmp/images，因此程式既不能檢查也不能還原它們。
+fonts-source-missing = { $dir } 中沒有 { $name }。請從此相機的官方韌體更新中取出。沒有寫入任何內容。
+fonts-source-wrong = { $dir } 中的 { $name } 不是 Sony 為 { $model } 提供的檔案：大小或校驗碼不符。沒有寫入任何內容。
+fonts-model-unknown = 程式不認識 Sony 為 { $model } 提供的字型檔案，因此不會在此相機上還原任何檔案。
+fonts-verify-failed = { $name } 讀回的內容與寫入的不一致。
+fonts-state-missing = { $name }：缺少
+fonts-state-official = { $name }：存在，是 Sony 的檔案
+fonts-state-other = { $name }：存在，但不是程式認識的檔案；保持原狀
+fonts-restored = 已寫入並讀回的檔案：{ $count }
+fonts-chinese-ready = 兩種中文字型都已存在：語言調整可開啟簡體中文和繁體中文，相機不會重新啟動。
+fonts-chinese-not-ready = 兩種中文字型並非都存在：請保持簡體中文和繁體中文為關閉。
+fonts-restore-confirm = 這會從你指定的資料夾，把 Sony 缺少的選單字型寫入相機。只會寫入缺少的檔案；每個檔案會先與 Sony 的大小和校驗碼核對，寫入後再讀回。
+btn-fonts-check = 檢查中文字型
+btn-fonts-restore = 還原字型…
+fonts-gui-hint = 日本地區的相機常常缺少顯示中文所用的兩種字型。請檢查此相機是否有這些字型。缺少的字型可從相機的官方韌體更新中放回：請選擇存放 Sony 字型檔案的資料夾。
 tweaks-caution-accept = 仍然啟用這兩種語言（風險自負）
 tweaks-caution-confirm = 這兩種語言可能令相機的語言選單重新啟動。在至今的測試中沒有造成任何損壞，變更亦可還原，但您可能需要從頭再次尋找該設定。仍要啟用嗎？
 
@@ -1747,6 +1764,7 @@ publish-fetch-failed = 無法讀取此儲存庫。
 btn-publish-download = 另存為檔案…
 publish-copied = 已複製至剪貼簿。
 publish-saved = 已寫入
+sources-yaml-package-hint = 應用程式的套件名稱在其 APK 中（package=…）；請用 --package 指定。
 btn-plugin-install = 安裝插件…
 plugin-install-confirm = 此插件可以：
 btn-confirm-plugin-install = 安裝插件
@@ -2085,6 +2103,7 @@ library-badge-from-camera-hint = PMCA 直接從相機讀取此檔案，此後未
 file-filter-backup = 備份映像
 reference-from-report = 從共用報告
 reference-manual = 手動輸入欄位
+reference-cli-writable = 可進行寫入測試：{ $command }
 tools-drop-hint = 將檔案拖到呢度，或瀏覽選擇
 tools-output = 輸出檔案
 nav-gps = GPS

@@ -776,7 +776,7 @@ tweaks-set-not-a-choice = { $id } je přepínač, ne volba. Použijte --enable n
 tweaks-needs-set = { $id } je volba, ne přepínač. Použijte --set { $id }=HODNOTA s jednou z: { $options }
 tweak-usb-installer = Povolit instalátor aplikací přes USB
 tweak-app-menu = Zobrazit nabídku „Aplikace“
-tweak-app-menu-note = Určuje také, zda lze aplikaci přiřadit tlačítku AEL nebo softwarovému tlačítku B. Nastavení → Inicializace vrátí hodnotu na tovární nastavení oblasti fotoaparátu, což může nabídku opět skrýt. Chcete-li tlačítku přiřadit jednu aplikaci, nastavte tlačítko nejprve na „Download Appli.“ a poté vyberte aplikaci v položce „Select Application“.
+tweak-app-menu-note = Ověřeno na NEX-6, NEX-5R a NEX-5T; jiné modely mají toto nastavení ve firmwaru, jeho účinek tam ale zatím ověřen nebyl. Určuje také, zda lze aplikaci přiřadit tlačítku AEL nebo softwarovému tlačítku B. Nastavení → Inicializace vrátí hodnotu na tovární nastavení oblasti fotoaparátu, což může nabídku opět skrýt. Chcete-li tlačítku přiřadit jednu aplikaci, nastavte tlačítko nejprve na „Download Appli.“ a poté vyberte aplikaci v položce „Select Application“.
 
 # Postup při úpravách
 tweaks-warning = Varování: použití úprav přepisuje zálohovací paměť fotoaparátu. Přerušený zápis může fotoaparát trvale poškodit.
@@ -817,7 +817,24 @@ tweaks-undo-done = Uložené hodnoty byly zapsány zpět. Fotoaparát vypněte a
 tweaks-undo-available = Hodnoty z doby před první změnou jsou uloženy a lze je zapsat zpět.
 btn-undo-tweaks = Vrátit změny
 tweaks-identity-heading = Identita fotoaparátu (jen ke čtení)
-tweaks-caution-languages = Dva jazyky — pravděpodobně čínštinu (zjednodušenou) a čínštinu (tradiční) — tento fotoaparát neumí zobrazit. Při přechodu na ně se nabídka jazyků restartuje, proto zůstávají pro jistotu vypnuté.
+tweaks-caution-languages = Čínština (zjednodušená) a čínština (tradiční) zůstávají vypnuté: fotoaparátům z regionu Japonsko často chybějí obě písma, kterými se zobrazují, a při posunu k nim se fotoaparát restartuje. `pmca-console fonts` zkontroluje, zda je tento fotoaparát má; s `--restore` vrátí soubory od Sony zpět.
+fonts-checking = Kontrolují se čínská písma nabídky…
+fonts-writing = Zapisuje se { $name }…
+fonts-layout-unknown = Tento fotoaparát neukládá čínská písma nabídky do /tmp/images, takže je program nemůže zkontrolovat ani obnovit.
+fonts-source-missing = { $name } není ve složce { $dir }. Vezměte jej z oficiální aktualizace firmwaru tohoto fotoaparátu. Nic nebylo zapsáno.
+fonts-source-wrong = { $name } ve složce { $dir } není soubor od Sony pro { $model }: liší se velikost nebo kontrolní součet. Nic nebylo zapsáno.
+fonts-model-unknown = Program nezná soubory písem od Sony pro { $model }, a proto na tomto fotoaparátu žádné neobnoví.
+fonts-verify-failed = { $name } se nepodařilo zpětně přečíst tak, jak byl zapsán.
+fonts-state-missing = { $name }: chybí
+fonts-state-official = { $name }: přítomen, soubor od Sony
+fonts-state-other = { $name }: přítomen, ale program tento soubor nezná; zůstává beze změny
+fonts-restored = Zapsané a zpětně přečtené soubory: { $count }
+fonts-chinese-ready = Obě čínská písma jsou přítomna: úprava jazyků může zapnout čínštinu (zjednodušenou) a čínštinu (tradiční), aniž by se fotoaparát restartoval.
+fonts-chinese-not-ready = Obě čínská písma nejsou přítomna: nechte čínštinu (zjednodušenou) a čínštinu (tradiční) vypnuté.
+fonts-restore-confirm = Tímto se do fotoaparátu zapíší chybějící písma nabídky od Sony ze zadané složky. Zapisují se jen chybějící soubory; každý se předem porovná s velikostí a kontrolním součtem od Sony a poté se zpětně přečte.
+btn-fonts-check = Zkontrolovat čínská písma
+btn-fonts-restore = Obnovit písma…
+fonts-gui-hint = Fotoaparátům z regionu Japonsko často chybějí obě písma, kterými se zobrazuje čínština. Zkontrolujte, zda je tento fotoaparát má. Chybějící lze vrátit z oficiální aktualizace firmwaru fotoaparátu: vyberte složku se soubory písem od Sony.
 tweaks-caution-accept = Aktivovat tyto dva jazyky i tak (na vlastní odpovědnost)
 tweaks-caution-confirm = Tyto dva jazyky mohou způsobit restart nabídky jazyků ve fotoaparátu. V dosavadních testech se nic nepoškodilo a změnu šlo vrátit, ale možná budete muset nastavení hledat znovu od začátku. Přesto aktivovat?
 
@@ -1735,6 +1752,7 @@ publish-fetch-failed = Tento repozitář se nepodařilo přečíst.
 btn-publish-download = Uložit jako soubor…
 publish-copied = Zkopírováno do schránky.
 publish-saved = Zapsáno do
+sources-yaml-package-hint = Název balíčku aplikace je v jejím APK (package=…); zadejte jej pomocí --package.
 btn-plugin-install = Nainstalovat zásuvný modul…
 plugin-install-confirm = Tento zásuvný modul smí:
 btn-confirm-plugin-install = Nainstalovat zásuvný modul
@@ -2073,6 +2091,7 @@ library-badge-from-camera-hint = PMCA tento soubor přečetl přímo z fotoapar�
 file-filter-backup = Obraz zálohy
 reference-from-report = Ze sdílené zprávy
 reference-manual = Zadat pole ručně
+reference-cli-writable = zkušební zápis možný: { $command }
 tools-drop-hint = Přetáhněte sem soubor nebo jej vyhledejte
 tools-output = Výstupní soubor
 nav-gps = GPS

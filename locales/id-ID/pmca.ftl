@@ -776,7 +776,7 @@ tweaks-set-not-a-choice = { $id } adalah sakelar, bukan pilihan. Gunakan --enabl
 tweaks-needs-set = { $id } adalah pilihan, bukan sakelar. Gunakan --set { $id }=NILAI dengan salah satu dari: { $options }
 tweak-usb-installer = Aktifkan pemasang aplikasi USB
 tweak-app-menu = Tampilkan menu “Aplikasi”
-tweak-app-menu-note = Juga menentukan apakah aplikasi dapat ditetapkan ke tombol AEL atau tombol lunak B. Pengaturan → Inisialisasi mengembalikannya ke nilai pabrik wilayah kamera, yang dapat menyembunyikan menu ini lagi. Untuk menetapkan satu aplikasi ke tombol, atur tombol ke “Download Appli.” terlebih dahulu, lalu pilih aplikasinya di “Select Application”.
+tweak-app-menu-note = Diperiksa pada NEX-6, NEX-5R, dan NEX-5T; model lain memiliki pengaturan ini di firmware-nya, tetapi efeknya di sana belum diperiksa. Juga menentukan apakah aplikasi dapat ditetapkan ke tombol AEL atau tombol lunak B. Pengaturan → Inisialisasi mengembalikannya ke nilai pabrik wilayah kamera, yang dapat menyembunyikan menu ini lagi. Untuk menetapkan satu aplikasi ke tombol, atur tombol ke “Download Appli.” terlebih dahulu, lalu pilih aplikasinya di “Select Application”.
 
 # Alur penyesuaian
 tweaks-warning = Peringatan: menerapkan penyesuaian menulis ulang memori cadangan kamera. Penulisan yang terputus dapat merusak kamera secara permanen.
@@ -817,7 +817,24 @@ tweaks-undo-done = Nilai yang tersimpan telah ditulis kembali. Matikan lalu nyal
 tweaks-undo-available = Nilai dari sebelum perubahan pertama tersimpan dan dapat ditulis kembali.
 btn-undo-tweaks = Batalkan perubahan
 tweaks-identity-heading = Identitas kamera (hanya baca)
-tweaks-caution-languages = Dua bahasa — kemungkinan Tionghoa (Sederhana) dan Tionghoa (Tradisional) — tidak dapat ditampilkan kamera ini. Menggulir ke bahasa tersebut membuat menu bahasa mulai ulang, jadi keduanya dibiarkan nonaktif sebagai tindakan pencegahan.
+tweaks-caution-languages = Bahasa Tionghoa (Sederhana) dan bahasa Tionghoa (Tradisional) tetap nonaktif: kamera wilayah Jepang sering tidak memiliki dua font yang dipakai untuk menampilkannya, dan saat digulir ke sana kamera akan memulai ulang. `pmca-console fonts` memeriksa apakah kamera ini memilikinya; dengan `--restore` program mengembalikan berkas Sony.
+fonts-checking = Memeriksa font menu bahasa Tionghoa…
+fonts-writing = Menulis { $name }…
+fonts-layout-unknown = Kamera ini tidak menyimpan font menu bahasa Tionghoa di /tmp/images, sehingga program tidak dapat memeriksa maupun memulihkannya.
+fonts-source-missing = { $name } tidak ada di { $dir }. Ambil dari pembaruan firmware resmi kamera ini. Tidak ada yang ditulis.
+fonts-source-wrong = { $name } di { $dir } bukan berkas Sony untuk { $model }: ukuran atau checksum-nya berbeda. Tidak ada yang ditulis.
+fonts-model-unknown = Program tidak mengenal berkas font Sony untuk { $model }, jadi tidak memulihkan satu pun di kamera ini.
+fonts-verify-failed = { $name } tidak terbaca kembali seperti saat ditulis.
+fonts-state-missing = { $name }: tidak ada
+fonts-state-official = { $name }: ada, berkas Sony
+fonts-state-other = { $name }: ada, tetapi bukan berkas yang dikenal program; dibiarkan apa adanya
+fonts-restored = Berkas yang ditulis dan dibaca kembali: { $count }
+fonts-chinese-ready = Kedua font Tionghoa ada: tweak bahasa dapat mengaktifkan bahasa Tionghoa (Sederhana) dan bahasa Tionghoa (Tradisional) tanpa kamera dimulai ulang.
+fonts-chinese-not-ready = Kedua font Tionghoa tidak lengkap: biarkan bahasa Tionghoa (Sederhana) dan bahasa Tionghoa (Tradisional) tetap nonaktif.
+fonts-restore-confirm = Ini menulis font menu Sony yang hilang ke kamera dari folder yang Anda sebutkan. Hanya berkas yang hilang yang ditulis; masing-masing dicocokkan dulu dengan ukuran dan checksum Sony, lalu dibaca kembali setelahnya.
+btn-fonts-check = Periksa font Tionghoa
+btn-fonts-restore = Pulihkan font…
+fonts-gui-hint = Kamera wilayah Jepang sering tidak memiliki dua font yang dipakai untuk menampilkan bahasa Tionghoa. Periksa apakah kamera ini memilikinya. Font yang hilang dapat dikembalikan dari pembaruan firmware resmi kamera: pilih folder berisi berkas font Sony.
 tweaks-caution-accept = Tetap aktifkan kedua bahasa ini (risiko ditanggung sendiri)
 tweaks-caution-confirm = Kedua bahasa ini dapat membuat menu bahasa kamera mulai ulang. Dalam pengujian sejauh ini tidak ada yang rusak dan perubahan dapat dibatalkan, tetapi Anda mungkin harus mencari pengaturannya dari awal. Tetap aktifkan?
 
@@ -1736,6 +1753,7 @@ publish-fetch-failed = Repositori ini tidak dapat dibaca.
 btn-publish-download = Simpan sebagai berkas…
 publish-copied = Disalin ke papan klip.
 publish-saved = Ditulis ke
+sources-yaml-package-hint = Nama paket aplikasi ada di APK-nya (package=…); berikan dengan --package.
 btn-plugin-install = Pasang plugin…
 plugin-install-confirm = Plugin ini dapat:
 btn-confirm-plugin-install = Pasang plugin
@@ -2074,6 +2092,7 @@ library-badge-from-camera-hint = PMCA membaca berkas ini langsung dari kamera, d
 file-filter-backup = Citra cadangan
 reference-from-report = Dari laporan yang dibagikan
 reference-manual = Masukkan bidang secara manual
+reference-cli-writable = uji tulis dimungkinkan: { $command }
 tools-drop-hint = Seret berkas ke sini atau telusuri untuk memilih
 tools-output = Berkas keluaran
 nav-gps = GPS

@@ -776,7 +776,7 @@ tweaks-set-not-a-choice = { $id } er en bryter, ikke et valg. Bruk --enable elle
 tweaks-needs-set = { $id } er et valg, ikke en bryter. Bruk --set { $id }=VERDI med en av: { $options }
 tweak-usb-installer = Slå på USB-appinstallerer
 tweak-app-menu = Vis menyen «Applikasjon»
-tweak-app-menu-note = Avgjør også om en app kan tilordnes AEL-knappen eller softtast B. Oppsett → Initialisering stiller den tilbake til fabrikkverdien for kameraets region, noe som kan skjule menyen igjen. For å legge én app på tasten setter du først tasten til «Download Appli.» og velger deretter appen under «Select Application».
+tweak-app-menu-note = Kontrollert på NEX-6, NEX-5R og NEX-5T; andre modeller har innstillingen i fastvaren, men virkningen der er ennå ikke kontrollert. Avgjør også om en app kan tilordnes AEL-knappen eller softtast B. Oppsett → Initialisering stiller den tilbake til fabrikkverdien for kameraets region, noe som kan skjule menyen igjen. For å legge én app på tasten setter du først tasten til «Download Appli.» og velger deretter appen under «Select Application».
 
 # Tilpasningsforløpet
 tweaks-warning = Advarsel: å ta i bruk tilpasninger skriver om kameraets sikkerhetskopiminne. En avbrutt skriving kan skade kameraet permanent.
@@ -817,7 +817,24 @@ tweaks-undo-done = De lagrede verdiene er skrevet tilbake. Slå kameraet av og p
 tweaks-undo-available = Verdiene fra før den første endringen er lagret og kan skrives tilbake.
 btn-undo-tweaks = Angre endringer
 tweaks-identity-heading = Kameraets identitet (skrivebeskyttet)
-tweaks-caution-languages = To språk — sannsynligvis kinesisk (forenklet) og kinesisk (tradisjonell) — kan ikke vises av dette kameraet. Språkmenyen starter på nytt når du blar til dem, så de blir stående av for sikkerhets skyld.
+tweaks-caution-languages = Kinesisk (forenklet) og kinesisk (tradisjonell) forblir slått av: kameraer fra regionen Japan mangler ofte de to skriftene de vises med, og når man blar til dem, starter kameraet på nytt. `pmca-console fonts` kontrollerer om dette kameraet har dem; med `--restore` legger det Sonys filer tilbake.
+fonts-checking = Kontrollerer de kinesiske menyskriftene…
+fonts-writing = Skriver { $name }…
+fonts-layout-unknown = Dette kameraet lagrer ikke de kinesiske menyskriftene i /tmp/images, så programmet kan verken kontrollere eller gjenopprette dem.
+fonts-source-missing = { $name } finnes ikke i { $dir }. Hent den fra kameraets offisielle fastvareoppdatering. Ingenting ble skrevet.
+fonts-source-wrong = { $name } i { $dir } er ikke Sonys fil for { $model }: størrelsen eller kontrollsummen avviker. Ingenting ble skrevet.
+fonts-model-unknown = Programmet kjenner ikke Sonys skriftfiler for { $model } og gjenoppretter derfor ingen på dette kameraet.
+fonts-verify-failed = { $name } kunne ikke leses tilbake slik den ble skrevet.
+fonts-state-missing = { $name }: mangler
+fonts-state-official = { $name }: finnes, Sonys fil
+fonts-state-other = { $name }: finnes, men er ikke en fil programmet kjenner; forblir uendret
+fonts-restored = Skrevne og tilbakeleste filer: { $count }
+fonts-chinese-ready = Begge de kinesiske skriftene finnes: språk-tweaken kan slå på kinesisk (forenklet) og kinesisk (tradisjonell) uten at kameraet starter på nytt.
+fonts-chinese-not-ready = De to kinesiske skriftene finnes ikke begge: la kinesisk (forenklet) og kinesisk (tradisjonell) være slått av.
+fonts-restore-confirm = Dette skriver Sonys manglende menyskrifter til kameraet fra den angitte mappen. Bare manglende filer skrives; hver sammenlignes først med Sonys størrelse og kontrollsum og leses tilbake etterpå.
+btn-fonts-check = Kontroller kinesiske skrifter
+btn-fonts-restore = Gjenopprett skrifter…
+fonts-gui-hint = Kameraer fra regionen Japan mangler ofte de to skriftene kinesisk vises med. Kontroller om dette kameraet har dem. En som mangler kan legges tilbake fra kameraets offisielle fastvareoppdatering: velg mappen med Sonys skriftfiler.
 tweaks-caution-accept = Aktiver disse to språkene likevel (på eget ansvar)
 tweaks-caution-confirm = Disse to språkene kan få språkmenyen i kameraet til å starte på nytt. I testene så langt ble ingenting ødelagt og endringen kunne angres, men du må kanskje finne innstillingen igjen fra begynnelsen. Aktivere likevel?
 
@@ -1736,6 +1753,7 @@ publish-fetch-failed = Kunne ikke lese dette repositoriet.
 btn-publish-download = Lagre som fil…
 publish-copied = Kopiert til utklippstavlen.
 publish-saved = Skrevet til
+sources-yaml-package-hint = Pakkenavnet til en app står i APK-en (package=…); oppgi det med --package.
 btn-plugin-install = Installer programtillegg…
 plugin-install-confirm = Dette programtillegget kan:
 btn-confirm-plugin-install = Installer programtillegg
@@ -2074,6 +2092,7 @@ library-badge-from-camera-hint = PMCA leste denne filen rett fra kameraet, og de
 file-filter-backup = Sikkerhetskopibilde
 reference-from-report = Fra en delt rapport
 reference-manual = Skriv inn felter manuelt
+reference-cli-writable = skrivetest mulig: { $command }
 tools-drop-hint = Dra en fil hit, eller bla deg frem til én
 tools-output = Utdatafil
 nav-gps = GPS

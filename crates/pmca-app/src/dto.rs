@@ -79,6 +79,11 @@ pub struct PhotoSummary {
     pub software: Option<String>,
     /// Lens model, if the lens reported one.
     pub lens: Option<String>,
+    /// Lens serial number, where the lens reports one.
+    pub lens_serial: Option<String>,
+    /// Focal length and aperture range the lens reported (e.g. `24-70 mm,
+    /// f/2.8-2.8`), where the lens reports one.
+    pub lens_spec: Option<String>,
     /// Body serial number, where the file records it.
     pub serial: Option<String>,
     /// Capture time, `YYYY-MM-DD hh:mm:ss` plus the UTC offset if recorded.
@@ -107,6 +112,8 @@ impl PhotoSummary {
             model: info.model,
             software: info.software,
             lens: info.lens,
+            lens_serial: info.lens_serial,
+            lens_spec: info.lens_spec,
             serial: info.serial,
             taken: info.taken,
             shutter_count,

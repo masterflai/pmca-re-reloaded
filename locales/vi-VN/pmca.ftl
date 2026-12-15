@@ -788,7 +788,7 @@ tweaks-set-not-a-choice = { $id } là công tắc, không phải lựa chọn. H
 tweaks-needs-set = { $id } là lựa chọn, không phải công tắc. Hãy dùng --set { $id }=VALUE với một trong các giá trị: { $options }
 tweak-usb-installer = Bật trình cài đặt ứng dụng qua USB
 tweak-app-menu = Hiển thị menu “Ứng dụng”
-tweak-app-menu-note = Cũng quyết định việc có thể gán một ứng dụng cho nút AEL hoặc phím mềm B hay không. Thiết lập → Khởi tạo lại đưa giá trị này về giá trị gốc từ nhà máy theo khu vực của máy ảnh, điều này có thể khiến menu bị ẩn trở lại. Để gán một ứng dụng cho nút, trước tiên hãy đặt nút thành “Download Appli.”, sau đó chọn ứng dụng trong “Select Application”.
+tweak-app-menu-note = Đã kiểm tra trên NEX-6, NEX-5R và NEX-5T; các mẫu khác cũng có cài đặt này trong firmware, nhưng tác dụng của nó ở đó chưa được kiểm tra. Cũng quyết định việc có thể gán một ứng dụng cho nút AEL hoặc phím mềm B hay không. Thiết lập → Khởi tạo lại đưa giá trị này về giá trị gốc từ nhà máy theo khu vực của máy ảnh, điều này có thể khiến menu bị ẩn trở lại. Để gán một ứng dụng cho nút, trước tiên hãy đặt nút thành “Download Appli.”, sau đó chọn ứng dụng trong “Select Application”.
 
 # Quy trình tinh chỉnh
 tweaks-warning = Cảnh báo: áp dụng tinh chỉnh sẽ ghi lại bộ nhớ sao lưu của máy ảnh. Việc ghi bị gián đoạn có thể làm hỏng máy ảnh vĩnh viễn.
@@ -829,7 +829,24 @@ tweaks-undo-done = Đã ghi lại các giá trị đã lưu. Hãy tắt rồi b�
 tweaks-undo-available = Các giá trị từ trước lần thay đổi đầu tiên đã được lưu và có thể được ghi lại.
 btn-undo-tweaks = Hoàn tác thay đổi
 tweaks-identity-heading = Nhận dạng máy ảnh (chỉ đọc)
-tweaks-caution-languages = Hai ngôn ngữ — có thể là tiếng Trung (Giản thể) và tiếng Trung (Phồn thể) — không thể hiển thị trên máy ảnh này. Cuộn đến chúng sẽ khiến menu ngôn ngữ khởi động lại, nên chúng được để tắt như một biện pháp phòng ngừa.
+tweaks-caution-languages = Tiếng Trung (giản thể) và tiếng Trung (phồn thể) vẫn tắt: máy ảnh vùng Nhật Bản thường thiếu hai phông chữ dùng để hiển thị chúng, và khi cuộn tới đó máy ảnh sẽ khởi động lại. `pmca-console fonts` kiểm tra máy ảnh này có chúng hay không; với `--restore` nó đặt lại các tệp của Sony.
+fonts-checking = Đang kiểm tra phông chữ menu tiếng Trung…
+fonts-writing = Đang ghi { $name }…
+fonts-layout-unknown = Máy ảnh này không lưu phông chữ menu tiếng Trung trong /tmp/images, nên chương trình không thể kiểm tra hay khôi phục chúng.
+fonts-source-missing = Không có { $name } trong { $dir }. Hãy lấy tệp từ bản cập nhật firmware chính thức của máy ảnh này. Chưa có gì được ghi.
+fonts-source-wrong = { $name } trong { $dir } không phải tệp của Sony dành cho { $model }: kích thước hoặc tổng kiểm tra khác. Chưa có gì được ghi.
+fonts-model-unknown = Chương trình không biết các tệp phông chữ của Sony dành cho { $model }, nên không khôi phục tệp nào trên máy ảnh này.
+fonts-verify-failed = Không đọc lại được { $name } đúng như khi ghi.
+fonts-state-missing = { $name }: thiếu
+fonts-state-official = { $name }: có, tệp của Sony
+fonts-state-other = { $name }: có, nhưng chương trình không biết tệp này; giữ nguyên
+fonts-restored = Số tệp đã ghi và đọc lại: { $count }
+fonts-chinese-ready = Cả hai phông chữ tiếng Trung đều có: tinh chỉnh ngôn ngữ có thể bật tiếng Trung (giản thể) và tiếng Trung (phồn thể) mà máy ảnh không khởi động lại.
+fonts-chinese-not-ready = Hai phông chữ tiếng Trung không có đủ cả hai: hãy để tiếng Trung (giản thể) và tiếng Trung (phồn thể) ở trạng thái tắt.
+fonts-restore-confirm = Thao tác này ghi các phông chữ menu còn thiếu của Sony vào máy ảnh từ thư mục bạn chỉ định. Chỉ những tệp còn thiếu mới được ghi; mỗi tệp được so với kích thước và tổng kiểm tra của Sony trước, rồi đọc lại sau khi ghi.
+btn-fonts-check = Kiểm tra phông chữ tiếng Trung
+btn-fonts-restore = Khôi phục phông chữ…
+fonts-gui-hint = Máy ảnh vùng Nhật Bản thường thiếu hai phông chữ dùng để hiển thị tiếng Trung. Hãy kiểm tra máy ảnh này có chúng hay không. Phông chữ bị thiếu có thể được đặt lại từ bản cập nhật firmware chính thức của máy ảnh: hãy chọn thư mục chứa các tệp phông chữ của Sony.
 tweaks-caution-accept = Vẫn bật hai ngôn ngữ này (bạn tự chịu rủi ro)
 tweaks-caution-confirm = Hai ngôn ngữ này có thể khiến menu ngôn ngữ của máy ảnh khởi động lại. Trong các lần kiểm thử cho đến nay, không có gì bị hỏng và thay đổi có thể hoàn tác, nhưng có thể bạn sẽ phải tìm lại cài đặt từ đầu. Vẫn bật chúng?
 
@@ -1747,6 +1764,7 @@ publish-fetch-failed = Không thể đọc kho lưu trữ này.
 btn-publish-download = Lưu dưới dạng tệp…
 publish-copied = Đã sao chép vào bảng tạm.
 publish-saved = Đã ghi vào
+sources-yaml-package-hint = Tên gói của ứng dụng nằm trong APK (package=…); hãy nhập bằng --package.
 btn-plugin-install = Cài đặt plugin…
 plugin-install-confirm = Plugin này có thể:
 btn-confirm-plugin-install = Cài đặt plugin
@@ -2085,6 +2103,7 @@ library-badge-from-camera-hint = PMCA đã đọc tệp này trực tiếp từ 
 file-filter-backup = Ảnh sao lưu
 reference-from-report = Từ một báo cáo được chia sẻ
 reference-manual = Nhập các trường thủ công
+reference-cli-writable = có thể ghi thử: { $command }
 tools-drop-hint = Kéo một tệp vào đây hoặc duyệt để chọn
 tools-output = Tệp đầu ra
 nav-gps = GPS

@@ -9,8 +9,8 @@
 use pmca_core::util::{dump16le, parse16le};
 
 use crate::languages::{
-    LANG_DISABLED, LANG_ENABLED, LANGUAGE_COUNT, default_languages, has_unsupported_languages,
-    region_key, unlockable_languages,
+    LANG_DISABLED, LANG_ENABLED, LANGUAGE_COUNT, chinese_fonts_built_in, factory_languages,
+    has_unsupported_languages, region_key, unlockable_languages,
 };
 use crate::tweak_models::{APP_MENU, REC_LIMIT, REC_LIMIT_4K, USB_APP_INSTALLER};
 use crate::{Error, Result, Settings};
@@ -221,12 +221,19 @@ pub fn presentation_of(id: &str) -> Result<Presentation> {
     Ok(presentation(def(id)?))
 }
 
+/// Whether the camera keeps its Chinese menu fonts where they cannot go
+/// missing; see [`chinese_fonts_built_in`].
+fn fonts_built_in(patch: &(impl Settings + ?Sized)) -> bool {
+    model_name(patch).is_ok_and(|m| chinese_fonts_built_in(&m))
+}
+
 /// What the user has to be warned about before enabling this tweak, if
 /// anything.
 fn caution(d: &Def, patch: &(impl Settings + ?Sized)) -> Option<Caution> {
     match d.kind {
-        Kind::Language => has_unsupported_languages(region_key(patch.region())?)
-            .then_some(Caution::UnsupportedLanguages),
+        Kind::Language => (has_unsupported_languages(region_key(patch.region())?)
+            && !fonts_built_in(patch))
+        .then_some(Caution::UnsupportedLanguages),
         _ => None,
     }
 }
@@ -238,9 +245,12 @@ fn off_value(d: &Def, patch: &(impl Settings + ?Sized)) -> Result<Vec<u8>> {
         Kind::RecLimit => REC_LIMIT_OFF.to_vec(),
         Kind::RecLimit4k => dump16le(REC_LIMIT_4K_OFF).to_vec(),
         Kind::Language => {
-            let key =
-                region_key(patch.region()).ok_or_else(|| Error::Unavailable(d.id.to_string()))?;
-            default_languages(key).ok_or_else(|| Error::Unavailable(d.id.to_string()))?
+            // Per model: the same region key means different tables on
+            // different bodies. Where the table is not known, the change can
+            // still be undone from the copy saved before it was written.
+            let model = model_name(patch)?;
+            factory_languages(&model, patch.region())
+                .ok_or_else(|| Error::NoFactoryValue(d.id.to_string()))?
         }
     })
 }
@@ -257,9 +267,10 @@ fn on_value(d: &Def, patch: &(impl Settings + ?Sized), accept_caution: bool) -> 
         Kind::RecLimit => REC_LIMIT_ON.to_vec(),
         Kind::RecLimit4k => dump16le(REC_LIMIT_4K_ON).to_vec(),
         Kind::Language => {
-            let key =
-                region_key(patch.region()).ok_or_else(|| Error::Unavailable(d.id.to_string()))?;
-            unlockable_languages(key, accept_caution)
+            // A region string without a key unlocks everything; only J1 holds
+            // languages back, and not on a body that cannot lose the fonts.
+            let accept = accept_caution || fonts_built_in(patch);
+            unlockable_languages(region_key(patch.region()).unwrap_or_default(), accept)
         }
     })
 }
@@ -303,13 +314,12 @@ fn is_available(d: &Def, patch: &(impl Settings + ?Sized)) -> Result<bool> {
         Kind::Boolean | Kind::PalNtsc => {
             data == off_value(d, patch)? || data == on_value(d, patch, false)?
         }
-        // The language table must be a plausible table, and the camera's
-        // region must be one we have a factory table for (otherwise the tweak
-        // could not be undone).
+        // The language table must be a plausible table. Its slots mean the
+        // same on every generation, so it is offered on any model; switching
+        // it back to the factory table needs that table to be known.
         Kind::Language => {
             data.len() == LANGUAGE_COUNT
                 && data.iter().all(|&l| l == LANG_ENABLED || l == LANG_DISABLED)
-                && off_value(d, patch).is_ok()
         }
         // The recording limits must hold the factory limit or the unlocked
         // value. Any other duration is a setting this tweak did not make, and
@@ -412,19 +422,37 @@ mod tests {
         BackupPatch::new(sample_image()).unwrap()
     }
 
-    /// The sample camera, sold in a different region.
+    /// The sample camera as another model, sold in another region.
     ///
     /// The region is a fixed-width, NUL-padded field in the header, so it is
     /// overwritten in place rather than rebuilt — and the checksum covers it,
     /// which is why it has to be recomputed afterwards.
-    fn patch_for_region(region: &str) -> BackupPatch {
+    fn patch_for_region(model: &str, region: &str) -> BackupPatch {
         const REGION: usize = 0xc0;
         const REGION_LEN: usize = 0x20;
         let mut image = sample_image();
         image[REGION..REGION + REGION_LEN].fill(0);
         image[REGION..REGION + region.len()].copy_from_slice(region.as_bytes());
         fix_checksum(&mut image);
-        BackupPatch::new(image).unwrap()
+        let mut name = [0u8; 16];
+        name[..model.len()].copy_from_slice(model.as_bytes());
+        let mut file = pmca_core::backup::BackupFile::new(image).unwrap();
+        file.set_property(0x003e_0005, &name).unwrap();
+        file.update_checksum();
+        BackupPatch::new(file.into_inner()).unwrap()
+    }
+
+    /// A camera read property by property, with a language table in which
+    /// only English is shown.
+    fn camera_with_languages(model: &str, region: &str) -> crate::DirectPatch {
+        let mut values = std::collections::BTreeMap::new();
+        for (slot, id) in (0x010d_008f..=0x010d_00b1).enumerate() {
+            values.insert(id, vec![if slot == 0 { LANG_ENABLED } else { LANG_DISABLED }]);
+        }
+        let mut name = vec![0u8; 16];
+        name[..model.len()].copy_from_slice(model.as_bytes());
+        values.insert(0x003e_0005, name);
+        crate::DirectPatch::new(region, values)
     }
 
     /// The sample camera reporting another model name, and `appMenu` holding `value`.
@@ -633,31 +661,58 @@ mod tests {
     }
 
     #[test]
-    fn language_values_come_from_the_region_table() {
-        // Region EU_CE3 -> table CE3; the tweak must be undoable to exactly it.
+    fn language_values_come_from_the_model_table() {
+        // An ILCE-7CR sold in Europe shows 18 languages from the factory, and
+        // the tweak must be undoable to exactly that table.
         let d = def("language").unwrap();
-        let p = patch();
-        assert_eq!(off_value(d, &p).unwrap(), default_languages("CE3").unwrap());
+        let p = patch_for_region("ILCE-7CR", "CX89801_CEC");
+        let off = off_value(d, &p).unwrap();
+        assert_eq!(off, factory_languages("ILCE-7CR", "CX89801_CEC").unwrap());
+        assert_eq!(off.iter().filter(|&&l| l == LANG_ENABLED).count(), 18);
         assert_eq!(on_value(d, &p, false).unwrap().len(), LANGUAGE_COUNT);
         assert!(on_value(d, &p, false).unwrap().iter().all(|&l| l == LANG_ENABLED));
         assert_eq!(caution(d, &p), None);
     }
 
     #[test]
+    fn languages_are_offered_on_a_model_without_a_known_table() {
+        let mut cam = camera_with_languages("ILCE-7M5", "CX99901_CEC");
+        let t = list(&cam).into_iter().find(|t| t.id == "language").unwrap();
+        assert!(!t.enabled);
+        set_enabled(&mut cam, "language", true, false).unwrap();
+        assert_eq!(cam.read("language").unwrap(), vec![LANG_ENABLED; LANGUAGE_COUNT]);
+        // Back to the factory table only where that table is known.
+        assert!(matches!(
+            set_enabled(&mut cam, "language", false, false),
+            Err(Error::NoFactoryValue(_))
+        ));
+    }
+
+    #[test]
+    fn switching_languages_off_restores_the_models_own_table() {
+        let mut cam = camera_with_languages("ILCE-7CR", "CX89800_KR2");
+        set_enabled(&mut cam, "language", true, false).unwrap();
+        set_enabled(&mut cam, "language", false, false).unwrap();
+        let table = cam.read("language").unwrap();
+        assert_eq!(table, factory_languages("ILCE-7CR", "CX89800_KR2").unwrap());
+        assert_eq!(table.iter().filter(|&&l| l == LANG_ENABLED).count(), 7);
+    }
+
+    #[test]
     fn a_japanese_camera_does_not_unlock_the_languages_it_cannot_show() {
         let d = def("language").unwrap();
-        let p = patch_for_region("CX88600_J1");
+        let p = patch_for_region("ILCE-7C", "CX88600_J1");
         let on = on_value(d, &p, false).unwrap();
         assert_eq!(on.len(), LANGUAGE_COUNT);
         assert_eq!(on.iter().filter(|&&l| l == LANG_ENABLED).count(), LANGUAGE_COUNT - 2);
         // Undoing the tweak is unchanged: back to Sony's own table for J1.
-        assert_eq!(off_value(d, &p).unwrap(), default_languages("J1").unwrap());
+        assert_eq!(off_value(d, &p).unwrap(), factory_languages("ILCE-7C", "CX88600_J1").unwrap());
     }
 
     #[test]
     fn a_japanese_camera_announces_the_decision_it_needs() {
         let d = def("language").unwrap();
-        let p = patch_for_region("CX88600_J1");
+        let p = patch_for_region("ILCE-7C", "CX88600_J1");
         assert_eq!(caution(d, &p), Some(Caution::UnsupportedLanguages));
         // Only the language tweak; nothing else on this camera is affected.
         assert_eq!(caution(def("recLimit").unwrap(), &p), None);
@@ -666,9 +721,17 @@ mod tests {
     #[test]
     fn a_japanese_camera_can_unlock_everything_on_request() {
         let d = def("language").unwrap();
-        let p = patch_for_region("CX88600_J1");
+        let p = patch_for_region("ILCE-7C", "CX88600_J1");
         let on = on_value(d, &p, true).unwrap();
         assert!(on.iter().all(|&l| l == LANG_ENABLED));
+    }
+
+    #[test]
+    fn a_japanese_camera_with_built_in_fonts_unlocks_everything() {
+        let d = def("language").unwrap();
+        let p = patch_for_region("ILCE-6000", "CX77500_J1");
+        assert_eq!(caution(d, &p), None);
+        assert!(on_value(d, &p, false).unwrap().iter().all(|&l| l == LANG_ENABLED));
     }
 
     #[test]
@@ -676,7 +739,7 @@ mod tests {
         // A user who deliberately accepted the caution must not be told their
         // choice did not take, so 35/35 and 33/35 both read as "on".
         let d = def("language").unwrap();
-        let p = patch_for_region("CX88600_J1");
+        let p = patch_for_region("ILCE-7C", "CX88600_J1");
         assert!(is_enabled(d, &p, &on_value(d, &p, false).unwrap()).unwrap());
         assert!(is_enabled(d, &p, &on_value(d, &p, true).unwrap()).unwrap());
         // The factory table is still off, or the tweak could never be undone.

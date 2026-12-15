@@ -270,6 +270,42 @@ pub fn find_single_camera() -> Result<DetectedCamera> {
     }
 }
 
+/// [`find_single_camera`], waiting for a camera that shows its USB mode choice
+/// until the choice is made, for up to `WAITING_PATIENCE` polls `delay` apart.
+///
+/// After every session the camera asks on its display how to connect, and is
+/// gone from the bus until that is answered: a second session started right
+/// after a first, as a change that reads before it writes does, finds it
+/// there. `on_choice` is told once that the camera waits.
+pub fn find_single_camera_or_wait(
+    delay: std::time::Duration,
+    on_choice: &mut dyn FnMut(),
+) -> Result<DetectedCamera> {
+    poll_until_chosen(find_single_camera, WAITING_PATIENCE, delay, on_choice)
+}
+
+fn poll_until_chosen<T>(
+    mut find: impl FnMut() -> Result<T>,
+    polls: usize,
+    delay: std::time::Duration,
+    on_choice: &mut dyn FnMut(),
+) -> Result<T> {
+    let mut told = false;
+    for _ in 0..polls {
+        match find() {
+            Err(Error::CameraNotReady) => {
+                if !told {
+                    on_choice();
+                    told = true;
+                }
+                std::thread::sleep(delay);
+            }
+            other => return other,
+        }
+    }
+    Err(Error::CameraNotReady)
+}
+
 /// Read external-command info (model, lens) and, best-effort, the firmware
 /// version over any Sony external-command transport.
 fn read_extcmd_report<T: SonyExtCmdTransport>(
@@ -833,6 +869,32 @@ fn open_raw_mtp(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_camera_at_its_mode_choice_is_waited_for_and_reported_once() {
+        let zero = std::time::Duration::ZERO;
+        let mut answers = vec![Ok(7), Err(Error::CameraNotReady), Err(Error::CameraNotReady)];
+        let mut told = 0;
+        let found = poll_until_chosen(|| answers.pop().unwrap(), 10, zero, &mut || told += 1);
+        assert_eq!((found.unwrap(), told), (7, 1));
+
+        // Anything other than the waiting camera ends the wait at once.
+        let found = poll_until_chosen(|| Err::<u8, _>(Error::NoDevice), 10, zero, &mut || {});
+        assert!(matches!(found, Err(Error::NoDevice)));
+
+        let mut polls = 0;
+        let found = poll_until_chosen(
+            || {
+                polls += 1;
+                Err::<u8, _>(Error::CameraNotReady)
+            },
+            3,
+            zero,
+            &mut || {},
+        );
+        assert!(matches!(found, Err(Error::CameraNotReady)));
+        assert_eq!(polls, 3);
+    }
 
     #[test]
     fn a_camera_without_a_data_mode_is_recognised_by_its_name() {

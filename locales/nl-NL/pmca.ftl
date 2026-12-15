@@ -778,7 +778,7 @@ tweaks-set-not-a-choice = { $id } is een schakelaar, geen keuze. Gebruik --enabl
 tweaks-needs-set = { $id } is een keuze, geen schakelaar. Gebruik --set { $id }=WAARDE met een van: { $options }
 tweak-usb-installer = USB-app-installatieprogramma inschakelen
 tweak-app-menu = Menu „Applicatie” tonen
-tweak-app-menu-note = Bepaalt ook of een app aan de AEL-knop of softtoets B kan worden toegewezen. Instellingen → Initialiseren zet deze terug op de fabriekswaarde van de regio van de camera, waardoor het menu weer kan verdwijnen. Om één app aan de toets te koppelen, zet u de toets eerst op „Download Appli.” en kiest u daarna de app onder „Select Application”.
+tweak-app-menu-note = Gecontroleerd op de NEX-6, NEX-5R en NEX-5T; andere modellen hebben de instelling in hun firmware, maar wat ze daar doet is nog niet gecontroleerd. Bepaalt ook of een app aan de AEL-knop of softtoets B kan worden toegewezen. Instellingen → Initialiseren zet deze terug op de fabriekswaarde van de regio van de camera, waardoor het menu weer kan verdwijnen. Om één app aan de toets te koppelen, zet u de toets eerst op „Download Appli.” en kiest u daarna de app onder „Select Application”.
 
 # Verloop van de aanpassingen
 tweaks-warning = Waarschuwing: het toepassen van aanpassingen herschrijft het back-upgeheugen van de camera. Een onderbroken schrijfactie kan uw camera blijvend beschadigen.
@@ -819,7 +819,24 @@ tweaks-undo-done = De bewaarde waarden zijn teruggeschreven. Zet de camera uit e
 tweaks-undo-available = De waarden van vóór de eerste wijziging zijn bewaard en kunnen worden teruggeschreven.
 btn-undo-tweaks = Wijzigingen ongedaan maken
 tweaks-identity-heading = Camera-identiteit (alleen lezen)
-tweaks-caution-languages = Twee talen — waarschijnlijk Chinees (vereenvoudigd) en Chinees (traditioneel) — kan deze camera niet weergeven. Het taalmenu begint opnieuw als u ernaartoe scrolt, dus ze blijven uit voorzorg uitgeschakeld.
+tweaks-caution-languages = Chinees (vereenvoudigd) en Chinees (traditioneel) blijven uitgeschakeld: camera's uit de regio Japan missen vaak de twee lettertypen waarin ze worden weergegeven, en bij het scrollen ernaartoe start de camera dan opnieuw. `pmca-console fonts` controleert of deze camera ze heeft; met `--restore` zet het de bestanden van Sony terug.
+fonts-checking = Chinese menulettertypen worden gecontroleerd…
+fonts-writing = { $name } wordt geschreven…
+fonts-layout-unknown = Deze camera bewaart haar Chinese menulettertypen niet in /tmp/images; het programma kan ze daarom niet controleren of herstellen.
+fonts-source-missing = { $name } staat niet in { $dir }. Neem het uit de officiële firmware-update van deze camera. Er is niets geschreven.
+fonts-source-wrong = { $name } in { $dir } is niet het bestand van Sony voor de { $model }: de grootte of de controlesom wijkt af. Er is niets geschreven.
+fonts-model-unknown = Het programma kent de lettertypebestanden van Sony voor de { $model } niet en herstelt er daarom geen op deze camera.
+fonts-verify-failed = { $name } kon niet worden teruggelezen zoals het geschreven was.
+fonts-state-missing = { $name }: ontbreekt
+fonts-state-official = { $name }: aanwezig, bestand van Sony
+fonts-state-other = { $name }: aanwezig, maar geen bestand dat het programma kent; blijft ongewijzigd
+fonts-restored = Geschreven en teruggelezen bestanden: { $count }
+fonts-chinese-ready = Beide Chinese lettertypen zijn aanwezig: de taal-tweak kan Chinees (vereenvoudigd) en Chinees (traditioneel) inschakelen zonder dat de camera opnieuw start.
+fonts-chinese-not-ready = De twee Chinese lettertypen zijn niet allebei aanwezig: laat Chinees (vereenvoudigd) en Chinees (traditioneel) uitgeschakeld.
+fonts-restore-confirm = Hiermee worden de ontbrekende menulettertypen van Sony vanuit de opgegeven map naar de camera geschreven. Alleen ontbrekende bestanden worden geschreven; elk wordt vooraf vergeleken met de grootte en controlesom van Sony en daarna teruggelezen.
+btn-fonts-check = Chinese lettertypen controleren
+btn-fonts-restore = Lettertypen herstellen…
+fonts-gui-hint = Camera's uit de regio Japan missen vaak de twee lettertypen waarin Chinees wordt weergegeven. Controleer of deze camera ze heeft. Een ontbrekend lettertype kan worden teruggezet vanuit de officiële firmware-update van de camera: kies de map met de lettertypebestanden van Sony.
 tweaks-caution-accept = Deze twee talen toch inschakelen (op eigen risico)
 tweaks-caution-confirm = Deze twee talen kunnen het taalmenu van de camera opnieuw laten starten. In de tests tot nu toe ging er niets kapot en kon de wijziging ongedaan worden gemaakt, maar u moet de instelling misschien opnieuw opzoeken. Toch inschakelen?
 
@@ -1738,6 +1755,7 @@ publish-fetch-failed = Deze repository kon niet worden gelezen.
 btn-publish-download = Opslaan als bestand…
 publish-copied = Naar het klembord gekopieerd.
 publish-saved = Weggeschreven naar
+sources-yaml-package-hint = De pakketnaam van een app staat in de APK (package=…); geef hem op met --package.
 btn-plugin-install = Plug-in installeren…
 plugin-install-confirm = Deze plug-in mag:
 btn-confirm-plugin-install = Plug-in installeren
@@ -2076,6 +2094,7 @@ library-badge-from-camera-hint = PMCA heeft dit bestand rechtstreeks van de came
 file-filter-backup = Back-upimage
 reference-from-report = Uit een gedeeld rapport
 reference-manual = Velden met de hand invoeren
+reference-cli-writable = schrijftest mogelijk: { $command }
 tools-drop-hint = Sleep een bestand hierheen of blader ernaar
 tools-output = Uitvoerbestand
 nav-gps = GPS

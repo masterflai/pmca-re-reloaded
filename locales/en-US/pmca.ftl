@@ -788,7 +788,7 @@ tweaks-set-not-a-choice = { $id } is a switch, not a choice. Use --enable or --d
 tweaks-needs-set = { $id } is a choice, not a switch. Use --set { $id }=VALUE with one of: { $options }
 tweak-usb-installer = Enable USB app installer
 tweak-app-menu = Show the Application menu
-tweak-app-menu-note = Also decides whether an app can be assigned to the AEL button or soft key B. Setup → Initialize sets it back to the factory value of the camera's region, which can hide the menu again. To put a single app on the key, set the key to “Download Appli.” first, then choose the app under “Select Application”.
+tweak-app-menu-note = Verified on the NEX-6, NEX-5R and NEX-5T; other models hold the setting in their firmware, but what it does there has not been checked yet. Also decides whether an app can be assigned to the AEL button or soft key B. Setup → Initialize sets it back to the factory value of the camera's region, which can hide the menu again. To put a single app on the key, set the key to “Download Appli.” first, then choose the app under “Select Application”.
 
 # Tweak workflow
 tweaks-warning = Warning: applying tweaks rewrites the camera's settings memory. An interrupted write can permanently damage your camera.
@@ -829,7 +829,24 @@ tweaks-undo-done = The saved values were written back. Switch the camera off and
 tweaks-undo-available = The values from before the first change are saved and can be written back.
 btn-undo-tweaks = Undo changes
 tweaks-identity-heading = Camera identity (read-only)
-tweaks-caution-languages = Two languages — probably Chinese (Simplified) and Chinese (Traditional) — cannot be shown by this camera. Scrolling to them restarts the language menu, so they are left switched off as a precaution.
+tweaks-caution-languages = Chinese (Simplified) and Chinese (Traditional) are left switched off: Japanese-region cameras often lack the two fonts they are drawn in, and scrolling to them then restarts the camera. `pmca-console fonts` checks whether this camera has them; with `--restore` it puts Sony's files back.
+fonts-checking = Checking the Chinese menu fonts…
+fonts-writing = Writing { $name }…
+fonts-layout-unknown = This camera does not keep its Chinese menu fonts in /tmp/images, so the program can neither check nor restore them.
+fonts-source-missing = { $name } is not in { $dir }. Take it from the official firmware update of this camera. Nothing was written.
+fonts-source-wrong = { $name } in { $dir } is not Sony's file for the { $model }: its size or checksum differs. Nothing was written.
+fonts-model-unknown = The program does not know Sony's font files for the { $model }, so it restores none on this camera.
+fonts-verify-failed = { $name } did not read back as it was written.
+fonts-state-missing = { $name }: missing
+fonts-state-official = { $name }: present, Sony's file
+fonts-state-other = { $name }: present, but not a file the program knows; left as it is
+fonts-restored = Files written and read back: { $count }
+fonts-chinese-ready = Both Chinese fonts are present: the language tweak can switch on Chinese (Simplified) and Chinese (Traditional) without the camera restarting.
+fonts-chinese-not-ready = The two Chinese fonts are not both present: keep Chinese (Simplified) and Chinese (Traditional) switched off.
+fonts-restore-confirm = This writes Sony's missing menu fonts to the camera, from the folder you named. Only missing files are written; each is checked against Sony's size and checksum first and read back afterwards.
+btn-fonts-check = Check Chinese fonts
+btn-fonts-restore = Restore fonts…
+fonts-gui-hint = Japanese-region cameras often lack the two fonts Chinese is drawn in. Check whether this camera has them. A missing one can be put back from the camera's official firmware update: choose the folder holding Sony's font files.
 tweaks-caution-accept = Enable these two languages anyway (at your own risk)
 tweaks-caution-confirm = These two languages can make the camera's language menu restart. In the tests so far nothing was damaged and the change could be undone, but you may have to find the setting again from the start. Enable them anyway?
 
@@ -1747,6 +1764,7 @@ publish-fetch-failed = Could not read this repository.
 btn-publish-download = Save as file…
 publish-copied = Copied to the clipboard.
 publish-saved = Written to
+sources-yaml-package-hint = An app's package name is in its APK (package=…); add it with --package.
 btn-plugin-install = Install plugin…
 plugin-install-confirm = This plugin may:
 btn-confirm-plugin-install = Install plugin
@@ -2085,6 +2103,7 @@ library-badge-from-camera-hint = PMCA read this file straight from the camera, a
 file-filter-backup = Backup image
 reference-from-report = From a shared report
 reference-manual = Enter fields by hand
+reference-cli-writable = write test possible: { $command }
 tools-drop-hint = Drop a file here or browse for one
 tools-output = Output file
 nav-gps = GPS

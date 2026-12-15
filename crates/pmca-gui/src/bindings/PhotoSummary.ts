@@ -25,6 +25,15 @@ software: string | null,
  */
 lens: string | null, 
 /**
+ * Lens serial number, where the lens reports one.
+ */
+lensSerial: string | null, 
+/**
+ * Focal length and aperture range the lens reported (e.g. `24-70 mm,
+ * f/2.8-2.8`), where the lens reports one.
+ */
+lensSpec: string | null, 
+/**
  * Body serial number, where the file records it.
  */
 serial: string | null, 

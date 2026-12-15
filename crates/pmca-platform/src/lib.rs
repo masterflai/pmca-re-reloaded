@@ -25,6 +25,7 @@ pub mod analysis;
 pub mod compare;
 pub mod direct;
 pub mod identity;
+mod language_tables;
 pub mod languages;
 pub mod names;
 pub mod props;
@@ -55,6 +56,13 @@ pub enum Error {
     /// The setting exists but this camera cannot use it.
     #[error("setting not available on this camera: {0}")]
     Unavailable(String),
+    /// The setting cannot be set back to the factory value, because that value
+    /// is not known for this camera. The value from before the change can
+    /// still be restored from the saved copy.
+    #[error(
+        "the factory value of {0} is not known for this camera; use Undo to restore the value from before the change"
+    )]
+    NoFactoryValue(String),
 }
 
 /// Convenience result alias.
@@ -338,6 +346,36 @@ pub fn camera_kept(
     Ok((!stray).then_some(kept))
 }
 
+/// `image` with the read-only bit cleared on every property of its first image
+/// whose value differs from the one in `current`, or `None` when there is none.
+///
+/// The camera ignores a value sent for a property marked read-only, so a whole
+/// image written back over one whose read-only values differ (a region cell, a
+/// tweaked selector) would leave those values as they are. Writing this image
+/// first and `image` itself second takes the values and then restores the
+/// attributes, the same two phases as [`BackupPatch::build_images`]. Further
+/// images are left alone: a BIONZ XR camera rewrites its second image from its
+/// own memory and takes no value sent for it (hardware test 5.45).
+pub fn unlock_read_only(current: &[u8], image: &[u8]) -> Result<Option<Vec<u8>>> {
+    let now = BackupFile::new(current)?;
+    let mut file = BackupFile::new(image.to_vec())?;
+    let mut unlocked = false;
+    for (id, prop) in BackupFile::new(image)?.list_properties()? {
+        if prop.attr & pmca_core::backup::attr::READ_ONLY == 0 {
+            continue;
+        }
+        if now.get_property(id).is_ok_and(|p| p.data != prop.data) {
+            file.set_property_attr(id, prop.attr & !pmca_core::backup::attr::READ_ONLY)?;
+            unlocked = true;
+        }
+    }
+    if !unlocked {
+        return Ok(None);
+    }
+    file.update_checksum();
+    Ok(Some(file.into_inner()))
+}
+
 /// `current` with every property attribute set back to the one in `reference`.
 ///
 /// Returns the new image and the changes; the
@@ -516,6 +554,26 @@ mod tests {
             camera_kept(&before, &sent, &before, 0x100).unwrap(),
             Some(vec![(1, 0x0107_0148)])
         );
+    }
+
+    #[test]
+    fn only_changed_read_only_values_are_unlocked_for_a_restore() {
+        let image = sample_image();
+        assert_eq!(unlock_read_only(&image, &image).unwrap(), None);
+        // A changed writable value needs no unlocking.
+        let current = with_value(&image, 0x003c_0374, &[13]);
+        assert_eq!(unlock_read_only(&current, &image).unwrap(), None);
+
+        let current = with_value(&image, 0x0107_0148, &[1]);
+        let unlocked = unlock_read_only(&current, &image).unwrap().unwrap();
+        let file = BackupFile::new(&unlocked[..]).unwrap();
+        assert_eq!(file.get_property(0x0107_0148).unwrap().attr, 0x00);
+        assert_eq!(file.get_property(0x0107_0148).unwrap().data, vec![0]);
+        // An unchanged read-only value keeps its bit.
+        assert_eq!(file.get_property(0x0107_09ed).unwrap().attr, 0x01);
+        assert!(BackupFile::new(&unlocked[..]).is_ok());
+        // Putting the attributes back gives the image that was asked for.
+        assert_eq!(restore_attributes(&unlocked, &image).unwrap().0, image);
     }
 
     #[test]

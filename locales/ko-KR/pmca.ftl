@@ -788,7 +788,7 @@ tweaks-set-not-a-choice = { $id }은(는) 선택 항목이 아니라 스위치�
 tweaks-needs-set = { $id }은(는) 스위치가 아니라 선택 항목입니다. 다음 중 하나와 함께 --set { $id }=VALUE를 사용하십시오: { $options }
 tweak-usb-installer = USB 앱 설치 프로그램 사용
 tweak-app-menu = “애플리케이션” 메뉴 표시
-tweak-app-menu-note = AEL 버튼이나 소프트키 B에 앱을 지정할 수 있는지도 이 설정이 결정합니다. 설정 → 초기화를 실행하면 카메라 지역의 공장 출하값으로 되돌아가 메뉴가 다시 숨겨질 수 있습니다. 버튼에 앱 하나를 지정하려면 먼저 버튼을 “Download Appli.”로 설정한 다음 “Select Application”에서 앱을 선택합니다.
+tweak-app-menu-note = NEX-6, NEX-5R, NEX-5T에서 확인되었습니다. 다른 모델도 펌웨어에 이 설정이 있지만, 그곳에서의 효과는 아직 확인되지 않았습니다. AEL 버튼이나 소프트키 B에 앱을 지정할 수 있는지도 이 설정이 결정합니다. 설정 → 초기화를 실행하면 카메라 지역의 공장 출하값으로 되돌아가 메뉴가 다시 숨겨질 수 있습니다. 버튼에 앱 하나를 지정하려면 먼저 버튼을 “Download Appli.”로 설정한 다음 “Select Application”에서 앱을 선택합니다.
 
 # 트윅 작업 흐름
 tweaks-warning = 경고: 트윅을 적용하면 카메라의 백업 메모리를 다시 씁니다. 쓰기가 중단되면 카메라가 영구적으로 손상될 수 있습니다.
@@ -829,7 +829,24 @@ tweaks-undo-done = 저장된 값을 다시 기록했습니다. 카메라를 껐�
 tweaks-undo-available = 첫 번째 변경 이전의 값이 저장되어 있으며 다시 기록할 수 있습니다.
 btn-undo-tweaks = 변경 취소
 tweaks-identity-heading = 카메라 식별 정보 (읽기 전용)
-tweaks-caution-languages = 두 언어(아마도 중국어 간체와 중국어 번체)는 이 카메라에서 표시할 수 없습니다. 해당 언어로 스크롤하면 언어 메뉴가 다시 시작되므로, 예방 차원에서 꺼 둔 상태로 둡니다.
+tweaks-caution-languages = 중국어(간체)와 중국어(번체)는 꺼진 상태로 둡니다. 일본 지역 카메라에는 이들을 표시하는 두 글꼴이 없는 경우가 많아, 그 위치까지 스크롤하면 카메라가 다시 시작됩니다. `pmca-console fonts`로 이 카메라에 글꼴이 있는지 확인할 수 있으며, `--restore`를 붙이면 Sony 파일을 되돌려 놓습니다.
+fonts-checking = 중국어 메뉴 글꼴을 확인하는 중…
+fonts-writing = { $name } 쓰는 중…
+fonts-layout-unknown = 이 카메라는 중국어 메뉴 글꼴을 /tmp/images에 두지 않으므로 프로그램이 이를 확인하거나 복원할 수 없습니다.
+fonts-source-missing = { $name }이(가) { $dir }에 없습니다. 이 카메라의 공식 펌웨어 업데이트에서 가져오십시오. 아무것도 쓰지 않았습니다.
+fonts-source-wrong = { $dir }의 { $name }은(는) { $model }용 Sony 파일이 아닙니다. 크기 또는 체크섬이 다릅니다. 아무것도 쓰지 않았습니다.
+fonts-model-unknown = 프로그램이 { $model }용 Sony 글꼴 파일을 모르므로 이 카메라에서는 아무것도 복원하지 않습니다.
+fonts-verify-failed = { $name }을(를) 쓴 그대로 다시 읽을 수 없었습니다.
+fonts-state-missing = { $name }: 없음
+fonts-state-official = { $name }: 있음, Sony 파일
+fonts-state-other = { $name }: 있음, 하지만 프로그램이 모르는 파일이므로 그대로 둡니다
+fonts-restored = 쓰고 다시 읽은 파일: { $count }
+fonts-chinese-ready = 두 중국어 글꼴이 모두 있습니다. 언어 설정 변경으로 카메라가 다시 시작되지 않고 중국어(간체)와 중국어(번체)를 켤 수 있습니다.
+fonts-chinese-not-ready = 두 중국어 글꼴이 모두 있지는 않습니다. 중국어(간체)와 중국어(번체)는 꺼 두십시오.
+fonts-restore-confirm = 지정한 폴더에서 Sony의 누락된 메뉴 글꼴을 카메라에 씁니다. 누락된 파일만 씁니다. 각 파일은 먼저 Sony의 크기 및 체크섬과 비교하고, 쓴 뒤에 다시 읽습니다.
+btn-fonts-check = 중국어 글꼴 확인
+btn-fonts-restore = 글꼴 복원…
+fonts-gui-hint = 일본 지역 카메라에는 중국어를 표시하는 두 글꼴이 없는 경우가 많습니다. 이 카메라에 있는지 확인하십시오. 누락된 글꼴은 카메라의 공식 펌웨어 업데이트에서 되돌려 놓을 수 있습니다. Sony 글꼴 파일이 있는 폴더를 선택하십시오.
 tweaks-caution-accept = 그래도 이 두 언어 활성화 (사용자 책임)
 tweaks-caution-confirm = 이 두 언어로 인해 카메라의 언어 메뉴가 다시 시작될 수 있습니다. 지금까지의 테스트에서는 손상된 것이 없었고 변경을 되돌릴 수 있었지만, 설정을 처음부터 다시 찾아야 할 수 있습니다. 그래도 활성화하시겠습니까?
 
@@ -1747,6 +1764,7 @@ publish-fetch-failed = 이 저장소를 읽을 수 없습니다.
 btn-publish-download = 파일로 저장…
 publish-copied = 클립보드에 복사했습니다.
 publish-saved = 저장 위치
+sources-yaml-package-hint = 앱의 패키지 이름은 APK에 있습니다(package=…). --package로 지정하십시오.
 btn-plugin-install = 플러그인 설치…
 plugin-install-confirm = 이 플러그인은 다음을 할 수 있습니다:
 btn-confirm-plugin-install = 플러그인 설치
@@ -2085,6 +2103,7 @@ library-badge-from-camera-hint = PMCA가 이 파일을 카메라에서 직접 �
 file-filter-backup = 백업 이미지
 reference-from-report = 공유된 보고서에서
 reference-manual = 필드를 직접 입력
+reference-cli-writable = 쓰기 테스트 가능: { $command }
 tools-drop-hint = 파일을 여기로 끌어다 놓거나 찾아보십시오
 tools-output = 출력 파일
 nav-gps = GPS

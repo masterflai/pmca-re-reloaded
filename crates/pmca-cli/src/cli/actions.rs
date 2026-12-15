@@ -520,6 +520,40 @@ pub(crate) enum SourcesAction {
     /// The results are not checked by this program. The stars only say how
     /// many GitHub users have marked a repository.
     Search,
+    /// Build a `pmca-source.yaml` entry for your own repository.
+    ///
+    /// With `owner/repo`, every field you do not give is filled from the
+    /// repository on GitHub, as the window's publish form does. Printed, or
+    /// written with `--out`. Nothing is uploaded; add the file to your
+    /// repository and give it the topic `pmca-source` yourself.
+    Yaml {
+        /// Your repository, `owner/repo` or its address on GitHub.
+        repo: Option<String>,
+        /// The entry is a plugin, not an app.
+        #[arg(long)]
+        plugin: bool,
+        /// The app's package name (from its APK) or the plugin's id.
+        #[arg(long)]
+        package: Option<String>,
+        /// Display name.
+        #[arg(long)]
+        name: Option<String>,
+        /// Author.
+        #[arg(long)]
+        author: Option<String>,
+        /// One-line description.
+        #[arg(long)]
+        desc: Option<String>,
+        /// Website.
+        #[arg(long)]
+        homepage: Option<String>,
+        /// The app's signing certificate, SHA-256.
+        #[arg(long)]
+        cert_sha256: Option<String>,
+        /// Write the entry to this file instead of printing it.
+        #[arg(long, value_name = "FILE")]
+        out: Option<PathBuf>,
+    },
 }
 
 /// What [`Command::Projects`] should do.

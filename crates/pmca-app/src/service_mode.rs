@@ -297,7 +297,9 @@ fn enter_service_mode(
     sink: &mut dyn ProgressSink,
 ) -> Result<SenserCamera<NusbBackend>> {
     release_leftovers(l)?;
-    let camera = match discovery::find_single_camera() {
+    let found =
+        discovery::find_single_camera_or_wait(SWITCH_DELAY, &mut crate::choice_hint(l, sink));
+    let camera = match found {
         // Already in service mode, and not because we put it there — this
         // function has not done anything yet. So an earlier run stranded it
         // and the startup sweep missed it, which happens when the camera was

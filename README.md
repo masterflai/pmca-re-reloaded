@@ -178,6 +178,19 @@ limit only on bodies that still have one from the factory (newer cameras record
 without it), and a few others only on the models known to store them in that
 place. Each change is backed up, verified and reversible.
 
+**Chinese menu fonts** — many Japanese-region cameras lack the two fonts the
+menu draws Chinese in, and restart when the language list scrolls to Chinese.
+The language switch checks, read-only, whether the camera has Sony's files, and
+with them shows Chinese as well; the same check and a restore sit next to it in
+the window, and in the console as `pmca-console fonts`. Missing ones can be put
+back from the camera's official firmware update with `fonts --restore <folder>`:
+only Sony's files for the camera's model, only where one is missing, each read
+back. The program knows the files of the 46 models whose updates keep the fonts
+there, from the late BIONZ X bodies (ILCE-7RM2, ILCE-6300, DSC-RX100M4) on.
+Older bodies such as the ILCE-6000 keep them where they cannot go missing, so
+Chinese is offered there without a precaution. Checked on an ILCE-7CR;
+others report the same on an ILCE-7CM2.
+
 **Backup** — save the camera's whole settings memory as one file, and write it
 back later. The file lands in the library, marked as read straight from the
 camera.
@@ -203,8 +216,9 @@ shown as numbers, and saved as a file if you like.
 
 **Analysis** *(for the curious)* — tools for people who want to look inside the
 settings memory: browse it by group, find out where a menu setting is stored,
-or lay the memory of two cameras side by side. They work on saved files too,
-and only read unless you ask for a write test.
+check a finding shared from another camera against yours (`pmca-console
+reference`), or lay the memory of two cameras side by side. They work on saved
+files too, and only read unless you ask for a write test.
 
 **Expert shells** — the service shell and the updater shell give direct access
 to the camera's Linux system. Hidden behind an *Advanced mode* switch in the
@@ -667,10 +681,10 @@ report a release as malware; CleanMyMac, for example, once named the macOS
 download "Morcut" ([#5](https://github.com/masterflai/pmca-re-reloaded/issues/5)).
 Every download is built from the public source by the
 [release workflow](.github/workflows/release.yml) and published by
-`github-actions[bot]`. If the release page shows that and the file's SHA-256
-(`shasum -a 256 <file>` on macOS and Linux, `Get-FileHash <file>` on Windows)
-matches its `.sha256` file, the report is a false positive. Please report it
-to the scanner's vendor, and feel free to open an issue here.
+`github-actions[bot]`. A matching SHA-256 (`shasum -a 256 <file>` on macOS and
+Linux, `Get-FileHash <file>` on Windows) confirms that you have the expected
+file; it does not prove a security alert is a false positive. Report unexpected
+alerts to the scanner's vendor or open an issue here.
 
 ## Key material
 
@@ -778,7 +792,9 @@ in your own GitHub repository, under your name and your license:
 2. **Release** it on GitHub: attach the `.apk` or `.pmcaplugin` to a release
    of the repository it is developed in.
 3. **Describe** it in a `pmca-source.yaml` at the root of a public repository
-   — the same repository or one that lists several of your projects.
+   — the same repository or one that lists several of your projects. The app's
+   *Publish your own source* form or `pmca-console sources yaml owner/repository`
+   builds the entry from the repository's details.
 4. **Tag** that repository with the topic `pmca-source`, so the search in the
    app finds it, and tell your users its name (`owner/repository`).
 
@@ -849,6 +865,10 @@ flashing firmware can in principle leave one that does not start. Using this
 program may affect your warranty. Whether studying a device's interface to make
 an independent program work with it is permitted depends on where you are; use
 the program at your own risk.
+
+**If something looks wrong after a write: [Recovery](docs/recovery.md)** covers
+what to try first (it is almost always a ten-second battery pull or undoing
+one setting) and what is different about firmware flashing.
 
 ## Sensitive data
 

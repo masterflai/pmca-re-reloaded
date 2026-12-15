@@ -775,7 +775,7 @@ tweaks-set-not-a-choice = { $id } は選択肢ではなくスイッチです。-
 tweaks-needs-set = { $id } はスイッチではなく選択肢です。--set { $id }=VALUE で次のいずれかを指定してください: { $options }
 tweak-usb-installer = USB アプリインストーラーを有効化
 tweak-app-menu = 「アプリケーション」メニューを表示
-tweak-app-menu-note = AELボタンやソフトキーBにアプリを割り当てられるかどうかもこれで決まります。セットアップ→初期化を行うと、カメラの地域の工場出荷時の値に戻り、メニューが再び表示されなくなることがあります。ボタンに特定のアプリを割り当てるには、まずボタンを「Download Appli.」に設定し、その後「Select Application」でアプリを選びます。
+tweak-app-menu-note = NEX-6、NEX-5R、NEX-5Tで確認済みです。他の機種もファームウェアにこの設定を持っていますが、そこでの効果はまだ確認されていません。AELボタンやソフトキーBにアプリを割り当てられるかどうかもこれで決まります。セットアップ→初期化を行うと、カメラの地域の工場出荷時の値に戻り、メニューが再び表示されなくなることがあります。ボタンに特定のアプリを割り当てるには、まずボタンを「Download Appli.」に設定し、その後「Select Application」でアプリを選びます。
 
 # 調整の流れ
 tweaks-warning = 警告: 調整の適用はカメラのバックアップメモリーを書き換えます。書き込みが中断されるとカメラが恒久的に損傷する可能性があります。
@@ -816,7 +816,24 @@ tweaks-undo-done = 保存した値を書き戻しました。カメラの電源�
 tweaks-undo-available = 最初の変更前の値が保存されており、書き戻すことができます。
 btn-undo-tweaks = 変更を元に戻す
 tweaks-identity-heading = カメラの識別情報（読み取り専用）
-tweaks-caution-languages = このカメラでは 2 つの言語（おそらく中国語（簡体字）と中国語（繁体字））を表示できません。その言語までスクロールすると言語メニューが最初に戻るため、念のため無効のままにします。
+tweaks-caution-languages = 中国語（簡体字）と中国語（繁体字）はオフのままです。日本地域のカメラには、これらを表示する2つのフォントがないことが多く、そこまでスクロールするとカメラが再起動します。`pmca-console fonts` でこのカメラにあるかを確認でき、`--restore` を付けるとソニーのファイルを元に戻します。
+fonts-checking = 中国語メニューフォントを確認しています…
+fonts-writing = { $name } を書き込んでいます…
+fonts-layout-unknown = このカメラは中国語メニューフォントを /tmp/images に置いていないため、プログラムはそれらを確認も復元もできません。
+fonts-source-missing = { $name } が { $dir } にありません。このカメラの公式ファームウェアアップデートから取り出してください。何も書き込んでいません。
+fonts-source-wrong = { $dir } の { $name } は { $model } 用のソニーのファイルではありません。サイズまたはチェックサムが異なります。何も書き込んでいません。
+fonts-model-unknown = プログラムは { $model } 用のソニーのフォントファイルを知らないため、このカメラでは何も復元しません。
+fonts-verify-failed = { $name } を書き込んだとおりに読み戻せませんでした。
+fonts-state-missing = { $name }：ありません
+fonts-state-official = { $name }：あります（ソニーのファイル）
+fonts-state-other = { $name }：ありますが、プログラムが知らないファイルです。そのままにしています
+fonts-restored = 書き込んで読み戻したファイル：{ $count }
+fonts-chinese-ready = 中国語フォントが2つともあります。言語の設定変更で、カメラが再起動することなく中国語（簡体字）と中国語（繁体字）をオンにできます。
+fonts-chinese-not-ready = 中国語フォントが2つそろっていません。中国語（簡体字）と中国語（繁体字）はオフのままにしてください。
+fonts-restore-confirm = 指定したフォルダーから、ソニーの不足しているメニューフォントをカメラに書き込みます。書き込むのは不足しているファイルだけです。各ファイルは事前にソニーのサイズとチェックサムで照合し、書き込み後に読み戻します。
+btn-fonts-check = 中国語フォントを確認
+btn-fonts-restore = フォントを復元…
+fonts-gui-hint = 日本地域のカメラには、中国語を表示する2つのフォントがないことがよくあります。このカメラにあるかを確認してください。不足しているフォントは、カメラの公式ファームウェアアップデートから戻せます。ソニーのフォントファイルがあるフォルダーを選んでください。
 tweaks-caution-accept = それでもこの 2 つの言語を有効にする（自己責任）
 tweaks-caution-confirm = この 2 つの言語はカメラの言語メニューを再起動させることがあります。これまでのテストでは故障はなく設定も元に戻せましたが、設定画面を最初から探し直す必要があるかもしれません。それでも有効にしますか？
 
@@ -1734,6 +1751,7 @@ publish-fetch-failed = このリポジトリを読み取れませんでした。
 btn-publish-download = ファイルとして保存…
 publish-copied = クリップボードにコピーしました。
 publish-saved = 書き込み先
+sources-yaml-package-hint = アプリのパッケージ名は APK に記載されています（package=…）。--package で指定してください。
 btn-plugin-install = プラグインをインストール…
 plugin-install-confirm = このプラグインができること：
 btn-confirm-plugin-install = プラグインをインストール
@@ -2072,6 +2090,7 @@ library-badge-from-camera-hint = PMCA がこのファイルをカメラから直
 file-filter-backup = バックアップイメージ
 reference-from-report = 共有されたレポートから
 reference-manual = フィールドを手動で入力
+reference-cli-writable = 書き込みテスト可能: { $command }
 tools-drop-hint = ファイルをここにドロップするか、参照して選択してください
 tools-output = 出力ファイル
 nav-gps = GPS
