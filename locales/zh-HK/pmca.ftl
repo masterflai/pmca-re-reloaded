@@ -844,6 +844,9 @@ fonts-restored = 已寫入並讀回的檔案：{ $count }
 fonts-chinese-ready = 兩種中文字型都已存在：語言調整可開啟簡體中文和繁體中文，相機不會重新啟動。
 fonts-chinese-not-ready = 兩種中文字型並非都存在：請保持簡體中文和繁體中文為關閉。
 fonts-restore-confirm = 這會從你指定的資料夾，把 Sony 缺少的選單字型寫入相機。只會寫入缺少的檔案；每個檔案會先與 Sony 的大小和校驗碼核對，寫入後再讀回。
+btn-fonts-check = 檢查中文字型
+btn-fonts-restore = 還原字型…
+fonts-gui-hint = 日本地區的相機常常缺少顯示中文所用的兩種字型。請檢查此相機是否有這些字型。缺少的字型可從相機的官方韌體更新中放回：請選擇存放 Sony 字型檔案的資料夾。
 tweaks-caution-accept = 仍然啟用這兩種語言（風險自負）
 tweaks-caution-confirm = 這兩種語言可能令相機的語言選單重新啟動。在至今的測試中沒有造成任何損壞，變更亦可還原，但您可能需要從頭再次尋找該設定。仍要啟用嗎？
 

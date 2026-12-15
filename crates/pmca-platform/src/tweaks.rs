@@ -9,8 +9,8 @@
 use pmca_core::util::{dump16le, parse16le};
 
 use crate::languages::{
-    LANG_DISABLED, LANG_ENABLED, LANGUAGE_COUNT, factory_languages, has_unsupported_languages,
-    region_key, unlockable_languages,
+    LANG_DISABLED, LANG_ENABLED, LANGUAGE_COUNT, chinese_fonts_built_in, factory_languages,
+    has_unsupported_languages, region_key, unlockable_languages,
 };
 use crate::tweak_models::{APP_MENU, REC_LIMIT, REC_LIMIT_4K, USB_APP_INSTALLER};
 use crate::{Error, Result, Settings};
@@ -221,12 +221,19 @@ pub fn presentation_of(id: &str) -> Result<Presentation> {
     Ok(presentation(def(id)?))
 }
 
+/// Whether the camera keeps its Chinese menu fonts where they cannot go
+/// missing; see [`chinese_fonts_built_in`].
+fn fonts_built_in(patch: &(impl Settings + ?Sized)) -> bool {
+    model_name(patch).is_ok_and(|m| chinese_fonts_built_in(&m))
+}
+
 /// What the user has to be warned about before enabling this tweak, if
 /// anything.
 fn caution(d: &Def, patch: &(impl Settings + ?Sized)) -> Option<Caution> {
     match d.kind {
-        Kind::Language => has_unsupported_languages(region_key(patch.region())?)
-            .then_some(Caution::UnsupportedLanguages),
+        Kind::Language => (has_unsupported_languages(region_key(patch.region())?)
+            && !fonts_built_in(patch))
+        .then_some(Caution::UnsupportedLanguages),
         _ => None,
     }
 }
@@ -261,8 +268,9 @@ fn on_value(d: &Def, patch: &(impl Settings + ?Sized), accept_caution: bool) -> 
         Kind::RecLimit4k => dump16le(REC_LIMIT_4K_ON).to_vec(),
         Kind::Language => {
             // A region string without a key unlocks everything; only J1 holds
-            // languages back.
-            unlockable_languages(region_key(patch.region()).unwrap_or_default(), accept_caution)
+            // languages back, and not on a body that cannot lose the fonts.
+            let accept = accept_caution || fonts_built_in(patch);
+            unlockable_languages(region_key(patch.region()).unwrap_or_default(), accept)
         }
     })
 }
@@ -716,6 +724,14 @@ mod tests {
         let p = patch_for_region("ILCE-7C", "CX88600_J1");
         let on = on_value(d, &p, true).unwrap();
         assert!(on.iter().all(|&l| l == LANG_ENABLED));
+    }
+
+    #[test]
+    fn a_japanese_camera_with_built_in_fonts_unlocks_everything() {
+        let d = def("language").unwrap();
+        let p = patch_for_region("ILCE-6000", "CX77500_J1");
+        assert_eq!(caution(d, &p), None);
+        assert!(on_value(d, &p, false).unwrap().iter().all(|&l| l == LANG_ENABLED));
     }
 
     #[test]
