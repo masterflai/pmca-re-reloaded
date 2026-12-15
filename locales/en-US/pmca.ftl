@@ -826,6 +826,13 @@ setting-category-system = System
 setting-category-apps = Apps
 setting-category-still = Photo
 setting-category-owner = Owner
+setting-category-shooting = Shooting
+setting-category-setup = Setup
+setting-category-network = Network
+setting-category-exposure-color = Exposure/Color
+setting-category-focus = Focus
+setting-category-playback = Playback
+setting-category-my-menu = My Menu
 
 # Tweak workflow
 tweaks-warning = Warning: applying tweaks rewrites the camera's settings memory. An interrupted write can permanently damage your camera.
@@ -1950,6 +1957,7 @@ memory-detail-origin-method-camset = Settings file
 memory-detail-origin-method-community = Public report
 memory-detail-origin-method-checked = Checked on many models
 memory-detail-origin-method-assumed = Related model
+memory-detail-origin-method-derived = Determined by analysis
 memory-detail-views = Read as
 btn-memory-copy-id = Copy address
 memory-own-heading = Own name

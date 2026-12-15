@@ -601,6 +601,7 @@ pub fn run() {
             plugins_compatibility,
             plugins_entries,
             names_tables,
+            catalog_labels,
             plugins_run_tool,
             plugins_run_diagnostic,
             sources_list,

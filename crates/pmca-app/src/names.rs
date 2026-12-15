@@ -46,6 +46,17 @@ impl FwName {
     }
 }
 
+/// The English labels of the catalogued settings that have no translated one,
+/// by key. Front-ends show them where no `setting-<key>` message exists.
+#[must_use]
+pub fn setting_labels() -> std::collections::BTreeMap<String, String> {
+    pmca_platform::catalog::catalog()
+        .settings
+        .values()
+        .filter_map(|s| Some((s.key.clone(), s.label.clone()?)))
+        .collect()
+}
+
 /// The name of property `id` in `view`, in report form.
 #[must_use]
 pub fn lookup(view: &NameView<'_>, id: u32) -> Option<FwName> {

@@ -30,11 +30,19 @@ function kebab(key: string): string {
   return key.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 }
 
+/** English labels of settings without a translated one, by key; loaded once at start. */
+let englishLabels: Record<string, string> = {};
+
+/** Fetch the English labels of the catalogue. */
+export async function loadSettingLabels(): Promise<void> {
+  englishLabels = await invoke<Record<string, string>>("catalog_labels").catch(() => ({}));
+}
+
 /** The label of one of the program's own setting keys, or the key itself where there is none. */
 export function settingLabel(key: string): string {
   const id = `setting-${kebab(key)}`;
   const text = tr(id);
-  return text === id ? key : text;
+  return text !== id ? text : (englishLabels[key] ?? key);
 }
 
 /** Tables as one line: `plugin/table (977)`, or that there are none. */

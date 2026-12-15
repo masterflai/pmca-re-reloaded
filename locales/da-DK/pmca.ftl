@@ -813,6 +813,13 @@ setting-category-system = System
 setting-category-apps = Apps
 setting-category-still = Foto
 setting-category-owner = Ejer
+setting-category-shooting = Optagelse
+setting-category-setup = Indstilling
+setting-category-network = Netværk
+setting-category-exposure-color = Eksponering/Farve
+setting-category-focus = Fokus
+setting-category-playback = Afspilning
+setting-category-my-menu = Min menu
 
 # Forløbet ved tilpasninger
 tweaks-warning = Advarsel: når tilpasninger anvendes, overskrives kameraets backup-hukommelse. En afbrudt skrivning kan beskadige kameraet permanent.
@@ -1938,6 +1945,7 @@ memory-detail-origin-method-camset = Indstillingsfil
 memory-detail-origin-method-community = Offentlig rapport
 memory-detail-origin-method-checked = Kontrolleret på mange modeller
 memory-detail-origin-method-assumed = Beslægtet model
+memory-detail-origin-method-derived = Fastlagt ved analyse
 memory-detail-views = Læst som
 btn-memory-copy-id = Kopiér adresse
 memory-own-heading = Eget navn

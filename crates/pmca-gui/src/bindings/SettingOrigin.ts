@@ -14,6 +14,10 @@ key: string,
  */
 labelKey: string, 
 /**
+ * The English label, for settings without a translated one.
+ */
+label?: string, 
+/**
  * Why the place is not settled for this camera (`notTried`,
  * `firmwareUnknown`, `firmwareOutside`), or `None` when it is.
  */

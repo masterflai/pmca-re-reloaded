@@ -49,6 +49,7 @@ pub use text::report_text;
 use convert::{
     add_measured_noise, camera_id, classify_view, compare_row, empty_dump, invalid, is_memory_set,
     is_usb_read, layout_view, looks_like_json, mask, parse_hex_u32, property_view,
+    property_view_at,
 };
 
 /// Identifies the dump format; bumped when a field changes meaning.

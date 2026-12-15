@@ -814,6 +814,13 @@ setting-category-system = Système
 setting-category-apps = Applications
 setting-category-still = Photo
 setting-category-owner = Propriétaire
+setting-category-shooting = Prise de vue
+setting-category-setup = Réglages
+setting-category-network = Réseau
+setting-category-exposure-color = Exposition/Couleur
+setting-category-focus = Mise au point
+setting-category-playback = Lecture
+setting-category-my-menu = Mon menu
 
 # Déroulement des réglages
 tweaks-warning = Avertissement : l'application des réglages avancés réécrit la mémoire de sauvegarde de l'appareil. Une écriture interrompue peut endommager définitivement votre appareil.
@@ -1939,6 +1946,7 @@ memory-detail-origin-method-camset = Fichier de réglages
 memory-detail-origin-method-community = Rapport public
 memory-detail-origin-method-checked = Vérifié sur de nombreux modèles
 memory-detail-origin-method-assumed = Modèle apparenté
+memory-detail-origin-method-derived = Déterminé par analyse
 memory-detail-views = Lu comme
 btn-memory-copy-id = Copier l'adresse
 memory-own-heading = Nom personnel
