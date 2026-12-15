@@ -1753,6 +1753,7 @@ publish-fetch-failed = Bu depo okunamadı.
 btn-publish-download = Dosya olarak kaydet…
 publish-copied = Panoya kopyalandı.
 publish-saved = Şuraya yazıldı
+sources-yaml-package-hint = Bir uygulamanın paket adı APK'sında yazar (package=…); --package ile belirtin.
 btn-plugin-install = Eklenti kur…
 plugin-install-confirm = Bu eklenti şunları yapabilir:
 btn-confirm-plugin-install = Eklentiyi kur
@@ -2091,6 +2092,7 @@ library-badge-from-camera-hint = PMCA bu dosyayı doğrudan kameradan okudu ve d
 file-filter-backup = Yedek görüntüsü
 reference-from-report = Paylaşılan bir rapordan
 reference-manual = Alanları elle girin
+reference-cli-writable = deneme yazımı mümkün: { $command }
 tools-drop-hint = Buraya bir dosya sürükleyin veya göz atarak seçin
 tools-output = Çıktı dosyası
 nav-gps = GPS

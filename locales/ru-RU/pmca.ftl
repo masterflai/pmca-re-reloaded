@@ -1753,6 +1753,7 @@ publish-fetch-failed = Не удалось прочитать этот репо�
 btn-publish-download = Сохранить как файл…
 publish-copied = Скопировано в буфер обмена.
 publish-saved = Записано в
+sources-yaml-package-hint = Имя пакета приложения указано в его APK (package=…); задайте его через --package.
 btn-plugin-install = Установить плагин…
 plugin-install-confirm = Этот плагин может:
 btn-confirm-plugin-install = Установить плагин
@@ -2091,6 +2092,7 @@ library-badge-from-camera-hint = PMCA прочитал этот файл пря�
 file-filter-backup = Образ резервной копии
 reference-from-report = Из общего отчёта
 reference-manual = Ввести поля вручную
+reference-cli-writable = пробная запись возможна: { $command }
 tools-drop-hint = Перетащите сюда файл или выберите его
 tools-output = Выходной файл
 nav-gps = GPS

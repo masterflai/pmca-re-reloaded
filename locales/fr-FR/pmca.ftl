@@ -1753,6 +1753,7 @@ publish-fetch-failed = Impossible de lire ce dépôt.
 btn-publish-download = Enregistrer dans un fichier…
 publish-copied = Copié dans le presse-papiers.
 publish-saved = Écrit dans
+sources-yaml-package-hint = Le nom de paquet d'une app se trouve dans son APK (package=…) ; indiquez-le avec --package.
 btn-plugin-install = Installer une extension…
 plugin-install-confirm = Cette extension peut :
 btn-confirm-plugin-install = Installer l’extension
@@ -2091,6 +2092,7 @@ library-badge-from-camera-hint = PMCA a lu ce fichier directement sur l'appareil
 file-filter-backup = Image de sauvegarde
 reference-from-report = Depuis un rapport partagé
 reference-manual = Saisir les champs à la main
+reference-cli-writable = test d'écriture possible : { $command }
 tools-drop-hint = Déposez un fichier ici ou parcourez pour en choisir un
 tools-output = Fichier de sortie
 nav-gps = GPS

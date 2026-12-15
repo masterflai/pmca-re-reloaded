@@ -1764,6 +1764,7 @@ publish-fetch-failed = 이 저장소를 읽을 수 없습니다.
 btn-publish-download = 파일로 저장…
 publish-copied = 클립보드에 복사했습니다.
 publish-saved = 저장 위치
+sources-yaml-package-hint = 앱의 패키지 이름은 APK에 있습니다(package=…). --package로 지정하십시오.
 btn-plugin-install = 플러그인 설치…
 plugin-install-confirm = 이 플러그인은 다음을 할 수 있습니다:
 btn-confirm-plugin-install = 플러그인 설치
@@ -2102,6 +2103,7 @@ library-badge-from-camera-hint = PMCA가 이 파일을 카메라에서 직접 �
 file-filter-backup = 백업 이미지
 reference-from-report = 공유된 보고서에서
 reference-manual = 필드를 직접 입력
+reference-cli-writable = 쓰기 테스트 가능: { $command }
 tools-drop-hint = 파일을 여기로 끌어다 놓거나 찾아보십시오
 tools-output = 출력 파일
 nav-gps = GPS
