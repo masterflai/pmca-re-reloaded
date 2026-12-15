@@ -280,12 +280,14 @@ mod tests {
             written: Vec::new(),
         };
         // The one missing file is not in the folder.
+        let dir_text = dir.display().to_string();
+        let expect = |key| l.tr_args(key, &[("name", CHINESE[0]), ("dir", &dir_text)]);
         let err = files_to_write(&l, &report, &dir).unwrap_err().to_string();
-        assert!(err.contains("fonts-source-missing"), "{err}");
+        assert_eq!(err, expect("fonts-source-missing"));
         // It is there, but not Sony's.
         std::fs::write(dir.join(CHINESE[0]), b"not a font").unwrap();
         let err = files_to_write(&l, &report, &dir).unwrap_err().to_string();
-        assert!(err.contains("fonts-source-wrong"), "{err}");
+        assert_eq!(err, expect("fonts-source-wrong"));
         // Nothing missing, nothing to take: the folder is not even looked at.
         let none = FontReport { files: vec![font(CHINESE[0], FontState::Official)], ..report };
         assert!(files_to_write(&l, &none, &dir).unwrap().is_empty());
