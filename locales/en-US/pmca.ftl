@@ -279,6 +279,7 @@ btn-skip = Skip
 btn-confirm-updater = Restart and write
 btn-confirm-tweaks = Write tweaks
 btn-confirm-languages = Enable languages
+btn-confirm-untested = Change setting
 btn-confirm-wifi = Replace access points
 btn-confirm-stream = Overwrite settings
 btn-confirm-show-shells = Show shells
@@ -789,6 +790,10 @@ tweaks-needs-set = { $id } is a choice, not a switch. Use --set { $id }=VALUE wi
 tweak-usb-installer = Enable USB app installer
 tweak-app-menu = Show the Application menu
 tweak-app-menu-note = Verified on the NEX-6, NEX-5R and NEX-5T; other models hold the setting in their firmware, but what it does there has not been checked yet. Also decides whether an app can be assigned to the AEL button or soft key B. Setup → Initialize sets it back to the factory value of the camera's region, which can hide the menu again. To put a single app on the key, set the key to “Download Appli.” first, then choose the app under “Select Application”.
+tweak-raw-jpeg = File format RAW+JPEG
+tweak-raw-jpeg-off = JPEG
+tweak-raw-jpeg-on = RAW+JPEG
+tweak-raw-jpeg-note = Saves a RAW file (ARW, compressed) next to every JPEG. Choosing a quality in the camera menu (Fine, Standard) switches RAW off again. Found by Major on the DSC-HX400V (firmware 2.10). Only RAW+JPEG is offered: RAW alone makes these cameras report a full card.
 
 # Tweak workflow
 tweaks-warning = Warning: applying tweaks rewrites the camera's settings memory. An interrupted write can permanently damage your camera.
@@ -849,6 +854,10 @@ btn-fonts-restore = Restore fonts…
 fonts-gui-hint = Japanese-region cameras often lack the two fonts Chinese is drawn in. Check whether this camera has them. A missing one can be put back from the camera's official firmware update: choose the folder holding Sony's font files.
 tweaks-caution-accept = Enable these two languages anyway (at your own risk)
 tweaks-caution-confirm = These two languages can make the camera's language menu restart. In the tests so far nothing was damaged and the change could be undone, but you may have to find the setting again from the start. Enable them anyway?
+tweaks-caution-untested = This camera has the setting, but it has not been tried on this model yet. It is confirmed on the DSC-HX400V only.
+tweaks-caution-untested-accept = Change it anyway (at your own risk)
+tweaks-caution-untested-confirm = This setting has not been tried on this camera yet. If the camera behaves oddly afterwards, set it back here or choose a quality in the camera menu. Change it anyway?
+tweaks-caution-required = This change needs your explicit consent. Read the warning and accept it first (in the console: --accept-caution).
 
 # Settings
 settings-language = Language

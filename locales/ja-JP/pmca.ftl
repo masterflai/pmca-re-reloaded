@@ -269,6 +269,7 @@ btn-skip = スキップ
 btn-confirm-updater = 再起動して書き込む
 btn-confirm-tweaks = 調整を書き込む
 btn-confirm-languages = 言語を有効にする
+btn-confirm-untested = 設定を変更
 btn-confirm-wifi = アクセスポイントを置き換える
 btn-confirm-stream = 設定を上書きする
 btn-confirm-show-shells = シェルを表示する
@@ -776,6 +777,10 @@ tweaks-needs-set = { $id } はスイッチではなく選択肢です。--set { 
 tweak-usb-installer = USB アプリインストーラーを有効化
 tweak-app-menu = 「アプリケーション」メニューを表示
 tweak-app-menu-note = NEX-6、NEX-5R、NEX-5Tで確認済みです。他の機種もファームウェアにこの設定を持っていますが、そこでの効果はまだ確認されていません。AELボタンやソフトキーBにアプリを割り当てられるかどうかもこれで決まります。セットアップ→初期化を行うと、カメラの地域の工場出荷時の値に戻り、メニューが再び表示されなくなることがあります。ボタンに特定のアプリを割り当てるには、まずボタンを「Download Appli.」に設定し、その後「Select Application」でアプリを選びます。
+tweak-raw-jpeg = ファイル形式 RAW+JPEG
+tweak-raw-jpeg-off = JPEG
+tweak-raw-jpeg-on = RAW+JPEG
+tweak-raw-jpeg-note = JPEG ごとに RAW ファイル（ARW、圧縮）も記録します。カメラのメニューで画質（ファイン、スタンダード）を選ぶと RAW は再びオフになります。Major が DSC-HX400V（ファームウェア 2.10）で発見しました。RAW+JPEG のみを提供します。RAW のみにするとこれらのカメラはカードがいっぱいと表示します。
 
 # 調整の流れ
 tweaks-warning = 警告: 調整の適用はカメラのバックアップメモリーを書き換えます。書き込みが中断されるとカメラが恒久的に損傷する可能性があります。
@@ -836,6 +841,10 @@ btn-fonts-restore = フォントを復元…
 fonts-gui-hint = 日本地域のカメラには、中国語を表示する2つのフォントがないことがよくあります。このカメラにあるかを確認してください。不足しているフォントは、カメラの公式ファームウェアアップデートから戻せます。ソニーのフォントファイルがあるフォルダーを選んでください。
 tweaks-caution-accept = それでもこの 2 つの言語を有効にする（自己責任）
 tweaks-caution-confirm = この 2 つの言語はカメラの言語メニューを再起動させることがあります。これまでのテストでは故障はなく設定も元に戻せましたが、設定画面を最初から探し直す必要があるかもしれません。それでも有効にしますか？
+tweaks-caution-untested = このカメラにはこの設定がありますが、この機種ではまだ試されていません。確認済みなのは DSC-HX400V だけです。
+tweaks-caution-untested-accept = それでも変更する（自己責任）
+tweaks-caution-untested-confirm = この設定はこのカメラではまだ試されていません。変更後にカメラの動作がおかしい場合は、ここで元に戻すか、カメラのメニューで画質を選んでください。それでも変更しますか？
+tweaks-caution-required = この変更には明示的な同意が必要です。まず注意書きを読んで同意してください（コンソールでは --accept-caution）。
 
 # 設定
 settings-language = 言語

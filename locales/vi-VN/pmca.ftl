@@ -279,6 +279,7 @@ btn-skip = Bỏ qua
 btn-confirm-updater = Khởi động lại và ghi
 btn-confirm-tweaks = Ghi tinh chỉnh
 btn-confirm-languages = Bật ngôn ngữ
+btn-confirm-untested = Thay đổi cài đặt
 btn-confirm-wifi = Thay thế điểm truy cập
 btn-confirm-stream = Ghi đè cài đặt
 btn-confirm-show-shells = Hiển thị trình bao
@@ -789,6 +790,10 @@ tweaks-needs-set = { $id } là lựa chọn, không phải công tắc. Hãy dù
 tweak-usb-installer = Bật trình cài đặt ứng dụng qua USB
 tweak-app-menu = Hiển thị menu “Ứng dụng”
 tweak-app-menu-note = Đã kiểm tra trên NEX-6, NEX-5R và NEX-5T; các mẫu khác cũng có cài đặt này trong firmware, nhưng tác dụng của nó ở đó chưa được kiểm tra. Cũng quyết định việc có thể gán một ứng dụng cho nút AEL hoặc phím mềm B hay không. Thiết lập → Khởi tạo lại đưa giá trị này về giá trị gốc từ nhà máy theo khu vực của máy ảnh, điều này có thể khiến menu bị ẩn trở lại. Để gán một ứng dụng cho nút, trước tiên hãy đặt nút thành “Download Appli.”, sau đó chọn ứng dụng trong “Select Application”.
+tweak-raw-jpeg = Định dạng tệp RAW+JPEG
+tweak-raw-jpeg-off = JPEG
+tweak-raw-jpeg-on = RAW+JPEG
+tweak-raw-jpeg-note = Lưu thêm một tệp RAW (ARW, nén) bên cạnh mỗi JPEG. Chọn chất lượng trong menu máy ảnh (Tốt, Tiêu chuẩn) sẽ tắt RAW trở lại. Do Major phát hiện trên DSC-HX400V (firmware 2.10). Chỉ cung cấp RAW+JPEG: chỉ RAW khiến các máy này báo thẻ đầy.
 
 # Quy trình tinh chỉnh
 tweaks-warning = Cảnh báo: áp dụng tinh chỉnh sẽ ghi lại bộ nhớ sao lưu của máy ảnh. Việc ghi bị gián đoạn có thể làm hỏng máy ảnh vĩnh viễn.
@@ -849,6 +854,10 @@ btn-fonts-restore = Khôi phục phông chữ…
 fonts-gui-hint = Máy ảnh vùng Nhật Bản thường thiếu hai phông chữ dùng để hiển thị tiếng Trung. Hãy kiểm tra máy ảnh này có chúng hay không. Phông chữ bị thiếu có thể được đặt lại từ bản cập nhật firmware chính thức của máy ảnh: hãy chọn thư mục chứa các tệp phông chữ của Sony.
 tweaks-caution-accept = Vẫn bật hai ngôn ngữ này (bạn tự chịu rủi ro)
 tweaks-caution-confirm = Hai ngôn ngữ này có thể khiến menu ngôn ngữ của máy ảnh khởi động lại. Trong các lần kiểm thử cho đến nay, không có gì bị hỏng và thay đổi có thể hoàn tác, nhưng có thể bạn sẽ phải tìm lại cài đặt từ đầu. Vẫn bật chúng?
+tweaks-caution-untested = Máy ảnh này có cài đặt đó, nhưng chưa được thử trên mẫu máy này. Mới chỉ được xác nhận trên DSC-HX400V.
+tweaks-caution-untested-accept = Vẫn thay đổi (tự chịu rủi ro)
+tweaks-caution-untested-confirm = Cài đặt này chưa được thử trên máy ảnh này. Nếu sau đó máy hoạt động bất thường, hãy đặt lại tại đây hoặc chọn chất lượng trong menu máy ảnh. Vẫn thay đổi?
+tweaks-caution-required = Thay đổi này cần sự đồng ý rõ ràng của bạn. Hãy đọc cảnh báo trước và chấp nhận nó (trong bảng điều khiển: --accept-caution).
 
 # Cài đặt
 settings-language = Ngôn ngữ

@@ -208,7 +208,7 @@ impl TweakSession {
                 for change in changes {
                     let accept_caution = accept_caution_for(&mut self.cam, change);
                     tweaks::set_enabled(&mut patch, &change.id, change.enabled, accept_caution)
-                        .map_err(|e| Error::Operation(e.to_string()))?;
+                        .map_err(|e| set_error(l, e))?;
                 }
                 let writes = patch.writes();
                 if !writes.is_empty() {
@@ -325,6 +325,9 @@ fn report(
         && chinese_fonts_confirmed(cam)
     {
         t.caution_key = None;
+        t.caution_accept_key = None;
+        t.caution_confirm_key = None;
+        t.caution_ok_key = None;
         t.note_key = Some("tweak-language-note-chinese-confirmed".to_string());
     }
     TweakReport {
@@ -350,6 +353,16 @@ fn accept_caution_for(cam: &mut SenserCamera<NusbBackend>, change: &TweakChange)
         return change.accept_caution;
     }
     chinese_fonts_confirmed(cam)
+}
+
+/// A refused change, in the user's language where it is one they can act on.
+fn set_error(l: &Localizer, e: pmca_platform::Error) -> Error {
+    match e {
+        pmca_platform::Error::CautionRequired(_) => {
+            Error::Operation(l.tr("tweaks-caution-required"))
+        }
+        other => Error::Operation(other.to_string()),
+    }
 }
 
 /// Write single properties and translate a failure into what the user can do.
@@ -421,7 +434,7 @@ fn apply_to_open_camera(
     for change in changes {
         let accept_caution = accept_caution_for(cam, change);
         tweaks::set_enabled(&mut patch, &change.id, change.enabled, accept_caution)
-            .map_err(|e| Error::Operation(e.to_string()))?;
+            .map_err(|e| set_error(l, e))?;
     }
 
     let images = patch.build_images(true).map_err(|e| Error::Operation(e.to_string()))?;

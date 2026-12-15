@@ -272,6 +272,7 @@ btn-skip = Overslaan
 btn-confirm-updater = Herstarten en schrijven
 btn-confirm-tweaks = Aanpassingen schrijven
 btn-confirm-languages = Talen inschakelen
+btn-confirm-untested = Instelling wijzigen
 btn-confirm-wifi = Toegangspunten vervangen
 btn-confirm-stream = Instellingen overschrijven
 btn-confirm-show-shells = Shells weergeven
@@ -779,6 +780,10 @@ tweaks-needs-set = { $id } is een keuze, geen schakelaar. Gebruik --set { $id }=
 tweak-usb-installer = USB-app-installatieprogramma inschakelen
 tweak-app-menu = Menu „Applicatie” tonen
 tweak-app-menu-note = Gecontroleerd op de NEX-6, NEX-5R en NEX-5T; andere modellen hebben de instelling in hun firmware, maar wat ze daar doet is nog niet gecontroleerd. Bepaalt ook of een app aan de AEL-knop of softtoets B kan worden toegewezen. Instellingen → Initialiseren zet deze terug op de fabriekswaarde van de regio van de camera, waardoor het menu weer kan verdwijnen. Om één app aan de toets te koppelen, zet u de toets eerst op „Download Appli.” en kiest u daarna de app onder „Select Application”.
+tweak-raw-jpeg = Bestandsindeling RAW+JPEG
+tweak-raw-jpeg-off = JPEG
+tweak-raw-jpeg-on = RAW+JPEG
+tweak-raw-jpeg-note = Slaat naast elke JPEG een RAW-bestand op (ARW, gecomprimeerd). Een kwaliteit kiezen in het cameramenu (Fijn, Standaard) zet RAW weer uit. Gevonden door Major op de DSC-HX400V (firmware 2.10). Alleen RAW+JPEG wordt aangeboden: alleen RAW laat deze camera's een volle kaart melden.
 
 # Verloop van de aanpassingen
 tweaks-warning = Waarschuwing: het toepassen van aanpassingen herschrijft het back-upgeheugen van de camera. Een onderbroken schrijfactie kan uw camera blijvend beschadigen.
@@ -839,6 +844,10 @@ btn-fonts-restore = Lettertypen herstellen…
 fonts-gui-hint = Camera's uit de regio Japan missen vaak de twee lettertypen waarin Chinees wordt weergegeven. Controleer of deze camera ze heeft. Een ontbrekend lettertype kan worden teruggezet vanuit de officiële firmware-update van de camera: kies de map met de lettertypebestanden van Sony.
 tweaks-caution-accept = Deze twee talen toch inschakelen (op eigen risico)
 tweaks-caution-confirm = Deze twee talen kunnen het taalmenu van de camera opnieuw laten starten. In de tests tot nu toe ging er niets kapot en kon de wijziging ongedaan worden gemaakt, maar u moet de instelling misschien opnieuw opzoeken. Toch inschakelen?
+tweaks-caution-untested = Deze camera heeft de instelling, maar ze is op dit model nog niet geprobeerd. Ze is alleen op de DSC-HX400V bevestigd.
+tweaks-caution-untested-accept = Toch wijzigen (op eigen risico)
+tweaks-caution-untested-confirm = Deze instelling is op deze camera nog niet geprobeerd. Gedraagt de camera zich daarna vreemd, zet haar hier terug of kies een kwaliteit in het cameramenu. Toch wijzigen?
+tweaks-caution-required = Deze wijziging vereist uw uitdrukkelijke toestemming. Lees eerst de waarschuwing en accepteer die (in de console: --accept-caution).
 
 # Instellingen
 settings-language = Taal

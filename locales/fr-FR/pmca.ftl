@@ -270,6 +270,7 @@ btn-skip = Ignorer
 btn-confirm-updater = Redémarrer et écrire
 btn-confirm-tweaks = Écrire les réglages
 btn-confirm-languages = Activer les langues
+btn-confirm-untested = Modifier le réglage
 btn-confirm-wifi = Remplacer les points d'accès
 btn-confirm-stream = Écraser les paramètres
 btn-confirm-show-shells = Afficher les shells
@@ -777,6 +778,10 @@ tweaks-needs-set = { $id } est un choix, pas un interrupteur. Utilisez --set { $
 tweak-usb-installer = Activer l'installateur d'apps USB
 tweak-app-menu = Afficher le menu « Application »
 tweak-app-menu-note = Vérifié sur les NEX-6, NEX-5R et NEX-5T ; d'autres modèles ont ce réglage dans leur firmware, mais son effet n'y a pas encore été vérifié. Détermine aussi si une application peut être assignée à la touche AEL ou à la touche logicielle B. Réglages → Initialiser rétablit la valeur d'usine de la région de l'appareil, ce qui peut masquer de nouveau le menu. Pour associer une seule application à la touche, réglez d'abord la touche sur « Download Appli. », puis choisissez l'application sous « Select Application ».
+tweak-raw-jpeg = Format de fichier RAW+JPEG
+tweak-raw-jpeg-off = JPEG
+tweak-raw-jpeg-on = RAW+JPEG
+tweak-raw-jpeg-note = Enregistre un fichier RAW (ARW, compressé) à côté de chaque JPEG. Choisir une qualité dans le menu de l'appareil (Fine, Standard) désactive de nouveau le RAW. Découvert par Major sur le DSC-HX400V (firmware 2.10). Seul RAW+JPEG est proposé : le RAW seul fait signaler à ces appareils une carte pleine.
 
 # Déroulement des réglages
 tweaks-warning = Avertissement : l'application des réglages avancés réécrit la mémoire de sauvegarde de l'appareil. Une écriture interrompue peut endommager définitivement votre appareil.
@@ -837,6 +842,10 @@ btn-fonts-restore = Restaurer les polices…
 fonts-gui-hint = Les appareils de la région Japon n'ont souvent pas les deux polices qui servent à afficher le chinois. Vérifiez si cet appareil les possède. Une police manquante peut être remise depuis la mise à jour officielle du firmware de l'appareil : choisissez le dossier contenant les fichiers de polices de Sony.
 tweaks-caution-accept = Activer quand même ces deux langues (à vos risques et périls)
 tweaks-caution-confirm = Ces deux langues peuvent faire redémarrer le menu des langues de l'appareil. Lors des tests effectués jusqu'ici, rien n'a été endommagé et la modification a pu être annulée, mais vous devrez peut-être retrouver le réglage depuis le début. Les activer quand même ?
+tweaks-caution-untested = Cet appareil possède ce réglage, mais il n'a pas encore été essayé sur ce modèle. Il n'est confirmé que sur le DSC-HX400V.
+tweaks-caution-untested-accept = Le modifier quand même (à vos risques)
+tweaks-caution-untested-confirm = Ce réglage n'a pas encore été essayé sur cet appareil. S'il se comporte étrangement ensuite, rétablissez-le ici ou choisissez une qualité dans le menu de l'appareil. Le modifier quand même ?
+tweaks-caution-required = Cette modification nécessite votre accord explicite. Lisez d'abord l'avertissement et acceptez-le (dans la console : --accept-caution).
 
 # Paramètres
 settings-language = Langue

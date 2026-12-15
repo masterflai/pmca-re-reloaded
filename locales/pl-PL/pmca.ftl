@@ -270,6 +270,7 @@ btn-skip = Pomiń
 btn-confirm-updater = Uruchom ponownie i zapisz
 btn-confirm-tweaks = Zapisz modyfikacje
 btn-confirm-languages = Włącz języki
+btn-confirm-untested = Zmień ustawienie
 btn-confirm-wifi = Zastąp punkty dostępowe
 btn-confirm-stream = Nadpisz ustawienia
 btn-confirm-show-shells = Pokaż powłoki
@@ -777,6 +778,10 @@ tweaks-needs-set = { $id } to wybór, a nie przełącznik. Użyj --set { $id }=W
 tweak-usb-installer = Włącz instalator aplikacji USB
 tweak-app-menu = Pokaż menu „Aplikacja”
 tweak-app-menu-note = Sprawdzone na NEX-6, NEX-5R i NEX-5T; inne modele mają to ustawienie w oprogramowaniu, ale jego działania tam jeszcze nie sprawdzono. Decyduje też, czy aplikację można przypisać do przycisku AEL lub przycisku programowalnego B. Ustawienia → Inicjalizacja przywraca wartość fabryczną regionu aparatu, co może ponownie ukryć to menu. Aby przypisać do przycisku jedną aplikację, ustaw najpierw przycisk na „Download Appli.”, a następnie wybierz aplikację w pozycji „Select Application”.
+tweak-raw-jpeg = Format pliku RAW+JPEG
+tweak-raw-jpeg-off = JPEG
+tweak-raw-jpeg-on = RAW+JPEG
+tweak-raw-jpeg-note = Zapisuje plik RAW (ARW, skompresowany) obok każdego JPEG. Wybranie jakości w menu aparatu (Wysoka, Standardowa) ponownie wyłącza RAW. Odkrył Major na DSC-HX400V (firmware 2.10). Dostępny jest tylko RAW+JPEG: sam RAW sprawia, że te aparaty zgłaszają pełną kartę.
 
 # Przebieg stosowania modyfikacji
 tweaks-warning = Ostrzeżenie: stosowanie modyfikacji nadpisuje pamięć kopii zapasowej aparatu. Przerwany zapis może trwale uszkodzić aparat.
@@ -837,6 +842,10 @@ btn-fonts-restore = Przywróć czcionki…
 fonts-gui-hint = Aparatom z regionu Japonia często brakuje dwóch czcionek, którymi wyświetlany jest chiński. Sprawdź, czy ten aparat je ma. Brakującą można przywrócić z oficjalnej aktualizacji oprogramowania aparatu: wybierz folder z plikami czcionek Sony.
 tweaks-caution-accept = Włącz mimo to te dwa języki (na własną odpowiedzialność)
 tweaks-caution-confirm = Te dwa języki mogą spowodować ponowne uruchomienie menu języków w aparacie. W dotychczasowych testach nic się nie zepsuło, a zmianę dało się cofnąć, ale być może trzeba będzie odnaleźć ustawienie od początku. Włączyć mimo to?
+tweaks-caution-untested = Ten aparat ma to ustawienie, ale na tym modelu nie zostało ono jeszcze wypróbowane. Potwierdzono je tylko na DSC-HX400V.
+tweaks-caution-untested-accept = Zmień mimo to (na własne ryzyko)
+tweaks-caution-untested-confirm = To ustawienie nie zostało jeszcze wypróbowane na tym aparacie. Jeśli aparat zacznie zachowywać się dziwnie, przywróć je tutaj lub wybierz jakość w menu aparatu. Zmienić mimo to?
+tweaks-caution-required = Ta zmiana wymaga Twojej wyraźnej zgody. Najpierw przeczytaj ostrzeżenie i zaakceptuj je (w konsoli: --accept-caution).
 
 # Ustawienia
 settings-language = Język
