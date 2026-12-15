@@ -38,6 +38,15 @@ All notable changes to this project are documented here. The format follows
   language switch of a Japanese camera; once both are confirmed, the
   precaution disappears.
 
+### Changed
+
+- Name tables: which array holds a setting's memory sets, and which property
+  the camera changes whenever it is read over USB, are now stated in the table
+  itself (rows `=pair` and `=flag`) rather than inferred from the shape of
+  the names. A table without these rows works as before, only without the two
+  hints. The evidence of a name now reads "Name table, certain" or "Name
+  table, less certain".
+
 ### Fixed
 
 - Tweaks: on such cameras, the language switch now confirms the Chinese fonts
@@ -73,8 +82,8 @@ All notable changes to this project are documented here. The format follows
   only on the DSC-RX100M4, and both switches now require the factory or the
   unlocked value before they write.
 - Tweaks: the recording limit, 4K limit, USB app installer and application
-  menu switches are offered only on models known to hold the setting at
-  that place. Menu languages and the PAL/NTSC switches stay available on every
+  menu switches are offered only on models known to hold the setting at that
+  place. Menu languages and the PAL/NTSC switches stay available on every
   model where the camera reports a matching value.
 - Tweaks: switching the menu languages back restores the factory table of the
   camera's own model and region. The same region key stands for different
