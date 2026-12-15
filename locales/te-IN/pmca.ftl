@@ -1751,6 +1751,7 @@ publish-fetch-failed = ఈ రిపోజిటరీని చదవలేక�
 btn-publish-download = ఫైల్‌గా సేవ్ చేయండి…
 publish-copied = క్లిప్‌బోర్డుకు కాపీ చేయబడింది.
 publish-saved = ఇక్కడ వ్రాయబడింది
+sources-yaml-package-hint = యాప్ ప్యాకేజీ పేరు దాని APKలో ఉంటుంది (package=…); దానిని --packageతో ఇవ్వండి.
 btn-plugin-install = ప్లగిన్ ఇన్‌స్టాల్ చేయండి…
 plugin-install-confirm = ఈ ప్లగిన్ చేయగలిగేవి:
 btn-confirm-plugin-install = ప్లగిన్ ఇన్‌స్టాల్ చేయండి
@@ -2089,6 +2090,7 @@ library-badge-from-camera-hint = PMCA ఈ ఫైల్‌ను నేరుగ�
 file-filter-backup = బ్యాకప్ ఇమేజ్
 reference-from-report = భాగస్వామ్య నివేదిక నుండి
 reference-manual = ఫీల్డ్‌లను చేతితో నమోదు చేయండి
+reference-cli-writable = పరీక్షా వ్రాత సాధ్యం: { $command }
 tools-drop-hint = ఇక్కడ ఫైల్‌ను లాగి వదలండి లేదా బ్రౌజ్ చేసి ఎంచుకోండి
 tools-output = అవుట్‌పుట్ ఫైల్
 nav-gps = GPS

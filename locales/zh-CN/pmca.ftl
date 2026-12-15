@@ -1745,6 +1745,7 @@ publish-fetch-failed = 无法读取此仓库。
 btn-publish-download = 另存为文件…
 publish-copied = 已复制到剪贴板。
 publish-saved = 已写入
+sources-yaml-package-hint = 应用的包名位于其 APK 中（package=…）；请用 --package 指定。
 btn-plugin-install = 安装插件…
 plugin-install-confirm = 此插件可以：
 btn-confirm-plugin-install = 安装插件
@@ -2083,6 +2084,7 @@ library-badge-from-camera-hint = PMCA 直接从相机读取了此文件，此后
 file-filter-backup = 备份映像
 reference-from-report = 从共享报告
 reference-manual = 手动输入字段
+reference-cli-writable = 可进行写入测试：{ $command }
 tools-drop-hint = 将文件拖到此处，或浏览选择
 tools-output = 输出文件
 nav-gps = GPS

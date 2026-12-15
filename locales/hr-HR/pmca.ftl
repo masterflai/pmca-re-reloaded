@@ -1752,6 +1752,7 @@ publish-fetch-failed = Ovaj repozitorij nije bilo moguće pročitati.
 btn-publish-download = Spremi kao datoteku…
 publish-copied = Kopirano u međuspremnik.
 publish-saved = Zapisano u
+sources-yaml-package-hint = Naziv paketa aplikacije nalazi se u njezinu APK-u (package=…); navedite ga s --package.
 btn-plugin-install = Instaliraj dodatak…
 plugin-install-confirm = Ovaj dodatak smije:
 btn-confirm-plugin-install = Instaliraj dodatak
@@ -2090,6 +2091,7 @@ library-badge-from-camera-hint = PMCA je ovu datoteku pročitao izravno s fotoap
 file-filter-backup = Slika sigurnosne kopije
 reference-from-report = Iz dijeljenog izvješća
 reference-manual = Ručni unos polja
+reference-cli-writable = probno pisanje moguće: { $command }
 tools-drop-hint = Dovucite datoteku ovamo ili je potražite
 tools-output = Izlazna datoteka
 nav-gps = GPS

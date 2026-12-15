@@ -1764,6 +1764,7 @@ publish-fetch-failed = 無法讀取此儲存庫。
 btn-publish-download = 另存為檔案…
 publish-copied = 已複製至剪貼簿。
 publish-saved = 已寫入
+sources-yaml-package-hint = 應用程式的套件名稱在其 APK 中（package=…）；請用 --package 指定。
 btn-plugin-install = 安裝插件…
 plugin-install-confirm = 此插件可以：
 btn-confirm-plugin-install = 安裝插件
@@ -2102,6 +2103,7 @@ library-badge-from-camera-hint = PMCA 直接從相機讀取此檔案，此後未
 file-filter-backup = 備份映像
 reference-from-report = 從共用報告
 reference-manual = 手動輸入欄位
+reference-cli-writable = 可進行寫入測試：{ $command }
 tools-drop-hint = 將檔案拖到呢度，或瀏覽選擇
 tools-output = 輸出檔案
 nav-gps = GPS

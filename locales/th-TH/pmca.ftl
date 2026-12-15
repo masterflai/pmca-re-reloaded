@@ -1764,6 +1764,7 @@ publish-fetch-failed = ไม่สามารถอ่านพื้นที
 btn-publish-download = บันทึกเป็นไฟล์…
 publish-copied = คัดลอกไปยังคลิปบอร์ดแล้ว
 publish-saved = เขียนไปยัง
+sources-yaml-package-hint = ชื่อแพ็กเกจของแอปอยู่ใน APK ของแอป (package=…) โปรดระบุด้วย --package
 btn-plugin-install = ติดตั้งปลั๊กอิน…
 plugin-install-confirm = ปลั๊กอินนี้สามารถ:
 btn-confirm-plugin-install = ติดตั้งปลั๊กอิน
@@ -2102,6 +2103,7 @@ library-badge-from-camera-hint = PMCA อ่านไฟล์นี้จาก
 file-filter-backup = อิมเมจสำรองข้อมูล
 reference-from-report = จากรายงานที่แชร์มา
 reference-manual = ป้อนช่องข้อมูลด้วยตนเอง
+reference-cli-writable = เขียนทดสอบได้: { $command }
 tools-drop-hint = วางไฟล์ที่นี่หรือเรียกดูเพื่อเลือก
 tools-output = ไฟล์ผลลัพธ์
 nav-gps = GPS
