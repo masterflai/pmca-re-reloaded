@@ -131,7 +131,8 @@ pub(crate) fn tweaks_command(
         if let Some(key) = &state.caution_key {
             println!("{:<18}   {}", "", l.tr(key));
             if !accept_caution {
-                println!("{:<18}   --accept-caution: {}", "", l.tr("tweaks-caution-accept"));
+                let accept = state.caution_accept_key.as_deref().unwrap_or("tweaks-caution-accept");
+                println!("{:<18}   --accept-caution: {}", "", l.tr(accept));
             }
         }
     }

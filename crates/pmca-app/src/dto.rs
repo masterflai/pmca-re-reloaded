@@ -576,6 +576,12 @@ pub struct TweakState {
     /// Set per camera, not per tweak: the same tweak is unremarkable on most
     /// models and needs an explicit choice on a few.
     pub caution_key: Option<String>,
+    /// Fluent message id of the box the user ticks to accept the caution.
+    pub caution_accept_key: Option<String>,
+    /// Fluent message id of the question asked when the box is ticked.
+    pub caution_confirm_key: Option<String>,
+    /// Fluent message id of the button that answers that question with yes.
+    pub caution_ok_key: Option<String>,
 }
 
 impl From<pmca_platform::tweaks::TweakStatus> for TweakState {
@@ -591,6 +597,7 @@ impl From<pmca_platform::tweaks::TweakStatus> for TweakState {
             "palNtscSelectorXR" => "tweak-pal-ntsc-xr",
             "usbAppInstaller" => "tweak-usb-installer",
             "appMenu" => "tweak-app-menu",
+            "rawJpeg" => "tweak-raw-jpeg",
             other => other,
         }
         .to_string();
@@ -599,10 +606,13 @@ impl From<pmca_platform::tweaks::TweakStatus> for TweakState {
             // The names are proper nouns and read the same in most languages,
             // but they still go through the catalogue: a script that does not
             // use the Latin alphabet may well set them differently.
-            pmca_platform::tweaks::Presentation::Choice { .. } => Some(TweakChoice {
-                off_key: "tweak-pal-ntsc-pal".to_string(),
-                on_key: "tweak-pal-ntsc-ntsc".to_string(),
-            }),
+            pmca_platform::tweaks::Presentation::Choice { .. } => {
+                let (off, on) = match t.id.as_str() {
+                    "rawJpeg" => ("tweak-raw-jpeg-off", "tweak-raw-jpeg-on"),
+                    _ => ("tweak-pal-ntsc-pal", "tweak-pal-ntsc-ntsc"),
+                };
+                Some(TweakChoice { off_key: off.to_string(), on_key: on.to_string() })
+            }
         };
         // Attached to the tweak rather than to the camera, unlike a caution:
         // this is a property of what the setting does, not of what this
@@ -615,14 +625,25 @@ impl From<pmca_platform::tweaks::TweakStatus> for TweakState {
             "palNtscSelectorXR" => Some("tweak-pal-ntsc-xr-note".to_string()),
             "language" => Some("tweak-language-note".to_string()),
             "appMenu" => Some("tweak-app-menu-note".to_string()),
+            "rawJpeg" => Some("tweak-raw-jpeg-note".to_string()),
             _ => None,
         };
-        let caution_key = t.caution.map(|c| {
-            match c {
-                pmca_platform::tweaks::Caution::UnsupportedLanguages => "tweaks-caution-languages",
-            }
-            .to_string()
+        use pmca_platform::tweaks::Caution;
+        let keys = t.caution.map(|c| match c {
+            Caution::UnsupportedLanguages => [
+                "tweaks-caution-languages",
+                "tweaks-caution-accept",
+                "tweaks-caution-confirm",
+                "btn-confirm-languages",
+            ],
+            Caution::Untested => [
+                "tweaks-caution-untested",
+                "tweaks-caution-untested-accept",
+                "tweaks-caution-untested-confirm",
+                "btn-confirm-untested",
+            ],
         });
+        let key = |i: usize| keys.map(|k| k[i].to_string());
         Self {
             id: t.id,
             label_key,
@@ -630,7 +651,10 @@ impl From<pmca_platform::tweaks::TweakStatus> for TweakState {
             value: t.value,
             choice,
             note_key,
-            caution_key,
+            caution_key: key(0),
+            caution_accept_key: key(1),
+            caution_confirm_key: key(2),
+            caution_ok_key: key(3),
         }
     }
 }
