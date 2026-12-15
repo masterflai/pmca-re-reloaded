@@ -176,7 +176,10 @@ in its menu. Which switches appear depends on the model: all menu languages and
 the PAL/NTSC video system wherever the camera holds them, the video recording
 limit only on bodies that still have one from the factory (newer cameras record
 without it), and a few others only on the models known to store them in that
-place. Each change is backed up, verified and reversible.
+place. On the DSC-HX400V the file format can be set to RAW+JPEG, which its menu
+does not offer (found by Major); the HX60, WX220, WX350, HX20, QX10 and QX100
+have the same setting and offer it behind a precaution until someone tries it.
+Each change is backed up, verified and reversible.
 
 **Chinese menu fonts** — many Japanese-region cameras lack the two fonts the
 menu draws Chinese in, and restart when the language list scrolls to Chinese.

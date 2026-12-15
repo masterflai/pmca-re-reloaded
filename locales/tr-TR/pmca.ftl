@@ -270,6 +270,7 @@ btn-skip = Atla
 btn-confirm-updater = Yeniden başlat ve yaz
 btn-confirm-tweaks = İnce ayarları yaz
 btn-confirm-languages = Dilleri etkinleştir
+btn-confirm-untested = Ayarı değiştir
 btn-confirm-wifi = Erişim noktalarını değiştir
 btn-confirm-stream = Ayarların üzerine yaz
 btn-confirm-show-shells = Kabukları göster
@@ -777,6 +778,10 @@ tweaks-needs-set = { $id } bir anahtar değil, bir seçimdir. --set { $id }=DEĞ
 tweak-usb-installer = USB uygulama kurucusunu etkinleştir
 tweak-app-menu = “Uygulama” menüsünü göster
 tweak-app-menu-note = NEX-6, NEX-5R ve NEX-5T üzerinde doğrulandı; diğer modellerin bellenim yazılımında bu ayar bulunur, ancak orada ne yaptığı henüz denetlenmedi. Bir uygulamanın AEL düğmesine veya yazılım tuşu B'ye atanıp atanamayacağını da belirler. Kurulum → İlkleme, değeri kameranın bölgesinin fabrika değerine döndürür; bu da menüyü yeniden gizleyebilir. Tuşa tek bir uygulama atamak için önce tuşu “Download Appli.” olarak ayarlayın, ardından uygulamayı “Select Application” altında seçin.
+tweak-raw-jpeg = Dosya biçimi RAW+JPEG
+tweak-raw-jpeg-off = JPEG
+tweak-raw-jpeg-on = RAW+JPEG
+tweak-raw-jpeg-note = Her JPEG'in yanına bir RAW dosyası (ARW, sıkıştırılmış) kaydeder. Kamera menüsünde bir kalite seçmek (İnce, Standart) RAW'ı yeniden kapatır. Major tarafından DSC-HX400V'de (yazılım 2.10) bulundu. Yalnızca RAW+JPEG sunulur: yalnız RAW, bu kameraların kartı dolu bildirmesine yol açar.
 
 # İnce ayar akışı
 tweaks-warning = Uyarı: ince ayarların uygulanması kameranın yedek belleğini yeniden yazar. Yarıda kesilen bir yazma işlemi kameranıza kalıcı zarar verebilir.
@@ -837,6 +842,10 @@ btn-fonts-restore = Yazı tiplerini geri yükle…
 fonts-gui-hint = Japonya bölgesi kameralarında Çincenin gösterildiği iki yazı tipi çoğu zaman yoktur. Bu kamerada olup olmadıklarını denetleyin. Eksik olan, kameranın resmî bellenim güncellemesinden geri konabilir: Sony'nin yazı tipi dosyalarının bulunduğu klasörü seçin.
 tweaks-caution-accept = Bu iki dili yine de etkinleştir (sorumluluk size ait)
 tweaks-caution-confirm = Bu iki dil, kameranın dil menüsünün yeniden başlamasına yol açabilir. Şimdiye kadarki testlerde hiçbir şey bozulmadı ve değişiklik geri alınabildi, ancak ayarı baştan bulmanız gerekebilir. Yine de etkinleştirilsin mi?
+tweaks-caution-untested = Bu kamerada bu ayar var, ancak bu modelde henüz denenmedi. Yalnızca DSC-HX400V'de doğrulandı.
+tweaks-caution-untested-accept = Yine de değiştir (riski size ait)
+tweaks-caution-untested-confirm = Bu ayar bu kamerada henüz denenmedi. Kamera sonrasında tuhaf davranırsa ayarı burada geri alın veya kamera menüsünde bir kalite seçin. Yine de değiştirilsin mi?
+tweaks-caution-required = Bu değişiklik açık onayınızı gerektirir. Önce uyarıyı okuyun ve kabul edin (konsolda: --accept-caution).
 
 # Ayarlar
 settings-language = Dil

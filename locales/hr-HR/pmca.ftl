@@ -270,6 +270,7 @@ btn-skip = Preskoči
 btn-confirm-updater = Ponovno pokreni i zapiši
 btn-confirm-tweaks = Zapiši prilagodbe
 btn-confirm-languages = Uključi jezike
+btn-confirm-untested = Promijeni postavku
 btn-confirm-wifi = Zamijeni pristupne točke
 btn-confirm-stream = Prepiši postavke
 btn-confirm-show-shells = Prikaži ljuske
@@ -777,6 +778,10 @@ tweaks-needs-set = { $id } je izbor, a ne prekidač. Upotrijebite --set { $id }=
 tweak-usb-installer = Omogući USB instalaciju aplikacija
 tweak-app-menu = Prikaži izbornik „Aplikacija”
 tweak-app-menu-note = Provjereno na NEX-6, NEX-5R i NEX-5T; drugi modeli imaju ovu postavku u firmveru, ali njezin učinak ondje još nije provjeren. Također određuje može li se aplikacija dodijeliti tipki AEL ili softverskoj tipki B. Postavljanje → Inicijalizacija vraća vrijednost na tvorničku postavku regije fotoaparata, što može ponovno sakriti izbornik. Da biste tipki dodijelili jednu aplikaciju, najprije postavite tipku na „Download Appli.“, a zatim odaberite aplikaciju pod „Select Application“.
+tweak-raw-jpeg = Format datoteke RAW+JPEG
+tweak-raw-jpeg-off = JPEG
+tweak-raw-jpeg-on = RAW+JPEG
+tweak-raw-jpeg-note = Uz svaki JPEG sprema i RAW datoteku (ARW, komprimiranu). Odabir kvalitete u izborniku fotoaparata (Fina, Standardna) ponovno isključuje RAW. Otkrio Major na DSC-HX400V (firmver 2.10). Nudi se samo RAW+JPEG: samo RAW tjera ove fotoaparate da javljaju punu karticu.
 
 # Tijek primjene prilagodbi
 tweaks-warning = Upozorenje: primjena prilagodbi ponovno zapisuje memoriju sigurnosne kopije fotoaparata. Prekinuto zapisivanje može trajno oštetiti fotoaparat.
@@ -837,6 +842,10 @@ btn-fonts-restore = Vrati fontove…
 fonts-gui-hint = Fotoaparatima iz regije Japan često nedostaju dva fonta kojima se prikazuje kineski. Provjerite ima li ih ovaj fotoaparat. Font koji nedostaje može se vratiti iz službenog ažuriranja firmvera fotoaparata: odaberite mapu sa Sonyjevim datotekama fontova.
 tweaks-caution-accept = Ipak uključi ova dva jezika (na vlastitu odgovornost)
 tweaks-caution-confirm = Ova dva jezika mogu uzrokovati ponovno pokretanje izbornika jezika na fotoaparatu. U dosadašnjim testovima ništa se nije oštetilo i promjena se mogla poništiti, ali postavku ćete možda morati tražiti ispočetka. Ipak uključiti?
+tweaks-caution-untested = Ovaj fotoaparat ima tu postavku, ali na ovom modelu još nije isprobana. Potvrđena je samo na DSC-HX400V.
+tweaks-caution-untested-accept = Ipak promijeni (na vlastiti rizik)
+tweaks-caution-untested-confirm = Ova postavka još nije isprobana na ovom fotoaparatu. Ako se fotoaparat nakon toga čudno ponaša, vratite je ovdje ili odaberite kvalitetu u izborniku fotoaparata. Ipak promijeniti?
+tweaks-caution-required = Ova promjena zahtijeva vaš izričit pristanak. Najprije pročitajte upozorenje i prihvatite ga (u konzoli: --accept-caution).
 
 # Postavke
 settings-language = Jezik

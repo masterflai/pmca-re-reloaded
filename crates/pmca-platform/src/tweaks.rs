@@ -12,7 +12,9 @@ use crate::languages::{
     LANG_DISABLED, LANG_ENABLED, LANGUAGE_COUNT, chinese_fonts_built_in, factory_languages,
     has_unsupported_languages, region_key, unlockable_languages,
 };
-use crate::tweak_models::{APP_MENU, REC_LIMIT, REC_LIMIT_4K, USB_APP_INSTALLER};
+use crate::tweak_models::{
+    APP_MENU, RAW_JPEG, RAW_JPEG_CHECKED, REC_LIMIT, REC_LIMIT_4K, USB_APP_INSTALLER,
+};
 use crate::{Error, Result, Settings};
 
 /// How a tweak derives its values and renders its state.
@@ -34,6 +36,10 @@ enum Kind {
     RecLimit4k,
     /// The 35-entry menu language table.
     Language,
+    /// The photo file format: `0` JPEG, `2` RAW+JPEG. `1` (RAW only) is left
+    /// alone: on a body sold without RAW it makes the camera report a full
+    /// card.
+    RawJpeg,
 }
 
 struct Def {
@@ -62,6 +68,7 @@ const TWEAKS: &[Def] = &[
         models: USB_APP_INSTALLER,
     },
     Def { id: "appMenu", prop: "appMenu", kind: Kind::Boolean, models: APP_MENU },
+    Def { id: "rawJpeg", prop: "fileFormat", kind: Kind::RawJpeg, models: RAW_JPEG },
 ];
 
 /// Video recording limit when disabled: 29m50s, Sony's factory value.
@@ -76,6 +83,12 @@ const REC_LIMIT_4K_ON: u16 = 0x7fff;
 /// The two video systems, as the camera menu names them.
 const PAL: &str = "PAL";
 const NTSC: &str = "NTSC";
+/// The two photo file formats, as the camera menu names them.
+const JPEG: &str = "JPEG";
+const RAW_JPEG_NAME: &str = "RAW+JPEG";
+/// The stored file formats.
+const FILE_JPEG: u8 = 0;
+const FILE_RAW_JPEG: u8 = 2;
 
 /// How the user should be asked about a tweak's state.
 ///
@@ -107,6 +120,10 @@ pub enum Presentation {
 pub enum Caution {
     /// Some of the languages would be ones the camera cannot display.
     UnsupportedLanguages,
+    /// The tweak was checked on another model only. Unlike the language
+    /// caution, it is not a reduced variant but a refusal: without the user's
+    /// consent, enabling it is not written at all.
+    Untested,
 }
 
 /// The state of one tweak on the connected camera.
@@ -205,6 +222,7 @@ fn plugin_status(t: &PluginTweak, patch: &(impl Settings + ?Sized)) -> Option<Tw
 fn presentation(d: &Def) -> Presentation {
     match d.kind {
         Kind::PalNtsc => Presentation::Choice { off: PAL, on: NTSC },
+        Kind::RawJpeg => Presentation::Choice { off: JPEG, on: RAW_JPEG_NAME },
         _ => Presentation::Toggle,
     }
 }
@@ -234,6 +252,11 @@ fn caution(d: &Def, patch: &(impl Settings + ?Sized)) -> Option<Caution> {
         Kind::Language => (has_unsupported_languages(region_key(patch.region())?)
             && !fonts_built_in(patch))
         .then_some(Caution::UnsupportedLanguages),
+        Kind::RawJpeg => {
+            let model = model_name(patch).ok()?;
+            (!RAW_JPEG_CHECKED.iter().any(|m| m.eq_ignore_ascii_case(&model)))
+                .then_some(Caution::Untested)
+        }
         _ => None,
     }
 }
@@ -242,6 +265,7 @@ fn caution(d: &Def, patch: &(impl Settings + ?Sized)) -> Option<Caution> {
 fn off_value(d: &Def, patch: &(impl Settings + ?Sized)) -> Result<Vec<u8>> {
     Ok(match d.kind {
         Kind::Boolean | Kind::PalNtsc => vec![0],
+        Kind::RawJpeg => vec![FILE_JPEG],
         Kind::RecLimit => REC_LIMIT_OFF.to_vec(),
         Kind::RecLimit4k => dump16le(REC_LIMIT_4K_OFF).to_vec(),
         Kind::Language => {
@@ -264,6 +288,7 @@ fn off_value(d: &Def, patch: &(impl Settings + ?Sized)) -> Result<Vec<u8>> {
 fn on_value(d: &Def, patch: &(impl Settings + ?Sized), accept_caution: bool) -> Result<Vec<u8>> {
     Ok(match d.kind {
         Kind::Boolean | Kind::PalNtsc => vec![1],
+        Kind::RawJpeg => vec![FILE_RAW_JPEG],
         Kind::RecLimit => REC_LIMIT_ON.to_vec(),
         Kind::RecLimit4k => dump16le(REC_LIMIT_4K_ON).to_vec(),
         Kind::Language => {
@@ -286,6 +311,7 @@ fn describe(d: &Def, data: &[u8], enabled: bool) -> String {
         // Named rather than on/off: neither system is the absence of the
         // other, so "disabled" would say nothing about what the camera does.
         Kind::PalNtsc => if enabled { NTSC } else { PAL }.to_string(),
+        Kind::RawJpeg => if enabled { RAW_JPEG_NAME } else { JPEG }.to_string(),
         Kind::RecLimit => format_hms(data[0] as u32, data[1] as u32, data[2] as u32),
         Kind::RecLimit4k => {
             let limit = parse16le(data).unwrap_or(0) as u32;
@@ -311,7 +337,7 @@ fn is_available(d: &Def, patch: &(impl Settings + ?Sized)) -> Result<bool> {
     Ok(match d.kind {
         // Boolean tweaks must currently hold exactly 0 or 1; anything else
         // means the property has a different meaning on this model.
-        Kind::Boolean | Kind::PalNtsc => {
+        Kind::Boolean | Kind::PalNtsc | Kind::RawJpeg => {
             data == off_value(d, patch)? || data == on_value(d, patch, false)?
         }
         // The language table must be a plausible table. Its slots mean the
@@ -352,6 +378,8 @@ pub fn meaning(prop: &str, data: &[u8]) -> Option<&'static str> {
         (Kind::Boolean, [1]) => Some("on"),
         (Kind::PalNtsc, [0]) => Some(PAL),
         (Kind::PalNtsc, [1]) => Some(NTSC),
+        (Kind::RawJpeg, [FILE_JPEG]) => Some(JPEG),
+        (Kind::RawJpeg, [FILE_RAW_JPEG]) => Some(RAW_JPEG_NAME),
         _ => None,
     }
 }
@@ -407,6 +435,9 @@ pub fn set_enabled(
     let d = def(id)?;
     if !is_available(d, patch)? {
         return Err(Error::Unavailable(id.to_string()));
+    }
+    if enabled && !accept_caution && caution(d, patch) == Some(Caution::Untested) {
+        return Err(Error::CautionRequired(id.to_string()));
     }
     let value = if enabled { on_value(d, patch, accept_caution)? } else { off_value(d, patch)? };
     patch.write(d.prop, &value)
@@ -724,6 +755,40 @@ mod tests {
         let p = patch_for_region("ILCE-7C", "CX88600_J1");
         let on = on_value(d, &p, true).unwrap();
         assert!(on.iter().all(|&l| l == LANG_ENABLED));
+    }
+
+    #[test]
+    fn raw_jpeg_is_a_choice_on_the_bodies_it_is_meant_for() {
+        let mut p = patch_for_region("DSC-HX400", "CX63980_CA2");
+        p.write("fileFormat", &[0]).unwrap();
+        let t = list(&p).into_iter().find(|t| t.id == "rawJpeg").unwrap();
+        assert_eq!((t.enabled, t.value.as_str(), t.caution), (false, "JPEG", None));
+        set_enabled(&mut p, "rawJpeg", true, false).unwrap();
+        assert_eq!(p.read("fileFormat").unwrap(), vec![2]);
+        // RAW only is a value the tweak did not make; it is left alone.
+        p.write("fileFormat", &[1]).unwrap();
+        assert!(list(&p).iter().all(|t| t.id != "rawJpeg"));
+        // Not on a body it is not meant for, whatever the byte holds.
+        let mut other = patch_for_region("ILCE-6000", "CX77501_CEC");
+        other.write("fileFormat", &[0]).unwrap();
+        assert!(list(&other).iter().all(|t| t.id != "rawJpeg"));
+    }
+
+    #[test]
+    fn raw_jpeg_needs_consent_where_it_was_not_tested() {
+        let mut p = patch_for_region("DSC-WX350", "CX63980_CA2");
+        p.write("fileFormat", &[0]).unwrap();
+        let t = list(&p).into_iter().find(|t| t.id == "rawJpeg").unwrap();
+        assert_eq!(t.caution, Some(Caution::Untested));
+        assert!(matches!(
+            set_enabled(&mut p, "rawJpeg", true, false),
+            Err(Error::CautionRequired(_))
+        ));
+        assert_eq!(p.read("fileFormat").unwrap(), vec![0]);
+        // Switching back needs no consent.
+        set_enabled(&mut p, "rawJpeg", true, true).unwrap();
+        set_enabled(&mut p, "rawJpeg", false, false).unwrap();
+        assert_eq!(p.read("fileFormat").unwrap(), vec![0]);
     }
 
     #[test]
