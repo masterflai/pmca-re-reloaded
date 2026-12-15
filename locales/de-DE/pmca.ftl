@@ -838,6 +838,9 @@ fonts-restored = Geschriebene und zurückgelesene Dateien: { $count }
 fonts-chinese-ready = Beide chinesischen Schriften sind vorhanden: Der Sprach-Tweak kann Chinesisch (vereinfacht) und Chinesisch (traditionell) einschalten, ohne dass die Kamera neu startet.
 fonts-chinese-not-ready = Die beiden chinesischen Schriften sind nicht beide vorhanden: Chinesisch (vereinfacht) und Chinesisch (traditionell) bitte ausgeschaltet lassen.
 fonts-restore-confirm = Dies schreibt Sonys fehlende Menüschriften aus dem angegebenen Ordner auf die Kamera. Geschrieben werden nur fehlende Dateien; jede wird vorher mit Sonys Größe und Prüfsumme verglichen und danach zurückgelesen.
+btn-fonts-check = Chinesische Schriften prüfen
+btn-fonts-restore = Schriften wiederherstellen…
+fonts-gui-hint = Kameras der Region Japan fehlen oft die beiden Schriften, in denen Chinesisch dargestellt wird. Prüfen Sie, ob diese Kamera sie hat. Eine fehlende lässt sich aus dem offiziellen Firmware-Update der Kamera zurücklegen: Wählen Sie den Ordner mit Sonys Schriftdateien.
 tweaks-caution-accept = Diese beiden Sprachen trotzdem aktivieren (auf eigene Verantwortung)
 tweaks-caution-confirm = Diese beiden Sprachen können das Sprachmenü der Kamera neu starten lassen. In den bisherigen Tests ging dabei nichts kaputt und die Änderung ließ sich rückgängig machen, aber Sie müssen die Einstellung eventuell von vorn suchen. Trotzdem aktivieren?
 

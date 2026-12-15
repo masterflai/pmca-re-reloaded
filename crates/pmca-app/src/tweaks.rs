@@ -336,26 +336,10 @@ fn report(
     }
 }
 
-/// Paths of the two Chinese menu fonts Japanese-region firmware normally
-/// lacks (ma1co/Sony-PMCA-RE#769): confirmed present, enabling them does not
-/// reboot the camera when the language menu scrolls past them.
-const CHINESE_FONT_PATHS: [&str; 2] =
-    ["/tmp/images/MYingHeiC-GB18030-SJ_wIcon.ltt", "/tmp/images/MYingHeiC-Big5-SJ_wIcon.ltt"];
-
-/// Whether this camera already has both Chinese menu fonts, checked read-only
-/// over the open service-mode session.
-///
-/// First through the Jiritsu file commands, which also reach the files on
-/// bodies whose service-mode file access answers every request with 128
-/// (ILCE-7CM2, ILCE-7CR); there both must be Sony's files by size and
-/// checksum. Then through that file access, for bodies where it works.
-/// Conservative on purpose: any read that does not cleanly succeed with data
-/// counts as "missing", never as "confirmed present" on a guess.
+/// Whether this camera already has both Chinese menu fonts as Sony ships them,
+/// checked read-only over the open service-mode session (ma1co/Sony-PMCA-RE#769).
 fn chinese_fonts_confirmed(cam: &mut SenserCamera<NusbBackend>) -> bool {
     crate::fonts::chinese_present(cam)
-        || CHINESE_FONT_PATHS
-            .iter()
-            .all(|path| cam.read_file_buffered(path).is_ok_and(|data| !data.is_empty()))
 }
 
 /// The `accept_caution` to actually write for one change: the user's own

@@ -14,8 +14,9 @@ import {
   statusLine,
   type TweakWrite,
 } from "../dom";
+import type { FontReport } from "../bindings/FontReport";
 import type { TweakReport } from "../dto";
-import { isCommandError, tr } from "../i18n";
+import { isCommandError, tr, trFill } from "../i18n";
 import { askRisk, riskAction } from "../risk";
 
 export function viewTweaks(host: HTMLElement): void {
@@ -116,6 +117,7 @@ export function viewTweaks(host: HTMLElement): void {
           "div",
           { className: "tweak-caution", hidden: !tweak.enabled },
           make("p", { className: "warning", i18n: tweak.cautionKey }),
+          ...(tweak.id === "language" ? [chineseFonts()] : []),
           make(
             "label",
             { className: "app-entry" },
@@ -196,6 +198,76 @@ export function viewTweaks(host: HTMLElement): void {
     const changes = [...pending].map(([id, change]) => ({ id, ...change }));
     await write("apply_tweaks", changes);
   });
+
+  /**
+   * Check, and put back, the Chinese menu fonts a Japanese camera may lack.
+   *
+   * Shown inside the language precaution: once both fonts are confirmed, the
+   * list is read again, and the precaution is gone because the camera itself
+   * said so.
+   */
+  function chineseFonts(): HTMLElement {
+    const result = make("ul", { className: "hint" });
+    const check = make("button", { i18n: "btn-fonts-check" });
+    const restore = make("button", { i18n: "btn-fonts-restore" });
+    const show = (report: FontReport): void => {
+      result.replaceChildren();
+      if (!report.layoutKnown) {
+        result.append(make("li", { i18n: "fonts-layout-unknown" }));
+        return;
+      }
+      for (const file of report.files) {
+        const key =
+          file.state.kind === "missing"
+            ? "fonts-state-missing"
+            : file.state.kind === "official"
+              ? "fonts-state-official"
+              : "fonts-state-other";
+        result.append(make("li", { textContent: trFill(key, { name: file.name }) }));
+      }
+    };
+    const run = async (command: string, args: Record<string, unknown>): Promise<void> => {
+      check.disabled = true;
+      restore.disabled = true;
+      showBusy(status, tr("fonts-checking"));
+      try {
+        const report = await invoke<FontReport>(command, args);
+        show(report);
+        const ready =
+          report.layoutKnown &&
+          report.files
+            .filter((f) => f.name.startsWith("MYingHeiC-"))
+            .every((f) => f.state.kind === "official");
+        showDone(status, tr(ready ? "fonts-chinese-ready" : "fonts-chinese-not-ready"));
+        if (ready) load.click();
+      } catch (e) {
+        showError(status, e);
+      } finally {
+        check.disabled = false;
+        restore.disabled = false;
+      }
+    };
+    check.addEventListener("click", () => run("fonts_inspect", {}));
+    restore.addEventListener("click", async () => {
+      const dir = await invoke<string | null>("compare_pick_folder");
+      if (dir === null) return;
+      const question = { message: tr("fonts-restore-confirm"), ok: tr("btn-fonts-restore") };
+      if (!(await askRisk("fonts-restore", question))) return;
+      await run("fonts_restore", { dir });
+    });
+    return make(
+      "div",
+      { className: "tweak-fonts" },
+      make("p", { className: "hint", i18n: "fonts-gui-hint" }),
+      make(
+        "div",
+        { className: "row" },
+        riskAction("fonts-read", check),
+        riskAction("fonts-restore", restore),
+      ),
+      result,
+    );
+  }
 
   /** Write `changes` with the given command and show the outcome. */
   async function write(command: string, changes: TweakWrite[]): Promise<void> {
