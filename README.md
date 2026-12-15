@@ -183,8 +183,11 @@ menu draws Chinese in, and restart when the language list scrolls to Chinese.
 `pmca-console fonts` checks, read-only, whether the camera has Sony's files;
 with them, the language switch can show Chinese as well. Missing ones can be put
 back from the camera's official firmware update with `fonts --restore <folder>`:
-only Sony's files, only where one is missing, each read back. Checked on an
-ILCE-7CR; others report the same on an ILCE-7CM2.
+only Sony's files for the camera's model, only where one is missing, each read
+back. The program knows the files of the 46 models whose updates keep the fonts
+there, from the late BIONZ X bodies (ILCE-7RM2, ILCE-6300, DSC-RX100M4) on;
+older bodies keep them where they cannot go missing. Checked on an ILCE-7CR;
+others report the same on an ILCE-7CM2.
 
 **Backup** — save the camera's whole settings memory as one file, and write it
 back later. The file lands in the library, marked as read straight from the

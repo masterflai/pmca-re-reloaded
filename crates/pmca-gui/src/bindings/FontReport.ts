@@ -11,7 +11,7 @@ export type FontReport = {
  */
 layoutKnown: boolean, 
 /**
- * Every file of [`OFFICIAL`], as found (after a restore: as written).
+ * Every file of [`FONT_NAMES`], as found (after a restore: as written).
  */
 files: Array<FontFile>, 
 /**
