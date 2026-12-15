@@ -279,6 +279,7 @@ btn-skip = 건너뛰기
 btn-confirm-updater = 다시 시작하고 기록
 btn-confirm-tweaks = 트윅 기록
 btn-confirm-languages = 언어 활성화
+btn-confirm-untested = 설정 변경
 btn-confirm-wifi = 액세스 포인트 바꾸기
 btn-confirm-stream = 설정 덮어쓰기
 btn-confirm-show-shells = 셸 표시
@@ -789,6 +790,10 @@ tweaks-needs-set = { $id }은(는) 스위치가 아니라 선택 항목입니다
 tweak-usb-installer = USB 앱 설치 프로그램 사용
 tweak-app-menu = “애플리케이션” 메뉴 표시
 tweak-app-menu-note = NEX-6, NEX-5R, NEX-5T에서 확인되었습니다. 다른 모델도 펌웨어에 이 설정이 있지만, 그곳에서의 효과는 아직 확인되지 않았습니다. AEL 버튼이나 소프트키 B에 앱을 지정할 수 있는지도 이 설정이 결정합니다. 설정 → 초기화를 실행하면 카메라 지역의 공장 출하값으로 되돌아가 메뉴가 다시 숨겨질 수 있습니다. 버튼에 앱 하나를 지정하려면 먼저 버튼을 “Download Appli.”로 설정한 다음 “Select Application”에서 앱을 선택합니다.
+tweak-raw-jpeg = 파일 형식 RAW+JPEG
+tweak-raw-jpeg-off = JPEG
+tweak-raw-jpeg-on = RAW+JPEG
+tweak-raw-jpeg-note = 모든 JPEG 옆에 RAW 파일(ARW, 압축)도 저장합니다. 카메라 메뉴에서 화질(파인, 스탠다드)을 선택하면 RAW가 다시 꺼집니다. Major가 DSC-HX400V(펌웨어 2.10)에서 발견했습니다. RAW+JPEG만 제공합니다. RAW만 사용하면 이 카메라들은 카드가 가득 찼다고 표시합니다.
 
 # 트윅 작업 흐름
 tweaks-warning = 경고: 트윅을 적용하면 카메라의 백업 메모리를 다시 씁니다. 쓰기가 중단되면 카메라가 영구적으로 손상될 수 있습니다.
@@ -849,6 +854,10 @@ btn-fonts-restore = 글꼴 복원…
 fonts-gui-hint = 일본 지역 카메라에는 중국어를 표시하는 두 글꼴이 없는 경우가 많습니다. 이 카메라에 있는지 확인하십시오. 누락된 글꼴은 카메라의 공식 펌웨어 업데이트에서 되돌려 놓을 수 있습니다. Sony 글꼴 파일이 있는 폴더를 선택하십시오.
 tweaks-caution-accept = 그래도 이 두 언어 활성화 (사용자 책임)
 tweaks-caution-confirm = 이 두 언어로 인해 카메라의 언어 메뉴가 다시 시작될 수 있습니다. 지금까지의 테스트에서는 손상된 것이 없었고 변경을 되돌릴 수 있었지만, 설정을 처음부터 다시 찾아야 할 수 있습니다. 그래도 활성화하시겠습니까?
+tweaks-caution-untested = 이 카메라에는 이 설정이 있지만 이 모델에서는 아직 시험해 보지 않았습니다. DSC-HX400V에서만 확인되었습니다.
+tweaks-caution-untested-accept = 그래도 변경 (본인 책임)
+tweaks-caution-untested-confirm = 이 설정은 이 카메라에서 아직 시험해 보지 않았습니다. 변경 후 카메라가 이상하게 동작하면 여기에서 되돌리거나 카메라 메뉴에서 화질을 선택하세요. 그래도 변경하시겠습니까?
+tweaks-caution-required = 이 변경에는 명시적인 동의가 필요합니다. 먼저 경고를 읽고 동의하세요(콘솔에서는 --accept-caution).
 
 # 설정
 settings-language = 언어

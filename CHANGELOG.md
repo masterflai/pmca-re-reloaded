@@ -27,6 +27,13 @@ All notable changes to this project are documented here. The format follows
   It goes through the camera's "Jiritsu" file commands, which still answer on
   the ILCE-7CM2 and ILCE-7CR where the usual service-mode file access does not.
 
+- Tweaks: *File format RAW+JPEG* saves a compressed ARW next to every JPEG on
+  the DSC-HX400V, whose menu offers JPEG only (found by Major, issue #37). The
+  DSC-HX60, WX220, WX350, HX20, QX10 and QX100 hold the same setting; there it
+  is offered behind a precaution the user has to accept, as it has not been
+  tried on them. RAW alone is not offered: it makes the camera report a full
+  card. Choosing a quality in the camera menu turns RAW off again.
+
 - Tweaks: the window checks and restores the Chinese menu fonts next to the
   language switch of a Japanese camera; once both are confirmed, the
   precaution disappears.

@@ -208,3 +208,15 @@ pub const APP_MENU: &[&str] = &[
     "ZV-1A",
     "ZV-E10",
 ];
+/// Bodies sold without RAW that record RAW+JPEG when the file format setting
+/// says so (issue #37).
+///
+/// The DSC-HX400 is the one it was found and checked on, firmware 2.10. The
+/// others share its platform (HX60, WX220, WX350) or that of the RAW-capable
+/// DSC-RX100 and RX100M2 (HX20, QX10, QX100), and hold the same setting with
+/// the same factory value; on them it is offered behind a caution.
+pub const RAW_JPEG: &[&str] =
+    &["DSC-HX20", "DSC-HX400", "DSC-HX60", "DSC-QX10", "DSC-QX100", "DSC-WX220", "DSC-WX350"];
+
+/// The bodies of [`RAW_JPEG`] it was checked on.
+pub const RAW_JPEG_CHECKED: &[&str] = &["DSC-HX400"];

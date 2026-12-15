@@ -269,6 +269,7 @@ btn-skip = Spring over
 btn-confirm-updater = Genstart og skriv
 btn-confirm-tweaks = Skriv tilpasninger
 btn-confirm-languages = Aktivér sprogene
+btn-confirm-untested = Skift indstilling
 btn-confirm-wifi = Erstat adgangspunkter
 btn-confirm-stream = Overskriv indstillinger
 btn-confirm-show-shells = Vis shellene
@@ -776,6 +777,10 @@ tweaks-needs-set = { $id } er et valg, ikke en kontakt. Brug --set { $id }=VÆRD
 tweak-usb-installer = Aktivér USB-app-installation
 tweak-app-menu = Vis menuen »Applikation«
 tweak-app-menu-note = Kontrolleret på NEX-6, NEX-5R og NEX-5T; andre modeller har indstillingen i firmwaren, men dens virkning der er endnu ikke kontrolleret. Afgør også, om en app kan tildeles AEL-knappen eller softtast B. Opsætning → Initialisering nulstiller den til kameraets regions fabriksværdi, hvilket kan skjule menuen igen. For at lægge én app på tasten skal du først sætte tasten til „Download Appli.“ og derefter vælge appen under „Select Application“.
+tweak-raw-jpeg = Filformat RAW+JPEG
+tweak-raw-jpeg-off = JPEG
+tweak-raw-jpeg-on = RAW+JPEG
+tweak-raw-jpeg-note = Gemmer en RAW-fil (ARW, komprimeret) ved siden af hver JPEG. Vælger man en kvalitet i kameraets menu (Fin, Standard), slås RAW fra igen. Fundet af Major på DSC-HX400V (firmware 2.10). Kun RAW+JPEG tilbydes: kun RAW får disse kameraer til at melde fuldt kort.
 
 # Forløbet ved tilpasninger
 tweaks-warning = Advarsel: når tilpasninger anvendes, overskrives kameraets backup-hukommelse. En afbrudt skrivning kan beskadige kameraet permanent.
@@ -836,6 +841,10 @@ btn-fonts-restore = Gendan skrifttyper…
 fonts-gui-hint = Kameraer fra regionen Japan mangler ofte de to skrifttyper, kinesisk vises med. Kontrollér, om dette kamera har dem. En manglende kan lægges tilbage fra kameraets officielle firmwareopdatering: vælg mappen med Sonys skrifttypefiler.
 tweaks-caution-accept = Aktivér disse to sprog alligevel (på eget ansvar)
 tweaks-caution-confirm = Disse to sprog kan få kameraets sprogmenu til at starte forfra. I testene indtil nu skete der ingen skade, og ændringen kunne fortrydes, men du skal måske finde indstillingen forfra. Aktivér alligevel?
+tweaks-caution-untested = Kameraet har indstillingen, men den er endnu ikke afprøvet på denne model. Den er kun bekræftet på DSC-HX400V.
+tweaks-caution-untested-accept = Skift alligevel (på egen risiko)
+tweaks-caution-untested-confirm = Denne indstilling er endnu ikke afprøvet på dette kamera. Opfører kameraet sig mærkeligt bagefter, så stil den tilbage her eller vælg en kvalitet i kameraets menu. Skift alligevel?
+tweaks-caution-required = Denne ændring kræver dit udtrykkelige samtykke. Læs advarslen først, og accepter den (i konsollen: --accept-caution).
 
 # Indstillinger
 settings-language = Sprog
