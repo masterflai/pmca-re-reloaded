@@ -12,7 +12,9 @@ All notable changes to this project are documented here. The format follows
   two Chinese menu fonts many Japanese-region cameras lack (they restart when
   the language list scrolls to Chinese); `fonts --restore <folder> --confirm`
   writes missing ones from the camera's official firmware update, only Sony's
-  files by size and checksum, never over a file that is there, each read back.
+  files for the camera's model by size and checksum, never over a file that is
+  there, each read back. It knows the files of the 46 models (55 firmware
+  versions) whose updates keep these fonts in the writable part of the camera.
   It goes through the camera's "Jiritsu" file commands, which still answer on
   the ILCE-7CM2 and ILCE-7CR where the usual service-mode file access does not.
 
