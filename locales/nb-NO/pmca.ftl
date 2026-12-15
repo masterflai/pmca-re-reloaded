@@ -776,7 +776,7 @@ tweaks-set-not-a-choice = { $id } er en bryter, ikke et valg. Bruk --enable elle
 tweaks-needs-set = { $id } er et valg, ikke en bryter. Bruk --set { $id }=VERDI med en av: { $options }
 tweak-usb-installer = Slå på USB-appinstallerer
 tweak-app-menu = Vis menyen «Applikasjon»
-tweak-app-menu-note = Avgjør også om en app kan tilordnes AEL-knappen eller softtast B. Oppsett → Initialisering stiller den tilbake til fabrikkverdien for kameraets region, noe som kan skjule menyen igjen. For å legge én app på tasten setter du først tasten til «Download Appli.» og velger deretter appen under «Select Application».
+tweak-app-menu-note = Kontrollert på NEX-6, NEX-5R og NEX-5T; andre modeller har innstillingen i fastvaren, men virkningen der er ennå ikke kontrollert. Avgjør også om en app kan tilordnes AEL-knappen eller softtast B. Oppsett → Initialisering stiller den tilbake til fabrikkverdien for kameraets region, noe som kan skjule menyen igjen. For å legge én app på tasten setter du først tasten til «Download Appli.» og velger deretter appen under «Select Application».
 
 # Tilpasningsforløpet
 tweaks-warning = Advarsel: å ta i bruk tilpasninger skriver om kameraets sikkerhetskopiminne. En avbrutt skriving kan skade kameraet permanent.

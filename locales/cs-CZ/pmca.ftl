@@ -776,7 +776,7 @@ tweaks-set-not-a-choice = { $id } je přepínač, ne volba. Použijte --enable n
 tweaks-needs-set = { $id } je volba, ne přepínač. Použijte --set { $id }=HODNOTA s jednou z: { $options }
 tweak-usb-installer = Povolit instalátor aplikací přes USB
 tweak-app-menu = Zobrazit nabídku „Aplikace“
-tweak-app-menu-note = Určuje také, zda lze aplikaci přiřadit tlačítku AEL nebo softwarovému tlačítku B. Nastavení → Inicializace vrátí hodnotu na tovární nastavení oblasti fotoaparátu, což může nabídku opět skrýt. Chcete-li tlačítku přiřadit jednu aplikaci, nastavte tlačítko nejprve na „Download Appli.“ a poté vyberte aplikaci v položce „Select Application“.
+tweak-app-menu-note = Ověřeno na NEX-6, NEX-5R a NEX-5T; jiné modely mají toto nastavení ve firmwaru, jeho účinek tam ale zatím ověřen nebyl. Určuje také, zda lze aplikaci přiřadit tlačítku AEL nebo softwarovému tlačítku B. Nastavení → Inicializace vrátí hodnotu na tovární nastavení oblasti fotoaparátu, což může nabídku opět skrýt. Chcete-li tlačítku přiřadit jednu aplikaci, nastavte tlačítko nejprve na „Download Appli.“ a poté vyberte aplikaci v položce „Select Application“.
 
 # Postup při úpravách
 tweaks-warning = Varování: použití úprav přepisuje zálohovací paměť fotoaparátu. Přerušený zápis může fotoaparát trvale poškodit.
