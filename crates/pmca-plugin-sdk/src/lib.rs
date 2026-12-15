@@ -64,11 +64,16 @@
 //!   setting that means something else on another camera. A camera's identity
 //!   (model, serial number) cannot be changed by a plugin.
 //! * **Compatibility** rows appear in their own table under the plugin's name.
-//! * **Names** are tables of the firmware's names for backup properties, shown
-//!   beside the ids and never used to write anything. A table is a
-//!   tab-separated file starting with `#pmca-names/1`; each row holds the id
-//!   (`0x003e0005`), the name, an optional shape (`4` or `1x13`), the evidence
-//!   (`fw-table`, `fw-log`, `camset`, `analysis` or `camera`) and a note.
+//! * **Names** are tables of names for backup properties, shown beside the
+//!   ids and never used to write anything. A table is a tab-separated file
+//!   starting with `#pmca-names/1`; each row holds the id (`0x003e0005`), the
+//!   name, an optional shape (`4` or `1x13`), the evidence (`fw-table` for a
+//!   certain name, `fw-log` for a less certain one, `camset`, `analysis` or
+//!   `camera`) and a note. Optional rows add facts about a named property:
+//!   `=value<TAB>id<TAB>value<TAB>name<TAB>evidence` names a stored value,
+//!   `=pair<TAB>id<TAB>array` gives the array holding its memory sets, and
+//!   `=flag<TAB>id<TAB>usb-read` marks a property the camera changes whenever
+//!   it is read over USB.
 //!   `scope` needs `models` or `platforms` and may narrow them by `firmware`
 //!   and by `builds`, the string a `Backup.bin` carries at offset 0x40. The
 //!   table that fits a camera most closely wins; equally close tables that

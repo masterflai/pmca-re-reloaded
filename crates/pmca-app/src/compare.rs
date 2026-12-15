@@ -921,6 +921,7 @@ mod tests {
             evidence: "fw-log".to_string(),
             conflict: false,
             table: "p/t".to_string(),
+            usb_read: false,
         });
         file
     }
@@ -952,6 +953,7 @@ mod tests {
             evidence: "fw-log".to_string(),
             conflict: false,
             table: "p/t".to_string(),
+            usb_read: false,
         })
     }
 

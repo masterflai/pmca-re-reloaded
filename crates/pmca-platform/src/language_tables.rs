@@ -3,10 +3,10 @@
 //! Which of the 35 menu languages a camera shows from the factory depends on
 //! the model as well as on the region: the same region key stands for
 //! different tables on different bodies (KR2 is 7 languages on an ILCE-7CR and
-//! 12 on an ILCE-7RM5). The tables were checked on many models and are
-//! keyed by the model name and the full region string the camera reports. Pairs
-//! whose table differs between firmware versions are left out, so the toolkit
-//! never guesses which one a camera has.
+//! 12 on an ILCE-7RM5). The tables were checked on many models and are keyed
+//! by the model name and the full region string the camera reports. Pairs whose
+//! table differs between firmware versions are left out, so the toolkit never
+//! guesses which one a camera has.
 
 /// Every distinct table; bit `n` is set when language slot `n` is shown.
 pub(crate) const TABLES: &[u64] = &[
@@ -285,7 +285,7 @@ pub(crate) const FACTORY: &[(&str, &str, u8)] = &[
     ("DSC-RX10M4", "CX64111_HK1", 32),
     ("DSC-RX10M4", "CX64111_IN5", 32),
     ("DSC-RX10M4", "CX64111_RU3", 43),
-    // read from the cameras (hardware test 5.46).
+    // Read from the cameras (hardware test 5.46).
     ("DSC-RX1R", "CX63021_CE3", 40),
     ("DSC-RX1RM2", "CX61101_CE3", 40),
     ("DSC-WX220", "CX63830_CA2", 10),
