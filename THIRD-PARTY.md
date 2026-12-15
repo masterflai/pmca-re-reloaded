@@ -11,7 +11,7 @@ this file is for. It ships alongside `LICENSE.txt` in every release archive.
 The licence of this project itself is in [LICENSE.txt](LICENSE.txt) and is not
 repeated here.
 
-Generated: 2026-12-14
+Generated: 2026-12-15
 
 * Packages: **594**
 * With a copyright notice recovered from their sources: **428**
@@ -1752,12 +1752,12 @@ in executable form must tell the recipients where its source is available
 
   > Copyright (c) 2015 Austin Bonander
 
-### minisign-verify 0.3.0
+### minisign-verify 0.3.2
 
 * Licence: `MIT`
 * Source: https://github.com/jedisct1/rust-minisign-verify
 
-  > Copyright (c) 2019-2025 Frank Denis
+  > Copyright (c) 2019-2026 Frank Denis
   > Copyright (c) 2006-2009 Graydon Hoare
   > Copyright (c) 2009-2013 Mozilla Foundation
 
@@ -3394,22 +3394,22 @@ in executable form must tell the recipients where its source is available
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/MattiasBuelens/wasm-streams/
 
-### wasmi 2.0.5
+### wasmi 2.0.6
 
 * Licence: `MIT/Apache-2.0`
 * Source: https://github.com/wasmi-labs/wasmi
 
-### wasmi_collections 2.0.5
+### wasmi_collections 2.0.6
 
 * Licence: `MIT/Apache-2.0`
 * Source: https://github.com/wasmi-labs/wasmi
 
-### wasmi_core 2.0.5
+### wasmi_core 2.0.6
 
 * Licence: `MIT/Apache-2.0`
 * Source: https://github.com/wasmi-labs/wasmi
 
-### wasmi_ir 2.0.5
+### wasmi_ir 2.0.6
 
 * Licence: `MIT/Apache-2.0`
 * Source: https://github.com/wasmi-labs/wasmi
