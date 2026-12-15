@@ -8,6 +8,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Service mode: a camera still waiting on its display for the USB mode to be
+  chosen is now waited for, with a request to choose "Mass Storage (MSC)",
+  instead of ending the run at once. A change that reads the camera before it
+  writes, such as tweaks, opens two sessions, and the camera asks again in
+  between.
 - Tweaks: the recording limit switch is offered on the DSC-RX1RM2 as well, and
   the menu-language tweak sets the DSC-RX1R and DSC-RX1RM2 (region CE3) back
   to their factory languages. Both were read from the cameras; Sony's factory
