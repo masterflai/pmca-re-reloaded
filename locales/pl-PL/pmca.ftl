@@ -776,7 +776,7 @@ tweaks-set-not-a-choice = { $id } to przełącznik, a nie wybór. Użyj --enable
 tweaks-needs-set = { $id } to wybór, a nie przełącznik. Użyj --set { $id }=WARTOŚĆ z jedną z: { $options }
 tweak-usb-installer = Włącz instalator aplikacji USB
 tweak-app-menu = Pokaż menu „Aplikacja”
-tweak-app-menu-note = Decyduje też, czy aplikację można przypisać do przycisku AEL lub przycisku programowalnego B. Ustawienia → Inicjalizacja przywraca wartość fabryczną regionu aparatu, co może ponownie ukryć to menu. Aby przypisać do przycisku jedną aplikację, ustaw najpierw przycisk na „Download Appli.”, a następnie wybierz aplikację w pozycji „Select Application”.
+tweak-app-menu-note = Sprawdzone na NEX-6, NEX-5R i NEX-5T; inne modele mają to ustawienie w oprogramowaniu, ale jego działania tam jeszcze nie sprawdzono. Decyduje też, czy aplikację można przypisać do przycisku AEL lub przycisku programowalnego B. Ustawienia → Inicjalizacja przywraca wartość fabryczną regionu aparatu, co może ponownie ukryć to menu. Aby przypisać do przycisku jedną aplikację, ustaw najpierw przycisk na „Download Appli.”, a następnie wybierz aplikację w pozycji „Select Application”.
 
 # Przebieg stosowania modyfikacji
 tweaks-warning = Ostrzeżenie: stosowanie modyfikacji nadpisuje pamięć kopii zapasowej aparatu. Przerwany zapis może trwale uszkodzić aparat.
@@ -817,7 +817,24 @@ tweaks-undo-done = Zachowane wartości zostały zapisane z powrotem. Wyłącz i 
 tweaks-undo-available = Wartości sprzed pierwszej zmiany są zachowane i można je zapisać z powrotem.
 btn-undo-tweaks = Cofnij zmiany
 tweaks-identity-heading = Tożsamość aparatu (tylko do odczytu)
-tweaks-caution-languages = Dwóch języków — prawdopodobnie chińskiego (uproszczonego) i chińskiego (tradycyjnego) — ten aparat nie potrafi wyświetlić. Przewinięcie do nich powoduje ponowne uruchomienie menu języków, dlatego pozostają wyłączone na wszelki wypadek.
+tweaks-caution-languages = Chiński (uproszczony) i chiński (tradycyjny) pozostają wyłączone: aparatom z regionu Japonia często brakuje dwóch czcionek, którymi są wyświetlane, a przewinięcie do nich powoduje wtedy ponowne uruchomienie aparatu. `pmca-console fonts` sprawdza, czy ten aparat je ma; z `--restore` przywraca pliki Sony.
+fonts-checking = Sprawdzanie chińskich czcionek menu…
+fonts-writing = Zapisywanie { $name }…
+fonts-layout-unknown = Ten aparat nie przechowuje chińskich czcionek menu w /tmp/images, więc program nie może ich ani sprawdzić, ani przywrócić.
+fonts-source-missing = Pliku { $name } nie ma w { $dir }. Weź go z oficjalnej aktualizacji oprogramowania tego aparatu. Nic nie zostało zapisane.
+fonts-source-wrong = { $name } w { $dir } nie jest plikiem Sony dla { $model }: rozmiar lub suma kontrolna się różnią. Nic nie zostało zapisane.
+fonts-model-unknown = Program nie zna plików czcionek Sony dla { $model }, więc nie przywraca żadnego w tym aparacie.
+fonts-verify-failed = Pliku { $name } nie udało się odczytać z powrotem w zapisanej postaci.
+fonts-state-missing = { $name }: brak
+fonts-state-official = { $name }: jest, plik Sony
+fonts-state-other = { $name }: jest, ale program nie zna tego pliku; pozostaje bez zmian
+fonts-restored = Zapisane i odczytane z powrotem pliki: { $count }
+fonts-chinese-ready = Obie chińskie czcionki są obecne: ustawienie języków może włączyć chiński (uproszczony) i chiński (tradycyjny) bez ponownego uruchomienia aparatu.
+fonts-chinese-not-ready = Nie ma obu chińskich czcionek: pozostaw chiński (uproszczony) i chiński (tradycyjny) wyłączone.
+fonts-restore-confirm = Spowoduje to zapisanie w aparacie brakujących czcionek menu Sony ze wskazanego folderu. Zapisywane są tylko brakujące pliki; każdy jest najpierw porównywany z rozmiarem i sumą kontrolną Sony, a potem odczytywany z powrotem.
+btn-fonts-check = Sprawdź chińskie czcionki
+btn-fonts-restore = Przywróć czcionki…
+fonts-gui-hint = Aparatom z regionu Japonia często brakuje dwóch czcionek, którymi wyświetlany jest chiński. Sprawdź, czy ten aparat je ma. Brakującą można przywrócić z oficjalnej aktualizacji oprogramowania aparatu: wybierz folder z plikami czcionek Sony.
 tweaks-caution-accept = Włącz mimo to te dwa języki (na własną odpowiedzialność)
 tweaks-caution-confirm = Te dwa języki mogą spowodować ponowne uruchomienie menu języków w aparacie. W dotychczasowych testach nic się nie zepsuło, a zmianę dało się cofnąć, ale być może trzeba będzie odnaleźć ustawienie od początku. Włączyć mimo to?
 
@@ -1735,6 +1752,7 @@ publish-fetch-failed = Nie udało się odczytać tego repozytorium.
 btn-publish-download = Zapisz jako plik…
 publish-copied = Skopiowano do schowka.
 publish-saved = Zapisano w
+sources-yaml-package-hint = Nazwa pakietu aplikacji znajduje się w jej APK (package=…); podaj ją za pomocą --package.
 btn-plugin-install = Zainstaluj wtyczkę…
 plugin-install-confirm = Ta wtyczka może:
 btn-confirm-plugin-install = Zainstaluj wtyczkę
@@ -2073,6 +2091,7 @@ library-badge-from-camera-hint = PMCA odczytał ten plik bezpośrednio z aparatu
 file-filter-backup = Obraz kopii zapasowej
 reference-from-report = Z udostępnionego raportu
 reference-manual = Wprowadź pola ręcznie
+reference-cli-writable = możliwy zapis testowy: { $command }
 tools-drop-hint = Przeciągnij tu plik lub wskaż go
 tools-output = Plik wyjściowy
 nav-gps = GPS

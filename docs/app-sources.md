@@ -16,7 +16,9 @@ This page describes what a source has to look like (format version 1).
 2. Publish a GitHub release of your project with the `.apk` or `.pmcaplugin`
    attached.
 3. In a public repository — the project itself or one listing several of your
-   projects — add `pmca-source.yaml` at the root of the default branch:
+   projects — add `pmca-source.yaml` at the root of the default branch.
+   `pmca-console sources yaml owner/repository --package <package>` builds it
+   from the repository's details (`--out pmca-source.yaml` writes the file):
 
    ```yaml
    ---

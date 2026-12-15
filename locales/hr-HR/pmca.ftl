@@ -776,7 +776,7 @@ tweaks-set-not-a-choice = { $id } je prekidač, a ne izbor. Upotrijebite --enabl
 tweaks-needs-set = { $id } je izbor, a ne prekidač. Upotrijebite --set { $id }=VRIJEDNOST s jednom od: { $options }
 tweak-usb-installer = Omogući USB instalaciju aplikacija
 tweak-app-menu = Prikaži izbornik „Aplikacija”
-tweak-app-menu-note = Također određuje može li se aplikacija dodijeliti tipki AEL ili softverskoj tipki B. Postavljanje → Inicijalizacija vraća vrijednost na tvorničku postavku regije fotoaparata, što može ponovno sakriti izbornik. Da biste tipki dodijelili jednu aplikaciju, najprije postavite tipku na „Download Appli.“, a zatim odaberite aplikaciju pod „Select Application“.
+tweak-app-menu-note = Provjereno na NEX-6, NEX-5R i NEX-5T; drugi modeli imaju ovu postavku u firmveru, ali njezin učinak ondje još nije provjeren. Također određuje može li se aplikacija dodijeliti tipki AEL ili softverskoj tipki B. Postavljanje → Inicijalizacija vraća vrijednost na tvorničku postavku regije fotoaparata, što može ponovno sakriti izbornik. Da biste tipki dodijelili jednu aplikaciju, najprije postavite tipku na „Download Appli.“, a zatim odaberite aplikaciju pod „Select Application“.
 
 # Tijek primjene prilagodbi
 tweaks-warning = Upozorenje: primjena prilagodbi ponovno zapisuje memoriju sigurnosne kopije fotoaparata. Prekinuto zapisivanje može trajno oštetiti fotoaparat.
@@ -817,7 +817,24 @@ tweaks-undo-done = Spremljene vrijednosti zapisane su natrag. Isključite i pono
 tweaks-undo-available = Vrijednosti od prije prve promjene spremljene su i mogu se zapisati natrag.
 btn-undo-tweaks = Poništi promjene
 tweaks-identity-heading = Identitet fotoaparata (samo za čitanje)
-tweaks-caution-languages = Dva jezika — vjerojatno kineski (pojednostavljeni) i kineski (tradicionalni) — ovaj fotoaparat ne može prikazati. Pri pomicanju do njih izbornik jezika ponovno se pokreće, pa iz opreza ostaju isključeni.
+tweaks-caution-languages = Kineski (pojednostavljeni) i kineski (tradicionalni) ostaju isključeni: fotoaparatima iz regije Japan često nedostaju dva fonta kojima se prikazuju, pa se fotoaparat pri pomicanju do njih ponovno pokrene. `pmca-console fonts` provjerava ima li ih ovaj fotoaparat; s `--restore` vraća Sonyjeve datoteke.
+fonts-checking = Provjeravaju se kineski fontovi izbornika…
+fonts-writing = Zapisuje se { $name }…
+fonts-layout-unknown = Ovaj fotoaparat ne drži kineske fontove izbornika u /tmp/images, pa ih program ne može ni provjeriti ni vratiti.
+fonts-source-missing = { $name } nije u { $dir }. Uzmite ga iz službenog ažuriranja firmvera ovog fotoaparata. Ništa nije zapisano.
+fonts-source-wrong = { $name } u { $dir } nije Sonyjeva datoteka za { $model }: veličina ili kontrolni zbroj se razlikuju. Ništa nije zapisano.
+fonts-model-unknown = Program ne poznaje Sonyjeve datoteke fontova za { $model }, pa na ovom fotoaparatu ne vraća nijednu.
+fonts-verify-failed = { $name } nije se moglo pročitati natrag onako kako je zapisano.
+fonts-state-missing = { $name }: nedostaje
+fonts-state-official = { $name }: postoji, Sonyjeva datoteka
+fonts-state-other = { $name }: postoji, ali program ne poznaje tu datoteku; ostaje nepromijenjena
+fonts-restored = Zapisane i natrag pročitane datoteke: { $count }
+fonts-chinese-ready = Oba kineska fonta postoje: podešavanje jezika može uključiti kineski (pojednostavljeni) i kineski (tradicionalni) bez ponovnog pokretanja fotoaparata.
+fonts-chinese-not-ready = Oba kineska fonta ne postoje: ostavite kineski (pojednostavljeni) i kineski (tradicionalni) isključenima.
+fonts-restore-confirm = Ovim se na fotoaparat zapisuju Sonyjevi fontovi izbornika koji nedostaju, iz navedene mape. Zapisuju se samo datoteke koje nedostaju; svaka se prije usporedi sa Sonyjevom veličinom i kontrolnim zbrojem, a nakon toga pročita natrag.
+btn-fonts-check = Provjeri kineske fontove
+btn-fonts-restore = Vrati fontove…
+fonts-gui-hint = Fotoaparatima iz regije Japan često nedostaju dva fonta kojima se prikazuje kineski. Provjerite ima li ih ovaj fotoaparat. Font koji nedostaje može se vratiti iz službenog ažuriranja firmvera fotoaparata: odaberite mapu sa Sonyjevim datotekama fontova.
 tweaks-caution-accept = Ipak uključi ova dva jezika (na vlastitu odgovornost)
 tweaks-caution-confirm = Ova dva jezika mogu uzrokovati ponovno pokretanje izbornika jezika na fotoaparatu. U dosadašnjim testovima ništa se nije oštetilo i promjena se mogla poništiti, ali postavku ćete možda morati tražiti ispočetka. Ipak uključiti?
 
@@ -1735,6 +1752,7 @@ publish-fetch-failed = Ovaj repozitorij nije bilo moguće pročitati.
 btn-publish-download = Spremi kao datoteku…
 publish-copied = Kopirano u međuspremnik.
 publish-saved = Zapisano u
+sources-yaml-package-hint = Naziv paketa aplikacije nalazi se u njezinu APK-u (package=…); navedite ga s --package.
 btn-plugin-install = Instaliraj dodatak…
 plugin-install-confirm = Ovaj dodatak smije:
 btn-confirm-plugin-install = Instaliraj dodatak
@@ -2073,6 +2091,7 @@ library-badge-from-camera-hint = PMCA je ovu datoteku pročitao izravno s fotoap
 file-filter-backup = Slika sigurnosne kopije
 reference-from-report = Iz dijeljenog izvješća
 reference-manual = Ručni unos polja
+reference-cli-writable = probno pisanje moguće: { $command }
 tools-drop-hint = Dovucite datoteku ovamo ili je potražite
 tools-output = Izlazna datoteka
 nav-gps = GPS

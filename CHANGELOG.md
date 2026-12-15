@@ -6,8 +6,58 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Console: `pmca-console reference <file>` checks known findings — a shared
+  analysis report or a list of property ids and values — against the connected
+  camera, as the window's *Check a known finding* does; `--write N --value V`
+  runs its write test, with the confirmation word, the menu question and the
+  original value written back, and `--restore` finishes an interrupted one.
+- Console: `pmca-console sources yaml [owner/repository]` builds a
+  `pmca-source.yaml` entry, filling what is not given from the repository on
+  GitHub, as the window's publish form does.
+
+- Console: `pmca-console fonts` checks, read-only, whether the camera has the
+  two Chinese menu fonts many Japanese-region cameras lack (they restart when
+  the language list scrolls to Chinese); `fonts --restore <folder> --confirm`
+  writes missing ones from the camera's official firmware update, only Sony's
+  files for the camera's model by size and checksum, never over a file that is
+  there, each read back. It knows the files of the 46 models (55 firmware
+  versions) whose updates keep these fonts in the writable part of the camera.
+  It goes through the camera's "Jiritsu" file commands, which still answer on
+  the ILCE-7CM2 and ILCE-7CR where the usual service-mode file access does not.
+
+- Tweaks: the window checks and restores the Chinese menu fonts next to the
+  language switch of a Japanese camera; once both are confirmed, the
+  precaution disappears.
+
 ### Fixed
 
+- Tweaks: on such cameras, the language switch now confirms the Chinese fonts
+  are present and then offers Chinese without the precaution; the check never
+  got an answer there before.
+- Tweaks: Japanese cameras that keep the Chinese fonts in their read-only
+  system image (ILCE-6000, ILCE-7M2, DSC-RX100M3 and 40 more) get Chinese
+  without the precaution; there the fonts cannot go missing. Where the camera
+  answers only the older file access, the check now also requires Sony's
+  files, not just any file of that name.
+- Service mode: a camera still waiting on its display for the USB mode to be
+  chosen is now waited for, with a request to choose "Mass Storage (MSC)",
+  instead of ending the run at once. A change that reads the camera before it
+  writes, such as tweaks, opens two sessions, and the camera asks again in
+  between.
+- Tweaks: the recording limit switch is offered on the DSC-RX1RM2 as well, and
+  the menu-language tweak sets the DSC-RX1R and DSC-RX1RM2 (region CE3) back
+  to their factory languages. Both were read from the cameras.
+- Console: when the camera is not found while the program runs with
+  administrator rights, the error now says so and explains what to check,
+  instead of blaming missing administrator rights. This happens most often
+  while the camera still waits on its display for the USB mode to be chosen.
+- Backups: writing a backup back now also restores the values the camera marks
+  read-only, such as the PAL/NTSC selector or region settings. The camera
+  ignored them before, and the restore ended with "The camera did not store
+  the new settings as sent". They are now written in two steps, as a tweak
+  does.
 - Updater shell: the label "Payload file (optional)" no longer touches the
   buttons below it.
 - Tweaks: the recording limit switch is offered only on bodies whose factory
@@ -19,6 +69,14 @@ All notable changes to this project are documented here. The format follows
   menu switches are offered only on models known to hold the setting at
   that place. Menu languages and the PAL/NTSC switches stay available on every
   model where the camera reports a matching value.
+- Tweaks: switching the menu languages back restores the factory table of the
+  camera's own model and region. The same region key stands for different
+  tables on different bodies, so the single table per region used so far could
+  restore the wrong set. Where the table of a model is not known, the languages
+  can still be unlocked, and Undo restores the table from before the change.
+- Tweaks: the note on the application menu switch says it was checked on the
+  NEX-6, NEX-5R and NEX-5T only; other models hold the setting, but its effect
+  there has not been checked.
 
 ### Security
 

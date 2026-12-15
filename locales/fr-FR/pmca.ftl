@@ -776,7 +776,7 @@ tweaks-set-not-a-choice = { $id } est un interrupteur, pas un choix. Utilisez --
 tweaks-needs-set = { $id } est un choix, pas un interrupteur. Utilisez --set { $id }=VALEUR avec l'une de : { $options }
 tweak-usb-installer = Activer l'installateur d'apps USB
 tweak-app-menu = Afficher le menu « Application »
-tweak-app-menu-note = Détermine aussi si une application peut être assignée à la touche AEL ou à la touche logicielle B. Réglages → Initialiser rétablit la valeur d'usine de la région de l'appareil, ce qui peut masquer de nouveau le menu. Pour associer une seule application à la touche, réglez d'abord la touche sur « Download Appli. », puis choisissez l'application sous « Select Application ».
+tweak-app-menu-note = Vérifié sur les NEX-6, NEX-5R et NEX-5T ; d'autres modèles ont ce réglage dans leur firmware, mais son effet n'y a pas encore été vérifié. Détermine aussi si une application peut être assignée à la touche AEL ou à la touche logicielle B. Réglages → Initialiser rétablit la valeur d'usine de la région de l'appareil, ce qui peut masquer de nouveau le menu. Pour associer une seule application à la touche, réglez d'abord la touche sur « Download Appli. », puis choisissez l'application sous « Select Application ».
 
 # Déroulement des réglages
 tweaks-warning = Avertissement : l'application des réglages avancés réécrit la mémoire de sauvegarde de l'appareil. Une écriture interrompue peut endommager définitivement votre appareil.
@@ -817,7 +817,24 @@ tweaks-undo-done = Les valeurs enregistrées ont été réécrites. Éteignez pu
 tweaks-undo-available = Les valeurs d'avant la première modification sont enregistrées et peuvent être réécrites.
 btn-undo-tweaks = Annuler les modifications
 tweaks-identity-heading = Identité de l'appareil photo (lecture seule)
-tweaks-caution-languages = Cet appareil ne peut pas afficher deux langues — probablement le chinois (simplifié) et le chinois (traditionnel). Le menu des langues redémarre lorsqu'on fait défiler jusqu'à elles ; elles restent donc désactivées par précaution.
+tweaks-caution-languages = Le chinois (simplifié) et le chinois (traditionnel) restent désactivés : les appareils de la région Japon n'ont souvent pas les deux polices qui servent à les afficher, et l'appareil redémarre alors en les faisant défiler. `pmca-console fonts` vérifie si cet appareil les possède ; avec `--restore`, il remet en place les fichiers de Sony.
+fonts-checking = Vérification des polices chinoises du menu…
+fonts-writing = Écriture de { $name }…
+fonts-layout-unknown = Cet appareil ne range pas ses polices chinoises du menu dans /tmp/images ; le programme ne peut donc ni les vérifier ni les restaurer.
+fonts-source-missing = { $name } ne se trouve pas dans { $dir }. Prenez-le dans la mise à jour officielle du firmware de cet appareil. Rien n'a été écrit.
+fonts-source-wrong = { $name } dans { $dir } n'est pas le fichier de Sony pour le { $model } : sa taille ou sa somme de contrôle diffère. Rien n'a été écrit.
+fonts-model-unknown = Le programme ne connaît pas les fichiers de polices de Sony pour le { $model } ; il n'en restaure donc aucun sur cet appareil.
+fonts-verify-failed = { $name } ne s'est pas relu tel qu'il a été écrit.
+fonts-state-missing = { $name } : absent
+fonts-state-official = { $name } : présent, fichier de Sony
+fonts-state-other = { $name } : présent, mais fichier inconnu du programme ; laissé tel quel
+fonts-restored = Fichiers écrits et relus : { $count }
+fonts-chinese-ready = Les deux polices chinoises sont présentes : le réglage de langue peut activer le chinois (simplifié) et le chinois (traditionnel) sans que l'appareil redémarre.
+fonts-chinese-not-ready = Les deux polices chinoises ne sont pas toutes deux présentes : laissez le chinois (simplifié) et le chinois (traditionnel) désactivés.
+fonts-restore-confirm = Ceci écrit sur l'appareil les polices de menu de Sony manquantes, depuis le dossier indiqué. Seuls les fichiers manquants sont écrits ; chacun est d'abord comparé à la taille et à la somme de contrôle de Sony, puis relu.
+btn-fonts-check = Vérifier les polices chinoises
+btn-fonts-restore = Restaurer les polices…
+fonts-gui-hint = Les appareils de la région Japon n'ont souvent pas les deux polices qui servent à afficher le chinois. Vérifiez si cet appareil les possède. Une police manquante peut être remise depuis la mise à jour officielle du firmware de l'appareil : choisissez le dossier contenant les fichiers de polices de Sony.
 tweaks-caution-accept = Activer quand même ces deux langues (à vos risques et périls)
 tweaks-caution-confirm = Ces deux langues peuvent faire redémarrer le menu des langues de l'appareil. Lors des tests effectués jusqu'ici, rien n'a été endommagé et la modification a pu être annulée, mais vous devrez peut-être retrouver le réglage depuis le début. Les activer quand même ?
 
@@ -1736,6 +1753,7 @@ publish-fetch-failed = Impossible de lire ce dépôt.
 btn-publish-download = Enregistrer dans un fichier…
 publish-copied = Copié dans le presse-papiers.
 publish-saved = Écrit dans
+sources-yaml-package-hint = Le nom de paquet d'une app se trouve dans son APK (package=…) ; indiquez-le avec --package.
 btn-plugin-install = Installer une extension…
 plugin-install-confirm = Cette extension peut :
 btn-confirm-plugin-install = Installer l’extension
@@ -2074,6 +2092,7 @@ library-badge-from-camera-hint = PMCA a lu ce fichier directement sur l'appareil
 file-filter-backup = Image de sauvegarde
 reference-from-report = Depuis un rapport partagé
 reference-manual = Saisir les champs à la main
+reference-cli-writable = test d'écriture possible : { $command }
 tools-drop-hint = Déposez un fichier ici ou parcourez pour en choisir un
 tools-output = Fichier de sortie
 nav-gps = GPS

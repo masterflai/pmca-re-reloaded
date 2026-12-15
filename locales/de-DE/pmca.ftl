@@ -782,7 +782,7 @@ tweaks-set-not-a-choice = { $id } ist ein Schalter, keine Auswahl. Bitte --enabl
 tweaks-needs-set = { $id } ist eine Auswahl, kein Schalter. Bitte --set { $id }=WERT verwenden, mit einem von: { $options }
 tweak-usb-installer = USB-App-Installer aktivieren
 tweak-app-menu = Menü „Applikation“ anzeigen
-tweak-app-menu-note = Bestimmt auch, ob sich eine App auf die AEL-Taste oder den Softkey B legen lässt. Setup → Initialisieren setzt den Wert auf den Werkszustand der Kameraregion zurück; das Menü kann dann wieder fehlen. Um eine einzelne App auf die Taste zu legen, stellen Sie die Taste zuerst auf „Appli.-Download“ und wählen dann die App unter „Applikation auswählen“.
+tweak-app-menu-note = Geprüft an NEX-6, NEX-5R und NEX-5T; andere Modelle haben die Einstellung in der Firmware, ihre Wirkung dort ist aber noch nicht geprüft. Bestimmt auch, ob sich eine App auf die AEL-Taste oder den Softkey B legen lässt. Setup → Initialisieren setzt den Wert auf den Werkszustand der Kameraregion zurück; das Menü kann dann wieder fehlen. Um eine einzelne App auf die Taste zu legen, stellen Sie die Taste zuerst auf „Appli.-Download“ und wählen dann die App unter „Applikation auswählen“.
 
 # Tweak-Ablauf
 tweaks-warning = Warnung: Das Anwenden von Tweaks überschreibt den Backup-Speicher der Kamera. Ein unterbrochener Schreibvorgang kann die Kamera dauerhaft beschädigen.
@@ -823,7 +823,24 @@ tweaks-undo-done = Die gesicherten Werte wurden zurückgeschrieben. Schalten Sie
 tweaks-undo-available = Die Werte von vor der ersten Änderung sind gesichert und lassen sich zurückschreiben.
 btn-undo-tweaks = Änderungen zurücknehmen
 tweaks-identity-heading = Kamera-Identität (nur lesbar)
-tweaks-caution-languages = Zwei Sprachen — vermutlich Chinesisch (vereinfacht) und Chinesisch (traditionell) — kann diese Kamera nicht anzeigen. Beim Blättern dorthin startet das Sprachmenü neu, deshalb bleiben sie vorsorglich ausgeschaltet.
+tweaks-caution-languages = Chinesisch (vereinfacht) und Chinesisch (traditionell) bleiben ausgeschaltet: Kameras der Region Japan fehlen oft die beiden Schriften, in denen sie dargestellt werden, und beim Blättern zu ihnen startet die Kamera dann neu. `pmca-console fonts` prüft, ob diese Kamera sie hat; mit `--restore` legt es Sonys Dateien zurück.
+fonts-checking = Chinesische Menüschriften werden geprüft…
+fonts-writing = { $name } wird geschrieben…
+fonts-layout-unknown = Diese Kamera legt ihre chinesischen Menüschriften nicht in /tmp/images ab; das Programm kann sie daher weder prüfen noch wiederherstellen.
+fonts-source-missing = { $name } liegt nicht in { $dir }. Bitte aus dem offiziellen Firmware-Update dieser Kamera nehmen. Es wurde nichts geschrieben.
+fonts-source-wrong = { $name } in { $dir } ist nicht Sonys Datei für die { $model }: Größe oder Prüfsumme weichen ab. Es wurde nichts geschrieben.
+fonts-model-unknown = Für die { $model } kennt das Programm Sonys Schriftdateien nicht; es stellt auf dieser Kamera daher keine wieder her.
+fonts-verify-failed = { $name } ließ sich nicht so zurücklesen, wie es geschrieben wurde.
+fonts-state-missing = { $name }: fehlt
+fonts-state-official = { $name }: vorhanden, Sonys Datei
+fonts-state-other = { $name }: vorhanden, aber keine Datei, die das Programm kennt; bleibt unverändert
+fonts-restored = Geschriebene und zurückgelesene Dateien: { $count }
+fonts-chinese-ready = Beide chinesischen Schriften sind vorhanden: Der Sprach-Tweak kann Chinesisch (vereinfacht) und Chinesisch (traditionell) einschalten, ohne dass die Kamera neu startet.
+fonts-chinese-not-ready = Die beiden chinesischen Schriften sind nicht beide vorhanden: Chinesisch (vereinfacht) und Chinesisch (traditionell) bitte ausgeschaltet lassen.
+fonts-restore-confirm = Dies schreibt Sonys fehlende Menüschriften aus dem angegebenen Ordner auf die Kamera. Geschrieben werden nur fehlende Dateien; jede wird vorher mit Sonys Größe und Prüfsumme verglichen und danach zurückgelesen.
+btn-fonts-check = Chinesische Schriften prüfen
+btn-fonts-restore = Schriften wiederherstellen…
+fonts-gui-hint = Kameras der Region Japan fehlen oft die beiden Schriften, in denen Chinesisch dargestellt wird. Prüfen Sie, ob diese Kamera sie hat. Eine fehlende lässt sich aus dem offiziellen Firmware-Update der Kamera zurücklegen: Wählen Sie den Ordner mit Sonys Schriftdateien.
 tweaks-caution-accept = Diese beiden Sprachen trotzdem aktivieren (auf eigene Verantwortung)
 tweaks-caution-confirm = Diese beiden Sprachen können das Sprachmenü der Kamera neu starten lassen. In den bisherigen Tests ging dabei nichts kaputt und die Änderung ließ sich rückgängig machen, aber Sie müssen die Einstellung eventuell von vorn suchen. Trotzdem aktivieren?
 
@@ -1742,6 +1759,7 @@ publish-fetch-failed = Dieses Repository konnte nicht gelesen werden.
 btn-publish-download = Als Datei speichern…
 publish-copied = In die Zwischenablage kopiert.
 publish-saved = Geschrieben nach
+sources-yaml-package-hint = Der Paketname einer App steht in ihrer APK (package=…); bitte mit --package angeben.
 btn-plugin-install = Plugin installieren…
 plugin-install-confirm = Dieses Plugin darf:
 btn-confirm-plugin-install = Plugin installieren
@@ -2080,6 +2098,7 @@ library-badge-from-camera-hint = PMCA hat diese Datei direkt aus der Kamera gele
 file-filter-backup = Sicherungsabbild
 reference-from-report = Aus einem geteilten Bericht
 reference-manual = Felder von Hand erfassen
+reference-cli-writable = Testschreiben möglich: { $command }
 tools-drop-hint = Eine Datei hierher ziehen oder auswählen
 tools-output = Ausgabedatei
 nav-gps = GPS
