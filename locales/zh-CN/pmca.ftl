@@ -778,6 +778,38 @@ tweak-raw-jpeg-off = JPEG
 tweak-raw-jpeg-on = RAW+JPEG
 tweak-raw-jpeg-note = 在每张 JPEG 旁另存一个 RAW 文件（ARW，压缩）。在相机菜单中选择画质（精细、标准）会再次关闭 RAW。由 Major 在 DSC-HX400V（固件 2.10）上发现。仅提供 RAW+JPEG：仅 RAW 会使这些相机提示存储卡已满。
 
+# Settings catalogue
+setting-android-platform-version = { info-android-version }
+setting-model-code = { info-product-code }
+setting-model-name = { info-model }
+setting-serial-number = { info-serial }
+setting-rec-limit = 视频录制限制
+setting-rec-limit4k = 4K 录制限制
+setting-pal-ntsc-selector = 菜单中的 PAL/NTSC 选择
+setting-pal-ntsc = { tweak-pal-ntsc-mode }
+setting-pal-ntsc-selector-xr = 菜单中的 PAL/NTSC 选择（较新机型）
+setting-language = 菜单语言
+setting-usb-app-installer = 通过 USB 安装应用
+setting-app-menu = 应用程序菜单
+setting-file-format = 文件格式
+setting-photographer1 = { info-photographer }
+setting-photographer2 = { info-photographer } 2
+setting-copyright1 = { info-copyright }
+setting-copyright2 = { info-copyright } 2
+setting-photographer1-alt = { info-photographer }
+setting-copyright1-alt = { info-copyright }
+setting-pal-ntsc-value-pal = PAL
+setting-pal-ntsc-value-ntsc = NTSC
+setting-file-format-value-jpeg = JPEG
+setting-file-format-value-raw = RAW
+setting-file-format-value-raw-jpeg = RAW+JPEG
+setting-category-identity = 身份信息
+setting-category-video = 视频
+setting-category-system = 系统
+setting-category-apps = 应用
+setting-category-still = 照片
+setting-category-owner = 所有者
+
 # 调整流程
 tweaks-warning = 警告：应用调整会重写相机的备份存储区。写入过程中断可能会永久损坏相机。
 tweaks-info-toggle = 调整项有什么作用？

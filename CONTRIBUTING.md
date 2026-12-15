@@ -15,6 +15,16 @@ use [Discussions](https://github.com/masterflai/pmca-re-reloaded/discussions).
 firmware files. The usage log and photos can contain the serial number as
 well; remove it before attaching anything.
 
+### Report where a setting is stored
+
+Found a setting by changing it in the camera menu and watching which value
+changed (the window's function analysis does this for you)? Open an issue
+with the model, the firmware version, the property id, the values you saw
+for each menu choice, and what the menu calls them. A public report like this
+is enough for the setting to be added to the program's catalogue
+([`crates/pmca-platform/data`](crates/pmca-platform/data)), credited to you.
+Describe what you observed in your own words.
+
 ## Improve a translation
 
 Every text of the program lives in one file per language:

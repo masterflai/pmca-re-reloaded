@@ -743,6 +743,22 @@ mod tests {
     }
 
     #[test]
+    fn every_catalogued_setting_has_a_label_in_every_language() {
+        use pmca_platform::catalog::{self, category_key, label_key, value_key};
+        for locale in localizer().available() {
+            let l = Localizer::new(&locale);
+            for s in catalog::catalog().settings.values() {
+                let mut ids = vec![label_key(&s.key), category_key(&s.category)];
+                ids.extend(s.values.values().map(|v| value_key(&s.key, v)));
+                for id in ids {
+                    let text = l.tr(&id);
+                    assert!(text != id && !text.contains('{'), "{locale}: {id} -> {text}");
+                }
+            }
+        }
+    }
+
+    #[test]
     fn closure_sinks_collect_events() {
         let mut seen = Vec::new();
         {

@@ -795,6 +795,38 @@ tweak-raw-jpeg-off = JPEG
 tweak-raw-jpeg-on = RAW+JPEG
 tweak-raw-jpeg-note = Lưu thêm một tệp RAW (ARW, nén) bên cạnh mỗi JPEG. Chọn chất lượng trong menu máy ảnh (Tốt, Tiêu chuẩn) sẽ tắt RAW trở lại. Do Major phát hiện trên DSC-HX400V (firmware 2.10). Chỉ cung cấp RAW+JPEG: chỉ RAW khiến các máy này báo thẻ đầy.
 
+# Settings catalogue
+setting-android-platform-version = { info-android-version }
+setting-model-code = { info-product-code }
+setting-model-name = { info-model }
+setting-serial-number = { info-serial }
+setting-rec-limit = Giới hạn quay video
+setting-rec-limit4k = Giới hạn quay 4K
+setting-pal-ntsc-selector = Chọn PAL/NTSC trong menu
+setting-pal-ntsc = { tweak-pal-ntsc-mode }
+setting-pal-ntsc-selector-xr = Chọn PAL/NTSC trong menu (thân máy mới hơn)
+setting-language = Ngôn ngữ menu
+setting-usb-app-installer = Cài ứng dụng qua USB
+setting-app-menu = Menu Ứng dụng
+setting-file-format = Định dạng tệp
+setting-photographer1 = { info-photographer }
+setting-photographer2 = { info-photographer } 2
+setting-copyright1 = { info-copyright }
+setting-copyright2 = { info-copyright } 2
+setting-photographer1-alt = { info-photographer }
+setting-copyright1-alt = { info-copyright }
+setting-pal-ntsc-value-pal = PAL
+setting-pal-ntsc-value-ntsc = NTSC
+setting-file-format-value-jpeg = JPEG
+setting-file-format-value-raw = RAW
+setting-file-format-value-raw-jpeg = RAW+JPEG
+setting-category-identity = Nhận dạng
+setting-category-video = Video
+setting-category-system = Hệ thống
+setting-category-apps = Ứng dụng
+setting-category-still = Ảnh
+setting-category-owner = Chủ sở hữu
+
 # Quy trình tinh chỉnh
 tweaks-warning = Cảnh báo: áp dụng tinh chỉnh sẽ ghi lại bộ nhớ sao lưu của máy ảnh. Việc ghi bị gián đoạn có thể làm hỏng máy ảnh vĩnh viễn.
 tweaks-info-toggle = Tinh chỉnh dùng để làm gì?

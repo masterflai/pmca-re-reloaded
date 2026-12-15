@@ -783,6 +783,38 @@ tweak-raw-jpeg-off = JPEG
 tweak-raw-jpeg-on = RAW+JPEG
 tweak-raw-jpeg-note = Menyimpan file RAW (ARW, terkompresi) di samping setiap JPEG. Memilih kualitas di menu kamera (Halus, Standar) mematikan RAW lagi. Ditemukan oleh Major pada DSC-HX400V (firmware 2.10). Hanya RAW+JPEG yang ditawarkan: RAW saja membuat kamera ini melaporkan kartu penuh.
 
+# Settings catalogue
+setting-android-platform-version = { info-android-version }
+setting-model-code = { info-product-code }
+setting-model-name = { info-model }
+setting-serial-number = { info-serial }
+setting-rec-limit = Batas rekaman video
+setting-rec-limit4k = Batas rekaman 4K
+setting-pal-ntsc-selector = Pemilih PAL/NTSC di menu
+setting-pal-ntsc = { tweak-pal-ntsc-mode }
+setting-pal-ntsc-selector-xr = Pemilih PAL/NTSC di menu (bodi lebih baru)
+setting-language = Bahasa menu
+setting-usb-app-installer = Instalasi aplikasi lewat USB
+setting-app-menu = Menu Aplikasi
+setting-file-format = Format file
+setting-photographer1 = { info-photographer }
+setting-photographer2 = { info-photographer } 2
+setting-copyright1 = { info-copyright }
+setting-copyright2 = { info-copyright } 2
+setting-photographer1-alt = { info-photographer }
+setting-copyright1-alt = { info-copyright }
+setting-pal-ntsc-value-pal = PAL
+setting-pal-ntsc-value-ntsc = NTSC
+setting-file-format-value-jpeg = JPEG
+setting-file-format-value-raw = RAW
+setting-file-format-value-raw-jpeg = RAW+JPEG
+setting-category-identity = Identitas
+setting-category-video = Video
+setting-category-system = Sistem
+setting-category-apps = Aplikasi
+setting-category-still = Foto
+setting-category-owner = Pemilik
+
 # Alur penyesuaian
 tweaks-warning = Peringatan: menerapkan penyesuaian menulis ulang memori cadangan kamera. Penulisan yang terputus dapat merusak kamera secara permanen.
 tweaks-info-toggle = Apa fungsi penyesuaian?

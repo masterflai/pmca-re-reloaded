@@ -1,0 +1,24 @@
+#pmca-settings/1
+# key	category	kind	sensitive	values
+# kind: flag, choice, number, duration, text, bytes, array
+# sensitive: none or a kind from the sensitive-value catalogue
+# values: stored value=own value key, space separated (choice only)
+androidPlatformVersion	identity	text	none	
+modelCode	identity	bytes	none	
+modelName	identity	text	none	
+serialNumber	identity	bytes	serial	
+recLimit	video	duration	none	
+recLimit4k	video	number	none	
+palNtscSelector	video	flag	none	
+palNtsc	video	choice	none	0=pal 1=ntsc
+palNtscSelectorXR	video	flag	none	
+language	system	array	none	
+usbAppInstaller	apps	flag	none	
+appMenu	apps	flag	none	
+fileFormat	still	choice	none	0=jpeg 1=raw 2=rawJpeg
+photographer1	owner	text	owner	
+photographer2	owner	text	owner	
+copyright1	owner	text	owner	
+copyright2	owner	text	owner	
+photographer1Alt	owner	text	owner	
+copyright1Alt	owner	text	owner	

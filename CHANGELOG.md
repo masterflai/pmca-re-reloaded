@@ -40,6 +40,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Settings: the program keeps its own catalogue of settings and where each is
+  stored (`crates/pmca-platform/data`). A setting can have different places
+  on different models and firmware versions, and every place cites what it
+  rests on: a hardware test, the function analysis, a settings file or a
+  public report. Labels for every setting in all 27 languages. CONTRIBUTING
+  explains how to report one.
 - Name tables: which array holds a setting's memory sets, and which property
   the camera changes whenever it is read over USB, are now stated in the table
   itself (rows `=pair` and `=flag`) rather than inferred from the shape of
