@@ -54,6 +54,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Own setting names only
+        run: |
+          found=$(git grep -n -i -E 'bkid|\bVAL_[A-Z0-9]' -- . ':!.github/workflows/ci.yml' || true)
+          if [ -n "$found" ]; then
+            echo "$found"
+            echo "::error::Settings are named with the project's own keys (crates/pmca-platform/data/settings.tsv)."
+            exit 1
+          fi
+
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
         with:

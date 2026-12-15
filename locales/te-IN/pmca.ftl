@@ -781,6 +781,38 @@ tweak-raw-jpeg-off = JPEG
 tweak-raw-jpeg-on = RAW+JPEG
 tweak-raw-jpeg-note = ప్రతి JPEG పక్కన ఒక RAW ఫైల్ (ARW, కుదించినది) కూడా సేవ్ చేస్తుంది. కెమెరా మెనూలో నాణ్యత (ఫైన్, స్టాండర్డ్) ఎంచుకుంటే RAW మళ్లీ ఆఫ్ అవుతుంది. Major దీన్ని DSC-HX400V (ఫర్మ్‌వేర్ 2.10)లో కనుగొన్నారు. RAW+JPEG మాత్రమే అందించబడుతుంది: RAW మాత్రమే అయితే ఈ కెమెరాలు కార్డ్ నిండిందని చూపుతాయి.
 
+# Settings catalogue
+setting-android-platform-version = { info-android-version }
+setting-model-code = { info-product-code }
+setting-model-name = { info-model }
+setting-serial-number = { info-serial }
+setting-rec-limit = వీడియో రికార్డింగ్ పరిమితి
+setting-rec-limit4k = 4K రికార్డింగ్ పరిమితి
+setting-pal-ntsc-selector = మెనూలో PAL/NTSC ఎంపిక
+setting-pal-ntsc = { tweak-pal-ntsc-mode }
+setting-pal-ntsc-selector-xr = మెనూలో PAL/NTSC ఎంపిక (కొత్త మోడళ్లు)
+setting-language = మెనూ భాషలు
+setting-usb-app-installer = USB ద్వారా యాప్ ఇన్‌స్టాల్
+setting-app-menu = అప్లికేషన్ మెనూ
+setting-file-format = ఫైల్ ఫార్మాట్
+setting-photographer1 = { info-photographer }
+setting-photographer2 = { info-photographer } 2
+setting-copyright1 = { info-copyright }
+setting-copyright2 = { info-copyright } 2
+setting-photographer1-alt = { info-photographer }
+setting-copyright1-alt = { info-copyright }
+setting-pal-ntsc-value-pal = PAL
+setting-pal-ntsc-value-ntsc = NTSC
+setting-file-format-value-jpeg = JPEG
+setting-file-format-value-raw = RAW
+setting-file-format-value-raw-jpeg = RAW+JPEG
+setting-category-identity = గుర్తింపు
+setting-category-video = వీడియో
+setting-category-system = సిస్టమ్
+setting-category-apps = యాప్‌లు
+setting-category-still = ఫోటో
+setting-category-owner = యజమాని
+
 # ట్వీక్ ప్రక్రియ
 tweaks-warning = హెచ్చరిక: ట్వీక్‌లను వర్తింపజేయడం కెమెరా బ్యాకప్ మెమరీని తిరిగి రాస్తుంది. రాయడం మధ్యలో ఆగిపోతే కెమెరా శాశ్వతంగా పాడవవచ్చు.
 tweaks-info-toggle = ట్వీక్‌లు ఏమి చేస్తాయి?

@@ -783,6 +783,38 @@ tweak-raw-jpeg-off = JPEG
 tweak-raw-jpeg-on = RAW+JPEG
 tweak-raw-jpeg-note = Her JPEG'in yanına bir RAW dosyası (ARW, sıkıştırılmış) kaydeder. Kamera menüsünde bir kalite seçmek (İnce, Standart) RAW'ı yeniden kapatır. Major tarafından DSC-HX400V'de (yazılım 2.10) bulundu. Yalnızca RAW+JPEG sunulur: yalnız RAW, bu kameraların kartı dolu bildirmesine yol açar.
 
+# Settings catalogue
+setting-android-platform-version = { info-android-version }
+setting-model-code = { info-product-code }
+setting-model-name = { info-model }
+setting-serial-number = { info-serial }
+setting-rec-limit = Video kayıt sınırı
+setting-rec-limit4k = 4K kayıt sınırı
+setting-pal-ntsc-selector = Menüde PAL/NTSC seçimi
+setting-pal-ntsc = { tweak-pal-ntsc-mode }
+setting-pal-ntsc-selector-xr = Menüde PAL/NTSC seçimi (yeni gövdeler)
+setting-language = Menü dilleri
+setting-usb-app-installer = USB ile uygulama yükleme
+setting-app-menu = Uygulama menüsü
+setting-file-format = Dosya biçimi
+setting-photographer1 = { info-photographer }
+setting-photographer2 = { info-photographer } 2
+setting-copyright1 = { info-copyright }
+setting-copyright2 = { info-copyright } 2
+setting-photographer1-alt = { info-photographer }
+setting-copyright1-alt = { info-copyright }
+setting-pal-ntsc-value-pal = PAL
+setting-pal-ntsc-value-ntsc = NTSC
+setting-file-format-value-jpeg = JPEG
+setting-file-format-value-raw = RAW
+setting-file-format-value-raw-jpeg = RAW+JPEG
+setting-category-identity = Kimlik
+setting-category-video = Video
+setting-category-system = Sistem
+setting-category-apps = Uygulamalar
+setting-category-still = Fotoğraf
+setting-category-owner = Sahip
+
 # İnce ayar akışı
 tweaks-warning = Uyarı: ince ayarların uygulanması kameranın yedek belleğini yeniden yazar. Yarıda kesilen bir yazma işlemi kameranıza kalıcı zarar verebilir.
 tweaks-info-toggle = İnce ayarlar ne işe yarar?

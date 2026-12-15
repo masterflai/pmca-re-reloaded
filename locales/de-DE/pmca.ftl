@@ -789,6 +789,38 @@ tweak-raw-jpeg-off = JPEG
 tweak-raw-jpeg-on = RAW+JPEG
 tweak-raw-jpeg-note = Speichert zu jedem JPEG zusätzlich eine RAW-Datei (ARW, komprimiert). Wird im Kameramenü eine Qualität gewählt (Fein, Standard), ist RAW wieder aus. Gefunden von Major an der DSC-HX400V (Firmware 2.10). Angeboten wird nur RAW+JPEG: RAW allein lässt diese Kameras eine volle Karte melden.
 
+# Settings catalogue
+setting-android-platform-version = { info-android-version }
+setting-model-code = { info-product-code }
+setting-model-name = { info-model }
+setting-serial-number = { info-serial }
+setting-rec-limit = Videoaufnahmelimit
+setting-rec-limit4k = 4K-Aufnahmelimit
+setting-pal-ntsc-selector = PAL/NTSC-Auswahl im Menü
+setting-pal-ntsc = { tweak-pal-ntsc-mode }
+setting-pal-ntsc-selector-xr = PAL/NTSC-Auswahl im Menü (neuere Modelle)
+setting-language = Menüsprachen
+setting-usb-app-installer = App-Installation über USB
+setting-app-menu = Menü „Applikation“
+setting-file-format = Dateiformat
+setting-photographer1 = { info-photographer }
+setting-photographer2 = { info-photographer } 2
+setting-copyright1 = { info-copyright }
+setting-copyright2 = { info-copyright } 2
+setting-photographer1-alt = { info-photographer }
+setting-copyright1-alt = { info-copyright }
+setting-pal-ntsc-value-pal = PAL
+setting-pal-ntsc-value-ntsc = NTSC
+setting-file-format-value-jpeg = JPEG
+setting-file-format-value-raw = RAW
+setting-file-format-value-raw-jpeg = RAW+JPEG
+setting-category-identity = Identität
+setting-category-video = Video
+setting-category-system = System
+setting-category-apps = Apps
+setting-category-still = Foto
+setting-category-owner = Eigentümer
+
 # Tweak-Ablauf
 tweaks-warning = Warnung: Das Anwenden von Tweaks überschreibt den Backup-Speicher der Kamera. Ein unterbrochener Schreibvorgang kann die Kamera dauerhaft beschädigen.
 tweaks-info-toggle = Was machen Tweaks?
