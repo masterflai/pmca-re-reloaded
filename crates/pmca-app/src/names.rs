@@ -25,6 +25,11 @@ pub struct FwName {
     pub conflict: bool,
     /// The table it came from, as `plugin/table`.
     pub table: String,
+    /// Whether the table says the camera changes this property whenever it is
+    /// read over USB, so a difference in it means nothing.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[cfg_attr(test, ts(skip))]
+    pub usb_read: bool,
 }
 
 impl FwName {
@@ -36,6 +41,7 @@ impl FwName {
             evidence: named.evidence.as_str().to_string(),
             conflict: named.conflict,
             table: format!("{}/{}", named.table.plugin, named.table.id),
+            usb_read: named.entry.usb_read,
         }
     }
 }
@@ -207,6 +213,7 @@ pub fn search(all: &[NameTable], text: &str, camera: Option<&CameraKey>) -> Vec<
                             evidence: e.evidence.as_str().to_string(),
                             conflict: false,
                             table: format!("{}/{}", t.plugin, t.id),
+                            usb_read: e.usb_read,
                         };
                         hit(*i, fw)
                     })
@@ -322,6 +329,7 @@ mod tests {
             evidence: "fw-table".to_string(),
             conflict: false,
             table: "p/t".to_string(),
+            usb_read: false,
         }
     }
 

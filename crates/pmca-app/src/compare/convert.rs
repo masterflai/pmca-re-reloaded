@@ -144,12 +144,10 @@ pub(super) fn is_memory_set(row: &cmp::Row, slots: Option<usize>) -> Option<bool
     (attr & attr::ARRAY_DATA != 0 && size % slots == 0).then_some(true)
 }
 
-/// Whether reading the backup over USB changes this property by itself, by
-/// name alone: `USB_READ_MARK0`
-/// and anything else sharing that prefix.
+/// Whether reading the backup over USB changes this property by itself, as
+/// the name table says.
 pub(super) fn is_usb_read(fw_name: Option<&FwName>) -> Option<bool> {
-    const PREFIX: &str = "USB_READ_MARK";
-    fw_name.is_some_and(|fw| fw.name.split(" | ").any(|n| n.starts_with(PREFIX))).then_some(true)
+    fw_name.is_some_and(|fw| fw.usb_read).then_some(true)
 }
 
 pub(super) fn property_view(entry: &DumpEntry) -> PropertyView {

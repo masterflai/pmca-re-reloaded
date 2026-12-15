@@ -365,7 +365,8 @@ fn camset_bridge_report(l: &Localizer, file: &camset::Camset, data: &[u8]) -> Re
     let firmware = format!("{}.{:02}", file.firmware[0], file.firmware[1]);
     let names = crate::names::for_image(&image, Some(&firmware));
     let name_fn = |id: u32| names.get(id).filter(|n| !n.conflict).map(|n| n.name);
-    let bridge = camset::bridge_with_names(file, &image, &name_fn)
+    let set_fn = |id: u32| names.get(id).filter(|n| !n.conflict).and_then(|n| n.entry.memory_set);
+    let bridge = camset::bridge_with_names(file, &image, &name_fn, &set_fn)
         .map_err(|e| invalid(l, "tools-backup-invalid", &e))?;
     let mut out = String::new();
     write_camset_header(l, &mut out, file);
