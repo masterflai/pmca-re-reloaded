@@ -46,6 +46,16 @@ All notable changes to this project are documented here. The format follows
   rests on: a hardware test, the function analysis, a settings file or a
   public report. Labels for every setting in all 27 languages. CONTRIBUTING
   explains how to report one.
+- Tweaks and every read of a named setting now take its place from the
+  catalogue, for the connected model and, where the program can read it, its
+  firmware version. A tweak whose place was seen only on a related model or on
+  other firmware versions asks before writing, as the RAW+JPEG tweak already
+  did; the precaution text no longer names a particular camera.
+- Memory view and comparison show settings under their translated names; the
+  detail of a property says which setting the catalogue places there, whether
+  that is settled for this camera, and what it rests on.
+- Sensitive values: serial number, photographer and copyright holder are
+  recognised from the catalogue rather than from a fixed list.
 - Name tables: which array holds a setting's memory sets, and which property
   the camera changes whenever it is read over USB, are now stated in the table
   itself (rows `=pair` and `=flag`) rather than inferred from the shape of

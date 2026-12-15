@@ -252,6 +252,81 @@ pub struct MemoryDetail {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[cfg_attr(test, ts(optional))]
     pub partner: Option<MemoryPartner>,
+    /// Which setting the program's catalogue places here on this camera, and
+    /// what that rests on.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
+    pub origin: Option<SettingOrigin>,
+}
+
+/// A setting the catalogue places at a property, with what that rests on.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub struct SettingOrigin {
+    /// The setting's key.
+    pub key: String,
+    /// Fluent id of its label.
+    pub label_key: String,
+    /// Why the place is not settled for this camera (`notTried`,
+    /// `firmwareUnknown`, `firmwareOutside`), or `None` when it is.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
+    pub doubt: Option<String>,
+    /// The observations it rests on.
+    pub observations: Vec<ObservationView>,
+}
+
+/// One observation behind a place, as the catalogue records it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub struct ObservationView {
+    /// `camera`, `analysis`, `camset`, `community`, `checked` or `assumed`.
+    pub method: String,
+    /// The model, `*` for many.
+    pub model: String,
+    /// The firmware version, where recorded.
+    pub firmware: String,
+    /// Where it is documented: a link or a test.
+    pub source: String,
+    /// What was seen.
+    pub text: String,
+}
+
+/// What the catalogue says about property `id` of the camera a dump describes.
+fn origin(dump: &DumpFile, id: u32) -> Option<SettingOrigin> {
+    use pmca_platform::catalog::{self, Doubt};
+    let camera = catalog::CameraKey {
+        model: dump.camera.model.clone(),
+        firmware: dump.camera.firmware.clone(),
+        build: dump.camera.build.clone(),
+        platform: dump.camera.model.as_deref().and_then(crate::devices::arch_of).map(String::from),
+    };
+    let c = catalog::catalog();
+    let r = c.at(id, &camera)?;
+    Some(SettingOrigin {
+        key: r.location.key.clone(),
+        label_key: catalog::label_key(&r.location.key),
+        doubt: r.doubt.map(|d| {
+            match d {
+                Doubt::NotTried => "notTried",
+                Doubt::FirmwareUnknown => "firmwareUnknown",
+                Doubt::FirmwareOutside => "firmwareOutside",
+            }
+            .to_string()
+        }),
+        observations: c
+            .observations_of(r.location)
+            .map(|o| ObservationView {
+                method: o.method.as_str().to_string(),
+                model: o.model.clone(),
+                firmware: o.firmware.clone(),
+                source: o.source.clone(),
+                text: o.text.clone(),
+            })
+            .collect(),
+    })
 }
 
 /// The property that pairs with another as setting and memory-set array.
@@ -559,6 +634,10 @@ pub fn detail(memory: &Memory, own: &BTreeMap<String, OwnName>, id: &str) -> Opt
         max_size: p.max_size,
         partner: count.and_then(|n| partner(&memory.dump, p, n, memory_sets.is_some())),
         memory_sets,
+        origin: (image == 1)
+            .then(|| parse_id(&p.id))
+            .flatten()
+            .and_then(|i| origin(&memory.dump, i)),
     })
 }
 
@@ -726,6 +805,18 @@ mod tests {
 
     fn query(text: &str) -> MemoryQuery {
         MemoryQuery { text: text.to_string(), limit: 50, ..MemoryQuery::default() }
+    }
+
+    #[test]
+    fn the_detail_says_which_setting_the_catalogue_places_here_and_on_what_grounds() {
+        let m = Memory::new(dump("01"));
+        let own = BTreeMap::new();
+        let origin = detail(&m, &own, "0x010704fd").unwrap().origin.unwrap();
+        assert_eq!(origin.key, "palNtsc");
+        assert_eq!(origin.label_key, "setting-pal-ntsc");
+        assert_eq!(origin.doubt, None);
+        assert!(origin.observations.iter().all(|o| o.method == "community"));
+        assert!(detail(&m, &own, "0x00020000").unwrap().origin.is_none());
     }
 
     #[test]
