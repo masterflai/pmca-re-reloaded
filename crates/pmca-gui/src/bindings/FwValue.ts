@@ -6,7 +6,7 @@
  */
 export type FwValue = { 
 /**
- * The option's name, such as `VAL_16_9`.
+ * The option's name, such as `WIDE_16_9`.
  */
 name: string, 
 /**

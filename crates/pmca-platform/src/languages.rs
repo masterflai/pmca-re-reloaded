@@ -38,8 +38,8 @@ pub const REGION_JAPAN: &str = "J1";
 /// The reboot itself has not been seen here on a Japanese body.
 const JAPAN_UNSUPPORTED: [usize; 2] = [7, 8];
 
-/// Models whose firmware keeps both Chinese menu fonts in its read-only
-/// system image, where no clean-up can remove them. On these, a Japanese
+/// Models that keep both Chinese menu fonts in a read-only part of the
+/// system, where no clean-up can remove them. On these, a Japanese
 /// camera has what it needs to draw the Chinese entries, so they need no
 /// precaution. Checked on each of these models; sorted.
 const CHINESE_FONTS_BUILT_IN: &[&str] = &[

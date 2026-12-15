@@ -921,6 +921,7 @@ mod tests {
             evidence: "fw-log".to_string(),
             conflict: false,
             table: "p/t".to_string(),
+            usb_read: false,
         });
         file
     }
@@ -928,20 +929,20 @@ mod tests {
     #[test]
     fn a_comparison_carries_the_names_its_dumps_brought() {
         let options = CompareOptions { auto_noise: false, ..CompareOptions::default() };
-        let a = (PathBuf::from("a.json"), named_dump(9, "BKID_A"));
+        let a = (PathBuf::from("a.json"), named_dump(9, "NAME_A"));
         let b = (PathBuf::from("b.json"), dump_of([9, 9, 9, 9], 8));
         let report = compare_with_names(&[a.clone(), b], &options, &[]);
         let row = report.rows.iter().find(|r| r.id == FIRST).unwrap();
-        assert_eq!(row.fw_name.as_ref().unwrap().name, "BKID_A");
+        assert_eq!(row.fw_name.as_ref().unwrap().name, "NAME_A");
         assert_eq!(row.fw_name_for, Some(vec![1]));
-        assert!(report_text(&localizer(), &report).contains("fw=\"BKID_A\" [fw-log] (only #1)"));
+        assert!(report_text(&localizer(), &report).contains("fw=\"NAME_A\" [fw-log] (only #1)"));
         let named = Filter { only_fw_named: true, ..Filter::default() };
         assert_eq!(report.filtered(&named).rows.len(), 1);
 
-        let c = (PathBuf::from("c.json"), named_dump(8, "BKID_C"));
+        let c = (PathBuf::from("c.json"), named_dump(8, "NAME_C"));
         let report = compare_with_names(&[a, c], &options, &[]);
         let fw = report.rows.iter().find(|r| r.id == FIRST).unwrap().fw_name.clone().unwrap();
-        assert_eq!(fw.name, "BKID_A | BKID_C");
+        assert_eq!(fw.name, "NAME_A | NAME_C");
         assert!(fw.conflict);
         assert!(report.rows.iter().find(|r| r.id == FIRST).unwrap().fw_name_for.is_none());
     }
@@ -952,17 +953,18 @@ mod tests {
             evidence: "fw-log".to_string(),
             conflict: false,
             table: "p/t".to_string(),
+            usb_read: false,
         })
     }
 
     #[test]
     fn different_models_line_up_by_firmware_name() {
-        let mut a = named_dump(9, "BKID_APP_SAME");
+        let mut a = named_dump(9, "SAME_NAME");
         a.camera.model = Some("ILCE-6000".to_string());
         let mut b = dump_of([9, 9, 9, 9], 9);
         b.camera.model = Some("DSC-RX1R".to_string());
         let second = b.properties.iter_mut().find(|p| p.id == "0x00e70001").unwrap();
-        second.fw_name = named("BKID_APP_SAME");
+        second.fw_name = named("SAME_NAME");
         second.hex = "09".to_string();
         let files = [(PathBuf::from("a.json"), a), (PathBuf::from("b.json"), b)];
         let options =
@@ -971,7 +973,7 @@ mod tests {
         let row = report
             .rows
             .iter()
-            .find(|r| r.fw_name.as_ref().is_some_and(|f| f.name == "BKID_APP_SAME"))
+            .find(|r| r.fw_name.as_ref().is_some_and(|f| f.name == "SAME_NAME"))
             .unwrap();
         assert_eq!(
             row.ids_by_source.as_deref(),

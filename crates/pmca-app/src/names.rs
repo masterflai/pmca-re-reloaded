@@ -25,6 +25,11 @@ pub struct FwName {
     pub conflict: bool,
     /// The table it came from, as `plugin/table`.
     pub table: String,
+    /// Whether the table says the camera changes this property whenever it is
+    /// read over USB, so a difference in it means nothing.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[cfg_attr(test, ts(skip))]
+    pub usb_read: bool,
 }
 
 impl FwName {
@@ -36,6 +41,7 @@ impl FwName {
             evidence: named.evidence.as_str().to_string(),
             conflict: named.conflict,
             table: format!("{}/{}", named.table.plugin, named.table.id),
+            usb_read: named.entry.usb_read,
         }
     }
 }
@@ -52,7 +58,7 @@ pub fn lookup(view: &NameView<'_>, id: u32) -> Option<FwName> {
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub struct FwValue {
-    /// The option's name, such as `VAL_16_9`.
+    /// The option's name, such as `WIDE_16_9`.
     pub name: String,
     /// `fw-table`, `fw-log`, `camset`, `analysis` or `camera`.
     pub evidence: String,
@@ -207,6 +213,7 @@ pub fn search(all: &[NameTable], text: &str, camera: Option<&CameraKey>) -> Vec<
                             evidence: e.evidence.as_str().to_string(),
                             conflict: false,
                             table: format!("{}/{}", t.plugin, t.id),
+                            usb_read: e.usb_read,
                         };
                         hit(*i, fw)
                     })
@@ -322,6 +329,7 @@ mod tests {
             evidence: "fw-table".to_string(),
             conflict: false,
             table: "p/t".to_string(),
+            usb_read: false,
         }
     }
 
@@ -337,17 +345,17 @@ mod tests {
     #[test]
     fn search_finds_names_and_ids_with_and_without_a_camera() {
         let all = [
-            table("a", &["ILCE-6000"], "0x010704fd\tBKID_APP_MENU_NTSC_PAL\t\tfw-log\t"),
-            table("b", &["ILCE-7CR"], "0x02cf0001\tBKID_OTHER\t\tfw-table\t"),
+            table("a", &["ILCE-6000"], "0x010704fd\tVIDEO_SYSTEM_NTSC_PAL\t\tfw-log\t"),
+            table("b", &["ILCE-7CR"], "0x02cf0001\tOTHER_NAME\t\tfw-table\t"),
         ];
         let hits = search(&all, "ntsc", None);
         assert_eq!(hits.len(), 1);
         assert_eq!(hits[0].id, "0x010704fd");
         assert_eq!(hits[0].fw.table, "a/t");
-        assert_eq!(search(&all, "0x02CF0001", None)[0].fw.name, "BKID_OTHER");
+        assert_eq!(search(&all, "0x02CF0001", None)[0].fw.name, "OTHER_NAME");
 
         let a6000 = camera_key_of(Some("ILCE-6000"), None, None);
-        assert_eq!(search(&all, "bkid", Some(&a6000)).len(), 1);
+        assert_eq!(search(&all, "video", Some(&a6000)).len(), 1);
         assert_eq!(search(&all, "010704fd", Some(&a6000)).len(), 1);
         assert!(search(&all, "other", Some(&a6000)).is_empty());
         assert!(search(&all, "  ", None).is_empty());
@@ -355,19 +363,19 @@ mod tests {
 
     #[test]
     fn value_name_converts_bytes_as_little_endian_and_rejects_other_sizes() {
-        let rows = "0x00510014\tBKID_ASPECT\t\tfw-table\t\n=value\t0x00510014\t0\tVAL_OFF\tfw-table\n=value\t0x00510014\t0x03\tVAL_16_9\tcamera\n";
+        let rows = "0x00510014\tASPECT_RATIO\t\tfw-table\t\n=value\t0x00510014\t0\tOFF\tfw-table\n=value\t0x00510014\t0x03\tWIDE_16_9\tcamera\n";
         let t = table("a", &["ILCE-6000"], rows);
         let camera = camera_key_of(Some("ILCE-6000"), None, None);
         let tables = [t];
         let view = NameView::new(&tables, &camera);
 
-        assert_eq!(value_name(&view, 0x0051_0014, &[0]).unwrap().name, "VAL_OFF");
+        assert_eq!(value_name(&view, 0x0051_0014, &[0]).unwrap().name, "OFF");
         let v = value_name(&view, 0x0051_0014, &[3]).unwrap();
-        assert_eq!(v.name, "VAL_16_9");
+        assert_eq!(v.name, "WIDE_16_9");
         assert_eq!(v.evidence, "camera");
         assert_eq!(v.table, "a/t");
         // 0x0003 as little-endian u16.
-        assert_eq!(value_name(&view, 0x0051_0014, &[3, 0]).unwrap().name, "VAL_16_9");
+        assert_eq!(value_name(&view, 0x0051_0014, &[3, 0]).unwrap().name, "WIDE_16_9");
         assert!(value_name(&view, 0x0051_0014, &[3, 0, 0]).is_none());
         assert!(value_name(&view, 0x0051_0014, &[9]).is_none());
         assert!(value_name(&view, 0x0099_0000, &[0]).is_none());

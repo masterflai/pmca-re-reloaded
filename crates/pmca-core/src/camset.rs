@@ -288,8 +288,8 @@ pub struct SetLink {
     pub array: Option<u32>,
     /// Whether that array is the property right after the live element.
     pub beside: bool,
-    /// Whether it was found by matching `BKID_APP_MR_<x>` to the live
-    /// element's `BKID_APP_<x>` name rather than by position or by value.
+    /// Whether it was found through the name table's pairing of the live
+    /// element with its memory-set array rather than by position or by value.
     pub by_name: bool,
 }
 
@@ -316,7 +316,7 @@ pub struct Bridge {
 /// firmware names. See [`bridge_with_names`] for the rule and the name-aware
 /// variant.
 pub fn bridge<D: AsRef<[u8]>>(file: &Camset, backup: &BackupFile<D>) -> Result<Bridge> {
-    bridge_with_names(file, backup, &|_| None)
+    bridge_with_names(file, backup, &|_| None, &|_| None)
 }
 
 /// Set the records of `file` against the properties of `backup`.
@@ -327,15 +327,17 @@ pub fn bridge<D: AsRef<[u8]>>(file: &Camset, backup: &BackupFile<D>) -> Result<B
 /// one right after the live value. Values are compared, not assumed, so a
 /// backup from another camera or another day shows up as `Differs`.
 ///
-/// `names` looks up a property's firmware name, when one is installed: a live
-/// property is named `BKID_APP_<x>`, its memory-set array `BKID_APP_MR_<x>`,
-/// and element `i` of an array record `<stem><i>`. A name is only trusted when
-/// it resolves to exactly one property; otherwise the positional rule above
+/// `names` looks up a property's name, when a name table is installed: element
+/// `i` of an array record is named `<stem><i>`. A name is only trusted when it
+/// resolves to exactly one property. `memory_set` gives the array a name table
+/// pairs with a property as the holder of its memory sets; it is only used
+/// when that array has the shape of one. Otherwise the positional rule above
 /// decides, same as in [`bridge`].
 pub fn bridge_with_names<D: AsRef<[u8]>>(
     file: &Camset,
     backup: &BackupFile<D>,
     names: &dyn Fn(u32) -> Option<String>,
+    memory_set: &dyn Fn(u32) -> Option<u32>,
 ) -> Result<Bridge> {
     let props: BTreeMap<u16, Property> = backup
         .list_properties()?
@@ -448,10 +450,9 @@ pub fn bridge_with_names<D: AsRef<[u8]>>(
                 let (array, by_name) = if beside {
                     (next, false)
                 } else if let Some(k) = index
-                    .and_then(name_of)
-                    .as_deref()
-                    .and_then(bkid_suffix)
-                    .and_then(|x| find_by_name(&props, names, &format!("BKID_APP_MR_{x}")))
+                    .and_then(|k| memory_set((BACKUP_SUBSYSTEM << 16) | u32::from(k)))
+                    .filter(|a| a >> 16 == BACKUP_SUBSYSTEM)
+                    .map(|a| a as u16)
                     .filter(|&k| {
                         props.get(&k).is_some_and(|p| {
                             p.attr & attr::ARRAY_DATA != 0
@@ -499,12 +500,6 @@ fn find_by_name(
         (Some(k), None) => Some(k),
         _ => None,
     }
-}
-
-/// The part of a live property's name after the `BKID_APP_` prefix, for
-/// pairing it with its memory-set array's name `BKID_APP_MR_<x>`.
-fn bkid_suffix(name: &str) -> Option<&str> {
-    name.strip_prefix("BKID_APP_")
 }
 
 /// Element `i` of a record, if it has one.
@@ -772,30 +767,33 @@ mod tests {
     }
 
     #[test]
-    fn a_name_locates_a_memory_set_array_the_positional_search_cannot() {
+    fn a_table_pairing_locates_a_memory_set_array_the_positional_search_cannot() {
         const ARRAY: u16 = attr::ARRAY_DATA;
         const SUB: u32 = BACKUP_SUBSYSTEM << 16;
         let file =
             parse(&build(&[&[(0x10, 1, &[5])], &[(0x10, 1, &[6])], &[(0x10, 1, &[6])]])).unwrap();
         // Two array properties hold the same values, so the value-based
-        // search alone cannot single one out; the name can.
+        // search alone cannot single one out; the table's pairing can.
         let image = backup(&[
             (SUB | 0x10, 0, &[5]),
             (SUB | 0x50, ARRAY, &[5, 6, 6]),
             (SUB | 0x51, ARRAY, &[5, 6, 6]),
         ]);
-        let names = |id: u32| match id {
-            x if x == (SUB | 0x10) => Some("BKID_APP_FOO".to_string()),
-            x if x == (SUB | 0x50) => Some("BKID_APP_MR_FOO".to_string()),
-            _ => None,
-        };
-        let b = bridge_with_names(&file, &BackupFile::new(&image).unwrap(), &names).unwrap();
+        let pairs = |id: u32| (id == (SUB | 0x10)).then_some(SUB | 0x50);
+        let b =
+            bridge_with_names(&file, &BackupFile::new(&image).unwrap(), &|_| None, &pairs).unwrap();
         assert_eq!(b.set_links.len(), 1);
         assert_eq!(b.set_links[0].array, Some(SUB | 0x50));
         assert!(b.set_links[0].by_name);
         assert!(!b.set_links[0].beside);
 
-        // Without names, the same backup cannot be resolved.
+        // A pairing with something that is no memory-set array is ignored.
+        let wrong = |id: u32| (id == (SUB | 0x10)).then_some(SUB | 0x10);
+        let b =
+            bridge_with_names(&file, &BackupFile::new(&image).unwrap(), &|_| None, &wrong).unwrap();
+        assert_eq!(b.set_links[0].array, None);
+
+        // Without a table, the same backup cannot be resolved.
         let plain = bridge(&file, &BackupFile::new(&image).unwrap()).unwrap();
         assert_eq!(plain.set_links[0].array, None);
     }
@@ -808,12 +806,13 @@ mod tests {
         // addresses neither the stride-1 nor the stride-2 rule would try.
         let image = backup(&[(SUB | 0x20, 0, &[1]), (SUB | 0x99, 0, &[2]), (SUB | 0x9a, 0, &[3])]);
         let names = |id: u32| match id {
-            x if x == (SUB | 0x20) => Some("BKID_APP_BAR0".to_string()),
-            x if x == (SUB | 0x99) => Some("BKID_APP_BAR1".to_string()),
-            x if x == (SUB | 0x9a) => Some("BKID_APP_BAR2".to_string()),
+            x if x == (SUB | 0x20) => Some("BAR0".to_string()),
+            x if x == (SUB | 0x99) => Some("BAR1".to_string()),
+            x if x == (SUB | 0x9a) => Some("BAR2".to_string()),
             _ => None,
         };
-        let b = bridge_with_names(&file, &BackupFile::new(&image).unwrap(), &names).unwrap();
+        let b =
+            bridge_with_names(&file, &BackupFile::new(&image).unwrap(), &names, &|_| None).unwrap();
         assert_eq!(b.live[0].placement, Placement::Named);
         assert!(b.live[0].by_name);
         assert_eq!(b.live[0].properties, [SUB | 0x20, SUB | 0x99, SUB | 0x9a]);

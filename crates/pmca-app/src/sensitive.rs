@@ -335,33 +335,29 @@ mod tests {
     }
 
     #[test]
-    fn firmware_names_point_at_the_kind() {
+    fn names_point_at_the_kind() {
         for (name, kind) in [
-            ("BKID_APP_WIFI_SSID", Kind::NetworkName),
-            ("BKID_NET_WLAN_PASSWORD", Kind::Credentials),
-            ("BKID_FTP_SERVER_USER", Kind::Credentials),
-            ("BKID_NET_SSH_FINGER_PRINT", Kind::Credentials),
-            ("BKID_NET_MAC_ADDRESS", Kind::Address),
-            ("BKID_APP_LICENSE_INFO", Kind::Account),
-            ("BKID_APP_IPTC_CREATOR", Kind::Iptc),
-            ("BKID_APP_DEVICE_NAME", Kind::NetworkName),
-            ("BKID_APP_OWNER_NAME", Kind::Owner),
-            ("BKID_BLUETOOTH_PAIRING_LIST", Kind::Pairing),
-            ("BKID_APP_FTP_SERVER_PASSWORD", Kind::Credentials),
-            ("PARENT_CHILD_SERVER_CAMERA_SSH_FINGER_PRINT_FIRST_HALF", Kind::Credentials),
-            ("BKID_MAC_ADDR", Kind::Address),
-            ("BKID_NET_SERVICE_DEVICE_NAME_VALID", Kind::NetworkName),
-            ("BKID_APP_LICENSE_KEY", Kind::Account),
+            ("HOME_WIFI_SSID", Kind::NetworkName),
+            ("WLAN_PASSWORD", Kind::Credentials),
+            ("FTP_USER", Kind::Credentials),
+            ("REMOTE_SSH_FINGER_PRINT", Kind::Credentials),
+            ("WIRED_MAC_ADDRESS", Kind::Address),
+            ("APP_LICENSE_STATE", Kind::Account),
+            ("IPTC_CREATOR", Kind::Iptc),
+            ("MY_DEVICE_NAME", Kind::NetworkName),
+            ("CAMERA_OWNER_NAME", Kind::Owner),
+            ("BLUETOOTH_PAIRING_LIST", Kind::Pairing),
+            ("UPLOAD_SERVER_PASSWORD", Kind::Credentials),
+            ("SERVER_SSH_FINGER_PRINT_FIRST_HALF", Kind::Credentials),
+            ("ETH_MAC_ADDR", Kind::Address),
+            ("SERVICE_DEVICE_NAME_VALID", Kind::NetworkName),
+            ("LICENSE_KEY", Kind::Account),
         ] {
             assert_eq!(by_name(name), Some(kind), "{name}");
         }
-        for name in [
-            "BKID_APP_MR_SHUTTER_SPEED",
-            "BKID_APP_OWNERSHIP_FLAG",
-            "BKID_APP_MENU_NTSC_PAL",
-            "BKID_DISPLAY_EVF_DEVICE",
-            "BKID_APP_SETTING_GRID",
-        ] {
+        for name in
+            ["MEMORY_SHUTTER_SPEED", "OWNERSHIP_FLAG", "VIDEO_NTSC_PAL", "EVF_DEVICE", "GRID_LINE"]
+        {
             assert_eq!(by_name(name), None, "{name}");
         }
     }

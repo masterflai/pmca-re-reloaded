@@ -9,7 +9,7 @@
 //!
 //! A property id is `subsystem << 16 | index`; the subsystem groups loosely
 //! by theme (confirmed by the settings already in [`PROPERTIES`] and by
-//! independent firmware-template analysis, not an official Sony document –
+//! checks on many models, not an official Sony document –
 //! treat it as a rough map when placing a new setting, not as a guarantee
 //! that every index in a subsystem fits the theme):
 //!

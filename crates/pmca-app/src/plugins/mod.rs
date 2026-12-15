@@ -848,7 +848,7 @@ mod tests {
         let manifest = r#"{ "api": 1, "id": "demo", "name": "Demo", "version": "1",
             "names": [{ "id": "legacy", "file": "names/legacy.tsv",
                         "scope": { "platforms": ["CXD90014"] }, "source": "test", "license": "CC0-1.0" }] }"#;
-        let table = "#pmca-names/1\n0x003e0005\tBKID_MODEL_NAME\t16\tfw-log\n";
+        let table = "#pmca-names/1\n0x003e0005\tMODEL_NAME\t16\tfw-log\n";
         let read = |manifest: &str, table: &str| {
             read_archive(
                 &archive(&[
@@ -859,7 +859,7 @@ mod tests {
             )
         };
         let plugin = read(manifest, table).unwrap();
-        assert_eq!(plugin.names[0].entries[&0x003e_0005].name, "BKID_MODEL_NAME");
+        assert_eq!(plugin.names[0].entries[&0x003e_0005].name, "MODEL_NAME");
         let info = plugin.info(false);
         assert_eq!((info.names, info.permissions), (1, vec!["names".to_string()]));
 
@@ -876,7 +876,7 @@ mod tests {
         let manifest = r#"{ "api": 1, "id": "demo", "name": "Demo", "version": "1",
             "names": [{ "id": "legacy", "file": "names/legacy.tsv",
                         "scope": { "platforms": ["CXD90014"] }, "source": "test", "license": "CC0-1.0" }] }"#;
-        let table = "#pmca-names/1\n0x00510014\tBKID_ASPECT\t\tfw-table\t\n=value\t0x00510014\t0\tVAL_OFF\tfw-table\n=value\t0x00510014\t0x03\tVAL_16_9\tcamera\n";
+        let table = "#pmca-names/1\n0x00510014\tASPECT_RATIO\t\tfw-table\t\n=value\t0x00510014\t0\tOFF\tfw-table\n=value\t0x00510014\t0x03\tWIDE_16_9\tcamera\n";
         let plugin = read_archive(
             &archive(&[
                 ("plugin.json", manifest.as_bytes()),
@@ -885,7 +885,7 @@ mod tests {
             "x",
         )
         .unwrap();
-        assert_eq!(plugin.names[0].entries[&0x0051_0014].values[&3].name, "VAL_16_9");
+        assert_eq!(plugin.names[0].entries[&0x0051_0014].values[&3].name, "WIDE_16_9");
         assert_eq!(plugin.info(false).values, 2);
     }
 

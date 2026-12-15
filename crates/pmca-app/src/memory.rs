@@ -506,12 +506,30 @@ pub fn groups(
         .collect()
 }
 
-/// For each subsystem, the first word after `BKID_` its firmware names share most.
+/// For each subsystem, the first word its firmware names share most, after a
+/// leading word nearly every name in the dump starts with (in a dump with a\n/// handful of names, no word counts as such).
 fn labels(dump: &DumpFile) -> HashMap<String, String> {
+    let names: Vec<&str> = dump
+        .properties
+        .iter()
+        .filter_map(|p| p.fw_name.as_ref().filter(|fw| !fw.conflict))
+        .map(|fw| fw.name.as_str())
+        .collect();
+    let mut firsts: HashMap<&str, usize> = HashMap::new();
+    for name in &names {
+        if let Some((first, _)) = name.split_once('_') {
+            *firsts.entry(first).or_default() += 1;
+        }
+    }
+    let prefix = firsts
+        .into_iter()
+        .max_by_key(|(_, n)| *n)
+        .filter(|(_, n)| names.len() >= 8 && *n * 10 >= names.len() * 9)
+        .map(|(word, _)| format!("{word}_"));
     let mut words: HashMap<&str, HashMap<&str, usize>> = HashMap::new();
     for p in &dump.properties {
         let Some(fw) = &p.fw_name else { continue };
-        let rest = fw.name.strip_prefix("BKID_").unwrap_or(&fw.name);
+        let rest = prefix.as_deref().and_then(|x| fw.name.strip_prefix(x)).unwrap_or(&fw.name);
         let word = rest.split('_').next().unwrap_or(rest);
         if !word.is_empty() && !fw.conflict {
             *words.entry(&p.subsystem).or_default().entry(word).or_default() += 1;
@@ -767,14 +785,14 @@ mod tests {
             scope: names::Scope { models: vec!["ILCE-6000".to_string()], ..Default::default() },
             source: String::new(),
             entries: pmca_platform::names::parse_table(
-                "#pmca-names/1\n0x00020000\tBKID_TEST_ONE\t\tfw-table\t",
+                "#pmca-names/1\n0x00020000\tTEST_ONE\t\tfw-table\t",
             )
             .unwrap(),
         };
         fill_names(&mut d, &[table]);
-        assert_eq!(d.properties[1].fw_name.as_ref().unwrap().name, "BKID_TEST_ONE");
+        assert_eq!(d.properties[1].fw_name.as_ref().unwrap().name, "TEST_ONE");
         let m = Memory::new(d);
-        assert_eq!(page(&m, &BTreeMap::new(), &query("bkid_test")).total, 1);
+        assert_eq!(page(&m, &BTreeMap::new(), &query("test_one")).total, 1);
         assert_eq!(groups(&m, &BTreeMap::new(), &query(""))[0].label.as_deref(), Some("TEST"));
     }
 
@@ -787,7 +805,7 @@ mod tests {
             scope: names::Scope { models: vec!["ILCE-6000".to_string()], ..Default::default() },
             source: String::new(),
             entries: pmca_platform::names::parse_table(
-                "#pmca-names/1\n0x00020000\tBKID_APP_WIFI_SSID\t\tfw-log\t",
+                "#pmca-names/1\n0x00020000\tWIFI_SSID\t\tfw-log\t",
             )
             .unwrap(),
         };

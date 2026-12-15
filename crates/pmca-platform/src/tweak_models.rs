@@ -7,9 +7,9 @@
 //! different meaning, so the value check alone could write into the wrong
 //! setting.
 //!
-//! A model is listed when Sony's factory backup templates of every firmware
-//! examined for it hold the property with the size and factory value the tweak
-//! expects. Models whose firmware could not be examined are not listed.
+//! A model is listed when the property was checked to have the size and factory
+//! value the tweak expects on every firmware version checked for it. Models that
+//! could not be checked are not listed.
 
 /// Bodies whose factory recording limit is 29m50s (`0, 29, 50`).
 ///
@@ -29,7 +29,7 @@ pub const REC_LIMIT: &[&str] = &[
     "DSC-RX100M5",
     "DSC-RX10M2",
     "DSC-RX10M4",
-    // Not in the factory templates; an RX1R II read `0, 29, 50` (hardware test 5.46).
+    // An RX1R II read `0, 29, 50` (hardware test 5.46).
     "DSC-RX1RM2",
     "DSC-WX220",
     "DSC-WX350",
@@ -208,8 +208,8 @@ pub const APP_MENU: &[&str] = &[
     "ZV-1A",
     "ZV-E10",
 ];
-/// Bodies sold without RAW whose firmware records RAW+JPEG when the file
-/// format setting says so (issue #37).
+/// Bodies sold without RAW that record RAW+JPEG when the file format setting
+/// says so (issue #37).
 ///
 /// The DSC-HX400 is the one it was found and checked on, firmware 2.10. The
 /// others share its platform (HX60, WX220, WX350) or that of the RAW-capable
