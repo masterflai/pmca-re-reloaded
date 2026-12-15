@@ -12,6 +12,11 @@
 //! is there, and reads every one back. Both go through the "Jiritsu" file
 //! commands: the service-mode file access answers 128 on these bodies.
 //! Reported working on an ILCE-7CM2 and an ILCE-7CR with firmware 2.01.
+//!
+//! Many more models keep the fonts there (listed in `fonts_table.rs`). The
+//! same file name holds different bytes on different firmware, so a file counts
+//! as Sony's when it is one of those, and a restore takes only the files of the
+//! camera's own model.
 
 use std::path::Path;
 
@@ -29,25 +34,13 @@ const FONT_DIR: &str = "/tmp/jiritsu/../images/";
 /// `/usr/share/app/fontlist.dat`, as the Jiritsu commands name it.
 const FONTLIST: &str = "/tmp/jiritsu/../../usr/share/app/fontlist.dat";
 
-/// One of Sony's font files, as `appli.sum` of the firmware update lists it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct OfficialFont {
-    /// File name in `/tmp/images`.
-    pub name: &'static str,
-    /// Size in bytes.
-    pub size: usize,
-    /// CRC-32 as `appli.sum` gives it.
-    pub crc32: u32,
-}
+/// The files Sony's updates put into `/tmp/images`. Only the two Chinese
+/// fonts are drawn from there; the icon font comes along with them.
+pub const FONT_NAMES: [&str; 3] =
+    ["MYingHeiC-GB18030-SJ_wIcon.ltt", "MYingHeiC-Big5-SJ_wIcon.ltt", "Sony_DI_Icons.ttf"];
 
-/// The files of firmware 2.01 of the ILCE-7CM2 and ILCE-7CR, which are the
-/// same on both bodies.
-pub const OFFICIAL: &[OfficialFont] = &[
-    OfficialFont { name: "MYingHeiC-GB18030-SJ_wIcon.ltt", size: 2_054_740, crc32: 0xdf49_8135 },
-    OfficialFont { name: "MYingHeiC-Big5-SJ_wIcon.ltt", size: 1_150_740, crc32: 0x4f5e_5327 },
-    OfficialFont { name: "Sony_DI_Icons.ttf", size: 622_344, crc32: 0x603c_124b },
-];
-
+/// Backup property holding the model name.
+const MODEL_NAME: u32 = 0x003e_0005;
 /// The two fonts the language list draws its Chinese rows in.
 const CHINESE: [&str; 2] = ["MYingHeiC-GB18030-SJ_wIcon.ltt", "MYingHeiC-Big5-SJ_wIcon.ltt"];
 
@@ -58,7 +51,8 @@ const CHINESE: [&str; 2] = ["MYingHeiC-GB18030-SJ_wIcon.ltt", "MYingHeiC-Big5-SJ
 pub enum FontState {
     /// Not there.
     Missing,
-    /// Sony's file, byte for byte as `appli.sum` lists it.
+    /// Sony's file for one of the listed models and firmware versions, byte
+    /// for byte.
     Official,
     /// There, but not a file listed here; left as it is.
     Other {
@@ -88,7 +82,7 @@ pub struct FontReport {
     /// The camera's `fontlist.dat` points both Chinese fonts to
     /// `/tmp/images`; without that the program neither judges nor writes.
     pub layout_known: bool,
-    /// Every file of [`OFFICIAL`], as found (after a restore: as written).
+    /// Every file of [`FONT_NAMES`], as found (after a restore: as written).
     pub files: Vec<FontFile>,
     /// The files a restore wrote.
     pub written: Vec<String>,
@@ -105,17 +99,26 @@ impl FontReport {
     }
 }
 
+/// `(model, firmware, file name, size, CRC-32)`, as in [`crate::fonts_table`].
+type Table = [(&'static str, &'static str, &'static str, usize, u32)];
+
+/// Whether `data` is file `name` of one of Sony's updates in `table`, of
+/// `model` when one is given.
+fn is_sonys(table: &Table, name: &str, data: &[u8], model: Option<&str>) -> bool {
+    let crc = pmca_core::fdat::crc32(data);
+    table.iter().any(|&(m, _, n, size, c)| {
+        n == name && size == data.len() && c == crc && model.is_none_or(|model| m == model)
+    })
+}
+
 /// What `data`, read from the camera as `name`, is.
-fn state_of(font: &OfficialFont, data: Option<&[u8]>) -> FontState {
+fn state_of(table: &Table, name: &str, data: Option<&[u8]>) -> FontState {
     match data {
         None => FontState::Missing,
-        Some(d) if d.len() == font.size && pmca_core::fdat::crc32(d) == font.crc32 => {
-            FontState::Official
-        }
+        Some(d) if is_sonys(table, name, d, None) => FontState::Official,
         Some(d) => FontState::Other { size: d.len(), crc32: pmca_core::fdat::crc32(d) },
     }
 }
-
 /// Whether `fontlist.dat` sends both Chinese fonts to `/tmp/images`.
 fn layout_known(fontlist: &[u8]) -> bool {
     let text = String::from_utf8_lossy(fontlist);
@@ -131,14 +134,14 @@ impl Drop for Service {
     }
 }
 
-/// Read `fontlist.dat` and every file of [`OFFICIAL`]; changes nothing.
+/// Read `fontlist.dat` and every file of [`FONT_NAMES`]; changes nothing.
 fn read_state(cam: &mut SenserCamera<NusbBackend>) -> Result<FontReport> {
     let fontlist = cam.jiritsu_read_file(FONTLIST)?;
     let mut files = Vec::new();
-    for font in OFFICIAL {
-        let data = cam.jiritsu_read_file(&format!("{FONT_DIR}{}", font.name))?;
-        files
-            .push(FontFile { name: font.name.to_string(), state: state_of(font, data.as_deref()) });
+    for name in FONT_NAMES {
+        let data = cam.jiritsu_read_file(&format!("{FONT_DIR}{name}"))?;
+        let state = state_of(crate::fonts_table::FONTS, name, data.as_deref());
+        files.push(FontFile { name: name.to_string(), state });
     }
     Ok(FontReport {
         layout_known: fontlist.as_deref().is_some_and(layout_known),
@@ -160,41 +163,44 @@ pub fn inspect(l: &Localizer, sink: &mut dyn ProgressSink) -> Result<FontReport>
     read_state(&mut cam.0)
 }
 
-/// The files to write: every missing one, from `dir`, each checked against
-/// [`OFFICIAL`] first.
+/// The files to write: every missing one, from `dir`, each checked to be
+/// Sony's file for `model` first.
 fn files_to_write(
     l: &Localizer,
     report: &FontReport,
     dir: &Path,
+    model: &str,
+    table: &Table,
 ) -> Result<Vec<(&'static str, Vec<u8>)>> {
     let mut out = Vec::new();
-    for font in OFFICIAL {
-        if !report.files.iter().any(|f| f.name == font.name && f.state == FontState::Missing) {
+    for name in FONT_NAMES {
+        if !report.files.iter().any(|f| f.name == name && f.state == FontState::Missing) {
             continue;
         }
-        let path = dir.join(font.name);
         let dir_text = dir.display().to_string();
-        let data = std::fs::read(&path).map_err(|_| {
-            Error::Operation(
-                l.tr_args("fonts-source-missing", &[("name", font.name), ("dir", &dir_text)]),
-            )
-        })?;
-        if state_of(font, Some(&data)) != FontState::Official {
-            return Err(Error::Operation(
-                l.tr_args("fonts-source-wrong", &[("name", font.name), ("dir", &dir_text)]),
-            ));
+        let args = [("name", name), ("dir", dir_text.as_str()), ("model", model)];
+        let data = std::fs::read(dir.join(name))
+            .map_err(|_| Error::Operation(l.tr_args("fonts-source-missing", &args)))?;
+        if !is_sonys(table, name, &data, Some(model)) {
+            return Err(Error::Operation(l.tr_args("fonts-source-wrong", &args)));
         }
-        out.push((font.name, data));
+        out.push((name, data));
     }
     Ok(out)
 }
 
+/// The camera's model name, from its backup.
+fn model_of(cam: &mut SenserCamera<NusbBackend>) -> Result<String> {
+    let raw = cam.read_backup(MODEL_NAME)?;
+    Ok(String::from_utf8_lossy(&raw).trim_end_matches('\0').trim().to_string())
+}
 /// Write every missing font from `dir` to the connected camera.
 ///
 /// Refused when `fontlist.dat` does not send the Chinese fonts to
-/// `/tmp/images`. A file that is there is never written over, whatever it
-/// holds. Each file from `dir` must be Sony's, by size and CRC-32, and each one
-/// written is read back whole.
+/// `/tmp/images`, or when no update of the camera's model is known. A file
+/// that is there is never written over, whatever it holds. Each file from `dir`
+/// must be Sony's file for this model, by size and CRC-32, and each one written
+/// is read back whole.
 pub fn restore(l: &Localizer, sink: &mut dyn ProgressSink, dir: &Path) -> Result<FontReport> {
     let mut cam = Service(open_service_camera(l, sink)?);
     sink.emit(ProgressEvent::step(ProgressKind::Info, l.tr("fonts-checking")));
@@ -202,7 +208,11 @@ pub fn restore(l: &Localizer, sink: &mut dyn ProgressSink, dir: &Path) -> Result
     if !report.layout_known {
         return Err(Error::Operation(l.tr("fonts-layout-unknown")));
     }
-    for (name, data) in files_to_write(l, &report, dir)? {
+    let model = model_of(&mut cam.0)?;
+    if !crate::fonts_table::FONTS.iter().any(|&(m, ..)| m == model) {
+        return Err(Error::Operation(l.tr_arg("fonts-model-unknown", "model", &model)));
+    }
+    for (name, data) in files_to_write(l, &report, dir, &model, crate::fonts_table::FONTS)? {
         sink.emit(ProgressEvent::step(ProgressKind::Info, l.tr_arg("fonts-writing", "name", name)));
         let path = format!("{FONT_DIR}{name}");
         cam.0.jiritsu_write_file(&path, &data)?;
@@ -221,21 +231,51 @@ pub fn restore(l: &Localizer, sink: &mut dyn ProgressSink, dir: &Path) -> Result
 mod tests {
     use super::*;
 
+    const ABC: u32 = 0x3524_41c2;
+
+    /// A table holding "abc" as both Chinese fonts of a "TEST-1".
+    const TABLE: &Table =
+        &[("TEST-1", "1.00", CHINESE[0], 3, ABC), ("TEST-1", "1.00", CHINESE[1], 3, ABC)];
+
     fn font(name: &str, state: FontState) -> FontFile {
         FontFile { name: name.to_string(), state }
     }
 
     #[test]
     fn a_file_is_sonys_only_with_its_size_and_checksum() {
-        let f = OfficialFont { name: "x", size: 3, crc32: pmca_core::fdat::crc32(b"abc") };
-        assert_eq!(state_of(&f, None), FontState::Missing);
-        assert_eq!(state_of(&f, Some(b"abc")), FontState::Official);
+        assert_eq!(pmca_core::fdat::crc32(b"abc"), ABC);
+        assert_eq!(state_of(TABLE, CHINESE[0], None), FontState::Missing);
+        assert_eq!(state_of(TABLE, CHINESE[0], Some(b"abc")), FontState::Official);
         assert_eq!(
-            state_of(&f, Some(b"abd")),
+            state_of(TABLE, CHINESE[0], Some(b"abd")),
             FontState::Other { size: 3, crc32: pmca_core::fdat::crc32(b"abd") }
         );
+        // Another model's file is still Sony's, but not this model's.
+        assert!(is_sonys(TABLE, CHINESE[0], b"abc", Some("TEST-1")));
+        assert!(!is_sonys(TABLE, CHINESE[0], b"abc", Some("TEST-2")));
         // The CRC-32 is zlib's, as appli.sum gives it.
         assert_eq!(pmca_core::fdat::crc32(b"123456789"), 0xcbf4_3926);
+    }
+
+    #[test]
+    fn the_table_holds_both_chinese_fonts_for_every_firmware() {
+        let table = crate::fonts_table::FONTS;
+        assert!(table.windows(2).all(|w| (w[0].0, w[0].1, w[0].2) < (w[1].0, w[1].1, w[1].2)));
+        for &(model, fw, ..) in table {
+            for name in CHINESE {
+                assert!(
+                    table.iter().any(|&(m, f, n, ..)| (m, f, n) == (model, fw, name)),
+                    "{model} {fw} {name}"
+                );
+            }
+        }
+        // The values ma1co/Sony-PMCA-RE#769 quotes for firmware 2.01.
+        for model in ["ILCE-7CM2", "ILCE-7CR"] {
+            let crc =
+                |name| table.iter().find(|&&(m, f, n, ..)| (m, f, n) == (model, "2.01", name));
+            assert_eq!(crc(CHINESE[0]).map(|e| (e.3, e.4)), Some((2_054_740, 0xdf49_8135)));
+            assert_eq!(crc(CHINESE[1]).map(|e| (e.3, e.4)), Some((1_150_740, 0x4f5e_5327)));
+        }
     }
 
     #[test]
@@ -266,7 +306,7 @@ mod tests {
     }
 
     #[test]
-    fn only_missing_files_are_taken_and_only_sonys() {
+    fn only_missing_files_are_taken_and_only_this_models() {
         let l = Localizer::new("en-US");
         let dir = std::env::temp_dir().join(format!("pmca-fonts-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
@@ -279,18 +319,24 @@ mod tests {
             ],
             written: Vec::new(),
         };
-        // The one missing file is not in the folder.
         let dir_text = dir.display().to_string();
-        let expect = |key| l.tr_args(key, &[("name", CHINESE[0]), ("dir", &dir_text)]);
-        let err = files_to_write(&l, &report, &dir).unwrap_err().to_string();
-        assert_eq!(err, expect("fonts-source-missing"));
+        let expect = |key, model| {
+            l.tr_args(key, &[("name", CHINESE[0]), ("dir", &dir_text), ("model", model)])
+        };
+        // The one missing file is not in the folder.
+        let err = files_to_write(&l, &report, &dir, "TEST-1", TABLE).unwrap_err().to_string();
+        assert_eq!(err, expect("fonts-source-missing", "TEST-1"));
         // It is there, but not Sony's.
         std::fs::write(dir.join(CHINESE[0]), b"not a font").unwrap();
-        let err = files_to_write(&l, &report, &dir).unwrap_err().to_string();
-        assert_eq!(err, expect("fonts-source-wrong"));
-        // Nothing missing, nothing to take: the folder is not even looked at.
-        let none = FontReport { files: vec![font(CHINESE[0], FontState::Official)], ..report };
-        assert!(files_to_write(&l, &none, &dir).unwrap().is_empty());
+        let err = files_to_write(&l, &report, &dir, "TEST-1", TABLE).unwrap_err().to_string();
+        assert_eq!(err, expect("fonts-source-wrong", "TEST-1"));
+        // Sony's, but another model's.
+        std::fs::write(dir.join(CHINESE[0]), b"abc").unwrap();
+        let err = files_to_write(&l, &report, &dir, "TEST-2", TABLE).unwrap_err().to_string();
+        assert_eq!(err, expect("fonts-source-wrong", "TEST-2"));
+        // This model's: taken, and only the missing one.
+        let taken = files_to_write(&l, &report, &dir, "TEST-1", TABLE).unwrap();
+        assert_eq!(taken, vec![(CHINESE[0], b"abc".to_vec())]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
