@@ -29,6 +29,8 @@ pub const REC_LIMIT: &[&str] = &[
     "DSC-RX100M5",
     "DSC-RX10M2",
     "DSC-RX10M4",
+    // an RX1R II read `0, 29, 50` (hardware test 5.46).
+    "DSC-RX1RM2",
     "DSC-WX220",
     "DSC-WX350",
     "HDR-AS200V",

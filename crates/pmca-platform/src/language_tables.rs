@@ -285,6 +285,9 @@ pub(crate) const FACTORY: &[(&str, &str, u8)] = &[
     ("DSC-RX10M4", "CX64111_HK1", 32),
     ("DSC-RX10M4", "CX64111_IN5", 32),
     ("DSC-RX10M4", "CX64111_RU3", 43),
+    // read from the cameras (hardware test 5.46).
+    ("DSC-RX1R", "CX63021_CE3", 40),
+    ("DSC-RX1RM2", "CX61101_CE3", 40),
     ("DSC-WX220", "CX63830_CA2", 10),
     ("DSC-WX220", "CX63830_E33", 54),
     ("DSC-WX220", "CX63830_J1", 1),
