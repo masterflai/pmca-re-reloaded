@@ -1750,6 +1750,7 @@ publish-fetch-failed = यह रिपॉज़िटरी पढ़ी नह
 btn-publish-download = फ़ाइल के रूप में सहेजें…
 publish-copied = क्लिपबोर्ड में कॉपी किया गया।
 publish-saved = यहाँ लिखा गया
+sources-yaml-package-hint = किसी ऐप का पैकेज नाम उसके APK में होता है (package=…); इसे --package से दें।
 btn-plugin-install = प्लगइन इंस्टॉल करें…
 plugin-install-confirm = यह प्लगइन यह कर सकता है:
 btn-confirm-plugin-install = प्लगइन इंस्टॉल करें
@@ -2088,6 +2089,7 @@ library-badge-from-camera-hint = PMCA ने यह फ़ाइल सीधे
 file-filter-backup = बैकअप इमेज
 reference-from-report = साझा रिपोर्ट से
 reference-manual = फ़ील्ड हाथ से दर्ज करें
+reference-cli-writable = परीक्षण लेखन संभव: { $command }
 tools-drop-hint = यहाँ कोई फ़ाइल खींचकर छोड़ें या ब्राउज़ करके चुनें
 tools-output = आउटपुट फ़ाइल
 nav-gps = GPS

@@ -1752,6 +1752,7 @@ publish-fetch-failed = Kunne ikke læse dette repositorium.
 btn-publish-download = Gem som fil…
 publish-copied = Kopieret til udklipsholderen.
 publish-saved = Skrevet til
+sources-yaml-package-hint = En apps pakkenavn står i dens APK (package=…); angiv det med --package.
 btn-plugin-install = Installer plugin…
 plugin-install-confirm = Dette plugin må:
 btn-confirm-plugin-install = Installer plugin
@@ -2090,6 +2091,7 @@ library-badge-from-camera-hint = PMCA læste denne fil direkte fra kameraet, og 
 file-filter-backup = Sikkerhedskopibillede
 reference-from-report = Fra en delt rapport
 reference-manual = Indtast felter manuelt
+reference-cli-writable = skrivetest mulig: { $command }
 tools-drop-hint = Træk en fil hertil, eller gennemse efter en
 tools-output = Outputfil
 nav-gps = GPS

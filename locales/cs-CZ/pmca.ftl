@@ -1752,6 +1752,7 @@ publish-fetch-failed = Tento repozitář se nepodařilo přečíst.
 btn-publish-download = Uložit jako soubor…
 publish-copied = Zkopírováno do schránky.
 publish-saved = Zapsáno do
+sources-yaml-package-hint = Název balíčku aplikace je v jejím APK (package=…); zadejte jej pomocí --package.
 btn-plugin-install = Nainstalovat zásuvný modul…
 plugin-install-confirm = Tento zásuvný modul smí:
 btn-confirm-plugin-install = Nainstalovat zásuvný modul
@@ -2090,6 +2091,7 @@ library-badge-from-camera-hint = PMCA tento soubor přečetl přímo z fotoapar�
 file-filter-backup = Obraz zálohy
 reference-from-report = Ze sdílené zprávy
 reference-manual = Zadat pole ručně
+reference-cli-writable = zkušební zápis možný: { $command }
 tools-drop-hint = Přetáhněte sem soubor nebo jej vyhledejte
 tools-output = Výstupní soubor
 nav-gps = GPS
