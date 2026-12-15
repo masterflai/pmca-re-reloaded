@@ -834,6 +834,9 @@ fonts-restored = Geschreven en teruggelezen bestanden: { $count }
 fonts-chinese-ready = Beide Chinese lettertypen zijn aanwezig: de taal-tweak kan Chinees (vereenvoudigd) en Chinees (traditioneel) inschakelen zonder dat de camera opnieuw start.
 fonts-chinese-not-ready = De twee Chinese lettertypen zijn niet allebei aanwezig: laat Chinees (vereenvoudigd) en Chinees (traditioneel) uitgeschakeld.
 fonts-restore-confirm = Hiermee worden de ontbrekende menulettertypen van Sony vanuit de opgegeven map naar de camera geschreven. Alleen ontbrekende bestanden worden geschreven; elk wordt vooraf vergeleken met de grootte en controlesom van Sony en daarna teruggelezen.
+btn-fonts-check = Chinese lettertypen controleren
+btn-fonts-restore = Lettertypen herstellen…
+fonts-gui-hint = Camera's uit de regio Japan missen vaak de twee lettertypen waarin Chinees wordt weergegeven. Controleer of deze camera ze heeft. Een ontbrekend lettertype kan worden teruggezet vanuit de officiële firmware-update van de camera: kies de map met de lettertypebestanden van Sony.
 tweaks-caution-accept = Deze twee talen toch inschakelen (op eigen risico)
 tweaks-caution-confirm = Deze twee talen kunnen het taalmenu van de camera opnieuw laten starten. In de tests tot nu toe ging er niets kapot en kon de wijziging ongedaan worden gemaakt, maar u moet de instelling misschien opnieuw opzoeken. Toch inschakelen?
 

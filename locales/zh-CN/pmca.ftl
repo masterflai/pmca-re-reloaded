@@ -827,6 +827,9 @@ fonts-restored = 已写入并读回的文件：{ $count }
 fonts-chinese-ready = 两种中文字体均已存在：语言调整可开启简体中文和繁体中文，相机不会重新启动。
 fonts-chinese-not-ready = 两种中文字体并非都存在：请保持简体中文和繁体中文为关闭状态。
 fonts-restore-confirm = 此操作会从您指定的文件夹将索尼缺失的菜单字体写入相机。仅写入缺失的文件；每个文件先与索尼的大小和校验和核对，写入后再读回。
+btn-fonts-check = 检查中文字体
+btn-fonts-restore = 恢复字体…
+fonts-gui-hint = 日本地区的相机常常缺少显示中文所用的两种字体。请检查此相机是否具有这些字体。缺失的字体可从相机的官方固件更新中放回：请选择包含索尼字体文件的文件夹。
 tweaks-caution-accept = 仍然启用这两种语言（后果自负）
 tweaks-caution-confirm = 这两种语言可能导致相机的语言菜单重新启动。在迄今为止的测试中没有造成损坏，更改也可以撤销，但您可能需要从头开始查找该设置。仍要启用吗？
 

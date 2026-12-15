@@ -18,11 +18,20 @@ All notable changes to this project are documented here. The format follows
   It goes through the camera's "Jiritsu" file commands, which still answer on
   the ILCE-7CM2 and ILCE-7CR where the usual service-mode file access does not.
 
+- Tweaks: the window checks and restores the Chinese menu fonts next to the
+  language switch of a Japanese camera; once both are confirmed, the
+  precaution disappears.
+
 ### Fixed
 
 - Tweaks: on such cameras, the language switch now confirms the Chinese fonts
   are present and then offers Chinese without the precaution; the check never
   got an answer there before.
+- Tweaks: Japanese cameras that keep the Chinese fonts in their read-only
+  system image (ILCE-6000, ILCE-7M2, DSC-RX100M3 and 40 more) get Chinese
+  without the precaution; there the fonts cannot go missing. Where the camera
+  answers only the older file access, the check now also requires Sony's
+  files, not just any file of that name.
 - Service mode: a camera still waiting on its display for the USB mode to be
   chosen is now waited for, with a request to choose "Mass Storage (MSC)",
   instead of ending the run at once. A change that reads the camera before it

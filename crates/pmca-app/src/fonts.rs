@@ -152,8 +152,18 @@ fn read_state(cam: &mut SenserCamera<NusbBackend>) -> Result<FontReport> {
 
 /// Whether both Chinese fonts are Sony's files on the camera of an open
 /// session. Any failure to tell counts as "no".
+///
+/// First through the Jiritsu commands. Where they do not answer, through the
+/// service-mode file access, which still works on some bodies; there the
+/// layout cannot be read, so only the two files are judged.
 pub(crate) fn chinese_present(cam: &mut SenserCamera<NusbBackend>) -> bool {
-    read_state(cam).is_ok_and(|r| r.chinese_present())
+    match read_state(cam) {
+        Ok(report) => report.chinese_present(),
+        Err(_) => CHINESE.iter().all(|name| {
+            cam.read_file_buffered(&format!("/tmp/images/{name}"))
+                .is_ok_and(|data| is_sonys(crate::fonts_table::FONTS, name, &data, None))
+        }),
+    }
 }
 
 /// Check the fonts on the connected camera. Only reads.

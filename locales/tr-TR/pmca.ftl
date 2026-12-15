@@ -832,6 +832,9 @@ fonts-restored = Yazılan ve geri okunan dosyalar: { $count }
 fonts-chinese-ready = İki Çince yazı tipi de mevcut: dil ayarı, kamera yeniden başlamadan Çinceyi (basitleştirilmiş) ve Çinceyi (geleneksel) açabilir.
 fonts-chinese-not-ready = İki Çince yazı tipinin ikisi birden mevcut değil: Çinceyi (basitleştirilmiş) ve Çinceyi (geleneksel) kapalı bırakın.
 fonts-restore-confirm = Bu işlem, Sony'nin eksik menü yazı tiplerini belirttiğiniz klasörden kameraya yazar. Yalnızca eksik dosyalar yazılır; her biri önce Sony'nin boyutu ve sağlama toplamıyla karşılaştırılır, sonra geri okunur.
+btn-fonts-check = Çince yazı tiplerini denetle
+btn-fonts-restore = Yazı tiplerini geri yükle…
+fonts-gui-hint = Japonya bölgesi kameralarında Çincenin gösterildiği iki yazı tipi çoğu zaman yoktur. Bu kamerada olup olmadıklarını denetleyin. Eksik olan, kameranın resmî bellenim güncellemesinden geri konabilir: Sony'nin yazı tipi dosyalarının bulunduğu klasörü seçin.
 tweaks-caution-accept = Bu iki dili yine de etkinleştir (sorumluluk size ait)
 tweaks-caution-confirm = Bu iki dil, kameranın dil menüsünün yeniden başlamasına yol açabilir. Şimdiye kadarki testlerde hiçbir şey bozulmadı ve değişiklik geri alınabildi, ancak ayarı baştan bulmanız gerekebilir. Yine de etkinleştirilsin mi?
 
