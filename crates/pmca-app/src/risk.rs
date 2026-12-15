@@ -99,6 +99,8 @@ actions! {
     LibraryNote = "library-note" => Safe,
     /// Write-protect library files, or lift it.
     LibraryProtect = "library-protect" => Safe,
+    /// Check whether the Chinese menu fonts are on the camera.
+    FontsRead = "fonts-read" => Safe,
 
     /// Install an app.
     AppInstall = "app-install" => Change,
@@ -137,6 +139,9 @@ actions! {
     CamsetDelete = "camset-delete" => Change,
     /// Rebuild a card's LUT import folder in another order.
     LutOrder = "lut-order" => Change,
+    /// Write Sony's missing menu fonts to the camera; never over a file that
+    /// is there.
+    FontsRestore = "fonts-restore" => Change,
 
     /// Write tweaks through the whole backup image.
     TweaksWholeImage = "tweaks-whole-image" => Danger,

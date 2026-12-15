@@ -56,6 +56,24 @@ pub const ADJUST_BACKUP_PDT_STAT: (u16, u16) = (0x603, 6);
 /// `(block, code)` pair: get/set backup ID1.
 pub const ADJUST_BACKUP_ID1: (u16, u16) = (0x603, 15);
 
+/// Adjust-control block of the "Jiritsu" file commands.
+///
+/// Newer bodies (ILCE-7CM2, ILCE-7CR) answer every [`pfunc::FILE_CONTROL`]
+/// request with 128; these commands still reach files there
+/// (ma1co/Sony-PMCA-RE#769). Paths are relative to `/tmp/jiritsu`, so other
+/// places are named through `..`, e.g. `/tmp/jiritsu/../images/…`.
+pub const JIRITSU_FILE_BLOCK: u16 = 0x1001;
+/// Jiritsu file command: select the path the next read or write works on.
+pub const JIRITSU_SELECT: u16 = 15;
+/// Jiritsu file command: write the selected file.
+pub const JIRITSU_WRITE: u16 = 16;
+/// Jiritsu file command: read the selected file.
+pub const JIRITSU_READ: u16 = 17;
+/// Jiritsu status: the selected file does not exist.
+pub const JIRITSU_NOT_FOUND: u32 = 0x1000_0006;
+/// The argument the read and write commands take before any data.
+const JIRITSU_WHOLE_FILE: [u8; 3] = [0, 0xff, 0];
+
 /// File control sub-command: write a file.
 pub const FILE_CONTROL_WRITE: u16 = 1;
 /// File control sub-command: read a file.
@@ -279,6 +297,54 @@ impl<B: UsbBackend> SenserCamera<B> {
         self.device.trace_packet(pfunc::ADJUST_CONTROL, &payload, limit)
     }
 
+    /// Sends one Jiritsu file command; returns its status word and the data
+    /// behind it.
+    fn jiritsu(&mut self, command: u16, data: &[u8]) -> Result<(u32, Vec<u8>)> {
+        let out = self.send_adjust_control(JIRITSU_FILE_BLOCK, command, data)?;
+        let status = out
+            .get(..4)
+            .ok_or(Error::Protocol("short jiritsu response"))?
+            .try_into()
+            .map(u32::from_le_bytes)
+            .map_err(|_| Error::Protocol("short jiritsu response"))?;
+        Ok((status, out[4..].to_vec()))
+    }
+
+    fn jiritsu_select(&mut self, path: &str) -> Result<()> {
+        if !path.is_ascii() || path.contains('\0') {
+            return Err(Error::Protocol("jiritsu path must be plain ASCII"));
+        }
+        let mut arg = vec![0];
+        arg.extend_from_slice(path.as_bytes());
+        arg.push(0);
+        match self.jiritsu(JIRITSU_SELECT, &arg)? {
+            (0, _) => Ok(()),
+            (status, _) => Err(Error::Senser(format!("jiritsu select status {status:#010x}"))),
+        }
+    }
+
+    /// Reads a file through the Jiritsu commands; `None` if it does not exist.
+    /// Only reads.
+    pub fn jiritsu_read_file(&mut self, path: &str) -> Result<Option<Vec<u8>>> {
+        self.jiritsu_select(path)?;
+        match self.jiritsu(JIRITSU_READ, &JIRITSU_WHOLE_FILE)? {
+            (0, data) => Ok(Some(data)),
+            (JIRITSU_NOT_FOUND, _) => Ok(None),
+            (status, _) => Err(Error::Senser(format!("jiritsu read status {status:#010x}"))),
+        }
+    }
+
+    /// Writes a whole file through the Jiritsu commands.
+    pub fn jiritsu_write_file(&mut self, path: &str, data: &[u8]) -> Result<()> {
+        self.jiritsu_select(path)?;
+        let mut arg = JIRITSU_WHOLE_FILE.to_vec();
+        arg.extend_from_slice(data);
+        match self.jiritsu(JIRITSU_WRITE, &arg)? {
+            (0, _) => Ok(()),
+            (status, _) => Err(Error::Senser(format!("jiritsu write status {status:#010x}"))),
+        }
+    }
+
     /// Sets backup ID1 and returns the camera's confirmation byte.
     pub fn set_backup_id1(&mut self, value: bool) -> Result<u8> {
         let (block, code) = ADJUST_BACKUP_ID1;
@@ -444,6 +510,40 @@ mod tests {
         let backend = cam.into_inner().into_inner();
         assert_eq!(sent_payload(&backend, 0), b"\x00\x00\xf1\x00\x01");
         assert_eq!(sent_payload(&backend, 1), b"\x01\x06\x1f\x00\x02");
+    }
+
+    #[test]
+    fn jiritsu_reads_a_file_and_reports_a_missing_one() {
+        let mut backend = MockBackend::new();
+        queue_reply(&mut backend, 1, 0, b"\0\0\0\0");
+        queue_reply(&mut backend, 2, 0, b"\0\0\0\0abc");
+        queue_reply(&mut backend, 3, 0, b"\0\0\0\0");
+        queue_reply(&mut backend, 4, 0, b"\x06\0\0\x10");
+        let mut cam = camera(backend);
+        assert_eq!(cam.jiritsu_read_file("/tmp/jiritsu/../a").unwrap(), Some(b"abc".to_vec()));
+        assert_eq!(cam.jiritsu_read_file("/tmp/jiritsu/../b").unwrap(), None);
+
+        let backend = cam.into_inner().into_inner();
+        assert_eq!(backend.writes[0].data[4..6], pfunc::ADJUST_CONTROL.to_le_bytes());
+        assert_eq!(sent_payload(&backend, 0), b"\x01\x10\x0f\x00\0/tmp/jiritsu/../a\0");
+        assert_eq!(sent_payload(&backend, 1), b"\x01\x10\x11\x00\0\xff\0");
+    }
+
+    #[test]
+    fn jiritsu_writes_a_file_and_refuses_a_failed_selection() {
+        let mut backend = MockBackend::new();
+        queue_reply(&mut backend, 1, 0, b"\0\0\0\0");
+        queue_reply(&mut backend, 2, 0, b"\0\0\0\0");
+        queue_reply(&mut backend, 3, 0, b"\x06\0\0\x10");
+        let mut cam = camera(backend);
+        cam.jiritsu_write_file("/tmp/jiritsu/../a", b"xy").unwrap();
+        assert!(matches!(cam.jiritsu_write_file("/x", b"z"), Err(Error::Senser(_))));
+        assert!(cam.jiritsu_read_file("/t\u{e9}").is_err());
+
+        let backend = cam.into_inner().into_inner();
+        assert_eq!(sent_payload(&backend, 1), b"\x01\x10\x10\x00\0\xff\0xy");
+        // The refused selection stops before any write is sent.
+        assert_eq!(backend.writes.len(), 3);
     }
 
     #[test]

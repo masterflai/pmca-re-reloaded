@@ -345,14 +345,17 @@ const CHINESE_FONT_PATHS: [&str; 2] =
 /// Whether this camera already has both Chinese menu fonts, checked read-only
 /// over the open service-mode session.
 ///
-/// Conservative on purpose: the exact failure a missing file produces has
-/// never been confirmed on hardware, so any read that does not cleanly
-/// succeed with data is treated the same as "missing" — never promoted to
-/// "confirmed present" on a guess.
+/// First through the Jiritsu file commands, which also reach the files on
+/// bodies whose service-mode file access answers every request with 128
+/// (ILCE-7CM2, ILCE-7CR); there both must be Sony's files by size and
+/// checksum. Then through that file access, for bodies where it works.
+/// Conservative on purpose: any read that does not cleanly succeed with data
+/// counts as "missing", never as "confirmed present" on a guess.
 fn chinese_fonts_confirmed(cam: &mut SenserCamera<NusbBackend>) -> bool {
-    CHINESE_FONT_PATHS
-        .iter()
-        .all(|path| cam.read_file_buffered(path).is_ok_and(|data| !data.is_empty()))
+    crate::fonts::chinese_present(cam)
+        || CHINESE_FONT_PATHS
+            .iter()
+            .all(|path| cam.read_file_buffered(path).is_ok_and(|data| !data.is_empty()))
 }
 
 /// The `accept_caution` to actually write for one change: the user's own
