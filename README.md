@@ -188,6 +188,10 @@ every entry cites what it rests on: a test on a real camera, the function
 analysis, a camera's settings file, or a public report such as an issue or
 another project. A place seen only on a related body is marked as such. See
 [CONTRIBUTING](CONTRIBUTING.md#report-where-a-setting-is-stored) to add one.
+Tweaks are offered where the catalogue knows the place; where it was seen only
+on a related model or on other firmware versions, the program asks before
+writing. The memory view shows, for each property, which setting the
+catalogue places there and what that rests on.
 
 **Chinese menu fonts** — many Japanese-region cameras lack the two fonts the
 menu draws Chinese in, and restart when the language list scrolls to Chinese.

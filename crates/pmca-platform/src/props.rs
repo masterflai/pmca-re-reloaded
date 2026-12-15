@@ -117,6 +117,60 @@ pub fn all() -> impl Iterator<Item = &'static PropDef> {
     PROPERTIES.iter().chain(EXTRA.get().map_or(&[][..], Vec::as_slice))
 }
 
+/// Where a named setting is stored on one camera.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Located {
+    /// First property id.
+    pub base: u32,
+    /// Number of consecutive property ids.
+    pub count: u32,
+    /// Size of each of them.
+    pub part_size: usize,
+    /// Why the place is not settled for this camera, if it is not.
+    pub doubt: Option<crate::catalog::Doubt>,
+}
+
+impl Located {
+    /// Total size of the assembled value in bytes.
+    #[must_use]
+    pub const fn size(&self) -> usize {
+        self.count as usize * self.part_size
+    }
+
+    /// The individual property ids.
+    pub fn ids(&self) -> impl Iterator<Item = u32> + '_ {
+        (0..self.count).map(move |i| self.base + i)
+    }
+}
+
+/// Where setting `name` is stored on `camera`.
+///
+/// A built-in setting is looked up in the catalogue, which knows where it sits
+/// on which models and firmware versions; one the catalogue has no place for on
+/// this camera is [`crate::Error::Unavailable`]. A setting a plugin defines keeps the
+/// one place the plugin gave it.
+pub fn locate(name: &str, camera: &crate::catalog::CameraKey) -> crate::Result<Located> {
+    let catalog = crate::catalog::catalog();
+    if catalog.setting(name).is_some() {
+        let r = catalog
+            .resolve(name, camera)
+            .ok_or_else(|| crate::Error::Unavailable(name.to_string()))?;
+        let l = r.location;
+        return Ok(Located { base: l.id, count: l.count, part_size: l.part_size, doubt: r.doubt });
+    }
+    let def = find(name).ok_or_else(|| crate::Error::Unknown(name.to_string()))?;
+    Ok(Located { base: def.base, count: def.count, part_size: def.part_size, doubt: None })
+}
+
+/// Every property id a known setting can occupy on any camera.
+pub fn all_ids() -> impl Iterator<Item = u32> {
+    let catalog = crate::catalog::catalog();
+    let mut ids: std::collections::BTreeSet<u32> =
+        catalog.locations.iter().flat_map(|l| l.ids()).collect();
+    ids.extend(EXTRA.get().into_iter().flatten().flat_map(|p| p.ids()));
+    ids.into_iter()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

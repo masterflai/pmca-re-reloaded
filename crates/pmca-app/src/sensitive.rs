@@ -20,7 +20,7 @@
 //! every byte. It always holds all of this.
 
 use pmca_i18n::Localizer;
-use pmca_platform::props;
+use pmca_platform::catalog;
 use serde::{Deserialize, Serialize};
 
 /// What kind of sensitive value a property may hold.
@@ -208,23 +208,27 @@ pub fn classify(id: u32, data: &[u8], fw_name: Option<&str>) -> Option<Kind> {
     })
 }
 
-fn by_id(id: u32, size: usize) -> Option<Kind> {
-    let known = props::PROPERTIES.iter().find(|p| p.part_size == size && p.ids().any(|i| i == id));
-    match known.map(|p| p.name) {
-        Some("serialNumber") => return Some(Kind::Serial),
-        Some(
-            "photographer1" | "photographer2" | "photographer1Alt" | "copyright1" | "copyright2"
-            | "copyright1Alt",
-        ) => return Some(Kind::Owner),
-        _ => {}
-    }
-    MEASURED.iter().find(|(i, s, _)| *i == id && *s == size).map(|(_, _, k)| *k)
+/// The settings the catalogue places at `id` with parts of `size` bytes, on
+/// any camera: without knowing the camera, every place counts.
+fn catalogued(id: u32, size: usize) -> impl Iterator<Item = &'static catalog::Setting> {
+    let c = catalog::catalog();
+    c.locations
+        .iter()
+        .filter(move |l| l.part_size == size && l.covers(id))
+        .filter_map(|l| c.setting(&l.key))
 }
 
-/// Whether the toolkit names this property as a setting, which says it is not
-/// one of the sensitive fields.
+fn by_id(id: u32, size: usize) -> Option<Kind> {
+    catalogued(id, size)
+        .filter_map(|s| s.sensitive.as_deref())
+        .find_map(|token| CATALOG.iter().copied().find(|k| k.as_str() == token))
+        .or_else(|| MEASURED.iter().find(|(i, s, _)| *i == id && *s == size).map(|(_, _, k)| *k))
+}
+
+/// Whether the catalogue names this property as a setting that is not one of
+/// the sensitive fields.
 fn known_harmless(id: u32, size: usize) -> bool {
-    props::PROPERTIES.iter().any(|p| p.part_size == size && p.ids().any(|i| i == id))
+    catalogued(id, size).next().is_some_and(|s| s.sensitive.is_none())
 }
 
 /// The kind a firmware name points at, if any.

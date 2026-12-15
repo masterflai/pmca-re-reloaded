@@ -163,7 +163,7 @@ pub fn flash_firmware(
 }
 
 /// The register whose value the camera reports as its firmware version.
-const VERSION_REGISTER_PATH: &str = "/setting/updater/dat4";
+pub(crate) const VERSION_REGISTER_PATH: &str = "/setting/updater/dat4";
 
 /// How many times to poll for the camera to return after the flash reboot.
 const POST_FLASH_ATTEMPTS: usize = 90;
@@ -220,7 +220,7 @@ fn restore_reported_version(l: &Localizer, major: u8, minor: u8, sink: &mut dyn 
 }
 
 /// Formats a version pair the way the camera displays it (`major.minor`).
-fn version_string(major: u8, minor: u8) -> String {
+pub(crate) fn version_string(major: u8, minor: u8) -> String {
     format!("{major:x}.{minor:02x}")
 }
 

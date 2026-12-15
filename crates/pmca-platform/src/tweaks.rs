@@ -12,9 +12,7 @@ use crate::languages::{
     LANG_DISABLED, LANG_ENABLED, LANGUAGE_COUNT, chinese_fonts_built_in, factory_languages,
     has_unsupported_languages, region_key, unlockable_languages,
 };
-use crate::tweak_models::{
-    APP_MENU, RAW_JPEG, RAW_JPEG_CHECKED, REC_LIMIT, REC_LIMIT_4K, USB_APP_INSTALLER,
-};
+use crate::tweak_models::RAW_JPEG;
 use crate::{Error, Result, Settings};
 
 /// How a tweak derives its values and renders its state.
@@ -46,28 +44,24 @@ struct Def {
     id: &'static str,
     prop: &'static str,
     kind: Kind,
-    /// Model names the tweak is meant for; empty means any model.
+    /// Model names the tweak is meant for; empty means any camera the
+    /// settings catalogue has a place for the setting on.
     ///
-    /// Empty only for tweaks whose property means the same thing on every
-    /// generation; the others list the models from [`crate::tweak_models`].
+    /// Not where the setting is stored, which the catalogue knows, but whom
+    /// the tweak is for: RAW+JPEG only makes sense on a body sold without RAW.
     models: &'static [&'static str],
 }
 
 const TWEAKS: &[Def] = &[
-    Def { id: "recLimit", prop: "recLimit", kind: Kind::RecLimit, models: REC_LIMIT },
-    Def { id: "recLimit4k", prop: "recLimit4k", kind: Kind::RecLimit4k, models: REC_LIMIT_4K },
+    Def { id: "recLimit", prop: "recLimit", kind: Kind::RecLimit, models: &[] },
+    Def { id: "recLimit4k", prop: "recLimit4k", kind: Kind::RecLimit4k, models: &[] },
     Def { id: "language", prop: "language", kind: Kind::Language, models: &[] },
     Def { id: "palNtscSelector", prop: "palNtscSelector", kind: Kind::Boolean, models: &[] },
     Def { id: "palNtsc", prop: "palNtsc", kind: Kind::PalNtsc, models: &[] },
     // BIONZ XR bodies: same menu entry as `palNtscSelector`, different property.
     Def { id: "palNtscSelectorXR", prop: "palNtscSelectorXR", kind: Kind::Boolean, models: &[] },
-    Def {
-        id: "usbAppInstaller",
-        prop: "usbAppInstaller",
-        kind: Kind::Boolean,
-        models: USB_APP_INSTALLER,
-    },
-    Def { id: "appMenu", prop: "appMenu", kind: Kind::Boolean, models: APP_MENU },
+    Def { id: "usbAppInstaller", prop: "usbAppInstaller", kind: Kind::Boolean, models: &[] },
+    Def { id: "appMenu", prop: "appMenu", kind: Kind::Boolean, models: &[] },
     Def { id: "rawJpeg", prop: "fileFormat", kind: Kind::RawJpeg, models: RAW_JPEG },
 ];
 
@@ -120,7 +114,8 @@ pub enum Presentation {
 pub enum Caution {
     /// Some of the languages would be ones the camera cannot display.
     UnsupportedLanguages,
-    /// The tweak was checked on another model only. Unlike the language
+    /// The setting's place was not settled for this camera: seen only on a
+    /// related model, or on other firmware versions. Unlike the language
     /// caution, it is not a reduced variant but a refusal: without the user's
     /// consent, enabling it is not written at all.
     Untested,
@@ -246,17 +241,16 @@ fn fonts_built_in(patch: &(impl Settings + ?Sized)) -> bool {
 }
 
 /// What the user has to be warned about before enabling this tweak, if
-/// anything.
+/// anything. An unsettled place comes first: until it is, nothing else about
+/// the tweak can be promised.
 fn caution(d: &Def, patch: &(impl Settings + ?Sized)) -> Option<Caution> {
+    if patch.doubt(d.prop).is_some() {
+        return Some(Caution::Untested);
+    }
     match d.kind {
         Kind::Language => (has_unsupported_languages(region_key(patch.region())?)
             && !fonts_built_in(patch))
         .then_some(Caution::UnsupportedLanguages),
-        Kind::RawJpeg => {
-            let model = model_name(patch).ok()?;
-            (!RAW_JPEG_CHECKED.iter().any(|m| m.eq_ignore_ascii_case(&model)))
-                .then_some(Caution::Untested)
-        }
         _ => None,
     }
 }
@@ -565,7 +559,9 @@ mod tests {
             set_enabled(&mut p, "recLimit", false, false),
             Err(Error::Unavailable(_))
         ));
-        assert_eq!(p.read("recLimit").unwrap(), REC_LIMIT_OFF);
+        // The catalogue has no place for it on this body at all.
+        assert!(matches!(p.read("recLimit"), Err(Error::Unavailable(_))));
+        assert!(!p.is_dirty());
     }
 
     #[test]

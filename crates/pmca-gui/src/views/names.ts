@@ -25,6 +25,18 @@ export function fwNameLabel(fw: FwName | undefined): HTMLElement | null {
   });
 }
 
+/** `palNtscSelectorXR` as `pal-ntsc-selector-xr`, the way setting labels are keyed. */
+function kebab(key: string): string {
+  return key.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+}
+
+/** The label of one of the program's own setting keys, or the key itself where there is none. */
+export function settingLabel(key: string): string {
+  const id = `setting-${kebab(key)}`;
+  const text = tr(id);
+  return text === id ? key : text;
+}
+
 /** Tables as one line: `plugin/table (977)`, or that there are none. */
 export function tablesText(tables: NameTableInfo[]): string {
   if (tables.length === 0) return tr("names-line-none");

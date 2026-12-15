@@ -2,6 +2,7 @@
 import type { MemoryPartner } from "./MemoryPartner";
 import type { MemoryRow } from "./MemoryRow";
 import type { MemorySlot } from "./MemorySlot";
+import type { SettingOrigin } from "./SettingOrigin";
 
 /**
  * Everything about one property.
@@ -39,4 +40,9 @@ memorySets?: Array<MemorySlot>,
  * For a setting, the array right behind it that keeps its memory sets; for
  * such an array, the setting right in front of it.
  */
-partner?: MemoryPartner, };
+partner?: MemoryPartner, 
+/**
+ * Which setting the program's catalogue places here on this camera, and
+ * what that rests on.
+ */
+origin?: SettingOrigin, };
