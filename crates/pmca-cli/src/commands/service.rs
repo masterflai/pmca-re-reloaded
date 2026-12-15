@@ -194,10 +194,38 @@ pub(crate) fn app_driver_hint(l: &Localizer, e: pmca_app::Error) -> Box<dyn std:
 
 /// Turn a raw-USB access failure into an actionable driver hint.
 pub(crate) fn driver_hint(l: &Localizer, e: pmca_usb::Error) -> Box<dyn std::error::Error> {
+    if blames_rights(&e, pmca_usb::winusb_install::can_assign_drivers()) {
+        format!("{}: {}", l.tr("service-driver-required"), e).into()
+    } else {
+        e.into()
+    }
+}
+
+/// Whether the missing administrator rights explain `e`.
+///
+/// With them, a camera that is not there is simply not there, most often
+/// because it still waits on its display for the USB mode to be chosen; the
+/// plain error says so, the rights hint would send the user the wrong way.
+fn blames_rights(e: &pmca_usb::Error, elevated: bool) -> bool {
     match e {
-        pmca_usb::Error::Transfer(_) | pmca_usb::Error::NoDevice => {
-            format!("{}: {}", l.tr("service-driver-required"), e).into()
+        pmca_usb::Error::Transfer(_) => true,
+        pmca_usb::Error::NoDevice => !elevated,
+        _ => false,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_missing_camera_blames_the_rights_only_without_them() {
+        assert!(blames_rights(&pmca_usb::Error::NoDevice, false));
+        assert!(!blames_rights(&pmca_usb::Error::NoDevice, true));
+        let l = Localizer::new("en-US");
+        if pmca_usb::winusb_install::can_assign_drivers() {
+            let text = crate::error_text(driver_hint(&l, pmca_usb::Error::NoDevice).as_ref(), &l);
+            assert_eq!(text, l.tr("err-usb-no-device"));
         }
-        other => other.into(),
     }
 }
