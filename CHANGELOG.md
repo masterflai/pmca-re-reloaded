@@ -8,6 +8,15 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Console: `pmca-console reference <file>` checks known findings — a shared
+  analysis report or a list of property ids and values — against the connected
+  camera, as the window's *Check a known finding* does; `--write N --value V`
+  runs its write test, with the confirmation word, the menu question and the
+  original value written back, and `--restore` finishes an interrupted one.
+- Console: `pmca-console sources yaml [owner/repository]` builds a
+  `pmca-source.yaml` entry, filling what is not given from the repository on
+  GitHub, as the window's publish form does.
+
 - Console: `pmca-console fonts` checks, read-only, whether the camera has the
   two Chinese menu fonts many Japanese-region cameras lack (they restart when
   the language list scrolls to Chinese); `fonts --restore <folder> --confirm`

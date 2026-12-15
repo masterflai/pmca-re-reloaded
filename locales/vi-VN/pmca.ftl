@@ -1764,6 +1764,7 @@ publish-fetch-failed = Không thể đọc kho lưu trữ này.
 btn-publish-download = Lưu dưới dạng tệp…
 publish-copied = Đã sao chép vào bảng tạm.
 publish-saved = Đã ghi vào
+sources-yaml-package-hint = Tên gói của ứng dụng nằm trong APK (package=…); hãy nhập bằng --package.
 btn-plugin-install = Cài đặt plugin…
 plugin-install-confirm = Plugin này có thể:
 btn-confirm-plugin-install = Cài đặt plugin
@@ -2102,6 +2103,7 @@ library-badge-from-camera-hint = PMCA đã đọc tệp này trực tiếp từ 
 file-filter-backup = Ảnh sao lưu
 reference-from-report = Từ một báo cáo được chia sẻ
 reference-manual = Nhập các trường thủ công
+reference-cli-writable = có thể ghi thử: { $command }
 tools-drop-hint = Kéo một tệp vào đây hoặc duyệt để chọn
 tools-output = Tệp đầu ra
 nav-gps = GPS

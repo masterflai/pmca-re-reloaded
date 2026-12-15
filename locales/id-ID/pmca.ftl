@@ -1753,6 +1753,7 @@ publish-fetch-failed = Repositori ini tidak dapat dibaca.
 btn-publish-download = Simpan sebagai berkas…
 publish-copied = Disalin ke papan klip.
 publish-saved = Ditulis ke
+sources-yaml-package-hint = Nama paket aplikasi ada di APK-nya (package=…); berikan dengan --package.
 btn-plugin-install = Pasang plugin…
 plugin-install-confirm = Plugin ini dapat:
 btn-confirm-plugin-install = Pasang plugin
@@ -2091,6 +2092,7 @@ library-badge-from-camera-hint = PMCA membaca berkas ini langsung dari kamera, d
 file-filter-backup = Citra cadangan
 reference-from-report = Dari laporan yang dibagikan
 reference-manual = Masukkan bidang secara manual
+reference-cli-writable = uji tulis dimungkinkan: { $command }
 tools-drop-hint = Seret berkas ke sini atau telusuri untuk memilih
 tools-output = Berkas keluaran
 nav-gps = GPS
