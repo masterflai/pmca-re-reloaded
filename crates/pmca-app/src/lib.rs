@@ -31,6 +31,7 @@ pub mod dto;
 pub mod elevated;
 pub mod fdat;
 pub mod firmware;
+pub mod fonts;
 pub mod keys;
 pub mod library;
 pub mod lut;
