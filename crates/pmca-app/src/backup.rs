@@ -23,6 +23,11 @@
 //! is read back and compared before it is persisted to flash. Until that last
 //! step nothing has left the camera's memory, so a write that fails part way
 //! leaves the stored settings as they were.
+//!
+//! The camera ignores a value sent for a property marked read-only. When the
+//! image to restore differs from the camera in such a value, it is written in
+//! two phases, as a tweak does: first with the read-only bit of those values
+//! cleared, then as it is, which sets the bits back.
 
 use std::path::{Path, PathBuf};
 
@@ -162,35 +167,63 @@ fn write_restored_image(
     image: &[u8],
 ) -> Result<()> {
     sink.emit(ProgressEvent::step(ProgressKind::Info, l.tr("tweaks-writing")));
-    cam.set_backup_preset_data(tweaks::BACKUP_PROTECT_MODE, image)?;
-    let written = cam.get_backup_preset_data(true)?;
-    if written.len() != image.len()
-        || written[tweaks::VERIFY_SKIP..] != image[tweaks::VERIFY_SKIP..]
-    {
-        // Clocks and counters run on during the transfer; only those may differ.
-        let kept = pmca_platform::camera_kept(current, image, &written, tweaks::VERIFY_SKIP)
-            .map_err(|e| Error::Operation(e.to_string()))?
-            .ok_or_else(|| Error::Operation(l.tr("tweaks-write-failed")))?;
-        if !kept.is_empty() {
-            let ids: Vec<String> = kept
-                .iter()
-                .map(
-                    |&(n, id)| {
-                        if n == 1 { format!("{id:#010x}") } else { format!("{n}:{id:#010x}") }
-                    },
-                )
-                .collect();
-            sink.emit(ProgressEvent::step(
-                ProgressKind::Info,
-                l.tr_args(
-                    "backup-restore-camera-kept",
-                    &[("count", &kept.len().to_string()), ("ids", &ids.join(", "))],
-                ),
-            ));
+    let unlocked = pmca_platform::unlock_read_only(current, image)
+        .map_err(|e| Error::Operation(e.to_string()))?;
+    let kept = match &unlocked {
+        // Read-only values first, with their bit cleared; then the image as
+        // asked for, which sets the bits back. Only then is anything persisted.
+        Some(first) => {
+            if let Err(e) = write_checked(cam, l, current, first) {
+                let _ = tweaks::restore_attributes(cam, current);
+                return Err(e);
+            }
+            let between = cam.get_backup_preset_data(true)?;
+            match write_checked(cam, l, &between, image) {
+                Ok(kept) => kept,
+                Err(e) => {
+                    let _ = tweaks::restore_attributes(cam, image);
+                    return Err(e);
+                }
+            }
         }
+        None => write_checked(cam, l, current, image)?,
+    };
+    if !kept.is_empty() {
+        let ids: Vec<String> = kept
+            .iter()
+            .map(|&(n, id)| if n == 1 { format!("{id:#010x}") } else { format!("{n}:{id:#010x}") })
+            .collect();
+        sink.emit(ProgressEvent::step(
+            ProgressKind::Info,
+            l.tr_args(
+                "backup-restore-camera-kept",
+                &[("count", &kept.len().to_string()), ("ids", &ids.join(", "))],
+            ),
+        ));
     }
     cam.save_backup(0)?;
     Ok(())
+}
+
+/// Write one whole image and read it back. Returns the properties the camera
+/// kept its own value in; any other difference is a failed write.
+fn write_checked(
+    cam: &mut SenserCamera<NusbBackend>,
+    l: &Localizer,
+    before: &[u8],
+    image: &[u8],
+) -> Result<Vec<(usize, u32)>> {
+    cam.set_backup_preset_data(tweaks::BACKUP_PROTECT_MODE, image)?;
+    let written = cam.get_backup_preset_data(true)?;
+    if written.len() == image.len()
+        && written[tweaks::VERIFY_SKIP..] == image[tweaks::VERIFY_SKIP..]
+    {
+        return Ok(Vec::new());
+    }
+    // Clocks and counters run on during the transfer; only those may differ.
+    pmca_platform::camera_kept(before, image, &written, tweaks::VERIFY_SKIP)
+        .map_err(|e| Error::Operation(e.to_string()))?
+        .ok_or_else(|| Error::Operation(l.tr("tweaks-write-failed")))
 }
 
 /// The image to write, after checking where it came from.
