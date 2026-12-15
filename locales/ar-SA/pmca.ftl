@@ -813,6 +813,13 @@ setting-category-system = النظام
 setting-category-apps = التطبيقات
 setting-category-still = الصور
 setting-category-owner = المالك
+setting-category-shooting = التصوير
+setting-category-setup = الإعداد
+setting-category-network = الشبكة
+setting-category-exposure-color = التعريض/اللون
+setting-category-focus = التركيز
+setting-category-playback = التشغيل
+setting-category-my-menu = قائمتي
 
 # سير عمل التعديلات
 tweaks-warning = تحذير: يؤدي تطبيق التعديلات إلى إعادة كتابة ذاكرة النسخ الاحتياطي في الكاميرا. وقد تؤدي عملية كتابة مُقاطَعة إلى تلف الكاميرا بشكل دائم.
@@ -1937,6 +1944,7 @@ memory-detail-origin-method-camset = ملف الإعدادات
 memory-detail-origin-method-community = تقرير عام
 memory-detail-origin-method-checked = تم التحقق على طرازات كثيرة
 memory-detail-origin-method-assumed = طراز قريب
+memory-detail-origin-method-derived = محدد بالتحليل
 memory-detail-views = مقروءة كـ
 btn-memory-copy-id = نسخ العنوان
 memory-own-heading = اسم خاص

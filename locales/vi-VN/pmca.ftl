@@ -826,6 +826,13 @@ setting-category-system = Hệ thống
 setting-category-apps = Ứng dụng
 setting-category-still = Ảnh
 setting-category-owner = Chủ sở hữu
+setting-category-shooting = Chụp
+setting-category-setup = Cài đặt
+setting-category-network = Mạng
+setting-category-exposure-color = Phơi sáng/Màu
+setting-category-focus = Lấy nét
+setting-category-playback = Phát lại
+setting-category-my-menu = Menu của tôi
 
 # Quy trình tinh chỉnh
 tweaks-warning = Cảnh báo: áp dụng tinh chỉnh sẽ ghi lại bộ nhớ sao lưu của máy ảnh. Việc ghi bị gián đoạn có thể làm hỏng máy ảnh vĩnh viễn.
@@ -1950,6 +1957,7 @@ memory-detail-origin-method-camset = Tệp cài đặt
 memory-detail-origin-method-community = Báo cáo công khai
 memory-detail-origin-method-checked = Đã kiểm tra trên nhiều mẫu máy
 memory-detail-origin-method-assumed = Mẫu máy liên quan
+memory-detail-origin-method-derived = Xác định qua phân tích
 memory-detail-views = Đọc dưới dạng
 btn-memory-copy-id = Sao chép địa chỉ
 memory-own-heading = Tên riêng

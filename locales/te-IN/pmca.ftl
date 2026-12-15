@@ -812,6 +812,13 @@ setting-category-system = సిస్టమ్
 setting-category-apps = యాప్‌లు
 setting-category-still = ఫోటో
 setting-category-owner = యజమాని
+setting-category-shooting = షూటింగ్
+setting-category-setup = సెటప్
+setting-category-network = నెట్‌వర్క్
+setting-category-exposure-color = ఎక్స్‌పోజర్/రంగు
+setting-category-focus = ఫోకస్
+setting-category-playback = ప్లేబ్యాక్
+setting-category-my-menu = నా మెనూ
 
 # ట్వీక్ ప్రక్రియ
 tweaks-warning = హెచ్చరిక: ట్వీక్‌లను వర్తింపజేయడం కెమెరా బ్యాకప్ మెమరీని తిరిగి రాస్తుంది. రాయడం మధ్యలో ఆగిపోతే కెమెరా శాశ్వతంగా పాడవవచ్చు.
@@ -1937,6 +1944,7 @@ memory-detail-origin-method-camset = సెట్టింగ్‌ల ఫైల
 memory-detail-origin-method-community = బహిరంగ నివేదిక
 memory-detail-origin-method-checked = అనేక మోడళ్లలో తనిఖీ చేయబడింది
 memory-detail-origin-method-assumed = సంబంధిత మోడల్
+memory-detail-origin-method-derived = విశ్లేషణ ద్వారా నిర్ణయించబడింది
 memory-detail-views = ఇలా చదివినది
 btn-memory-copy-id = చిరునామాను కాపీ చేయండి
 memory-own-heading = స్వంత పేరు

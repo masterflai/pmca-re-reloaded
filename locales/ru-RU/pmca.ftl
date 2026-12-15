@@ -814,6 +814,13 @@ setting-category-system = Система
 setting-category-apps = Приложения
 setting-category-still = Фото
 setting-category-owner = Владелец
+setting-category-shooting = Съёмка
+setting-category-setup = Настройка
+setting-category-network = Сеть
+setting-category-exposure-color = Экспозиция/Цвет
+setting-category-focus = Фокус
+setting-category-playback = Воспроизведение
+setting-category-my-menu = Моё меню
 
 # Процесс применения настроек
 tweaks-warning = Предупреждение: применение настроек перезаписывает резервную память камеры. Прерванная запись может необратимо повредить камеру.
@@ -1939,6 +1946,7 @@ memory-detail-origin-method-camset = Файл настроек
 memory-detail-origin-method-community = Публичный отчёт
 memory-detail-origin-method-checked = Проверено на многих моделях
 memory-detail-origin-method-assumed = Родственная модель
+memory-detail-origin-method-derived = Определено анализом
 memory-detail-views = Прочитано как
 btn-memory-copy-id = Копировать адрес
 memory-own-heading = Собственное имя

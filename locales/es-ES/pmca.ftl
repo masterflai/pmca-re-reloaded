@@ -814,6 +814,13 @@ setting-category-system = Sistema
 setting-category-apps = Aplicaciones
 setting-category-still = Foto
 setting-category-owner = Propietario
+setting-category-shooting = Toma
+setting-category-setup = Ajustes
+setting-category-network = Red
+setting-category-exposure-color = Exposición/Color
+setting-category-focus = Enfoque
+setting-category-playback = Reproducción
+setting-category-my-menu = Mi menú
 
 # Proceso de ajustes
 tweaks-warning = Aviso: aplicar ajustes reescribe la memoria de respaldo de la cámara. Una escritura interrumpida puede dañarla de forma permanente.
@@ -1939,6 +1946,7 @@ memory-detail-origin-method-camset = Archivo de ajustes
 memory-detail-origin-method-community = Informe público
 memory-detail-origin-method-checked = Comprobado en muchos modelos
 memory-detail-origin-method-assumed = Modelo afín
+memory-detail-origin-method-derived = Determinado por análisis
 memory-detail-views = Leído como
 btn-memory-copy-id = Copiar dirección
 memory-own-heading = Nombre propio

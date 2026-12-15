@@ -814,6 +814,13 @@ setting-category-system = System
 setting-category-apps = Aplikacje
 setting-category-still = Zdjęcia
 setting-category-owner = Właściciel
+setting-category-shooting = Fotografowanie
+setting-category-setup = Ustawienia
+setting-category-network = Sieć
+setting-category-exposure-color = Ekspozycja/Kolor
+setting-category-focus = Ostrość
+setting-category-playback = Odtwarzanie
+setting-category-my-menu = Moje menu
 
 # Przebieg stosowania modyfikacji
 tweaks-warning = Ostrzeżenie: stosowanie modyfikacji nadpisuje pamięć kopii zapasowej aparatu. Przerwany zapis może trwale uszkodzić aparat.
@@ -1938,6 +1945,7 @@ memory-detail-origin-method-camset = Plik ustawień
 memory-detail-origin-method-community = Publiczne zgłoszenie
 memory-detail-origin-method-checked = Sprawdzone na wielu modelach
 memory-detail-origin-method-assumed = Pokrewny model
+memory-detail-origin-method-derived = Ustalone analizą
 memory-detail-views = Odczytane jako
 btn-memory-copy-id = Kopiuj adres
 memory-own-heading = Własna nazwa

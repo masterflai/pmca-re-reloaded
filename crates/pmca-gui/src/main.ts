@@ -17,6 +17,7 @@
  * starts the window.
  */
 
+import { loadSettingLabels } from "./views/names";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { showBusy, showDone, showNotice } from "./dom";
@@ -201,6 +202,7 @@ async function main(): Promise<void> {
   await detectHostPlatform();
   await setupElevationBadge();
   await loadWriteTests();
+  await loadSettingLabels();
   setupNav();
   setupAreas(renderView);
   showAppVersion();

@@ -241,17 +241,28 @@ pub(super) fn compare_row(row: &cmp::Row, image: usize) -> CompareRow {
     }
 }
 
+/// [`property_view`] for the first image of a known camera: the name is the
+/// setting the catalogue places at the id on this camera.
+pub(super) fn property_view_at(
+    entry: &DumpEntry,
+    camera: &pmca_platform::catalog::CameraKey,
+) -> PropertyView {
+    let size = entry.data.len();
+    let named = pmca_platform::catalog::catalog()
+        .at(entry.id, camera)
+        .filter(|r| r.location.part_size == size)
+        .map(|r| r.location.key.clone());
+    let view = property_view(entry);
+    PropertyView { name: named.or(view.name.clone()), ..view }
+}
+
 /// The toolkit's name for a setting at `id` with parts of `size` bytes: the
 /// catalogue's key where it places exactly one setting there on any camera, or
 /// the name a plugin gave it.
 fn prop_name(id: u32, size: usize) -> Option<String> {
     let c = pmca_platform::catalog::catalog();
-    let keys: std::collections::BTreeSet<&str> = c
-        .locations
-        .iter()
-        .filter(|l| l.part_size == size && l.covers(id))
-        .map(|l| l.key.as_str())
-        .collect();
+    let keys: std::collections::BTreeSet<&str> =
+        c.covering(id).filter(|l| l.part_size == size).map(|l| l.key.as_str()).collect();
     match keys.len() {
         1 => keys.into_iter().next().map(str::to_string),
         0 => props::all()

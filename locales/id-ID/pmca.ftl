@@ -814,6 +814,13 @@ setting-category-system = Sistem
 setting-category-apps = Aplikasi
 setting-category-still = Foto
 setting-category-owner = Pemilik
+setting-category-shooting = Pemotretan
+setting-category-setup = Pengaturan
+setting-category-network = Jaringan
+setting-category-exposure-color = Eksposur/Warna
+setting-category-focus = Fokus
+setting-category-playback = Pemutaran
+setting-category-my-menu = Menu Saya
 
 # Alur penyesuaian
 tweaks-warning = Peringatan: menerapkan penyesuaian menulis ulang memori cadangan kamera. Penulisan yang terputus dapat merusak kamera secara permanen.
@@ -1939,6 +1946,7 @@ memory-detail-origin-method-camset = File pengaturan
 memory-detail-origin-method-community = Laporan publik
 memory-detail-origin-method-checked = Diperiksa pada banyak model
 memory-detail-origin-method-assumed = Model terkait
+memory-detail-origin-method-derived = Ditentukan melalui analisis
 memory-detail-views = Dibaca sebagai
 btn-memory-copy-id = Salin alamat
 memory-own-heading = Nama sendiri

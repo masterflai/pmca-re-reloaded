@@ -811,6 +811,13 @@ setting-category-system = সিস্টেম
 setting-category-apps = অ্যাপ
 setting-category-still = ছবি
 setting-category-owner = মালিক
+setting-category-shooting = শুটিং
+setting-category-setup = সেটআপ
+setting-category-network = নেটওয়ার্ক
+setting-category-exposure-color = এক্সপোজার/রং
+setting-category-focus = ফোকাস
+setting-category-playback = প্লেব্যাক
+setting-category-my-menu = আমার মেনু
 
 # টুইক প্রক্রিয়া
 tweaks-warning = সতর্কতা: টুইক প্রয়োগ করলে ক্যামেরার ব্যাকআপ মেমরি পুনরায় লেখা হয়। লেখার কাজ মাঝপথে থেমে গেলে ক্যামেরার স্থায়ী ক্ষতি হতে পারে।
@@ -1933,6 +1940,7 @@ memory-detail-origin-method-camset = সেটিংস ফাইল
 memory-detail-origin-method-community = প্রকাশ্য প্রতিবেদন
 memory-detail-origin-method-checked = অনেক মডেলে যাচাই করা
 memory-detail-origin-method-assumed = সম্পর্কিত মডেল
+memory-detail-origin-method-derived = বিশ্লেষণে নির্ধারিত
 memory-detail-views = এভাবে পড়া
 btn-memory-copy-id = ঠিকানা কপি করুন
 memory-own-heading = নিজস্ব নাম

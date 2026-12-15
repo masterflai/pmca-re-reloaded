@@ -814,6 +814,13 @@ setting-category-system = Sistem
 setting-category-apps = Uygulamalar
 setting-category-still = Fotoğraf
 setting-category-owner = Sahip
+setting-category-shooting = Çekim
+setting-category-setup = Ayarlar
+setting-category-network = Ağ
+setting-category-exposure-color = Pozlama/Renk
+setting-category-focus = Odak
+setting-category-playback = Oynatma
+setting-category-my-menu = Menüm
 
 # İnce ayar akışı
 tweaks-warning = Uyarı: ince ayarların uygulanması kameranın yedek belleğini yeniden yazar. Yarıda kesilen bir yazma işlemi kameranıza kalıcı zarar verebilir.
@@ -1939,6 +1946,7 @@ memory-detail-origin-method-camset = Ayar dosyası
 memory-detail-origin-method-community = Herkese açık rapor
 memory-detail-origin-method-checked = Birçok modelde kontrol edildi
 memory-detail-origin-method-assumed = Benzer model
+memory-detail-origin-method-derived = Analizle belirlendi
 memory-detail-views = Şöyle okundu
 btn-memory-copy-id = Adresi kopyala
 memory-own-heading = Kendi adınız

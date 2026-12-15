@@ -826,6 +826,13 @@ setting-category-system = 시스템
 setting-category-apps = 앱
 setting-category-still = 사진
 setting-category-owner = 소유자
+setting-category-shooting = 촬영
+setting-category-setup = 설정
+setting-category-network = 네트워크
+setting-category-exposure-color = 노출/색상
+setting-category-focus = 초점
+setting-category-playback = 재생
+setting-category-my-menu = 내 메뉴
 
 # 트윅 작업 흐름
 tweaks-warning = 경고: 트윅을 적용하면 카메라의 백업 메모리를 다시 씁니다. 쓰기가 중단되면 카메라가 영구적으로 손상될 수 있습니다.
@@ -1950,6 +1957,7 @@ memory-detail-origin-method-camset = 설정 파일
 memory-detail-origin-method-community = 공개 보고
 memory-detail-origin-method-checked = 여러 모델에서 확인
 memory-detail-origin-method-assumed = 관련 모델
+memory-detail-origin-method-derived = 분석으로 확인
 memory-detail-views = 읽는 방식
 btn-memory-copy-id = 주소 복사
 memory-own-heading = 사용자 이름

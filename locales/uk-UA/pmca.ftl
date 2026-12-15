@@ -826,6 +826,13 @@ setting-category-system = Система
 setting-category-apps = Застосунки
 setting-category-still = Фото
 setting-category-owner = Власник
+setting-category-shooting = Зйомка
+setting-category-setup = Налаштування
+setting-category-network = Мережа
+setting-category-exposure-color = Експозиція/Колір
+setting-category-focus = Фокус
+setting-category-playback = Відтворення
+setting-category-my-menu = Моє меню
 
 # Робота з прихованими налаштуваннями
 tweaks-warning = Попередження: застосування прихованих налаштувань перезаписує резервну памʼять камери. Перерваний запис може назавжди пошкодити вашу камеру.
@@ -1950,6 +1957,7 @@ memory-detail-origin-method-camset = Файл налаштувань
 memory-detail-origin-method-community = Публічний звіт
 memory-detail-origin-method-checked = Перевірено на багатьох моделях
 memory-detail-origin-method-assumed = Споріднена модель
+memory-detail-origin-method-derived = Визначено аналізом
 memory-detail-views = Читати як
 btn-memory-copy-id = Копіювати адресу
 memory-own-heading = Власне імʼя

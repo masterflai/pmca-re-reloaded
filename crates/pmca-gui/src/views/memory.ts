@@ -555,7 +555,7 @@ function detailNodes(
   if (d.origin) {
     const o = d.origin;
     const state = o.doubt ? tr(`memory-detail-origin-doubt-${kebabOf(o.doubt)}`) : tr("memory-detail-origin-settled");
-    facts.push([tr("memory-detail-origin"), `${tr(o.labelKey)} (${o.key}) · ${state}`]);
+    facts.push([tr("memory-detail-origin"), `${settingLabel(o.key)} (${o.key}) · ${state}`]);
     for (const seen of o.observations) {
       const where = [seen.model, seen.firmware].filter((s) => s && s !== "*").join(" ");
       facts.push(["", [tr(`memory-detail-origin-method-${seen.method}`), where, seen.source].filter(Boolean).join(" · ")]);

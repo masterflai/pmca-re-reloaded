@@ -826,6 +826,13 @@ setting-category-system = 系統
 setting-category-apps = 應用程式
 setting-category-still = 相片
 setting-category-owner = 擁有人
+setting-category-shooting = 拍攝
+setting-category-setup = 設定
+setting-category-network = 網絡
+setting-category-exposure-color = 曝光/色彩
+setting-category-focus = 對焦
+setting-category-playback = 播放
+setting-category-my-menu = 我的選單
 
 # 調整流程
 tweaks-warning = 警告：套用調整會重寫相機的備份記憶體。寫入中斷可能會永久損壞您的相機。
@@ -1950,6 +1957,7 @@ memory-detail-origin-method-camset = 設定檔
 memory-detail-origin-method-community = 公開報告
 memory-detail-origin-method-checked = 已喺多款機型核對
 memory-detail-origin-method-assumed = 相關機型
+memory-detail-origin-method-derived = 經分析確定
 memory-detail-views = 讀作
 btn-memory-copy-id = 複製位址
 memory-own-heading = 自訂名稱

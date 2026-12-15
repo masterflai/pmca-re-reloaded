@@ -820,6 +820,13 @@ setting-category-system = System
 setting-category-apps = Apps
 setting-category-still = Foto
 setting-category-owner = Eigentümer
+setting-category-shooting = Aufnahme
+setting-category-setup = Einstellungen
+setting-category-network = Netzwerk
+setting-category-exposure-color = Belichtung/Farbe
+setting-category-focus = Fokus
+setting-category-playback = Wiedergabe
+setting-category-my-menu = Mein Menü
 
 # Tweak-Ablauf
 tweaks-warning = Warnung: Das Anwenden von Tweaks überschreibt den Backup-Speicher der Kamera. Ein unterbrochener Schreibvorgang kann die Kamera dauerhaft beschädigen.
@@ -1945,6 +1952,7 @@ memory-detail-origin-method-camset = Einstellungsdatei
 memory-detail-origin-method-community = Öffentlicher Bericht
 memory-detail-origin-method-checked = An vielen Modellen geprüft
 memory-detail-origin-method-assumed = Verwandtes Modell
+memory-detail-origin-method-derived = Durch Analyse ermittelt
 memory-detail-views = Gelesen als
 btn-memory-copy-id = Adresse kopieren
 memory-own-heading = Eigener Name
