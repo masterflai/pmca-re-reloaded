@@ -367,6 +367,22 @@ pub(crate) enum Command {
         #[arg(long, requires = "restore")]
         other_camera: bool,
     },
+    /// Check the Chinese menu fonts of the camera, or put missing ones back.
+    ///
+    /// Newer bodies keep these fonts in `/tmp/images`; a clean-up for markets
+    /// without Chinese removes them, and the language list then restarts the
+    /// camera at its Chinese rows. Without `--restore` this only reads.
+    /// `--restore` writes Sony's files from the camera's official firmware
+    /// update, taken from a folder; only missing files, never over one that is
+    /// there, each read back.
+    Fonts {
+        /// Folder holding the font files from the official firmware update.
+        #[arg(long, value_name = "DIR", requires = "confirm")]
+        restore: Option<PathBuf>,
+        /// Confirm writing to the camera.
+        #[arg(long)]
+        confirm: bool,
+    },
     /// Upload GPS assist data to the connected camera.
     ///
     /// Without `--file` the current data is downloaded from Sony over HTTPS.
