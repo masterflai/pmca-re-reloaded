@@ -776,7 +776,7 @@ tweaks-set-not-a-choice = { $id } je prekidač, a ne izbor. Upotrijebite --enabl
 tweaks-needs-set = { $id } je izbor, a ne prekidač. Upotrijebite --set { $id }=VRIJEDNOST s jednom od: { $options }
 tweak-usb-installer = Omogući USB instalaciju aplikacija
 tweak-app-menu = Prikaži izbornik „Aplikacija”
-tweak-app-menu-note = Također određuje može li se aplikacija dodijeliti tipki AEL ili softverskoj tipki B. Postavljanje → Inicijalizacija vraća vrijednost na tvorničku postavku regije fotoaparata, što može ponovno sakriti izbornik. Da biste tipki dodijelili jednu aplikaciju, najprije postavite tipku na „Download Appli.“, a zatim odaberite aplikaciju pod „Select Application“.
+tweak-app-menu-note = Provjereno na NEX-6, NEX-5R i NEX-5T; drugi modeli imaju ovu postavku u firmveru, ali njezin učinak ondje još nije provjeren. Također određuje može li se aplikacija dodijeliti tipki AEL ili softverskoj tipki B. Postavljanje → Inicijalizacija vraća vrijednost na tvorničku postavku regije fotoaparata, što može ponovno sakriti izbornik. Da biste tipki dodijelili jednu aplikaciju, najprije postavite tipku na „Download Appli.“, a zatim odaberite aplikaciju pod „Select Application“.
 
 # Tijek primjene prilagodbi
 tweaks-warning = Upozorenje: primjena prilagodbi ponovno zapisuje memoriju sigurnosne kopije fotoaparata. Prekinuto zapisivanje može trajno oštetiti fotoaparat.
