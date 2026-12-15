@@ -14,6 +14,7 @@ pub(crate) fn uses_camera(cmd: &Command) -> bool {
         | Command::Tweaks { .. }
         | Command::Analyze { .. }
         | Command::Backup { .. }
+        | Command::Fonts { .. }
         | Command::Gps { .. }
         | Command::Wifi { .. }
         | Command::Stream { .. }
@@ -96,6 +97,9 @@ pub(crate) fn command_gate(cmd: &Command, yes: bool) -> Option<Gate> {
         }),
         Command::Backup { restore: Some(_), .. } => {
             Some(gate(Action::BackupRestore, Some("backup-restore-warning"), yes))
+        }
+        Command::Fonts { restore: Some(_), confirm } => {
+            Some(gate(Action::FontsRestore, Some("fonts-restore-confirm"), yes || *confirm))
         }
         Command::Gps { .. } => Some(gate(Action::GpsUpload, Some("risk-gps-confirm"), yes)),
         Command::Wifi { write: Some(_), .. } => {
@@ -354,6 +358,9 @@ pub(crate) fn run(
             {
                 pmca_app::library::saved(path, true)?;
             }
+        }
+        Command::Fonts { restore, .. } => {
+            fonts_command(l, restore.as_deref())?;
         }
         Command::Gps { file } => {
             gps_command(l, file.as_deref())?;
