@@ -1751,6 +1751,7 @@ publish-fetch-failed = このリポジトリを読み取れませんでした。
 btn-publish-download = ファイルとして保存…
 publish-copied = クリップボードにコピーしました。
 publish-saved = 書き込み先
+sources-yaml-package-hint = アプリのパッケージ名は APK に記載されています（package=…）。--package で指定してください。
 btn-plugin-install = プラグインをインストール…
 plugin-install-confirm = このプラグインができること：
 btn-confirm-plugin-install = プラグインをインストール
@@ -2089,6 +2090,7 @@ library-badge-from-camera-hint = PMCA がこのファイルをカメラから直
 file-filter-backup = バックアップイメージ
 reference-from-report = 共有されたレポートから
 reference-manual = フィールドを手動で入力
+reference-cli-writable = 書き込みテスト可能: { $command }
 tools-drop-hint = ファイルをここにドロップするか、参照して選択してください
 tools-output = 出力ファイル
 nav-gps = GPS

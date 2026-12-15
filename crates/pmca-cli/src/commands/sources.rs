@@ -38,6 +38,45 @@ pub(crate) fn sources_command(
             sources::remove(l, id)?;
             println!("{}", l.tr_arg("sources-removed", "source", id));
         }
+        SourcesAction::Yaml {
+            repo,
+            plugin,
+            package,
+            name,
+            author,
+            desc,
+            homepage,
+            cert_sha256,
+            out,
+        } => {
+            let given = |v: &Option<String>| v.clone().unwrap_or_default();
+            let mut fields = sources::EntryFields {
+                plugin: *plugin,
+                package: given(package),
+                name: given(name),
+                author: given(author),
+                desc: given(desc),
+                homepage: given(homepage),
+                cert_sha256: given(cert_sha256),
+                ..Default::default()
+            };
+            if let Some(repo) = repo {
+                let info = sources::repo(l, repo)
+                    .map_err(|e| format!("{} ({e})", l.tr("publish-fetch-failed")))?;
+                fields.fill_from(&info);
+            }
+            if !fields.plugin && fields.package.trim().is_empty() {
+                eprintln!("{}", l.tr("sources-yaml-package-hint"));
+            }
+            let yaml = fields.to_yaml();
+            match out {
+                Some(path) => {
+                    std::fs::write(path, format!("{yaml}\n"))?;
+                    println!("{} {}", l.tr("publish-saved"), path.display());
+                }
+                None => println!("{yaml}"),
+            }
+        }
         SourcesAction::Search => {
             println!("{}", l.tr("sources-search-hint"));
             println!();
