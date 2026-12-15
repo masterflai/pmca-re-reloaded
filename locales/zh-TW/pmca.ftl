@@ -279,6 +279,7 @@ btn-skip = 略過
 btn-confirm-updater = 重新開機並寫入
 btn-confirm-tweaks = 寫入調整項目
 btn-confirm-languages = 啟用語言
+btn-confirm-untested = 變更設定
 btn-confirm-wifi = 取代存取點
 btn-confirm-stream = 覆寫設定
 btn-confirm-show-shells = 顯示終端機
@@ -789,6 +790,10 @@ tweaks-needs-set = { $id } 是選項，而不是開關。請使用 --set { $id }
 tweak-usb-installer = 啟用 USB 應用程式安裝程式
 tweak-app-menu = 顯示「應用程式」選單
 tweak-app-menu-note = 已在 NEX-6、NEX-5R 和 NEX-5T 上驗證；其他型號的韌體中也有此設定，但其效果尚未驗證。這也決定應用程式能否指定給 AEL 按鈕或軟鍵 B。設定→初始化會將其還原為相機所在地區的出廠值，這可能會再次隱藏此選單。若要將單一應用程式指定給按鍵，請先將按鍵設為「Download Appli.」，再於「Select Application」中選擇該應用程式。
+tweak-raw-jpeg = 檔案格式 RAW+JPEG
+tweak-raw-jpeg-off = JPEG
+tweak-raw-jpeg-on = RAW+JPEG
+tweak-raw-jpeg-note = 在每張 JPEG 旁另存一個 RAW 檔案（ARW，壓縮）。在相機選單中選擇畫質（精細、標準）會再次關閉 RAW。由 Major 在 DSC-HX400V（韌體 2.10）上發現。僅提供 RAW+JPEG：僅 RAW 會使這些相機提示記憶卡已滿。
 
 # 調整項目流程
 tweaks-warning = 警告：套用調整項目會改寫相機的備份記憶體。寫入中斷可能會永久損壞您的相機。
@@ -849,6 +854,10 @@ btn-fonts-restore = 還原字型…
 fonts-gui-hint = 日本地區的相機常缺少顯示中文所用的兩種字型。請檢查此相機是否具有這些字型。缺少的字型可從相機的官方韌體更新中放回：請選擇存放 Sony 字型檔案的資料夾。
 tweaks-caution-accept = 仍然啟用這兩種語言（風險自負）
 tweaks-caution-confirm = 這兩種語言可能會使相機的語言選單重新啟動。在目前為止的測試中並未造成任何損壞，而且此變更可以復原，但您可能必須從頭重新找到該設定。仍要啟用嗎？
+tweaks-caution-untested = 這台相機具有此設定，但尚未在此型號上試過。僅在 DSC-HX400V 上獲得確認。
+tweaks-caution-untested-accept = 仍然變更（風險自負）
+tweaks-caution-untested-confirm = 此設定尚未在這台相機上試過。如果之後相機表現異常，請在此處改回，或在相機選單中選擇畫質。仍然變更嗎？
+tweaks-caution-required = 此變更需要您明確同意。請先閱讀警告並接受（在主控台中：--accept-caution）。
 
 # 設定
 settings-language = 語言

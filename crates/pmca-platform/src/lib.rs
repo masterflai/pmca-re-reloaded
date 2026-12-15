@@ -63,6 +63,10 @@ pub enum Error {
         "the factory value of {0} is not known for this camera; use Undo to restore the value from before the change"
     )]
     NoFactoryValue(String),
+    /// The tweak was checked on other models only, and the user has not
+    /// accepted that for this one.
+    #[error("{0} was not tested on this model; accept the caution to write it")]
+    CautionRequired(String),
 }
 
 /// Convenience result alias.
@@ -422,6 +426,7 @@ mod tests {
             (0x0107_0148, 1, 0x01, &[0]), // read-only, like on a real camera
             (0x0107_04fd, 1, 0x00, &[0]), // video system, 0 = PAL
             (0x0107_09ed, 1, 0x01, &[0]), // Application menu, read-only like a CN2 NEX-6
+            (0x0107_0013, 1, 0x00, &[0]), // photo file format, 0 = JPEG
             (0x02cf_0004, 1, 0x00, &[0]), // BIONZ XR selector gate, 0 = hidden
             (0x0164_0001, 1, 0x00, &[0]),
             // The identifying values, all read-only on a real camera.

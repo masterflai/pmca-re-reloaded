@@ -270,6 +270,7 @@ btn-skip = Přeskočit
 btn-confirm-updater = Restartovat a zapsat
 btn-confirm-tweaks = Zapsat úpravy
 btn-confirm-languages = Zapnout jazyky
+btn-confirm-untested = Změnit nastavení
 btn-confirm-wifi = Nahradit přístupové body
 btn-confirm-stream = Přepsat nastavení
 btn-confirm-show-shells = Zobrazit shelly
@@ -777,6 +778,10 @@ tweaks-needs-set = { $id } je volba, ne přepínač. Použijte --set { $id }=HOD
 tweak-usb-installer = Povolit instalátor aplikací přes USB
 tweak-app-menu = Zobrazit nabídku „Aplikace“
 tweak-app-menu-note = Ověřeno na NEX-6, NEX-5R a NEX-5T; jiné modely mají toto nastavení ve firmwaru, jeho účinek tam ale zatím ověřen nebyl. Určuje také, zda lze aplikaci přiřadit tlačítku AEL nebo softwarovému tlačítku B. Nastavení → Inicializace vrátí hodnotu na tovární nastavení oblasti fotoaparátu, což může nabídku opět skrýt. Chcete-li tlačítku přiřadit jednu aplikaci, nastavte tlačítko nejprve na „Download Appli.“ a poté vyberte aplikaci v položce „Select Application“.
+tweak-raw-jpeg = Formát souboru RAW+JPEG
+tweak-raw-jpeg-off = JPEG
+tweak-raw-jpeg-on = RAW+JPEG
+tweak-raw-jpeg-note = Ke každému JPEG uloží i soubor RAW (ARW, komprimovaný). Volba kvality v nabídce fotoaparátu (Jemná, Standardní) RAW opět vypne. Objevil Major na DSC-HX400V (firmware 2.10). Nabízí se jen RAW+JPEG: samotný RAW způsobí, že tyto fotoaparáty hlásí plnou kartu.
 
 # Postup při úpravách
 tweaks-warning = Varování: použití úprav přepisuje zálohovací paměť fotoaparátu. Přerušený zápis může fotoaparát trvale poškodit.
@@ -837,6 +842,10 @@ btn-fonts-restore = Obnovit písma…
 fonts-gui-hint = Fotoaparátům z regionu Japonsko často chybějí obě písma, kterými se zobrazuje čínština. Zkontrolujte, zda je tento fotoaparát má. Chybějící lze vrátit z oficiální aktualizace firmwaru fotoaparátu: vyberte složku se soubory písem od Sony.
 tweaks-caution-accept = Aktivovat tyto dva jazyky i tak (na vlastní odpovědnost)
 tweaks-caution-confirm = Tyto dva jazyky mohou způsobit restart nabídky jazyků ve fotoaparátu. V dosavadních testech se nic nepoškodilo a změnu šlo vrátit, ale možná budete muset nastavení hledat znovu od začátku. Přesto aktivovat?
+tweaks-caution-untested = Tento fotoaparát nastavení má, ale na tomto modelu zatím nebylo vyzkoušeno. Potvrzeno je jen na DSC-HX400V.
+tweaks-caution-untested-accept = Přesto změnit (na vlastní riziko)
+tweaks-caution-untested-confirm = Toto nastavení zatím nebylo na tomto fotoaparátu vyzkoušeno. Pokud se fotoaparát potom chová podivně, vraťte jej zde nebo zvolte kvalitu v nabídce fotoaparátu. Přesto změnit?
+tweaks-caution-required = Tato změna vyžaduje váš výslovný souhlas. Nejprve si přečtěte upozornění a přijměte je (v konzoli: --accept-caution).
 
 # Nastavení
 settings-language = Jazyk

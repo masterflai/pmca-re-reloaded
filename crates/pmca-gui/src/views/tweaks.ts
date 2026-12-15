@@ -122,7 +122,7 @@ export function viewTweaks(host: HTMLElement): void {
             "label",
             { className: "app-entry" },
             acceptBox,
-            make("span", { i18n: "tweaks-caution-accept" }),
+            make("span", { i18n: tweak.cautionAcceptKey ?? "tweaks-caution-accept" }),
           ),
         );
       }
@@ -156,7 +156,10 @@ export function viewTweaks(host: HTMLElement): void {
       acceptBox?.addEventListener("change", async () => {
         if (
           acceptBox.checked &&
-          !(await confirmed(tr("tweaks-caution-confirm"), tr("btn-confirm-languages")))
+          !(await confirmed(
+            tr(tweak.cautionConfirmKey ?? "tweaks-caution-confirm"),
+            tr(tweak.cautionOkKey ?? "btn-confirm-languages"),
+          ))
         ) {
           acceptBox.checked = false;
         }

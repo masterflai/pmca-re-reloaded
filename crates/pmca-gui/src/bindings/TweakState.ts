@@ -46,4 +46,16 @@ noteKey: string | null,
  * Set per camera, not per tweak: the same tweak is unremarkable on most
  * models and needs an explicit choice on a few.
  */
-cautionKey: string | null, };
+cautionKey: string | null, 
+/**
+ * Fluent message id of the box the user ticks to accept the caution.
+ */
+cautionAcceptKey: string | null, 
+/**
+ * Fluent message id of the question asked when the box is ticked.
+ */
+cautionConfirmKey: string | null, 
+/**
+ * Fluent message id of the button that answers that question with yes.
+ */
+cautionOkKey: string | null, };
