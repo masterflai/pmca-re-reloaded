@@ -776,7 +776,7 @@ tweaks-set-not-a-choice = { $id } é um interruptor, não uma escolha. Use --ena
 tweaks-needs-set = { $id } é uma escolha, não um interruptor. Use --set { $id }=VALOR com um de: { $options }
 tweak-usb-installer = Ativar o instalador de aplicativos por USB
 tweak-app-menu = Mostrar o menu “Aplicação”
-tweak-app-menu-note = Também decide se um aplicativo pode ser atribuído ao botão AEL ou à tecla programável B. Configurações → Inicializar restaura o valor de fábrica da região da câmera, o que pode ocultar o menu novamente. Para atribuir um único aplicativo à tecla, defina primeiro a tecla como “Download Appli.” e depois escolha o aplicativo em “Select Application”.
+tweak-app-menu-note = Verificado nas NEX-6, NEX-5R e NEX-5T; outros modelos têm o ajuste no firmware, mas o efeito neles ainda não foi verificado. Também decide se um aplicativo pode ser atribuído ao botão AEL ou à tecla programável B. Configurações → Inicializar restaura o valor de fábrica da região da câmera, o que pode ocultar o menu novamente. Para atribuir um único aplicativo à tecla, defina primeiro a tecla como “Download Appli.” e depois escolha o aplicativo em “Select Application”.
 
 # Fluxo dos ajustes
 tweaks-warning = Aviso: aplicar ajustes regrava a memória de backup da câmera. Uma gravação interrompida pode danificá-la permanentemente.
@@ -817,7 +817,24 @@ tweaks-undo-done = Os valores salvos foram gravados de volta. Desligue e ligue a
 tweaks-undo-available = Os valores de antes da primeira alteração estão salvos e podem ser restaurados.
 btn-undo-tweaks = Desfazer alterações
 tweaks-identity-heading = Identidade da câmera (somente leitura)
-tweaks-caution-languages = Esta câmera não consegue exibir dois idiomas: provavelmente chinês (simplificado) e chinês (tradicional). Ao rolar até eles, o menu de idiomas reinicia, por isso permanecem desativados por precaução.
+tweaks-caution-languages = O chinês (simplificado) e o chinês (tradicional) ficam desativados: câmeras da região do Japão muitas vezes não têm as duas fontes usadas para exibi-los, e ao rolar até eles a câmera reinicia. `pmca-console fonts` verifica se esta câmera as tem; com `--restore`, recoloca os arquivos da Sony.
+fonts-checking = Verificando as fontes chinesas do menu…
+fonts-writing = Gravando { $name }…
+fonts-layout-unknown = Esta câmera não guarda as fontes chinesas do menu em /tmp/images; por isso o programa não pode verificá-las nem restaurá-las.
+fonts-source-missing = { $name } não está em { $dir }. Retire-o da atualização oficial de firmware desta câmera. Nada foi gravado.
+fonts-source-wrong = { $name } em { $dir } não é o arquivo da Sony para a { $model }: o tamanho ou a soma de verificação diferem. Nada foi gravado.
+fonts-model-unknown = O programa não conhece os arquivos de fontes da Sony para a { $model }, por isso não restaura nenhum nesta câmera.
+fonts-verify-failed = { $name } não foi lido de volta como foi gravado.
+fonts-state-missing = { $name }: ausente
+fonts-state-official = { $name }: presente, arquivo da Sony
+fonts-state-other = { $name }: presente, mas não é um arquivo que o programa conheça; mantido como está
+fonts-restored = Arquivos gravados e lidos de volta: { $count }
+fonts-chinese-ready = As duas fontes chinesas estão presentes: o ajuste de idioma pode ativar o chinês (simplificado) e o chinês (tradicional) sem que a câmera reinicie.
+fonts-chinese-not-ready = As duas fontes chinesas não estão ambas presentes: mantenha o chinês (simplificado) e o chinês (tradicional) desativados.
+fonts-restore-confirm = Isto grava na câmera as fontes de menu da Sony que faltam, a partir da pasta indicada. Só os arquivos ausentes são gravados; cada um é comparado antes com o tamanho e a soma de verificação da Sony e lido de volta depois.
+btn-fonts-check = Verificar fontes chinesas
+btn-fonts-restore = Restaurar fontes…
+fonts-gui-hint = Câmeras da região do Japão muitas vezes não têm as duas fontes usadas para exibir o chinês. Verifique se esta câmera as tem. Uma ausente pode ser recolocada a partir da atualização oficial de firmware da câmera: escolha a pasta com os arquivos de fontes da Sony.
 tweaks-caution-accept = Ativar esses dois idiomas mesmo assim (por sua conta e risco)
 tweaks-caution-confirm = Esses dois idiomas podem fazer o menu de idiomas da câmera reiniciar. Nos testes feitos até agora nada foi danificado e a alteração pôde ser desfeita, mas talvez você precise procurar a configuração desde o início. Ativar mesmo assim?
 
@@ -1736,6 +1753,7 @@ publish-fetch-failed = Não foi possível ler este repositório.
 btn-publish-download = Salvar como arquivo…
 publish-copied = Copiado para a área de transferência.
 publish-saved = Gravado em
+sources-yaml-package-hint = O nome do pacote de um app está no APK (package=…); informe-o com --package.
 btn-plugin-install = Instalar plug-in…
 plugin-install-confirm = Este plug-in pode:
 btn-confirm-plugin-install = Instalar plug-in
@@ -2074,6 +2092,7 @@ library-badge-from-camera-hint = O PMCA leu este arquivo diretamente da câmera,
 file-filter-backup = Imagem de backup
 reference-from-report = De um relatório compartilhado
 reference-manual = Inserir campos manualmente
+reference-cli-writable = teste de gravação possível: { $command }
 tools-drop-hint = Arraste um arquivo para cá ou procure um
 tools-output = Arquivo de saída
 nav-gps = GPS

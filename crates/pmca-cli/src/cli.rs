@@ -367,6 +367,47 @@ pub(crate) enum Command {
         #[arg(long, requires = "restore")]
         other_camera: bool,
     },
+    /// Check known findings against the connected camera.
+    ///
+    /// The findings come from a file: a shared analysis report
+    /// (`pmca-analysis/1`, as `analyze --out` writes it) or a JSON list of
+    /// `{ "id", "label", "variants": [{ "label", "hex" }] }`. Reading is the
+    /// default and changes nothing. `--write N --value V` then writes value V of
+    /// finding N as a test, asks what the menu shows, and writes the original
+    /// back; it asks for the confirmation word first. Use your own camera only.
+    #[command(group(clap::ArgGroup::new("reference_source").required(true).args(["file", "restore"])))]
+    Reference {
+        /// The findings to check.
+        file: Option<PathBuf>,
+        /// Write test for this finding (1-based, as listed).
+        #[arg(long, value_name = "N", requires = "value", conflicts_with = "restore")]
+        write: Option<usize>,
+        /// The value to write: its label or its number (1-based).
+        #[arg(long, value_name = "V", requires = "write")]
+        value: Option<String>,
+        /// Save the result as JSON.
+        #[arg(long, value_name = "FILE")]
+        out: Option<PathBuf>,
+        /// Write back the value an interrupted write test left on the camera.
+        #[arg(long, conflicts_with_all = ["file", "out"])]
+        restore: bool,
+    },
+    /// Check the Chinese menu fonts of the camera, or put missing ones back.
+    ///
+    /// Newer bodies keep these fonts in `/tmp/images`; a clean-up for markets
+    /// without Chinese removes them, and the language list then restarts the
+    /// camera at its Chinese rows. Without `--restore` this only reads.
+    /// `--restore` writes Sony's files from the camera's official firmware
+    /// update, taken from a folder; only missing files, never over one that is
+    /// there, each read back.
+    Fonts {
+        /// Folder holding the font files from the official firmware update.
+        #[arg(long, value_name = "DIR", requires = "confirm")]
+        restore: Option<PathBuf>,
+        /// Confirm writing to the camera.
+        #[arg(long)]
+        confirm: bool,
+    },
     /// Upload GPS assist data to the connected camera.
     ///
     /// Without `--file` the current data is downloaded from Sony over HTTPS.

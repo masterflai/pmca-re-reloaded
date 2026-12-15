@@ -85,6 +85,10 @@ pub enum Request {
         #[serde(default)]
         allow_other_camera: bool,
     },
+    FontsInspect,
+    FontsRestore {
+        dir: PathBuf,
+    },
     CompareDumpCamera {
         folder: PathBuf,
         include_sensitive: bool,
@@ -355,6 +359,8 @@ fn run(
         Request::BackupRestore { path, allow_other_camera } => {
             json(crate::backup::restore(l, sink, &path, allow_other_camera)?)
         }
+        Request::FontsInspect => json(crate::fonts::inspect(l, sink)?),
+        Request::FontsRestore { dir } => json(crate::fonts::restore(l, sink, &dir)?),
         Request::CompareDumpCamera { folder, include_sensitive, keep_image } => {
             let privacy = crate::compare::Privacy::including(include_sensitive);
             let created = crate::ownership::NewPaths::note(vec![folder.clone()]);
@@ -446,6 +452,7 @@ fn writes_nothing(envelope: &Value) -> bool {
                 | "service-set-terminal"
                 | "analysis-state"
                 | "reference-state"
+                | "fonts-inspect"
         )
     )
 }
