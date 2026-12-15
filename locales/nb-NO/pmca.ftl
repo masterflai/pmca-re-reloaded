@@ -832,6 +832,9 @@ fonts-restored = Skrevne og tilbakeleste filer: { $count }
 fonts-chinese-ready = Begge de kinesiske skriftene finnes: språk-tweaken kan slå på kinesisk (forenklet) og kinesisk (tradisjonell) uten at kameraet starter på nytt.
 fonts-chinese-not-ready = De to kinesiske skriftene finnes ikke begge: la kinesisk (forenklet) og kinesisk (tradisjonell) være slått av.
 fonts-restore-confirm = Dette skriver Sonys manglende menyskrifter til kameraet fra den angitte mappen. Bare manglende filer skrives; hver sammenlignes først med Sonys størrelse og kontrollsum og leses tilbake etterpå.
+btn-fonts-check = Kontroller kinesiske skrifter
+btn-fonts-restore = Gjenopprett skrifter…
+fonts-gui-hint = Kameraer fra regionen Japan mangler ofte de to skriftene kinesisk vises med. Kontroller om dette kameraet har dem. En som mangler kan legges tilbake fra kameraets offisielle fastvareoppdatering: velg mappen med Sonys skriftfiler.
 tweaks-caution-accept = Aktiver disse to språkene likevel (på eget ansvar)
 tweaks-caution-confirm = Disse to språkene kan få språkmenyen i kameraet til å starte på nytt. I testene så langt ble ingenting ødelagt og endringen kunne angres, men du må kanskje finne innstillingen igjen fra begynnelsen. Aktivere likevel?
 

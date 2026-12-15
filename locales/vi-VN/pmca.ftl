@@ -844,6 +844,9 @@ fonts-restored = Số tệp đã ghi và đọc lại: { $count }
 fonts-chinese-ready = Cả hai phông chữ tiếng Trung đều có: tinh chỉnh ngôn ngữ có thể bật tiếng Trung (giản thể) và tiếng Trung (phồn thể) mà máy ảnh không khởi động lại.
 fonts-chinese-not-ready = Hai phông chữ tiếng Trung không có đủ cả hai: hãy để tiếng Trung (giản thể) và tiếng Trung (phồn thể) ở trạng thái tắt.
 fonts-restore-confirm = Thao tác này ghi các phông chữ menu còn thiếu của Sony vào máy ảnh từ thư mục bạn chỉ định. Chỉ những tệp còn thiếu mới được ghi; mỗi tệp được so với kích thước và tổng kiểm tra của Sony trước, rồi đọc lại sau khi ghi.
+btn-fonts-check = Kiểm tra phông chữ tiếng Trung
+btn-fonts-restore = Khôi phục phông chữ…
+fonts-gui-hint = Máy ảnh vùng Nhật Bản thường thiếu hai phông chữ dùng để hiển thị tiếng Trung. Hãy kiểm tra máy ảnh này có chúng hay không. Phông chữ bị thiếu có thể được đặt lại từ bản cập nhật firmware chính thức của máy ảnh: hãy chọn thư mục chứa các tệp phông chữ của Sony.
 tweaks-caution-accept = Vẫn bật hai ngôn ngữ này (bạn tự chịu rủi ro)
 tweaks-caution-confirm = Hai ngôn ngữ này có thể khiến menu ngôn ngữ của máy ảnh khởi động lại. Trong các lần kiểm thử cho đến nay, không có gì bị hỏng và thay đổi có thể hoàn tác, nhưng có thể bạn sẽ phải tìm lại cài đặt từ đầu. Vẫn bật chúng?
 

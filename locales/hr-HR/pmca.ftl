@@ -832,6 +832,9 @@ fonts-restored = Zapisane i natrag pročitane datoteke: { $count }
 fonts-chinese-ready = Oba kineska fonta postoje: podešavanje jezika može uključiti kineski (pojednostavljeni) i kineski (tradicionalni) bez ponovnog pokretanja fotoaparata.
 fonts-chinese-not-ready = Oba kineska fonta ne postoje: ostavite kineski (pojednostavljeni) i kineski (tradicionalni) isključenima.
 fonts-restore-confirm = Ovim se na fotoaparat zapisuju Sonyjevi fontovi izbornika koji nedostaju, iz navedene mape. Zapisuju se samo datoteke koje nedostaju; svaka se prije usporedi sa Sonyjevom veličinom i kontrolnim zbrojem, a nakon toga pročita natrag.
+btn-fonts-check = Provjeri kineske fontove
+btn-fonts-restore = Vrati fontove…
+fonts-gui-hint = Fotoaparatima iz regije Japan često nedostaju dva fonta kojima se prikazuje kineski. Provjerite ima li ih ovaj fotoaparat. Font koji nedostaje može se vratiti iz službenog ažuriranja firmvera fotoaparata: odaberite mapu sa Sonyjevim datotekama fontova.
 tweaks-caution-accept = Ipak uključi ova dva jezika (na vlastitu odgovornost)
 tweaks-caution-confirm = Ova dva jezika mogu uzrokovati ponovno pokretanje izbornika jezika na fotoaparatu. U dosadašnjim testovima ništa se nije oštetilo i promjena se mogla poništiti, ali postavku ćete možda morati tražiti ispočetka. Ipak uključiti?
 

@@ -832,6 +832,9 @@ fonts-restored = Fichiers écrits et relus : { $count }
 fonts-chinese-ready = Les deux polices chinoises sont présentes : le réglage de langue peut activer le chinois (simplifié) et le chinois (traditionnel) sans que l'appareil redémarre.
 fonts-chinese-not-ready = Les deux polices chinoises ne sont pas toutes deux présentes : laissez le chinois (simplifié) et le chinois (traditionnel) désactivés.
 fonts-restore-confirm = Ceci écrit sur l'appareil les polices de menu de Sony manquantes, depuis le dossier indiqué. Seuls les fichiers manquants sont écrits ; chacun est d'abord comparé à la taille et à la somme de contrôle de Sony, puis relu.
+btn-fonts-check = Vérifier les polices chinoises
+btn-fonts-restore = Restaurer les polices…
+fonts-gui-hint = Les appareils de la région Japon n'ont souvent pas les deux polices qui servent à afficher le chinois. Vérifiez si cet appareil les possède. Une police manquante peut être remise depuis la mise à jour officielle du firmware de l'appareil : choisissez le dossier contenant les fichiers de polices de Sony.
 tweaks-caution-accept = Activer quand même ces deux langues (à vos risques et périls)
 tweaks-caution-confirm = Ces deux langues peuvent faire redémarrer le menu des langues de l'appareil. Lors des tests effectués jusqu'ici, rien n'a été endommagé et la modification a pu être annulée, mais vous devrez peut-être retrouver le réglage depuis le début. Les activer quand même ?
 

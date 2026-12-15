@@ -832,6 +832,9 @@ fonts-restored = Arquivos gravados e lidos de volta: { $count }
 fonts-chinese-ready = As duas fontes chinesas estão presentes: o ajuste de idioma pode ativar o chinês (simplificado) e o chinês (tradicional) sem que a câmera reinicie.
 fonts-chinese-not-ready = As duas fontes chinesas não estão ambas presentes: mantenha o chinês (simplificado) e o chinês (tradicional) desativados.
 fonts-restore-confirm = Isto grava na câmera as fontes de menu da Sony que faltam, a partir da pasta indicada. Só os arquivos ausentes são gravados; cada um é comparado antes com o tamanho e a soma de verificação da Sony e lido de volta depois.
+btn-fonts-check = Verificar fontes chinesas
+btn-fonts-restore = Restaurar fontes…
+fonts-gui-hint = Câmeras da região do Japão muitas vezes não têm as duas fontes usadas para exibir o chinês. Verifique se esta câmera as tem. Uma ausente pode ser recolocada a partir da atualização oficial de firmware da câmera: escolha a pasta com os arquivos de fontes da Sony.
 tweaks-caution-accept = Ativar esses dois idiomas mesmo assim (por sua conta e risco)
 tweaks-caution-confirm = Esses dois idiomas podem fazer o menu de idiomas da câmera reiniciar. Nos testes feitos até agora nada foi danificado e a alteração pôde ser desfeita, mas talvez você precise procurar a configuração desde o início. Ativar mesmo assim?
 

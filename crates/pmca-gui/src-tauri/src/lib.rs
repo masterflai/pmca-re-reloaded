@@ -579,6 +579,8 @@ pub fn run() {
             reference_import,
             backup_save,
             backup_restore,
+            fonts_inspect,
+            fonts_restore,
             list_wifi,
             save_wifi,
             get_streaming_settings,
