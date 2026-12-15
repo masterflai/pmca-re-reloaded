@@ -23,7 +23,7 @@ use std::path::Path;
 use pmca_i18n::Localizer;
 use pmca_usb::nusb_backend::NusbBackend;
 use pmca_usb::senser_camera::SenserCamera;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::dto::{ProgressEvent, ProgressKind};
 use crate::service_mode::{leave_service_mode, open_service_camera};
@@ -45,7 +45,7 @@ const MODEL_NAME: u32 = 0x003e_0005;
 const CHINESE: [&str; 2] = ["MYingHeiC-GB18030-SJ_wIcon.ltt", "MYingHeiC-Big5-SJ_wIcon.ltt"];
 
 /// What one font file on the camera is.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", tag = "kind")]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub enum FontState {
@@ -64,7 +64,7 @@ pub enum FontState {
 }
 
 /// One font file and its state.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub struct FontFile {
@@ -75,7 +75,7 @@ pub struct FontFile {
 }
 
 /// What a check or a restore found.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub struct FontReport {
@@ -152,8 +152,18 @@ fn read_state(cam: &mut SenserCamera<NusbBackend>) -> Result<FontReport> {
 
 /// Whether both Chinese fonts are Sony's files on the camera of an open
 /// session. Any failure to tell counts as "no".
+///
+/// First through the Jiritsu commands. Where they do not answer, through the
+/// service-mode file access, which still works on some bodies; there the
+/// layout cannot be read, so only the two files are judged.
 pub(crate) fn chinese_present(cam: &mut SenserCamera<NusbBackend>) -> bool {
-    read_state(cam).is_ok_and(|r| r.chinese_present())
+    match read_state(cam) {
+        Ok(report) => report.chinese_present(),
+        Err(_) => CHINESE.iter().all(|name| {
+            cam.read_file_buffered(&format!("/tmp/images/{name}"))
+                .is_ok_and(|data| is_sonys(crate::fonts_table::FONTS, name, &data, None))
+        }),
+    }
 }
 
 /// Check the fonts on the connected camera. Only reads.
@@ -276,6 +286,18 @@ mod tests {
             assert_eq!(crc(CHINESE[0]).map(|e| (e.3, e.4)), Some((2_054_740, 0xdf49_8135)));
             assert_eq!(crc(CHINESE[1]).map(|e| (e.3, e.4)), Some((1_150_740, 0x4f5e_5327)));
         }
+    }
+
+    #[test]
+    fn a_report_survives_the_trip_through_the_broker() {
+        let report = FontReport {
+            layout_known: true,
+            files: vec![font(CHINESE[0], FontState::Other { size: 3, crc32: ABC })],
+            written: vec![CHINESE[0].to_string()],
+        };
+        let back: FontReport =
+            serde_json::from_value(serde_json::to_value(&report).unwrap()).unwrap();
+        assert_eq!(back, report);
     }
 
     #[test]
