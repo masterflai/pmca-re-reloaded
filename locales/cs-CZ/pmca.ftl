@@ -832,6 +832,9 @@ fonts-restored = Zapsané a zpětně přečtené soubory: { $count }
 fonts-chinese-ready = Obě čínská písma jsou přítomna: úprava jazyků může zapnout čínštinu (zjednodušenou) a čínštinu (tradiční), aniž by se fotoaparát restartoval.
 fonts-chinese-not-ready = Obě čínská písma nejsou přítomna: nechte čínštinu (zjednodušenou) a čínštinu (tradiční) vypnuté.
 fonts-restore-confirm = Tímto se do fotoaparátu zapíší chybějící písma nabídky od Sony ze zadané složky. Zapisují se jen chybějící soubory; každý se předem porovná s velikostí a kontrolním součtem od Sony a poté se zpětně přečte.
+btn-fonts-check = Zkontrolovat čínská písma
+btn-fonts-restore = Obnovit písma…
+fonts-gui-hint = Fotoaparátům z regionu Japonsko často chybějí obě písma, kterými se zobrazuje čínština. Zkontrolujte, zda je tento fotoaparát má. Chybějící lze vrátit z oficiální aktualizace firmwaru fotoaparátu: vyberte složku se soubory písem od Sony.
 tweaks-caution-accept = Aktivovat tyto dva jazyky i tak (na vlastní odpovědnost)
 tweaks-caution-confirm = Tyto dva jazyky mohou způsobit restart nabídky jazyků ve fotoaparátu. V dosavadních testech se nic nepoškodilo a změnu šlo vrátit, ale možná budete muset nastavení hledat znovu od začátku. Přesto aktivovat?
 

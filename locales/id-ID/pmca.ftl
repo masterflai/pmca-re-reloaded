@@ -832,6 +832,9 @@ fonts-restored = Berkas yang ditulis dan dibaca kembali: { $count }
 fonts-chinese-ready = Kedua font Tionghoa ada: tweak bahasa dapat mengaktifkan bahasa Tionghoa (Sederhana) dan bahasa Tionghoa (Tradisional) tanpa kamera dimulai ulang.
 fonts-chinese-not-ready = Kedua font Tionghoa tidak lengkap: biarkan bahasa Tionghoa (Sederhana) dan bahasa Tionghoa (Tradisional) tetap nonaktif.
 fonts-restore-confirm = Ini menulis font menu Sony yang hilang ke kamera dari folder yang Anda sebutkan. Hanya berkas yang hilang yang ditulis; masing-masing dicocokkan dulu dengan ukuran dan checksum Sony, lalu dibaca kembali setelahnya.
+btn-fonts-check = Periksa font Tionghoa
+btn-fonts-restore = Pulihkan font…
+fonts-gui-hint = Kamera wilayah Jepang sering tidak memiliki dua font yang dipakai untuk menampilkan bahasa Tionghoa. Periksa apakah kamera ini memilikinya. Font yang hilang dapat dikembalikan dari pembaruan firmware resmi kamera: pilih folder berisi berkas font Sony.
 tweaks-caution-accept = Tetap aktifkan kedua bahasa ini (risiko ditanggung sendiri)
 tweaks-caution-confirm = Kedua bahasa ini dapat membuat menu bahasa kamera mulai ulang. Dalam pengujian sejauh ini tidak ada yang rusak dan perubahan dapat dibatalkan, tetapi Anda mungkin harus mencari pengaturannya dari awal. Tetap aktifkan?
 

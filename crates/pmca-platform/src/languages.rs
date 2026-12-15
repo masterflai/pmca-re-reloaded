@@ -38,6 +38,61 @@ pub const REGION_JAPAN: &str = "J1";
 /// The reboot itself has not been seen here on a Japanese body.
 const JAPAN_UNSUPPORTED: [usize; 2] = [7, 8];
 
+/// Models that keep both Chinese menu fonts in a read-only part of the
+/// system, where no clean-up can remove them. On these, a Japanese
+/// camera has what it needs to draw the Chinese entries, so they need no
+/// precaution. Checked on each of these models; sorted.
+const CHINESE_FONTS_BUILT_IN: &[&str] = &[
+    "DSC-HX20",
+    "DSC-HX400",
+    "DSC-HX60",
+    "DSC-QX10",
+    "DSC-QX100",
+    "DSC-RX10",
+    "DSC-RX100",
+    "DSC-RX100M2",
+    "DSC-RX100M3",
+    "DSC-WX220",
+    "DSC-WX350",
+    "FDR-AX100",
+    "FDR-X1000V",
+    "HDR-AS10",
+    "HDR-AS100V",
+    "HDR-AS15",
+    "HDR-AS200V",
+    "HDR-AS30V",
+    "HDR-AZ1",
+    "HDR-CX900",
+    "ILCA-77M2",
+    "ILCE-5000",
+    "ILCE-5100",
+    "ILCE-6000",
+    "ILCE-7",
+    "ILCE-7M2",
+    "ILCE-7R",
+    "ILCE-7S",
+    "ILME-FX6",
+    "NEX-5N",
+    "NEX-5R",
+    "NEX-5T",
+    "NEX-6",
+    "NEX-7",
+    "NEX-F3",
+    "RM-LVR1",
+    "RM-LVR2",
+    "RM-LVR3",
+    "SLT-A37",
+    "SLT-A57",
+    "SLT-A65",
+    "SLT-A77",
+    "SLT-A99",
+];
+
+/// Whether `model` keeps both Chinese menu fonts in its read-only image.
+pub fn chinese_fonts_built_in(model: &str) -> bool {
+    CHINESE_FONTS_BUILT_IN.binary_search(&model).is_ok()
+}
+
 /// The language in each slot as a BCP 47 code; `None` where not yet established.
 ///
 /// Measured on a DSC-RX1RM2 by writing six bit masks and reading its menu; the
@@ -199,6 +254,13 @@ pub fn has_unsupported_languages(region: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_built_in_fonts_list_is_sorted_for_its_search() {
+        assert!(CHINESE_FONTS_BUILT_IN.windows(2).all(|w| w[0] < w[1]));
+        assert!(chinese_fonts_built_in("ILCE-6000"));
+        assert!(!chinese_fonts_built_in("ILCE-7C"));
+    }
 
     #[test]
     fn every_table_has_the_expected_width() {

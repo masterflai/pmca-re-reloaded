@@ -844,6 +844,9 @@ fonts-restored = Files written and read back: { $count }
 fonts-chinese-ready = Both Chinese fonts are present: the language tweak can switch on Chinese (Simplified) and Chinese (Traditional) without the camera restarting.
 fonts-chinese-not-ready = The two Chinese fonts are not both present: keep Chinese (Simplified) and Chinese (Traditional) switched off.
 fonts-restore-confirm = This writes Sony's missing menu fonts to the camera, from the folder you named. Only missing files are written; each is checked against Sony's size and checksum first and read back afterwards.
+btn-fonts-check = Check Chinese fonts
+btn-fonts-restore = Restore fonts…
+fonts-gui-hint = Japanese-region cameras often lack the two fonts Chinese is drawn in. Check whether this camera has them. A missing one can be put back from the camera's official firmware update: choose the folder holding Sony's font files.
 tweaks-caution-accept = Enable these two languages anyway (at your own risk)
 tweaks-caution-confirm = These two languages can make the camera's language menu restart. In the tests so far nothing was damaged and the change could be undone, but you may have to find the setting again from the start. Enable them anyway?
 

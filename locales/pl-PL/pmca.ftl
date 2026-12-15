@@ -832,6 +832,9 @@ fonts-restored = Zapisane i odczytane z powrotem pliki: { $count }
 fonts-chinese-ready = Obie chińskie czcionki są obecne: ustawienie języków może włączyć chiński (uproszczony) i chiński (tradycyjny) bez ponownego uruchomienia aparatu.
 fonts-chinese-not-ready = Nie ma obu chińskich czcionek: pozostaw chiński (uproszczony) i chiński (tradycyjny) wyłączone.
 fonts-restore-confirm = Spowoduje to zapisanie w aparacie brakujących czcionek menu Sony ze wskazanego folderu. Zapisywane są tylko brakujące pliki; każdy jest najpierw porównywany z rozmiarem i sumą kontrolną Sony, a potem odczytywany z powrotem.
+btn-fonts-check = Sprawdź chińskie czcionki
+btn-fonts-restore = Przywróć czcionki…
+fonts-gui-hint = Aparatom z regionu Japonia często brakuje dwóch czcionek, którymi wyświetlany jest chiński. Sprawdź, czy ten aparat je ma. Brakującą można przywrócić z oficjalnej aktualizacji oprogramowania aparatu: wybierz folder z plikami czcionek Sony.
 tweaks-caution-accept = Włącz mimo to te dwa języki (na własną odpowiedzialność)
 tweaks-caution-confirm = Te dwa języki mogą spowodować ponowne uruchomienie menu języków w aparacie. W dotychczasowych testach nic się nie zepsuło, a zmianę dało się cofnąć, ale być może trzeba będzie odnaleźć ustawienie od początku. Włączyć mimo to?
 
