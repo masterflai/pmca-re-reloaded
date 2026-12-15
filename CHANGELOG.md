@@ -8,6 +8,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Service mode: a camera still waiting on its display for the USB mode to be
+  chosen is now waited for, with a request to choose "Mass Storage (MSC)",
+  instead of ending the run at once. A change that reads the camera before it
+  writes, such as tweaks, opens two sessions, and the camera asks again in
+  between.
 - Backups: writing a backup back now also restores the values the camera marks
   read-only, such as the PAL/NTSC selector or region settings. The camera
   ignored them before, and the restore ended with "The camera did not store
