@@ -270,6 +270,7 @@ btn-skip = Lewati
 btn-confirm-updater = Mulai ulang dan tulis
 btn-confirm-tweaks = Tulis penyesuaian
 btn-confirm-languages = Aktifkan bahasa
+btn-confirm-untested = Ubah pengaturan
 btn-confirm-wifi = Ganti titik akses
 btn-confirm-stream = Timpa pengaturan
 btn-confirm-show-shells = Tampilkan shell
@@ -777,6 +778,10 @@ tweaks-needs-set = { $id } adalah pilihan, bukan sakelar. Gunakan --set { $id }=
 tweak-usb-installer = Aktifkan pemasang aplikasi USB
 tweak-app-menu = Tampilkan menu “Aplikasi”
 tweak-app-menu-note = Diperiksa pada NEX-6, NEX-5R, dan NEX-5T; model lain memiliki pengaturan ini di firmware-nya, tetapi efeknya di sana belum diperiksa. Juga menentukan apakah aplikasi dapat ditetapkan ke tombol AEL atau tombol lunak B. Pengaturan → Inisialisasi mengembalikannya ke nilai pabrik wilayah kamera, yang dapat menyembunyikan menu ini lagi. Untuk menetapkan satu aplikasi ke tombol, atur tombol ke “Download Appli.” terlebih dahulu, lalu pilih aplikasinya di “Select Application”.
+tweak-raw-jpeg = Format file RAW+JPEG
+tweak-raw-jpeg-off = JPEG
+tweak-raw-jpeg-on = RAW+JPEG
+tweak-raw-jpeg-note = Menyimpan file RAW (ARW, terkompresi) di samping setiap JPEG. Memilih kualitas di menu kamera (Halus, Standar) mematikan RAW lagi. Ditemukan oleh Major pada DSC-HX400V (firmware 2.10). Hanya RAW+JPEG yang ditawarkan: RAW saja membuat kamera ini melaporkan kartu penuh.
 
 # Alur penyesuaian
 tweaks-warning = Peringatan: menerapkan penyesuaian menulis ulang memori cadangan kamera. Penulisan yang terputus dapat merusak kamera secara permanen.
@@ -837,6 +842,10 @@ btn-fonts-restore = Pulihkan font…
 fonts-gui-hint = Kamera wilayah Jepang sering tidak memiliki dua font yang dipakai untuk menampilkan bahasa Tionghoa. Periksa apakah kamera ini memilikinya. Font yang hilang dapat dikembalikan dari pembaruan firmware resmi kamera: pilih folder berisi berkas font Sony.
 tweaks-caution-accept = Tetap aktifkan kedua bahasa ini (risiko ditanggung sendiri)
 tweaks-caution-confirm = Kedua bahasa ini dapat membuat menu bahasa kamera mulai ulang. Dalam pengujian sejauh ini tidak ada yang rusak dan perubahan dapat dibatalkan, tetapi Anda mungkin harus mencari pengaturannya dari awal. Tetap aktifkan?
+tweaks-caution-untested = Kamera ini memiliki pengaturan tersebut, tetapi belum dicoba pada model ini. Baru terkonfirmasi pada DSC-HX400V.
+tweaks-caution-untested-accept = Tetap ubah (risiko Anda sendiri)
+tweaks-caution-untested-confirm = Pengaturan ini belum dicoba pada kamera ini. Jika kamera berperilaku aneh setelahnya, kembalikan di sini atau pilih kualitas di menu kamera. Tetap ubah?
+tweaks-caution-required = Perubahan ini memerlukan persetujuan eksplisit Anda. Baca dulu peringatannya lalu terima (di konsol: --accept-caution).
 
 # Pengaturan
 settings-language = Bahasa

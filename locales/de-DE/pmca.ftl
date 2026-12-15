@@ -276,6 +276,7 @@ btn-skip = Überspringen
 btn-confirm-updater = Neu starten und schreiben
 btn-confirm-tweaks = Tweaks schreiben
 btn-confirm-languages = Sprachen aktivieren
+btn-confirm-untested = Einstellung ändern
 btn-confirm-wifi = Zugangspunkte ersetzen
 btn-confirm-stream = Einstellungen überschreiben
 btn-confirm-show-shells = Shells einblenden
@@ -783,6 +784,10 @@ tweaks-needs-set = { $id } ist eine Auswahl, kein Schalter. Bitte --set { $id }=
 tweak-usb-installer = USB-App-Installer aktivieren
 tweak-app-menu = Menü „Applikation“ anzeigen
 tweak-app-menu-note = Geprüft an NEX-6, NEX-5R und NEX-5T; andere Modelle haben die Einstellung in der Firmware, ihre Wirkung dort ist aber noch nicht geprüft. Bestimmt auch, ob sich eine App auf die AEL-Taste oder den Softkey B legen lässt. Setup → Initialisieren setzt den Wert auf den Werkszustand der Kameraregion zurück; das Menü kann dann wieder fehlen. Um eine einzelne App auf die Taste zu legen, stellen Sie die Taste zuerst auf „Appli.-Download“ und wählen dann die App unter „Applikation auswählen“.
+tweak-raw-jpeg = Dateiformat RAW+JPEG
+tweak-raw-jpeg-off = JPEG
+tweak-raw-jpeg-on = RAW+JPEG
+tweak-raw-jpeg-note = Speichert zu jedem JPEG zusätzlich eine RAW-Datei (ARW, komprimiert). Wird im Kameramenü eine Qualität gewählt (Fein, Standard), ist RAW wieder aus. Gefunden von Major an der DSC-HX400V (Firmware 2.10). Angeboten wird nur RAW+JPEG: RAW allein lässt diese Kameras eine volle Karte melden.
 
 # Tweak-Ablauf
 tweaks-warning = Warnung: Das Anwenden von Tweaks überschreibt den Backup-Speicher der Kamera. Ein unterbrochener Schreibvorgang kann die Kamera dauerhaft beschädigen.
@@ -843,6 +848,10 @@ btn-fonts-restore = Schriften wiederherstellen…
 fonts-gui-hint = Kameras der Region Japan fehlen oft die beiden Schriften, in denen Chinesisch dargestellt wird. Prüfen Sie, ob diese Kamera sie hat. Eine fehlende lässt sich aus dem offiziellen Firmware-Update der Kamera zurücklegen: Wählen Sie den Ordner mit Sonys Schriftdateien.
 tweaks-caution-accept = Diese beiden Sprachen trotzdem aktivieren (auf eigene Verantwortung)
 tweaks-caution-confirm = Diese beiden Sprachen können das Sprachmenü der Kamera neu starten lassen. In den bisherigen Tests ging dabei nichts kaputt und die Änderung ließ sich rückgängig machen, aber Sie müssen die Einstellung eventuell von vorn suchen. Trotzdem aktivieren?
+tweaks-caution-untested = Diese Kamera kennt die Einstellung, an diesem Modell wurde sie aber noch nicht ausprobiert. Bestätigt ist sie nur an der DSC-HX400V.
+tweaks-caution-untested-accept = Trotzdem ändern (auf eigene Gefahr)
+tweaks-caution-untested-confirm = Diese Einstellung wurde an dieser Kamera noch nicht ausprobiert. Verhält sich die Kamera danach seltsam, stellen Sie sie hier zurück oder wählen Sie im Kameramenü eine Qualität. Trotzdem ändern?
+tweaks-caution-required = Diese Änderung braucht Ihre ausdrückliche Zustimmung. Lesen Sie zuerst den Hinweis und bestätigen Sie ihn (in der Konsole: --accept-caution).
 
 # Einstellungen
 settings-language = Sprache

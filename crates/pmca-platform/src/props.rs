@@ -78,6 +78,9 @@ pub const PROPERTIES: &[PropDef] = &[
     PropDef { name: "usbAppInstaller", base: 0x0164_0001, count: 1, part_size: 1 },
     // Issue #7: NEX-6 firmware 1.03 adds the Application menu only when this reads 1.
     PropDef { name: "appMenu", base: 0x0107_09ed, count: 1, part_size: 1 },
+    // Issue #37: the file format a photo is recorded in, 0 JPEG, 1 RAW, 2
+    // RAW+JPEG. Found on a DSC-HX400V by Major (MajorStar974).
+    PropDef { name: "fileFormat", base: 0x0107_0013, count: 1, part_size: 1 },
     // From the LAK132 fork. Newer models only: on older bodies the copyright
     // subsystem does not exist, so `BackupPatch::read` reports "not stored".
     PropDef { name: "photographer1", base: 0x02cf_0bd1, count: 1, part_size: 0x2f },
