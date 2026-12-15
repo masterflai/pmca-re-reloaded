@@ -8,6 +8,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Tweaks: the recording limit switch is offered on the DSC-RX1RM2 as well, and
+  the menu-language tweak sets the DSC-RX1R and DSC-RX1RM2 (region CE3) back
+  to their factory languages. Both were read from the cameras; Sony's factory
+  templates do not cover these models.
+- Console: when the camera is not found while the program runs with
+  administrator rights, the error now says so and explains what to check,
+  instead of blaming missing administrator rights. This happens most often
+  while the camera still waits on its display for the USB mode to be chosen.
 - Backups: writing a backup back now also restores the values the camera marks
   read-only, such as the PAL/NTSC selector or region settings. The camera
   ignored them before, and the restore ended with "The camera did not store
