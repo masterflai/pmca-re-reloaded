@@ -335,7 +335,7 @@ mod tests {
     }
 
     #[test]
-    fn firmware_names_point_at_the_kind() {
+    fn names_point_at_the_kind() {
         for (name, kind) in [
             ("HOME_WIFI_SSID", Kind::NetworkName),
             ("WLAN_PASSWORD", Kind::Credentials),
@@ -355,13 +355,9 @@ mod tests {
         ] {
             assert_eq!(by_name(name), Some(kind), "{name}");
         }
-        for name in [
-            "MEMORY_SHUTTER_SPEED",
-            "OWNERSHIP_FLAG",
-            "VIDEO_SYSTEM_NTSC_PAL",
-            "EVF_DEVICE",
-            "GRID_LINE",
-        ] {
+        for name in
+            ["MEMORY_SHUTTER_SPEED", "OWNERSHIP_FLAG", "VIDEO_NTSC_PAL", "EVF_DEVICE", "GRID_LINE"]
+        {
             assert_eq!(by_name(name), None, "{name}");
         }
     }
