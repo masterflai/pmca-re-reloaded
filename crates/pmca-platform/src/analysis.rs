@@ -16,6 +16,8 @@ use pmca_core::backup::{BackupFile, attr};
 
 use crate::Result;
 
+pub mod group;
+
 /// Largest value the write test will write. Menu settings measured so far are
 /// one byte; anything much larger is more likely a table than a setting.
 pub const MAX_WRITE_SIZE: usize = 16;
@@ -214,7 +216,7 @@ mod tests {
         file.into_inner()
     }
 
-    fn snap(label: &str, changes: &[(u32, &[u8])]) -> Snapshot {
+    pub(super) fn snap(label: &str, changes: &[(u32, &[u8])]) -> Snapshot {
         Snapshot::parse(label, &image(changes)).unwrap()
     }
 

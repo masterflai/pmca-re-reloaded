@@ -1342,6 +1342,18 @@ err-internal = Dahili bir hata oluştu. Bu, uygulamadaki bir hatadır.
 ## Function analysis
 nav-analysis = Analiz
 analysis-title = İşlev analizi
+group-title = Grup analizi
+group-plan = { $count } ayar, { $total } okuma. Her ayar iki değeri arasında değiştirilir; her okumadan önce hangilerinin değiştirileceği burada yazar.
+group-do-prepare = HAZIRLIK: 1. Kamera menüsünde aşağıdaki her ayarı gösterilen değere getirin ve menüden MENU düğmesiyle çıkın. 2. Kamerayı açık bırakın. 3. Kabloyu takın ve kamerada “Yığın Depolama (MSC)” seçin.
+group-do-change = SIRA SİZDE: 1. Kabloyu çıkarın. 2. Kamera menüsünde tam olarak bu ayarları gösterilen değerlere getirin, başka hiçbir şeyi değiştirmeyin ve menüden MENU düğmesiyle çıkın. 3. Kabloyu yeniden takın ve “Yığın Depolama (MSC)” seçin.
+group-retry = Kamera okunamadı. Şimdiye kadarki okumalar korunur. 1. Kamerayı kapatıp yeniden açın; hâlâ “Bağlı aygıtı denetleyin” gösteriyorsa pili kısa süreliğine çıkarın. 2. Ayarların hâlâ en son istenen değerleri gösterdiğini denetleyin. 3. Kabloyu takın, “Yığın Depolama (MSC)” seçin ve Enter tuşuna basın.
+group-result = Karşılaştırılan değerler: { $compared }. Kendiliğinden değişen: { $running }.
+group-none = { $setting }: hiçbir değer bu ayarı izlemedi.
+group-inconsistent = değerler tutarlı değil
+group-catalog = katalog: { $key }
+group-unmatched = { $id } değişti, ancak hiçbir ayarın düzeninde değil.
+group-hint = “{ $setting }” { $snapshot }. okumadan önce istendiği gibi değiştirilmemiş olabilir.
+group-invalid-settings = 1 ile { $max } arasında ayar verin, her biri Ad=birinci değer,ikinci değer biçiminde, farklı adlarla ve iki farklı değerle.
 analysis-own-hardware = Yalnızca kendi kameranızda kullanın. Servis kipi bile Sony’nin öngörmediği bir müdahaledir; sorumluluk size aittir.
 analysis-explanation-toggle = Açıklama: amaç, işleyiş, riskler
 analysis-purpose-heading = Ne işe yarar?

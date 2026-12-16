@@ -13,6 +13,7 @@ pub(crate) fn uses_camera(cmd: &Command) -> bool {
         | Command::Serviceshell
         | Command::Tweaks { .. }
         | Command::Analyze { .. }
+        | Command::AnalyzeGroup { .. }
         | Command::Backup { .. }
         | Command::Fonts { .. }
         | Command::CatalogCheck { file: None, remote: false, .. }
@@ -361,6 +362,9 @@ pub(crate) fn run(
                     observations.as_deref(),
                 )?;
             }
+        }
+        Command::AnalyzeGroup { settings, out, observations } => {
+            analyze_group_command(l, settings, out.as_deref(), observations.as_deref())?;
         }
         Command::Backup { save, restore, other_camera, .. } => {
             let name = format!("Backup_{}.bin", pmca_app::library::stamp());

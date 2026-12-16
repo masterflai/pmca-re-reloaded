@@ -1353,6 +1353,18 @@ err-internal = Đã xảy ra lỗi nội bộ. Đây là lỗi của ứng dụn
 ## Phân tích chức năng
 nav-analysis = Phân tích
 analysis-title = Phân tích chức năng
+group-title = Phân tích theo nhóm
+group-plan = { $count } thiết lập, { $total } lần đọc. Mỗi thiết lập được chuyển giữa hai giá trị của nó; trước mỗi lần đọc sẽ ghi rõ cần chuyển những thiết lập nào.
+group-do-prepare = CHUẨN BỊ: 1. Trong menu máy ảnh, đặt từng thiết lập bên dưới thành giá trị đã ghi và thoát menu bằng nút MENU. 2. Để máy ảnh bật. 3. Cắm cáp và chọn “Lưu trữ dung lượng lớn (MSC)” trên máy ảnh.
+group-do-change = ĐẾN LƯỢT BẠN: 1. Rút cáp. 2. Trong menu máy ảnh, đặt đúng các thiết lập này thành giá trị đã ghi, không thay đổi gì khác và thoát menu bằng nút MENU. 3. Cắm lại cáp và chọn “Lưu trữ dung lượng lớn (MSC)”.
+group-retry = Không thể đọc máy ảnh. Các lần đọc trước vẫn được giữ. 1. Tắt rồi bật lại máy ảnh; nếu vẫn hiện “Kiểm tra thiết bị đã kết nối”, hãy tháo pin ra một lát. 2. Kiểm tra các thiết lập vẫn hiện giá trị được yêu cầu gần nhất. 3. Cắm cáp, chọn “Lưu trữ dung lượng lớn (MSC)” và nhấn Enter.
+group-result = Giá trị đã so sánh: { $compared }. Tự thay đổi: { $running }.
+group-none = { $setting }: không có giá trị nào theo thiết lập này.
+group-inconsistent = giá trị không đồng nhất
+group-catalog = danh mục: { $key }
+group-unmatched = { $id } đã thay đổi, nhưng không theo mẫu của thiết lập nào.
+group-hint = Có thể “{ $setting }” chưa được chuyển như yêu cầu trước lần đọc { $snapshot }.
+group-invalid-settings = Hãy nhập 1 đến { $max } thiết lập, mỗi thiết lập dạng Tên=giá trị thứ nhất,giá trị thứ hai, với tên khác nhau và hai giá trị khác nhau.
 analysis-own-hardware = Chỉ sử dụng trên máy ảnh của chính bạn. Bản thân chế độ dịch vụ đã là một can thiệp mà Sony không dự định; bạn chịu trách nhiệm.
 analysis-explanation-toggle = Giải thích: mục đích, quy trình, rủi ro
 analysis-purpose-heading = Dùng để làm gì?

@@ -1353,6 +1353,18 @@ err-internal = An internal error occurred. This is a bug in the application.
 ## Function analysis
 nav-analysis = Analysis
 analysis-title = Function analysis
+group-title = Group analysis
+group-plan = { $count } settings, { $total } snapshots. Each setting is switched between its two values; before every snapshot you are told which ones to switch.
+group-do-prepare = PREPARATION: 1. In the camera menu, set every setting below to the value shown and leave the menu with the MENU button. 2. Leave the camera switched on. 3. Plug in the cable and choose “Mass Storage (MSC)” on the camera.
+group-do-change = YOUR TURN: 1. Unplug the cable. 2. In the camera menu, set exactly these settings to the values shown, change nothing else, and leave the menu with the MENU button. 3. Plug the cable back in and choose “Mass Storage (MSC)”.
+group-retry = The camera could not be read. The snapshots taken so far are kept. 1. Switch the camera off and on again; if it still shows “Check the connected device”, take the battery out for a moment. 2. Check that the settings still show the values asked for last. 3. Connect the cable, choose “Mass Storage (MSC)” and press Enter.
+group-result = Values compared: { $compared }. Changed on their own: { $running }.
+group-none = { $setting }: no place followed this setting.
+group-inconsistent = values not uniform
+group-catalog = catalogue: { $key }
+group-unmatched = { $id } changed, but in no setting's pattern.
+group-hint = Possibly “{ $setting }” was not switched as asked before snapshot { $snapshot }.
+group-invalid-settings = Give 1 to { $max } settings, each as Name=first value,second value, with different names and two different values.
 analysis-own-hardware = Use it on your own camera only. Service mode itself is an intervention Sony does not intend; the responsibility is yours.
 analysis-explanation-toggle = Explanation: purpose, procedure, risks
 analysis-purpose-heading = What is it for?
