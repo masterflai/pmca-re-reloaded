@@ -107,7 +107,7 @@ pub(crate) fn choice_hint<'a>(
 /// else is reported as the timeout `key`.
 pub(crate) fn timeout_or(l: &Localizer, e: pmca_usb::Error, key: &str) -> Error {
     match e {
-        pmca_usb::Error::CameraNotReady => Error::Usb(e),
+        pmca_usb::Error::CameraNotReady | pmca_usb::Error::EnumerationFailed(_) => Error::Usb(e),
         _ => Error::Operation(l.tr(key)),
     }
 }
@@ -847,6 +847,7 @@ mod tests {
             pmca_usb::Error::UpdaterStatus("x".into()),
             pmca_usb::Error::Senser("x".into()),
             pmca_usb::Error::NoDevice,
+            pmca_usb::Error::EnumerationFailed("x".into()),
             pmca_usb::Error::CameraNotReady,
             pmca_usb::Error::TooManyDevices,
             pmca_usb::Error::SenserV2Unsupported,
@@ -912,6 +913,9 @@ mod tests {
         assert_eq!(waiting.code(), "usb-camera-not-ready");
         let gone = timeout_or(&l, pmca_usb::Error::NoDevice, "mode-switch-timeout");
         assert_eq!(gone.code(), "operation");
+        let blocked =
+            timeout_or(&l, pmca_usb::Error::EnumerationFailed("x".into()), "mode-switch-timeout");
+        assert_eq!(blocked.code(), "usb-enumeration-failed");
     }
 
     #[test]

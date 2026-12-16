@@ -7,12 +7,13 @@
 use std::path::Path;
 
 use windows::Win32::Devices::DeviceAndDriverInstallation::{
-    CM_GETIDLIST_FILTER_ENUMERATOR, CM_GETIDLIST_FILTER_PRESENT, CM_Get_Device_ID_List_SizeW,
-    CM_Get_Device_ID_ListW, CM_LOCATE_DEVNODE_NORMAL, CM_Locate_DevNodeW, CM_REENUMERATE_NORMAL,
+    CM_DEVNODE_STATUS_FLAGS, CM_GETIDLIST_FILTER_ENUMERATOR, CM_GETIDLIST_FILTER_PRESENT,
+    CM_Get_DevNode_Status, CM_Get_Device_ID_List_SizeW, CM_Get_Device_ID_ListW,
+    CM_LOCATE_DEVNODE_NORMAL, CM_Locate_DevNodeW, CM_PROB, CM_REENUMERATE_NORMAL,
     CM_Reenumerate_DevNode, CONFIGRET, CR_SUCCESS, DIGCF_ALLCLASSES, DIIRFLAG_FORCE_INF,
-    DIUNINSTALLDRIVER_FLAGS, DiInstallDriverW, DiUninstallDevice, DiUninstallDriverW, HDEVINFO,
-    OEM_SOURCE_MEDIA_TYPE, SP_DEVINFO_DATA, SPDRP_MFG, SPOST_PATH, SetupCopyOEMInfW,
-    SetupDiDestroyDeviceInfoList, SetupDiEnumDeviceInfo, SetupDiGetClassDevsW,
+    DIUNINSTALLDRIVER_FLAGS, DN_HAS_PROBLEM, DiInstallDriverW, DiUninstallDevice,
+    DiUninstallDriverW, HDEVINFO, OEM_SOURCE_MEDIA_TYPE, SP_DEVINFO_DATA, SPDRP_MFG, SPOST_PATH,
+    SetupCopyOEMInfW, SetupDiDestroyDeviceInfoList, SetupDiEnumDeviceInfo, SetupDiGetClassDevsW,
     SetupDiGetDeviceInstanceIdW, SetupDiGetDeviceRegistryPropertyW, SetupUninstallOEMInfW,
 };
 use windows::Win32::Foundation::{ERROR_ACCESS_DENIED, HWND};
@@ -236,7 +237,13 @@ pub(super) fn remove_orphans() -> usize {
 /// The configuration manager has no such blind spot: it lists device nodes,
 /// driver or not.
 pub(super) fn device_present(hardware_id: &str) -> bool {
-    let filter = wide(hardware_id);
+    !present_ids(hardware_id).is_empty()
+}
+
+/// Instance ids of the plugged-in device nodes below `enumerator`, which may
+/// be a bus (`USB`) or a hardware id.
+fn present_ids(enumerator: &str) -> Vec<String> {
+    let filter = wide(enumerator);
     let flags = CM_GETIDLIST_FILTER_ENUMERATOR | CM_GETIDLIST_FILTER_PRESENT;
 
     let mut length = 0u32;
@@ -244,20 +251,67 @@ pub(super) fn device_present(hardware_id: &str) -> bool {
     // second fills.
     unsafe {
         if CM_Get_Device_ID_List_SizeW(&mut length, PCWSTR(filter.as_ptr()), flags) != CR_SUCCESS {
-            return false;
+            return Vec::new();
         }
         // An empty list is two NULs: the terminator of the (absent) first
         // entry plus the terminator of the list.
         if length <= 2 {
-            return false;
+            return Vec::new();
         }
 
         let mut buffer = vec![0u16; length as usize];
         if CM_Get_Device_ID_ListW(PCWSTR(filter.as_ptr()), &mut buffer, flags) != CR_SUCCESS {
-            return false;
+            return Vec::new();
         }
-        buffer.first().is_some_and(|&c| c != 0)
+        split_multi_sz(&buffer)
     }
+}
+
+fn split_multi_sz(buffer: &[u16]) -> Vec<String> {
+    buffer.split(|&c| c == 0).take_while(|s| !s.is_empty()).map(String::from_utf16_lossy).collect()
+}
+
+/// Plugged-in USB devices Windows could not set up, as `<instance id>
+/// (problem <code>)`.
+///
+/// A device that does not answer its descriptor requests gets a placeholder
+/// node with vendor id 0000 ("Unknown USB Device (Device Descriptor Request
+/// Failed)"). Measured after an interrupted DSC-RX1RM2 session: the port then
+/// refused every camera, even after a power cycle, a port cycle and removing
+/// the node; only a restart of Windows freed it. The camera never appears as a
+/// Sony device then, so without this check the user is told no camera is
+/// connected.
+pub(super) fn failed_enumerations() -> Vec<String> {
+    present_ids("USB")
+        .into_iter()
+        .filter(|id| is_enumeration_placeholder(id))
+        .map(|id| match problem_code(&id) {
+            Some(code) => format!("{id} (problem {code})"),
+            None => id,
+        })
+        .collect()
+}
+
+fn is_enumeration_placeholder(instance_id: &str) -> bool {
+    instance_id.to_ascii_uppercase().starts_with(r"USB\VID_0000&PID_")
+}
+
+/// The problem code Device Manager shows for the node, if it has one.
+fn problem_code(instance_id: &str) -> Option<u32> {
+    let id = wide(instance_id);
+    let mut node = 0u32;
+    let mut status = CM_DEVNODE_STATUS_FLAGS(0);
+    let mut problem = CM_PROB(0);
+    // SAFETY: `id` outlives the call; the others are plain out-parameters.
+    unsafe {
+        if CM_Locate_DevNodeW(&mut node, PCWSTR(id.as_ptr()), CM_LOCATE_DEVNODE_NORMAL)
+            != CR_SUCCESS
+            || CM_Get_DevNode_Status(&mut status, &mut problem, node, 0) != CR_SUCCESS
+        {
+            return None;
+        }
+    }
+    status.contains(DN_HAS_PROBLEM).then_some(problem.0)
 }
 
 #[cfg(test)]
@@ -271,6 +325,21 @@ mod tests {
         assert!(!is_orphan(r"USB\VID_054C&PID_0336\X", PROVIDER));
         assert!(!is_orphan(r"USB\VID_054C&PID_0586\X", "Sony"));
         assert!(!is_orphan(r"USB\VID_1234&PID_0586\X", PROVIDER));
+    }
+
+    #[test]
+    fn only_vendor_zero_nodes_are_failed_enumerations() {
+        assert!(is_enumeration_placeholder(r"USB\VID_0000&PID_0002\5&2A6D1C0B&0&9"));
+        assert!(is_enumeration_placeholder(r"usb\vid_0000&pid_0005\x"));
+        assert!(!is_enumeration_placeholder(r"USB\VID_054C&PID_0994\X"));
+        assert!(!is_enumeration_placeholder(r"USB\ROOT_HUB30\4&1B067CDD&0&0"));
+    }
+
+    #[test]
+    fn a_device_id_list_splits_into_its_entries() {
+        let list: Vec<u16> = "A\0BC\0\0".encode_utf16().collect();
+        assert_eq!(split_multi_sz(&list), ["A", "BC"]);
+        assert!(split_multi_sz(&[0, 0]).is_empty());
     }
 
     #[test]
