@@ -171,7 +171,15 @@ pub(crate) fn analyze_steps(
                 &[("index", &index.to_string()), ("total", &total.to_string())]
             )
         );
-        run.take_snapshot(l, &mut sink).map_err(|e| app_driver_hint(l, e))?;
+        // A camera that stops answering midway often needs a restart; the
+        // snapshots taken so far are kept, so offer to read this one again.
+        while let Err(e) = run.take_snapshot(l, &mut sink) {
+            eprintln!("{}: {}", l.tr("cli-error-prefix"), error_text(&e, l));
+            print_box(&l.tr_arg("analysis-retry", "value", &label));
+            if !wait_enter(l) {
+                return Err(app_driver_hint(l, e));
+            }
+        }
     }
 
     let eval = run.evaluate(l);

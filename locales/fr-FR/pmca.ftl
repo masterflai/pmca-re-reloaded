@@ -1736,6 +1736,7 @@ analysis-confirm-word = oui
 analysis-cli-confirm = Tapez « { $word } » pour confirmer :
 analysis-write-declined = Non confirmé. Rien n’a été écrit.
 analysis-aborted = Annulé. Rien n’a été écrit.
+analysis-retry = Impossible de lire l'appareil. Les relevés déjà faits sont conservés. 1. Éteignez puis rallumez l'appareil ; s'il affiche encore « Vérifiez l'appareil connecté », retirez un instant la batterie. 2. Vérifiez que le menu affiche toujours « { $value } ». 3. Branchez le câble et choisissez « Stockage de masse (MSC) ».
 analysis-snapshot-done = Capture lue. L’appareil a quitté le mode service.
 analysis-result = Valeurs comparées : { $compared }. Candidates : { $count }. Valeurs changées d’elles-mêmes : { $running }.
 analysis-candidate-consistent = correspond clairement au menu

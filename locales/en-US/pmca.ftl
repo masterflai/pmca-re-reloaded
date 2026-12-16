@@ -1747,6 +1747,7 @@ analysis-confirm-word = yes
 analysis-cli-confirm = Type “{ $word }” to confirm:
 analysis-write-declined = Not confirmed. Nothing was written.
 analysis-aborted = Cancelled. Nothing was written.
+analysis-retry = The camera could not be read. The snapshots taken so far are kept. 1. Switch the camera off and on again; if it still shows “Check the connected device”, take the battery out for a moment. 2. Check that the menu still shows “{ $value }”. 3. Connect the cable and choose “Mass Storage (MSC)”.
 analysis-snapshot-done = Snapshot read. The camera has left service mode.
 analysis-result = Values compared: { $compared }. Candidates: { $count }. Changed on their own: { $running }.
 analysis-candidate-consistent = matches the menu unambiguously

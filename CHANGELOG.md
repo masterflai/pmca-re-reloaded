@@ -98,6 +98,10 @@ All notable changes to this project are documented here. The format follows
   Windows could not set up a connected USB device and advise another USB port
   or a restart of Windows. The device's instance id and problem code are
   appended.
+- Function analysis in the console: when the camera stops answering at a
+  snapshot (it then often shows "Check the connected device"), the run is no
+  longer lost. The console explains how to restart the camera and reads that
+  snapshot again; the snapshots already taken are kept.
 
 - Tweaks: on such cameras, the language switch now confirms the Chinese fonts
   are present and then offers Chinese without the precaution; the check never

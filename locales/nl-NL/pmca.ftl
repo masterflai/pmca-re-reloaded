@@ -1738,6 +1738,7 @@ analysis-confirm-word = ja
 analysis-cli-confirm = Typ „{ $word }” om te bevestigen:
 analysis-write-declined = Niet bevestigd. Er is niets geschreven.
 analysis-aborted = Geannuleerd. Er is niets geschreven.
+analysis-retry = De camera kon niet worden gelezen. De metingen tot nu toe blijven bewaard. 1. Zet de camera uit en weer aan; toont hij nog ‘Controleer het aangesloten apparaat’, haal dan even de accu eruit. 2. Controleer of het menu nog ‘{ $value }’ toont. 3. Sluit de kabel aan en kies „Massaopslag (MSC)”.
 analysis-snapshot-done = Momentopname gelezen. De camera heeft de servicemodus verlaten.
 analysis-result = Waarden vergeleken: { $compared }. Kandidaten: { $count }. Vanzelf veranderde waarden: { $running }.
 analysis-candidate-consistent = past eenduidig bij het menu

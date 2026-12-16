@@ -1747,6 +1747,7 @@ analysis-confirm-word = 是
 analysis-cli-confirm = 輸入「{ $word }」以確認：
 analysis-write-declined = 未獲確認。未有寫入任何內容。
 analysis-aborted = 已取消。未有寫入任何內容。
+analysis-retry = 無法讀取相機。已完成的讀取會保留。1. 關閉相機再重新開啟；如仍顯示「檢查連接的裝置」，請短暫取出電池。2. 確認選單仍顯示「{ $value }」。3. 連接數據線並選擇「大容量儲存（MSC）」。
 analysis-snapshot-done = 已讀取快照。相機已離開服務模式。
 analysis-result = 已比較 { $compared } 個數值：{ $count } 個候選數值，{ $running } 個數值自行變化。
 analysis-candidate-consistent = 與選單明確對應
