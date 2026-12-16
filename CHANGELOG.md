@@ -32,6 +32,15 @@ All notable changes to this project are documented here. The format follows
   values of places it does not know. Cross-checks count for the other
   camera's model too, once at least two different menu values were read there
   and every reading matched one.
+- Group analysis in the console: `pmca-console analyze-group --setting
+  "Name=first,second" …` finds up to 20 menu settings in one run of at most
+  eight snapshots, where the function analysis takes three per setting.
+  Before each snapshot the console lists which settings to switch. Every
+  setting changes in its own pattern of snapshots, all with the same number
+  of switches, so a value two settings share or a setting not switched as
+  asked is reported, with the likely setting and snapshot, instead of being
+  taken for a third setting. Reads only; `--observations FILE` gives the
+  places in the catalogue's format.
 - Console: `pmca-console reference <file>` checks known findings — a shared
   analysis report or a list of property ids and values — against the connected
   camera, as the window's *Check a known finding* does; `--write N --value V`

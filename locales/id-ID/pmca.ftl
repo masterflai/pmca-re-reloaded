@@ -1342,6 +1342,19 @@ err-internal = Terjadi kesalahan internal. Ini adalah bug pada aplikasi.
 ## Function analysis
 nav-analysis = Analisis
 analysis-title = Analisis fungsi
+group-title = Analisis kelompok
+group-plan = { $count } pengaturan, { $total } pembacaan. Setiap pengaturan dialihkan di antara dua nilainya; sebelum setiap pembacaan ditunjukkan mana yang harus dialihkan.
+group-do-prepare = PERSIAPAN: 1. Di menu kamera, atur setiap pengaturan di bawah ke nilai yang ditunjukkan dan keluar dari menu dengan tombol MENU. 2. Biarkan kamera menyala. 3. Hubungkan kabel dan pilih “Penyimpanan Massal (MSC)” di kamera.
+group-do-change = GILIRAN ANDA: 1. Cabut kabel. 2. Di menu kamera, atur tepat pengaturan ini ke nilai yang ditunjukkan, jangan ubah yang lain, dan keluar dari menu dengan tombol MENU. 3. Hubungkan kembali kabel dan pilih “Penyimpanan Massal (MSC)”.
+group-retry = Kamera tidak dapat dibaca. Pembacaan sejauh ini tetap disimpan. 1. Matikan lalu nyalakan kembali kamera; jika masih menampilkan “Periksa perangkat yang terhubung”, lepaskan baterai sebentar. 2. Periksa bahwa pengaturan masih menunjukkan nilai yang terakhir diminta. 3. Hubungkan kabel, pilih “Penyimpanan Massal (MSC)”, lalu tekan Enter.
+group-result = Nilai dibandingkan: { $compared }. Berubah sendiri: { $running }.
+group-none = { $setting }: tidak ada nilai yang mengikuti pengaturan ini.
+group-inconsistent = nilai tidak seragam
+group-catalog = katalog: { $key }
+group-unmatched = { $id } berubah, tetapi tidak dalam pola pengaturan mana pun.
+group-shared = { $id } mengikuti beberapa pengaturan sekaligus: { $settings }.
+group-hint = Mungkin “{ $setting }” tidak dialihkan sesuai permintaan sebelum pembacaan { $snapshot }.
+group-invalid-settings = Berikan 1 hingga { $max } pengaturan, masing-masing sebagai Nama=nilai pertama,nilai kedua, dengan nama berbeda dan dua nilai berbeda.
 analysis-own-hardware = Gunakan hanya pada kamera Anda sendiri. Mode servis saja sudah merupakan campur tangan yang tidak dimaksudkan Sony; tanggung jawab ada pada Anda.
 analysis-explanation-toggle = Penjelasan: tujuan, alur, risiko
 analysis-purpose-heading = Untuk apa?
