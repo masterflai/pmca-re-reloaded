@@ -90,7 +90,7 @@ const CHINESE_FONTS_BUILT_IN: &[&str] = &[
 
 /// Whether `model` keeps both Chinese menu fonts in its read-only image.
 pub fn chinese_fonts_built_in(model: &str) -> bool {
-    CHINESE_FONTS_BUILT_IN.binary_search(&model).is_ok()
+    CHINESE_FONTS_BUILT_IN.iter().any(|m| crate::models::same_body(m, model))
 }
 
 /// The language in each slot as a BCP 47 code; `None` where not yet established.
@@ -201,7 +201,7 @@ pub fn default_languages(region: &str) -> Option<Vec<u8>> {
 pub fn factory_languages(model: &str, region: &str) -> Option<Vec<u8>> {
     let &(_, _, index) = crate::language_tables::FACTORY
         .iter()
-        .find(|(m, r, _)| m.eq_ignore_ascii_case(model) && *r == region)?;
+        .find(|(m, r, _)| crate::models::same_body(m, model) && *r == region)?;
     let mask = crate::language_tables::TABLES[usize::from(index)];
     Some(
         (0..LANGUAGE_COUNT)

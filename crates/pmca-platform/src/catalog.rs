@@ -711,10 +711,13 @@ impl Catalog {
         let listed = |list: &[String], value: &Option<String>| {
             value.as_deref().is_some_and(|v| list.iter().any(|l| l.eq_ignore_ascii_case(v.trim())))
         };
+        let model = |list: &[String], value: &Option<String>| {
+            value.as_deref().is_some_and(|v| list.iter().any(|l| crate::models::same_body(l, v)))
+        };
         match &location.scope {
             Scope::All => Some(1),
             Scope::Platforms(p) => listed(p, &camera.platform).then_some(2),
-            Scope::Models(m) => listed(m, &camera.model).then_some(3),
+            Scope::Models(m) => model(m, &camera.model).then_some(3),
         }
     }
 
