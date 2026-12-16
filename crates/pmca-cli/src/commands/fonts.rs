@@ -1,6 +1,31 @@
 //! `fonts`: check the Chinese menu fonts of the camera, or put missing ones back.
+//! `catalog-check`: check the settings catalogue against a camera.
 
 use crate::*;
+
+/// Check the catalogue against the connected camera or a backup file.
+pub(crate) fn catalog_check_command(
+    l: &Localizer,
+    file: Option<&std::path::Path>,
+    firmware: Option<String>,
+    all: bool,
+    out: Option<&std::path::Path>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let report = match file {
+        Some(path) => pmca_app::catalog_check::check_image(&std::fs::read(path)?, firmware, None)?,
+        None => {
+            let mut sink = |event: pmca_app::ProgressEvent| println!("{}", event.message);
+            eprintln!("{}", l.tr("usb-mode-advice"));
+            pmca_app::catalog_check::check_camera(l, &mut sink)
+                .map_err(|e| app_driver_hint(l, e))?
+        }
+    };
+    print!("{}", pmca_app::catalog_check::report_text(l, &report, all));
+    if let Some(out) = out {
+        std::fs::write(out, serde_json::to_vec_pretty(&report)?)?;
+    }
+    Ok(())
+}
 
 /// Show what is on the camera; with `restore`, first write the missing files
 /// from that folder.

@@ -22,6 +22,26 @@ pub use crate::names::CameraKey;
 const SETTINGS_HEADER: &str = "#pmca-settings/1";
 const LOCATIONS_HEADER: &str = "#pmca-locations/1";
 const OBSERVATIONS_HEADER: &str = "#pmca-observations/1";
+const BUILDS_HEADER: &str = "#pmca-builds/1";
+
+/// Read the table of build strings: `model<TAB>build<TAB>firmware`.
+pub fn parse_builds(catalog: &mut Catalog, text: &str) -> Result<(), String> {
+    for (row, f) in rows(text, BUILDS_HEADER)? {
+        let [model, build, firmware] = f[..] else {
+            return Err(format!("builds row {row}: expected 3 fields"));
+        };
+        if model.is_empty() || build.is_empty() || Version::parse(firmware).is_none() {
+            return Err(format!(
+                "builds row {row}: model, build and a firmware version are required"
+            ));
+        }
+        let key = (model.to_ascii_uppercase(), build.to_string());
+        if catalog.builds.insert(key, firmware.to_string()).is_some() {
+            return Err(format!("builds row {row}: listed twice"));
+        }
+    }
+    Ok(())
+}
 
 /// What kind of value a setting holds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -260,6 +280,8 @@ pub struct Catalog {
     by_key: HashMap<String, Vec<usize>>,
     /// Locations by every property id they cover.
     by_id: HashMap<u32, Vec<usize>>,
+    /// Firmware version by model and the build string a `Backup.bin` carries.
+    builds: HashMap<(String, String), String>,
 }
 
 /// Why a location that fits a camera is not taken as settled.
@@ -562,6 +584,10 @@ pub fn catalog() -> &'static Catalog {
                 include_str!("../data/derived/observations.tsv"),
             ),
         ])
+        .and_then(|mut c| {
+            parse_builds(&mut c, include_str!("../data/derived/builds.tsv"))?;
+            Ok(c)
+        })
         .expect("the shipped catalogue is checked by the tests")
     })
 }
@@ -617,6 +643,15 @@ impl Catalog {
     /// Every location that covers property `id`, on any camera.
     pub fn covering(&self, id: u32) -> impl Iterator<Item = &Location> + '_ {
         self.by_id.get(&id).into_iter().flatten().map(|&i| &self.locations[i])
+    }
+
+    /// The firmware version a `Backup.bin` of `model` with this build string
+    /// comes from, where the build is known.
+    #[must_use]
+    pub fn firmware_of_build(&self, model: &str, build: &str) -> Option<&str> {
+        self.builds
+            .get(&(model.trim().to_ascii_uppercase(), build.trim().to_string()))
+            .map(String::as_str)
     }
 
     /// A setting by key.
@@ -745,6 +780,14 @@ mod tests {
         let s = c.setting("gridLineDisplay").unwrap();
         assert!(s.label.as_deref().is_some_and(|l| l.ends_with("Grid Line Display")));
         assert!(c.observations_of(at("6.02").location).all(|o| o.method == Method::Derived));
+    }
+
+    #[test]
+    fn a_build_string_tells_the_firmware_version() {
+        let c = catalog();
+        assert_eq!(c.firmware_of_build("ILCE-7CR", "32013_05.2025101101"), Some("2.01"));
+        assert_eq!(c.firmware_of_build("ilce-6000", "34135_14.2019012401"), Some("3.21"));
+        assert_eq!(c.firmware_of_build("ILCE-7CR", "34135_14.2019012401"), None);
     }
 
     #[test]
