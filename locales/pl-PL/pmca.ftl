@@ -230,6 +230,7 @@ install-switching = Przełączanie w tryb instalacji aplikacji…
 install-disabled = Aparat odmówił przejścia w tryb instalacji aplikacji. Zwykle odpowiada za to ustawienie „Włącz instalator aplikacji USB”: trzeba je włączyć w sekcji „Modyfikacje”.
 install-stays-app-mode = Aparat pozostaje w trybie instalacji aplikacji, w którym można instalować kolejne aplikacje. Aby korzystać z pozostałych funkcji, odłącz kabel USB, a następnie wyłącz i ponownie włącz aparat.
 err-usb-app-install-mode = Aparat nadal jest w trybie instalacji aplikacji i przyjmuje w nim tylko instalacje aplikacji. Odłącz kabel USB, a następnie wyłącz i ponownie włącz aparat — ponowne uruchomienie przy podłączonym kablu od razu przywraca ten tryb.
+err-usb-remote-mode = Aparat jest w trybie USB „Zdalne sterowanie z PC”, z którego nie można go do tego przełączyć. W aparacie ustaw Połączenie USB na „Auto”, a następnie odłącz kabel i podłącz go ponownie.
 install-switch-wait = Oczekiwanie na ponowne połączenie aparatu w trybie instalacji aplikacji…
 install-switch-timeout = Upłynął limit czasu oczekiwania na przejście aparatu w tryb instalacji aplikacji. Uruchom polecenie ponownie, gdy aparat połączy się na nowo.
 install-bad-mode = W tym trybie nie można korzystać z aparatu. Przełącz go w tryb MTP lub pamięci masowej.

@@ -230,6 +230,7 @@ install-switching = Beralih ke mode pemasangan aplikasi…
 install-disabled = Kamera menolak masuk ke mode pemasangan aplikasi. Biasanya penyebabnya adalah pengaturan "Aktifkan pemasang aplikasi USB": pengaturan itu harus dinyalakan di bagian "Penyesuaian".
 install-stays-app-mode = Kamera tetap berada dalam mode pemasangan aplikasi, tempat aplikasi lain masih dapat dipasang. Untuk semua fungsi lainnya, cabut kabel USB, lalu matikan dan hidupkan kembali kamera.
 err-usb-app-install-mode = Kamera masih berada dalam mode pemasangan aplikasi dan dalam mode ini hanya menerima pemasangan aplikasi. Cabut kabel USB, lalu matikan dan hidupkan kembali kamera — jika dinyalakan ulang dalam keadaan terhubung, kamera langsung kembali ke mode ini.
+err-usb-remote-mode = Kamera berada dalam mode USB “Kendali Jarak Jauh PC”, yang tidak dapat dialihkan untuk keperluan ini. Di kamera, atur Koneksi USB ke “Otomatis”, lalu cabut kabel dan hubungkan kembali.
 install-switch-wait = Menunggu kamera terhubung kembali dalam mode pemasangan aplikasi…
 install-switch-timeout = Waktu tunggu kamera masuk ke mode pemasangan aplikasi habis. Jalankan perintah lagi setelah kamera terhubung kembali.
 install-bad-mode = Kamera tidak dapat digunakan dalam mode ini. Silakan alihkan ke mode MTP atau penyimpanan massal.

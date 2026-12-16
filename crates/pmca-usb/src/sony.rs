@@ -113,6 +113,19 @@ pub fn is_sony_mtp_app_install_camera(info: &MtpDeviceInfo) -> bool {
         )
 }
 
+/// Returns `true` for a Sony camera that speaks PTP in another mode than the
+/// two above, such as "PC Remote".
+pub fn is_sony_ptp_other_camera(info: &MtpDeviceInfo) -> bool {
+    info.manufacturer.to_ascii_lowercase().contains("sony")
+        && !is_sony_mtp_camera(info)
+        && !is_sony_mtp_app_install_camera(info)
+}
+
+/// Whether the camera offers the request that makes it reconnect as mass storage.
+pub fn can_reconnect(info: &MtpDeviceInfo) -> bool {
+    supports_all(info, &[ptp_op::SONY_REQ_RECONNECT])
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -147,6 +160,22 @@ mod tests {
 
         let missing_op = MtpDeviceInfo { operations_supported: vec![0x9280, 0x9281], ..ok.clone() };
         assert!(!is_sony_mtp_camera(&missing_op));
+    }
+
+    #[test]
+    fn a_remote_mode_camera_is_told_apart_by_what_it_offers() {
+        let remote = MtpDeviceInfo {
+            manufacturer: SONY_MANUFACTURER.into(),
+            model: "ILCE-6000".into(),
+            device_version: String::new(),
+            serial_number: "123".into(),
+            operations_supported: vec![0x1001, 0x9201, 0x9202],
+            vendor_extension: "Sony PTP Extensions".into(),
+        };
+        assert!(is_sony_ptp_other_camera(&remote));
+        assert!(!can_reconnect(&remote));
+        let with = MtpDeviceInfo { operations_supported: vec![0x1001, 0x9201, 0x9282], ..remote };
+        assert!(can_reconnect(&with));
     }
 
     #[test]

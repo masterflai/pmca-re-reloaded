@@ -230,6 +230,7 @@ install-switching = Passage en mode installation d'application…
 install-disabled = L'appareil a refusé de passer en mode installation d'application. En général, c'est le réglage « Activer l'installateur d'apps USB » : il doit être activé dans « Réglages ».
 install-stays-app-mode = L'appareil photo reste en mode installation d'application, où d'autres applications peuvent être installées. Pour toutes les autres fonctions, débranchez le câble USB, puis éteignez et rallumez l'appareil.
 err-usb-app-install-mode = L'appareil photo est encore en mode installation d'application, où il n'accepte que des installations d'applications. Débranchez le câble USB, puis éteignez et rallumez l'appareil — redémarré en restant connecté, il revient directement dans ce mode.
+err-usb-remote-mode = L'appareil est dans le mode USB « Commande à distance PC », d'où il ne peut pas être basculé pour cette opération. Sur l'appareil, réglez la connexion USB sur « Auto », puis débranchez le câble et rebranchez-le.
 install-switch-wait = En attente de la reconnexion de l'appareil en mode installation d'application…
 install-switch-timeout = Délai d'attente dépassé pour le passage en mode installation d'application. Veuillez relancer la commande une fois l'appareil reconnecté.
 install-bad-mode = L'appareil ne peut pas être utilisé dans ce mode. Veuillez le basculer en mode MTP ou stockage de masse.

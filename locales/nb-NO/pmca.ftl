@@ -230,6 +230,7 @@ install-switching = Bytter til appinstallasjonsmodus …
 install-disabled = Kameraet nektet å gå inn i appinstallasjonsmodus. Vanligvis skyldes det innstillingen «Aktiver USB-appinstallerer»: den må slås på under «Tilpasninger».
 install-stays-app-mode = Kameraet blir værende i appinstallasjonsmodus, der flere apper kan installeres. For alle andre funksjoner kobler du fra USB-kabelen og slår kameraet av og på igjen.
 err-usb-app-install-mode = Kameraet er fortsatt i appinstallasjonsmodus og godtar der bare appinstallasjoner. Koble fra USB-kabelen, og slå deretter kameraet av og på igjen — starter du det på nytt mens kabelen står i, havner det rett tilbake i denne modusen.
+err-usb-remote-mode = Kameraet er i USB-modusen «PC-fjernkontroll», som det ikke kan bytte fra for dette. Sett USB-tilkobling på kameraet til «Auto», koble deretter fra kabelen og koble den til igjen.
 install-switch-wait = Venter på at kameraet kobler seg til igjen i appinstallasjonsmodus …
 install-switch-timeout = Tidsavbrudd under venting på at kameraet går inn i appinstallasjonsmodus. Kjør kommandoen på nytt når det har koblet seg til igjen.
 install-bad-mode = Kameraet kan ikke brukes i denne modusen. Sett det i MTP- eller masselagringsmodus.
