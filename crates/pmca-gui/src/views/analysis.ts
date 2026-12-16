@@ -27,6 +27,7 @@ import { tr, trFill } from "../i18n";
 import { hostPlatform } from "../platform";
 import { writeTestsAllowed } from "../preferences";
 import { riskAction } from "../risk";
+import { viewCatalogCheck } from "./catalog-check";
 import { viewCompare } from "./compare";
 import { viewMemory } from "./memory";
 import { fetchNames, fwNameLabel, namesLine } from "./names";
@@ -101,7 +102,7 @@ function analysisExplanation(): HTMLDetailsElement {
   return details;
 }
 
-type Mode = "memory" | "find" | "compare";
+type Mode = "memory" | "find" | "compare" | "catalog";
 type FindMode = "discover" | "reference";
 
 /** The analysis on screen; kept for the session so leaving the page does not lose the place. */
@@ -139,6 +140,7 @@ export function viewAnalysis(host: HTMLElement): void {
           },
         });
       } else if (mode === "compare") viewCompare(stage);
+      else if (mode === "catalog") viewCatalogCheck(stage);
       else viewFind(stage);
     }
     host.closest<HTMLElement>(".content")?.scrollTo({ top: 0 });
@@ -156,7 +158,7 @@ export function viewAnalysis(host: HTMLElement): void {
   });
 }
 
-/** The three analyses as tiles, and which firmware names are installed. */
+/** The analyses as tiles, and which firmware names are installed. */
 function chooser(show: (mode: Mode) => void): HTMLElement {
   const tile = (mode: Mode, titleKey: string, subKey: string, tags: Node[]): HTMLElement => {
     const button = make(
@@ -189,6 +191,10 @@ function chooser(show: (mode: Mode) => void): HTMLElement {
         ...writeTags,
       ]),
       tile("compare", "analysis-tile-compare", "analysis-tile-compare-sub", [
+        accessBadge("read"),
+        tag("analysis-tag-source"),
+      ]),
+      tile("catalog", "analysis-tile-catalog", "analysis-tile-catalog-sub", [
         accessBadge("read"),
         tag("analysis-tag-source"),
       ]),

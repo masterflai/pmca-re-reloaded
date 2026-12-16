@@ -191,7 +191,11 @@ another project, or an analysis that can be checked on the camera. A place seen 
 Tweaks are offered where the catalogue knows the place; where it was seen only
 on a related model or on other firmware versions, the program asks before
 writing. The memory view shows, for each property, which setting the
-catalogue places there and what that rests on.
+catalogue places there and what that rests on. *Analysis → Check the settings
+catalogue* (console: `pmca-console catalog-check [--file Backup.bin --firmware
+2.01] [--all]`) checks, read-only, whether the catalogue's places fit a camera
+or a backup: present, of the expected size and factory value, and holding a
+value the setting can take.
 
 **Chinese menu fonts** — many Japanese-region cameras lack the two fonts the
 menu draws Chinese in, and restart when the language list scrolls to Chinese.

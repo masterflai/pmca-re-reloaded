@@ -86,6 +86,7 @@ pub enum Request {
         allow_other_camera: bool,
     },
     FontsInspect,
+    CatalogCheck,
     FontsRestore {
         dir: PathBuf,
     },
@@ -360,6 +361,7 @@ fn run(
             json(crate::backup::restore(l, sink, &path, allow_other_camera)?)
         }
         Request::FontsInspect => json(crate::fonts::inspect(l, sink)?),
+        Request::CatalogCheck => json(crate::catalog_check::check_camera(l, sink)?),
         Request::FontsRestore { dir } => json(crate::fonts::restore(l, sink, &dir)?),
         Request::CompareDumpCamera { folder, include_sensitive, keep_image } => {
             let privacy = crate::compare::Privacy::including(include_sensitive);

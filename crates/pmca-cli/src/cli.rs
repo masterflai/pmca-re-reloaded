@@ -392,6 +392,26 @@ pub(crate) enum Command {
         #[arg(long, conflicts_with_all = ["file", "out"])]
         restore: bool,
     },
+    /// Check the settings catalogue against the connected camera, or a backup.
+    ///
+    /// Only reads. For every place the catalogue gives for this model, the
+    /// backup must hold the property, with the expected size, factory value
+    /// and a value the setting can take. Shows the places that do not fit;
+    /// `--all` shows every one.
+    CatalogCheck {
+        /// A `Backup.bin` to check instead of the connected camera.
+        #[arg(long, value_name = "FILE")]
+        file: Option<PathBuf>,
+        /// The firmware version the backup is from, when checking a file.
+        #[arg(long, value_name = "VERSION", requires = "file")]
+        firmware: Option<String>,
+        /// List every place, not only those that do not fit.
+        #[arg(long)]
+        all: bool,
+        /// Also save the report as JSON.
+        #[arg(long, value_name = "FILE")]
+        out: Option<PathBuf>,
+    },
     /// Check the Chinese menu fonts of the camera, or put missing ones back.
     ///
     /// Newer bodies keep these fonts in `/tmp/images`; a clean-up for markets
