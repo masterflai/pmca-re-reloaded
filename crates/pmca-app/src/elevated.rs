@@ -61,6 +61,7 @@ pub enum Request {
     AnalysisRestore,
     AnalysisCrossCheck,
     AnalysisReportJson,
+    AnalysisContribution,
     AnalysisDiscard,
     AnalysisRestorePending,
     ReferenceState,
@@ -303,6 +304,10 @@ fn run(
         Request::AnalysisReportJson => {
             let run = s.analysis.as_ref().ok_or_else(|| RemoteError::internal("no analysis"))?;
             json(run.report_json()?)
+        }
+        Request::AnalysisContribution => {
+            let run = s.analysis.as_ref().ok_or_else(|| RemoteError::internal("no analysis"))?;
+            json(run.contribution())
         }
         Request::AnalysisDiscard => {
             discard_run(&mut s.analysis, l)?;

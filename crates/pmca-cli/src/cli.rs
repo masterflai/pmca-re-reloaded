@@ -338,8 +338,12 @@ pub(crate) enum Command {
         /// Also save the report to this file.
         #[arg(long)]
         out: Option<PathBuf>,
+        /// Write the places that followed the menu in the settings
+        /// catalogue's formats to this file, to contribute them.
+        #[arg(long, value_name = "FILE")]
+        observations: Option<PathBuf>,
         /// Write back the value an interrupted write test left on the camera.
-        #[arg(long, conflicts_with_all = ["setting", "values", "write_test", "out"])]
+        #[arg(long, conflicts_with_all = ["setting", "values", "write_test", "out", "observations"])]
         restore: bool,
     },
     /// Save the camera's whole backup image to a file, or write one back.

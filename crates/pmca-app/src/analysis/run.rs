@@ -37,6 +37,7 @@ impl AnalysisRun {
             camera: None,
             key: None,
             names: None,
+            catalog_camera: pmca_platform::catalog::CameraKey::default(),
             steps: Vec::new(),
             write: None,
             cross_checks: Vec::new(),
@@ -211,7 +212,7 @@ impl AnalysisRun {
             .map(|f| crate::names::camera_key(&f, firmware.as_deref()))
             .ok();
         let size = image.len();
-        let patch = BackupPatch::new(image).map_err(|e| Error::Operation(e.to_string()))?;
+        let mut patch = BackupPatch::new(image).map_err(|e| Error::Operation(e.to_string()))?;
         let key = direct::camera_key(&patch);
         match &self.key {
             Some(first) if *first != key => {
@@ -219,6 +220,13 @@ impl AnalysisRun {
             }
             Some(_) => {}
             None => {
+                let platform = Settings::camera(&patch)
+                    .model
+                    .as_deref()
+                    .and_then(crate::devices::arch_of)
+                    .map(String::from);
+                patch.set_camera(firmware.clone(), platform);
+                self.catalog_camera = Settings::camera(&patch).clone();
                 self.camera = Some(facts(&patch, size, revision, firmware));
                 self.key = Some(key);
                 self.names = names;
@@ -250,9 +258,13 @@ impl AnalysisRun {
         };
         EvaluationView {
             compared: evaluation.compared,
-            candidates: evaluation.candidates.iter().map(|c| view(c, &labels, &names)).collect(),
+            candidates: evaluation
+                .candidates
+                .iter()
+                .map(|c| view(c, &labels, &names, &self.catalog_camera))
+                .collect(),
             running: evaluation.running.len(),
-            changed: small_running(evaluation, &labels, &names),
+            changed: small_running(evaluation, &labels, &names, &self.catalog_camera),
             write,
             write_refusal,
         }
@@ -529,12 +541,13 @@ pub(crate) fn small_running(
     evaluation: &find::Evaluation,
     labels: &[String],
     names: &crate::names::NameView<'_>,
+    camera: &pmca_platform::catalog::CameraKey,
 ) -> Vec<CandidateView> {
     evaluation
         .running
         .iter()
         .filter(|c| c.size() <= MAX_WRITE_SIZE)
-        .map(|c| view(c, labels, names))
+        .map(|c| view(c, labels, names, camera))
         .collect()
 }
 
@@ -542,6 +555,7 @@ pub(crate) fn view(
     c: &Candidate,
     labels: &[String],
     names: &crate::names::NameView<'_>,
+    camera: &pmca_platform::catalog::CameraKey,
 ) -> CandidateView {
     let small = c.size() <= MAX_WRITE_SIZE;
     let first = &c.values[0];
@@ -551,6 +565,7 @@ pub(crate) fn view(
         attr: format!("{:#04x}", c.attr),
         attr_names: attr::names(c.attr).into_iter().map(str::to_string).collect(),
         fw_name: crate::names::lookup(names, c.id),
+        origin: crate::memory::origin_at(camera, c.id),
         reset: c.reset.as_deref().filter(|_| small).map(hex),
         consistent: c.consistent,
         values: c

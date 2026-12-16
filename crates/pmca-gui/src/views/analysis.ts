@@ -30,7 +30,7 @@ import { riskAction } from "../risk";
 import { viewCatalogCheck } from "./catalog-check";
 import { viewCompare } from "./compare";
 import { viewMemory } from "./memory";
-import { fetchNames, fwNameLabel, namesLine } from "./names";
+import { fetchNames, fwNameLabel, namesLine, settingLabel } from "./names";
 import { viewReference, writeLockedNote } from "./reference";
 
 // ---------------------------------------------------------------------------
@@ -531,6 +531,17 @@ function analysisTable(c: AnalysisCandidate, fitKey: string | null): HTMLElement
   if (fitKey !== null) caption.append(" · ", make("span", { i18n: fitKey }));
   const fw = fwNameLabel(c.fwName);
   if (fw !== null) caption.append(" · ", fw);
+  if (c.origin) {
+    const doubt = c.origin.doubt?.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
+    const state = doubt ? tr(`memory-detail-origin-doubt-${doubt}`) : tr("memory-detail-origin-settled");
+    caption.append(
+      " · ",
+      make("span", {
+        textContent: `${tr("memory-detail-origin")}: ${settingLabel(c.origin.key)} (${state})`,
+        title: c.origin.key,
+      }),
+    );
+  }
   const table = make("table", { className: "analysis-table" });
   for (const v of c.values) {
     const shown = v.hex ?? `Δ ${v.changedOffsets.map((o) => `0x${o.toString(16)}`).join(", ")}`;
@@ -731,6 +742,23 @@ function analysisRunNodes(
       exportButton.disabled = false;
     }
   });
-  nodes.push(make("div", { className: "row" }, exportButton, analysisNewButton(status, render, false)));
+  const row = make("div", { className: "row" }, exportButton);
+  if (state.evaluation?.candidates.some((c) => c.consistent)) {
+    const copy = make("button", { i18n: "catalog-check-remote-copy" });
+    copy.addEventListener("click", async () => {
+      try {
+        const text = await invoke<string | null>("analysis_contribution");
+        if (text === null) return;
+        await navigator.clipboard.writeText(text);
+        showDone(status, tr("catalog-check-remote-copied"));
+      } catch (e) {
+        showError(status, e);
+      }
+    });
+    nodes.push(make("p", { className: "hint", i18n: "analysis-contribution-hint" }));
+    row.append(copy);
+  }
+  row.append(analysisNewButton(status, render, false));
+  nodes.push(row);
   return nodes;
 }
