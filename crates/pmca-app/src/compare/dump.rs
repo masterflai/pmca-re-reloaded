@@ -192,11 +192,15 @@ pub(super) fn dump_with_names(
     let value = |id: &str| identity.iter().find(|v| v.id == id).map(|v| v.value.clone());
 
     // Only the first image: the tables name the ids of the image that is written.
-    let fw_names = NameView::new(tables, &names::camera_key(&file, firmware.as_deref()));
+    let camera = names::camera_key(&file, firmware.as_deref());
+    let fw_names = NameView::new(tables, &camera);
     let properties = dump
         .entries
         .iter()
-        .map(|e| PropertyView { fw_name: names::lookup(&fw_names, e.id), ..property_view(e) })
+        .map(|e| PropertyView {
+            fw_name: names::lookup(&fw_names, e.id),
+            ..property_view_at(e, &camera)
+        })
         .collect();
     let build = Some(file.build()).filter(|b| !b.is_empty());
     let mut dump_file = DumpFile {

@@ -1,0 +1,676 @@
+#pmca-settings/1
+# key	category	kind	sensitive	values	label
+accessAuthen	network	choice	none	0=on 1=off	Access Authen
+accessPointSetSecurity	network	choice	none	0=wpa2 1=wpa3 2=wep 3=none	Access Point Set: Security
+aelButton	setup	number	none		Operation Customize: Custom Key Dial Set: AEL Button
+aelWShutter	exposureColor	choice	none	0=auto 1=on 2=off	AEL w Shutter
+aeTrackingSensitivity	shooting	choice	none	0=high 1=mid 2=low	AE Tracking Sensitivity
+afAreaAutoClear	focus	choice	none	0=on 1=off	AF Area Auto Clear
+afAreaRegistration	focus	choice	none	0=on 1=off	AF Area Registration
+afAssist	focus	choice	none	0=on 1=off	AF Assist
+afCAreaDisplay	focus	choice	none	0=on 1=off	AF C Area Display
+afDriveSpeed	focus	choice	none	0=fast 1=slow	AF drive speed
+afFrameMoveAmt	focus	choice	none	0=standard 1=large	AF Frame Move Amt
+afIlluminator	focus	choice	none	0=auto 1=off	AF Illuminator
+afInFocusMag	focus	choice	none	0=on 1=off	AF in Focus Mag
+afLvlForCrossing	focus	choice	none	0=s1LockedOn 1=s2 2=s3Standard 3=s4 4=s5Responsive 5=v5	AF Lvl for Crossing
+afMfApertureDriveInAf	focus	choice	none	0=focusPriority 1=standard 2=silentPriority 3=v3	AF MF: Aperture Drive in AF
+afMfPreAf	focus	choice	none	0=on 1=off 2=v2	AF MF: Pre AF
+afOnButton	setup	number	none		Operation Customize: Custom Key Dial Set: AF ON Button
+afSubjShiftSensitivity	focus	choice	none	0=s1LockedOn 1=s2 2=s3 3=s4 4=s5Responsive 5=v5	AF Subj Shift Sensitivity
+afterStillImgCrt	playback	choice	none	0=autoDelete 1=maintain	Edit: after still img crt
+afTransitionSpeed	focus	choice	none	0=s1Slow 1=s2 2=s3 3=s4 8=s4Fast 4=s5 5=s6 6=s7Fast 7=v7	AF Transition Speed
+afTrkForSpdChng	focus	choice	none	0=stable 1=standard 2=responsive	AF Trk for Spd Chng
+afWShutter	focus	choice	none	0=on 1=off	AF w Shutter
+airplaneMode	network	choice	none	0=on 1=off	Airplane Mode
+alwaysConnected	network	choice	none	0=on 1=off	Smartphone Connect: Always Connected
+antiFlickerShoot	shooting	choice	none	0=on 1=off	Anti flicker Shoot
+apertureDriveInAf	shooting	choice	none	0=notTarget 1=standard 2=silentPriority	Silent Mode Settings: Aperture Drive in AF
+areaDateLanguage	setup	choice	none	0=english 1=v1 2=franAis 3=deutsch 4=italiano 5=espaOl 6=portuguS 7=nederlands 8=svenska 9=dansk 10=norsk 11=suomi 12=v12 13=v13 14=polski 15=esky 16=magyar 17=romN 18=v18 19=hrvatski 20=v20 21=tRkE 22=v22 23=v23 24=v24 25=v25 26=indonesia 27=tiNgViT 28=v28 29=v29 30=bahasaMelayu 31=v31 32=portugBrasil 33=franAisCanada	Language
+areaDispDurTracking	focus	choice	none	0=on 1=off	Area Disp dur Tracking
+areaSetting	setup	choice	none	0=ohneText 1=v1 2=v2 3=v3 4=v4 5=v5 6=v6 7=v7 8=v8 9=v9 10=v10 11=v11 12=v12 13=v13 14=v14 15=v15 16=v16 17=v17 18=v18 19=v19 20=v20 21=v21 22=v22 23=v23 24=v24 25=v25 26=v26 27=v27 28=v28 29=v29	Area Setting
+aspectMarker	shooting	choice	none	0=on 1=off	Marker Display: Aspect Marker
+aspectMarkerDisp	playback	choice	none	0=on 1=off	Aspect Marker Disp
+aspectMarkerLevel	playback	choice	none	0=s0 1=s1 2=s2 3=s3 4=s4 5=s5 6=s6 7=s7 8=s8 9=s9 10=s10 11=s11 12=s12 13=s13 14=s14 15=s15	Aspect Marker Disp: Aspect Marker Level
+aspectMarkerType	shooting	choice	none	0=s11 1=s54 2=s43 3=s169 4=s1911 5=s2351	Aspect Marker Type
+aspectRatio	shooting	choice	none	0=s32 1=s43 2=s169 3=s11	Aspect Ratio
+audioLevelDisplay	shooting	choice	none	0=on 1=off	Audio Level Display
+audioOutput	setup	choice	none	0=on 1=off	Audio Output
+audioOutTiming	shooting	choice	none	0=live 1=lipSync	Audio Out Timing
+audioRecLevel	shooting	choice	none	0=v1 1=v1 2=v2 3=v3 4=v4 5=v5 6=v6 7=v7 8=v8 9=v9 10=v10 11=v11 12=v12 13=v13 14=v14 15=v15 16=v16 17=v17 18=v18 19=v19 20=v20 21=v21 22=v22 23=v23 24=v24 25=v25 26=v26 27=v27 28=v28 29=v29 30=v30 31=v31 32=v32	Audio Rec Level
+audioRecording	shooting	choice	none	0=on 1=off	Audio Recording
+audioSignalShooting	setup	choice	none	0=on 2=onWOShutter 1=onShutterOnly 3=off	Audio Signal Shooting
+audioSignalStartEnd	setup	choice	none	0=on 1=off	Audio Signal Start End
+audioSignalVolume	setup	choice	none	0=s5 1=s4 2=s3 3=s2 4=s1 5=s0	Audio Signal Volume
+autoAreaAdjustment	network	choice	none	0=on 1=off	Auto Area Adjustment
+autocreatestillimage	shooting	choice	none	0=on 1=off	AutoCreateStillImage
+autoFraming	shooting	choice	none	0=on 1=off	Auto Framing
+autoFtpTransfer	network	choice	none	0=on 1=off	Auto FTP Transfer
+autoMagnifierInMf	focus	choice	none	0=on 1=off	Auto Magnifier in MF
+automaticUpdate	shooting	choice	none	0=on 1=off	Automatic Update
+autoMode	shooting	choice	none	0=intelligentAuto 1=superiorAuto	Auto Mode
+autoMonitorOff	setup	choice	none	0=doesNotTurnOff 1=s2Sec 2=s5Sec 3=s10Sec 5=s15Sec 6=s30Sec 4=s1Min 7=s2Min 8=s3Min 9=s5Min 10=s10Min 11=s30Min	Auto Monitor OFF
+autoPixelMapping	setup	choice	none	0=on 1=off	Setup Option: Auto Pixel Mapping
+autoPowerOffTemp	setup	choice	none	0=standard 1=high	Auto Power OFF Temp
+autoReview	setup	choice	none	0=s10Sec 1=s5Sec 2=s2Sec 3=off	Auto Review
+autoSceneSelection	shooting	choice	none	0=intelligentAuto 1=sceneSelection 2=v2	Auto Scene Selection
+autoSlowShutter	exposureColor	choice	none	0=on 1=off	Auto Slow Shutter
+autoSwitchMediaCard	shooting	choice	none	0=on 1=off	Auto Switch Media Card
+autoTimeCorrection	network	choice	none	0=on 1=off	Auto Time Correction
+autoUpdate	shooting	choice	none	0=on 1=off	Auto Update
+avAutoManualSwitch	exposureColor	choice	none	0=auto 1=manual 2=v2	Av Auto Manual Switch
+avTvRotate	setup	choice	none	0=normal 1=reverse	Av Tv Rotate
+baseIso	exposureColor	choice	none	0=iso800 1=iso2500 2=v2	Base ISO
+baseIsoSwitchEi	exposureColor	choice	none	8=v1Ei 9=v9 10=v10 11=v11 12=v12 13=v13 14=v14	Base ISO Switch EI
+bluetoothFunction	network	choice	none	0=on 1=off	Bluetooth Function
+bluetoothRmtCtrl	network	choice	none	0=on 1=off 2=v2 3=v3	Bluetooth Rmt Ctrl
+bracketOrder	shooting	choice	none	0=s0Plus 1=v1	Bracket order
+bracketType	shooting	choice	none	0=contBracket 3=singleBracket 8=focusBracket 6=wbBracket 7=droBracket	Bracket Type
+breathingComp	shooting	choice	none	0=on 1=off	Breathing Comp
+brightMonitoring	shooting	choice	none	0=on 1=off	Bright Monitoring
+brightnessSetup	setup	choice	none	0=auto 1=manual 2=sunnyWeather 3=normal 4=bright 5=v5	Monitor Brightness: Brightness Setup
+bulbTimer	exposureColor	choice	none	0=on 1=off	BULB Timer
+buttonBacklight	setup	choice	none	0=alwaysOn 1=cKeyOnTimeout 2=alwaysOff	Button Backlight
+buttonBacklightBrightness	setup	choice	none	0=high 1=mid 2=low	Button Backlight Brightness
+cameraId	shooting	choice	none	0=a 1=b 2=c 3=d 4=e 5=f 6=g 7=h 8=i 9=j 10=k 11=l 12=m 13=n 14=o 15=p 16=q 17=r 18=s 19=t 20=u 21=v 22=w 23=x 24=y 25=z	Camera ID
+cameraPosition	shooting	choice	none	0=c 1=l 2=r	Camera Position
+cButton	setup	number	none		Operation Customize: Custom Key Dial Set: C Button
+centerButton	setup	number	none		Operation Customize: Custom Key Dial Set: Center Button
+centerButton2	setup	number	none		Operation Customize: Custom Key Dial Set: Center Button
+centerMarker	shooting	choice	none	0=off 1=on	Center Marker
+certificateForC2pa	setup	choice	none	0=certificate1 1=certificate2 2=certificate3	Certificate for C2PA
+changeTitle	shooting	choice	none	0=v1 1=v1 2=v2 3=v3 4=v4 5=v5 6=v6 7=v7 8=v8 9=v9	Change Title
+chromaticAberrationComp	shooting	choice	none	0=auto 1=off	Chromatic Aberration Comp
+cinematicVlogSet	shooting	choice	none	0=on 1=off	Cinematic Vlog Set
+circOfFocusPoint	focus	choice	none	0=doesNotCirculate 1=circulate	Circ of Focus Point
+cloudConnection	network	choice	none	0=on 1=off	Cloud Connection
+cloudConnectionMethod	network	choice	none	0=wiredLan 1=wirelanUsbLan 2=usbTethering 3=wiFi	CLOUD CONNECTION METHOD
+cnctWhilePowerOff	network	choice	none	0=on 1=off	Cnct while Power OFF
+cntShtSpdBstSettings	shooting	choice	none	0=s120ImagesS 1=s60ImagesS 2=s30ImagesS 3=s20ImagesS 4=s15ImagesS 5=s10ImagesS 6=s5ImagesS	Cnt Sht Spd Bst Settings
+colorGamut	shooting	choice	none	0=v0 1=v1 2=v2	Image Quality Rec: Log Shooting Setting: Color Gamut
+colorGamutForRawOutput	setup	choice	none	0=v0 1=v1 2=v2	Color Gamut for RAW Output
+colorSpace	shooting	choice	none	0=srgb 1=adobergb 2=v2	Color Space
+connectWithoutPairing	network	choice	none	0=enable 1=disable	Connect without Pairing
+controlRing	setup	number	none		Operation Customize: Custom Key Dial Set: Control Ring
+controlWheel	setup	number	none		Operation Customize: Custom Key Dial Set: Control Wheel
+controlWheel2	setup	number	none		Operation Customize: Custom Key Dial Set: Control Wheel
+contShootingSpeedHi	shooting	choice	none	4=s30ImagesS 0=s20ImagesS 1=s15ImagesS 2=s10ImagesS 3=s5ImagesS	Cont Shooting Speed: Hi
+contShootingSpeedHiPlus	shooting	choice	none	0=s120ImagesS 1=s60ImagesS 2=s30ImagesS 3=s20ImagesS 4=s15ImagesS 5=s10ImagesS 6=s5ImagesS	Cont Shooting Speed: Hi Plus
+contShootingSpeedLo	shooting	choice	none	4=s30ImagesS 0=s20ImagesS 1=s15ImagesS 2=s10ImagesS 3=s5ImagesS	Cont Shooting Speed: Lo
+contShootingSpeedMid	shooting	choice	none	4=s30ImagesS 0=s20ImagesS 1=s15ImagesS 2=s10ImagesS 3=s5ImagesS	Cont Shooting Speed: Mid
+creativeLook	exposureColor	choice	none	0=stStandard 1=ptPortrait 2=ntNeutral 3=vvVivid 4=vv2Vivid2 5=flFilm 17=fl2Film2 18=fl3Film3 6=inInstant 7=shSoftHighkey 8=bwBlackWhite 9=seSepia 10=customLook 11=v11 12=v12 13=v13 14=v14 15=v15 16=v16	Creative Look
+cropLevel	shooting	choice	none	0=largeCropLevel 1=mediumCropLevel 2=smallCropLevel	Crop Level
+ctrlForHdmi	setup	choice	none	0=on 1=off	CTRL FOR HDMI
+ctrlWSmartphone	network	choice	none	0=on 1=off	Ctrl w Smartphone
+ctrlWSmartphoneAlwaysConnected	network	choice	none	0=off 1=on	Ctrl w Smartphone: Always Connected
+customButton1	setup	number	none		Operation Customize: Custom Key Dial Set: Custom Button 1
+customButton2	setup	number	none		Operation Customize: Custom Key Dial Set: Custom Button 2
+customButton3	setup	number	none		Operation Customize: Custom Key Dial Set: Custom Button 3
+customButton4	setup	number	none		Operation Customize: Custom Key Dial Set: Custom Button 4
+customButton5	setup	number	none		Operation Customize: Custom Key Dial Set: Custom Button 5
+customButton6	setup	number	none		Operation Customize: Custom Key Dial Set: Custom Button 6
+customButton7	setup	number	none		Operation Customize: Custom Key Dial Set: Custom Button 7
+customKeyDialSetAelButton	setup	number	none		Operation Customize: Custom Key Dial Set: AEL Button
+customKeyDialSetAfOnButton	setup	number	none		Operation Customize: Custom Key Dial Set: AF ON Button
+customKeyDialSetButton	setup	number	none		Operation Customize: Custom Key Dial Set: Button
+customKeyDialSetButton2	setup	number	none		Operation Customize: Custom Key Dial Set: Button
+customKeyDialSetButton3	setup	number	none		Operation Customize: Custom Key Dial Set: Button
+customKeyDialSetCButton	setup	number	none		Operation Customize: Custom Key Dial Set: C Button
+customKeyDialSetCenterButton	setup	number	none		Operation Customize: Custom Key Dial Set: Center Button
+customKeyDialSetControlRing	setup	number	none		Operation Customize: Custom Key Dial Set: Control Ring
+customKeyDialSetControlWheel	setup	number	none		Operation Customize: Custom Key Dial Set: Control Wheel
+customKeyDialSetCustomButton1	setup	number	none		Operation Customize: Custom Key Dial Set: Custom Button 1
+customKeyDialSetCustomButton2	setup	number	none		Operation Customize: Custom Key Dial Set: Custom Button 2
+customKeyDialSetCustomButton3	setup	number	none		Operation Customize: Custom Key Dial Set: Custom Button 3
+customKeyDialSetCustomButton4	setup	number	none		Operation Customize: Custom Key Dial Set: Custom Button 4
+customKeyDialSetCustomButton5	setup	number	none		Operation Customize: Custom Key Dial Set: Custom Button 5
+customKeyDialSetCustomButton6	setup	number	none		Operation Customize: Custom Key Dial Set: Custom Button 6
+customKeyDialSetCustomButton7	setup	number	none		Operation Customize: Custom Key Dial Set: Custom Button 7
+customKeyDialSetDownButton	setup	number	none		Operation Customize: Custom Key Dial Set: Down Button
+customKeyDialSetFocusHoldButton	setup	number	none		Operation Customize: Custom Key Dial Set: Focus Hold Button
+customKeyDialSetFrontDial	setup	number	none		Operation Customize: Custom Key Dial Set: Front dial
+customKeyDialSetHomeButton	setup	number	none		Operation Customize: Custom Key Dial Set: HOME Button
+customKeyDialSetLeftButton	setup	number	none		Operation Customize: Custom Key Dial Set: Left Button
+customKeyDialSetMovieButton	setup	number	none		Operation Customize: Custom Key Dial Set: MOVIE Button
+customKeyDialSetMultiSlcCenterBtn	setup	number	none		Operation Customize: Custom Key Dial Set: Multi Slc Center Btn
+customKeyDialSetRearDial	setup	number	none		Operation Customize: Custom Key Dial Set: Rear dial
+customKeyDialSetRearDialR	setup	number	none		Operation Customize: Custom Key Dial Set: Rear Dial R
+customKeyDialSetRightButton	setup	number	none		Operation Customize: Custom Key Dial Set: Right Button
+customKeySettingAelButton	setup	number	none		Custom Key Setting: AEL Button
+customKeySettingAfOnButton	setup	number	none		Custom Key Setting: AF ON Button
+customKeySettingButton	setup	number	none		Custom Key Setting: Button
+customKeySettingCButton	setup	number	none		Custom Key Setting: C Button
+customKeySettingCustomButton1	setup	number	none		Custom Key Setting: Custom Button 1
+customKeySettingCustomButton2	setup	number	none		Custom Key Setting: Custom Button 2
+customKeySettingCustomButton3	setup	number	none		Custom Key Setting: Custom Button 3
+customKeySettingCustomButton4	setup	number	none		Custom Key Setting: Custom Button 4
+customKeySettingCustomButton5	setup	number	none		Custom Key Setting: Custom Button 5
+customKeySettingCustomButton6	setup	number	none		Custom Key Setting: Custom Button 6
+customKeySettingCustomButton7	setup	number	none		Custom Key Setting: Custom Button 7
+customKeySettingFnButton	setup	number	none		Operation Customize: Custom Key Setting: Fn Button
+customKeySettingHomeButton	setup	number	none		Custom Key Setting: HOME Button
+customKeySettingMovieButton	setup	number	none		Custom Key Setting: MOVIE Button
+customKeyZSpeedFixedSpeed	shooting	choice	none	0=s1Slow 1=s2 2=s3 3=s4 4=s5 5=s6 6=s7 7=s8Fast	Zoom: Custom Key Z Speed: Fixed Speed
+dateFormat	setup	choice	none	0=yMD 1=mEnglishDY 2=mDY 3=dMY	Date Format
+daylightSavings	setup	choice	none	0=on 1=off	Daylight Savings
+deleteConfirm	playback	choice	none	0=deleteFirst 1=cancelFirst	Delete confirm
+deletePressingTwice	playback	choice	none	0=on 1=off	Delete pressing twice
+deleteSlot12	playback	choice	none	0=selectWhenExec 1=on 2=off	Delete Slot1 2
+deSqueezeDisplay	setup	choice	none	0=off 1=s13x 2=s20x	De Squeeze Display
+dialEvComp	setup	choice	none	0=off 1=frontDial 2=rearDial	Dial Ev Comp
+dialSetup	setup	choice	none	0=tvAv 1=avTv 2=v2 3=v3	Dial Setup
+digitalSignatureWriteDigitalSignature	setup	choice	none	0=on 1=off	Setup Option: Digital Signature: Write Digital Signature
+displayAsGroup	playback	choice	none	0=on 1=off	Display as Group
+displayFileName	setup	choice	none	0=on 1=off	Display File Name
+displayFromMyMenu	myMenu	choice	none	0=on 1=off	Display From My Menu
+displayLut	setup	choice	none	0=on 1=off	Display LUT
+displayQuality	setup	choice	none	0=high 1=standard 2=v2	Display Quality
+displayRotation	playback	choice	none	0=auto 1=manual 2=off	Display Rotation
+dispSetOfMultiMedia	playback	choice	none	0=allSlots 1=followPbSettings	Disp Set of Multi Media
+distortionComp	shooting	choice	none	0=auto 1=off	Distortion Comp
+doubleTapDuringAf	setup	choice	none	0=focusPositionReset 1=off	Double Tap During AF
+downButton	setup	number	none		Operation Customize: Custom Key Dial Set: Down Button
+dRangeOptimizer	exposureColor	choice	none	0=off 1=on	D Range Optimizer
+driveMode	shooting	choice	none	0=singleShooting 1=contShooting 2=v2 3=speedPriorCont 4=singleBurstShoot 5=selfTimerSingle 6=selfPortrait 7=selfTimerCont 8=contBracket 9=singleBracket 10=focusBracket 11=wbBracket 12=droBracket 13=lpfBracket 14=remoteCommander 15=ohneText 16=v16	Drive Mode
+driveModeDial	setup	choice	none	0=setWithDial 1=setWithMenu	Drive Mode Dial
+editJpegHeifSwitch	playback	choice	none	0=jpeg 1=heif420 2=heif422	Edit: JPEG HEIF Switch
+eFrontCurtainShut	shooting	choice	none	0=on 1=off 2=v2	e Front Curtain Shut
+embedLutFile	shooting	choice	none	0=on 1=off 2=v2	Embed LUT File
+emphasizedOutputDisplay	network	choice	none	0=on 1=off	Emphasized Output Display
+emphasizedRecDisplay	shooting	choice	none	0=on 1=off	Emphasized REC Display
+enlargeInitialMag	playback	choice	none	0=standardMag 1=previousMag	Enlarge Initial Mag
+enlargeInitialPosition	playback	choice	none	0=focusedPosition 1=center	Enlarge Initial Position
+enlargeMenuScrn	setup	choice	none	0=off 1=onCustomBtn1 2=onCustomBtn2 3=onAfOnButton	Enlarge Menu Scrn
+entireScreenAverage	exposureColor	choice	none	0=plus1 1=plus56 2=plus46 3=plus36 4=plus26 5=plus16 6=s0 7=s16 8=s26 9=s36 10=s46 11=s56 12=s1	Entire Screen Average
+expCompSet	exposureColor	choice	none	0=ambientFlash 1=ambientOnly	Exp comp set
+exposureAngle	exposureColor	choice	none	0=s64f 1=s32f 2=s16f 3=s8f 4=s7f 5=s6f 6=s5f 7=s4f 8=s3f 9=s2f 10=s3600 11=s3000 12=s2700 13=s2400 14=s2160 15=s2100 16=s1800 17=s1728 18=s1500 19=s1440 20=s1200 21=s900 22=s864 23=s720 24=s450 25=s300 26=s225 27=s1125 28=s56	Exposure: Angle
+exposureComp	exposureColor	choice	none	0=s50 1=s47 2=s45 3=s43 4=s40 5=s37 6=s35 7=s33 8=s30 9=s27 10=s25 11=s23 12=s20 13=s17 14=s15 15=s13 16=s10 17=s07 18=s05 19=s03 20=s00 21=plus03 22=plus05 23=plus07 24=plus10 25=plus13 26=plus15 27=plus17 28=plus20 29=plus23 30=plus25 31=plus27 32=plus30 33=plus33 34=plus35 35=plus37 36=plus40 37=plus43 38=plus45 39=plus47 40=plus50	Exposure Comp
+exposureCtrlType	shooting	choice	none	0=pASMMode 1=flexibleExpMode 2=v2	Exposure Ctrl Type
+exposureEffect	shooting	choice	none	0=exposureSetFlash 1=exposureSettingOnly	Exposure Effect
+exposureExposureIndex	exposureColor	choice	none	6=v1EiV2V3E 7=v7 8=v8 9=v9 10=v10 11=v11 12=v12 13=v13 14=v14 15=v15 16=v16 17=v17 18=v18 19=v19 20=v20 21=v21 22=v22 23=v23 24=v24 25=v25	Exposure: Exposure Index
+exposureIndex	exposureColor	choice	none	0=v1EiV2V3E 1=v1 2=v2 3=v3 4=v4 5=v5 6=v6 7=v7 8=v8 9=v9 10=v10 11=v11 12=v12 13=v13 14=v14 15=v15 16=v16 17=v17 18=v18 19=v19 20=v20 21=v21 22=v22 23=v23 24=v24 25=v25	Exposure: Exposure Index
+exposureIndex2	exposureColor	choice	none	0=v1EiV2V3E 1=v1 2=v2 3=v3 4=v4 5=v5 6=v6 7=v7 8=v8 9=v9 10=v10 11=v11 12=v12 13=v13	Exposure: Exposure Index
+exposureIso	exposureColor	choice	none	0=isoAuto 1=iso40 2=iso50 3=iso64 4=iso80 5=iso100 6=iso125 7=iso160 8=iso200 9=iso250 10=iso320 11=iso400 12=iso500 13=iso640 14=iso800 15=iso1000 16=iso1250 17=iso1600 18=iso2000 19=iso2500 20=iso3200 21=iso4000 22=iso5000 23=iso6400 24=iso8000 25=iso10000 26=iso12800 27=iso16000 28=iso20000 29=iso25600 30=iso32000 31=iso40000 32=iso51200 33=iso64000 34=iso80000 35=iso102400 36=iso128000 37=iso160000 38=iso204800 39=iso256000 40=iso320000 41=iso409600 42=v42	Exposure: ISO
+exposureIso2	exposureColor	choice	none	0=isoAuto 1=iso40 2=iso50 3=iso64 4=iso80 5=iso100 6=iso125 7=iso160 8=iso200 9=iso250 10=iso320 11=iso400 12=iso500 13=iso640 14=iso800 15=iso1000 16=iso1250 17=iso1600 18=iso2000 19=iso2500 20=iso3200 21=iso4000 22=iso5000 23=iso6400 24=iso8000 25=iso10000 26=iso12800 27=iso16000 28=iso20000 29=iso25600 30=iso32000 31=iso40000 32=iso51200 33=iso64000 34=iso80000 35=iso102400 36=iso128000 37=iso160000 38=iso204800 39=iso256000 40=iso320000 41=iso409600 42=v42	Exposure: ISO
+exposureMode	shooting	choice	none	0=programAuto 1=aperturePriority 2=shutterPriority 3=manualExposure	Shooting Mode: Exposure Mode
+exposureMode2	shooting	choice	none	0=intelligentAuto 1=programAuto 2=aperturePriority 3=shutterPriority 4=manualExposure 5=flexibleExpMode 6=memoryRecall 7=v7	Shooting Mode: Exposure Mode
+exposureNdFilter	exposureColor	choice	none	0=v0 1=v1V21V3 2=v2 3=v3 4=v4 5=v5 6=v6 7=v7 8=v8	Exposure: ND Filter
+exposureSmoothing	shooting	choice	none	0=on 1=off	Exposure Smoothing
+exposureStdAdjustCenter	exposureColor	choice	none	0=plus1 1=plus56 2=plus46 3=plus36 4=plus26 5=plus16 6=s0 7=s16 8=s26 9=s36 10=s46 11=s56 12=s1	Exposure Std Adjust: Center
+exposureStdAdjustHighlight	exposureColor	choice	none	0=plus1 1=plus56 2=plus46 3=plus36 4=plus26 5=plus16 6=s0 7=s16 8=s26 9=s36 10=s46 11=s56 12=s1	Exposure Std Adjust: Highlight
+exposureStdAdjustMulti	exposureColor	choice	none	0=plus1 1=plus56 2=plus46 3=plus36 4=plus26 5=plus16 6=s0 7=s16 8=s26 9=s36 10=s46 11=s56 12=s1	Exposure Std Adjust: Multi
+exposureStdAdjustSpot	exposureColor	choice	none	0=plus1 1=plus56 2=plus46 3=plus36 4=plus26 5=plus16 6=s0 7=s16 8=s26 9=s36 10=s46 11=s56 12=s1	Exposure Std Adjust: Spot
+exposureStep	exposureColor	choice	none	0=s05ev 1=s03ev	Exposure step
+facePriorityInMultiMetering	exposureColor	choice	none	0=on 1=off 2=v2	Face Priority in Multi Metering
+fanControl	setup	choice	none	0=auto 1=minimum 2=offInRec 3=alwaysOff	Fan Control
+fileFormat2	shooting	choice	none	0=raw 1=jpeg 2=heif	Image Quality Rec: Image Quality Settings: File Format
+fileNameFormat	shooting	choice	none	0=standard 1=camIdPlusReel 2=title 3=datePlusTitle 4=titlePlusDate	File Name Format
+fileNumber	shooting	choice	none	0=series 1=reset 2=v2	File Folder Settings: File Number
+fileSettingsFileNumber	shooting	choice	none	0=series 1=reset	File Settings: File Number
+fileWriteSerialNumber	shooting	choice	none	0=on 1=off	File: Write Serial Number
+finderColorTemp	setup	choice	none	0=s2 1=s1 2=s0 3=plus1 4=plus2 5=v5	Finder Color Temp
+finderFrameRate	setup	choice	none	0=standard 1=high 2=higher	Finder Frame Rate
+fixedSpeed	shooting	choice	none	0=s1Slow 1=s2 2=s3 3=s4 4=s5 5=s6 6=s7 7=s8Fast	Zoom: Custom Key Z Speed: Fixed Speed
+fixedVariableSelect	shooting	choice	none	0=fixed 1=variable	Fixed Variable Select
+flashComp	exposureColor	choice	none	0=s30 1=s27 2=s25 3=s23 4=s20 5=s17 6=s15 7=s13 8=s10 9=s07 10=s05 11=s03 12=s00 13=plus03 14=plus05 15=plus07 16=plus10 17=plus13 18=plus15 19=plus17 20=plus20 21=plus23 22=plus25 23=plus27 24=plus30	Flash Comp
+flashControl	exposureColor	choice	none	0=adiFlash 1=preFlashTtl 2=manualFlash	Flash control
+flashEffectDurSht	shooting	choice	none	0=flashEffectOn 1=flashEffectOff	Flash Effect dur Sht
+flashMode	exposureColor	choice	none	0=flashOff 1=autoflash 2=fillFlash 3=slowSync 4=advancedFlash 5=rearSync 6=wireless	Flash Mode
+flashSyncSpdPrty	exposureColor	choice	none	0=auto 1=on 2=off	Flash Sync Spd Prty
+flashTimingSetting	exposureColor	choice	none	0=on 1=off	Flash Timing Setting
+fnButton	setup	number	none		Operation Customize: Custom Key Setting: Fn Button
+focalLength	shooting	choice	none	0=s8mm 1=s9mm 2=s10mm 3=s11mm 4=s12mm 5=s13mm 6=s14mm 7=s15mm 8=s16mm 9=s17mm 10=s18mm 11=s19mm 12=s20mm 13=s21mm 14=s24mm 15=s25mm 16=s28mm 17=s30mm 18=s32mm 19=s35mm 20=s40mm 21=s45mm 22=s50mm 23=s55mm 24=s60mm 25=s70mm 26=s75mm 27=s80mm 28=s85mm 29=s90mm 30=s100mm 31=s105mm 32=s120mm 33=s135mm 34=s150mm 35=s180mm 36=s200mm 37=s210mm 38=s250mm 39=s300mm 40=s350mm 41=s400mm 42=s450mm 43=s500mm 44=s600mm 45=s800mm 46=s1000mm 47=v47	Focal Length
+focusArea	focus	choice	none	0=wide 1=zone 2=centerFix 3=spot 4=expandSpot 6=custom 5=tracking	Focus Area
+focusAreaColor	focus	choice	none	0=white 1=red	Focus Area Color
+focusAssistantInitialFocusMag	focus	choice	none	0=x10 1=x15 2=ohneText	Focus Assistant: Initial Focus Mag
+focusBracketOrder	shooting	choice	none	0=s0Plus 1=v1	Focus Bracket Order
+focusBrcktSavingDest	shooting	choice	none	0=currentFolder 1=newFolder	Focus Brckt Saving Dest
+focusFrameDisplay	playback	choice	none	0=off 1=on	Focus Frame Display
+focusHoldButton	setup	number	none		Operation Customize: Custom Key Dial Set: Focus Hold Button
+focusMagnifTime	focus	choice	none	0=s2Sec 1=s5Sec 2=noLimit	Focus Magnif Time
+focusMap	focus	choice	none	0=on 1=off	Focus Map
+focusMode	focus	choice	none	0=singleShotAf 1=automaticAf 2=continuousAf 3=presetFocus 4=dmf 5=semiManual 6=manualFocus	Focus Mode
+focusModeDial	setup	choice	none	0=setWithDial 1=setWithMenu	Focus Mode Dial
+focusRingRotate	setup	choice	none	0=leftRight 1=rightLeft	Focus Ring Rotate
+folderName	shooting	choice	none	0=standardForm 1=dateForm 2=v2	Folder Name
+footerIconTouch	setup	choice	none	0=on 1=off	Footer Icon Touch
+frameRate	network	choice	none	0=s60p 1=s50p 2=s30p 3=s25p	Network Streaming: Frame Rate
+frameRateLowLimit	shooting	choice	none	0=on 1=v1 2=off	Frame Rate Low Limit
+framingOperMode	shooting	choice	none	1=startWhenTracking 0=autoStart 2=autoStart15sSwtc 3=autoStart30sSwtc	Framing Oper Mode
+framingStabilizer	shooting	choice	none	0=on 1=off	Framing Stabilizer
+framingTrackingSpeed	shooting	choice	none	0=s1 1=s2 2=s3 3=s4 4=s5	Framing Tracking Speed
+frontDial	setup	number	none		Operation Customize: Custom Key Dial Set: Front dial
+frontDial2	setup	number	none		Operation Customize: Custom Key Dial Set: Front dial
+ftpConnectMethod	network	choice	none	0=wiredLan 1=wirelanUsbLan 2=usbTethering 3=wiFi	FTP Connect Method
+ftpFunction	network	choice	none	0=on 1=off	FTP Function
+ftpPowerSave	network	choice	none	0=on 1=off	FTP Power Save
+ftpTransferStatus	playback	choice	none	0=nonTransferred 1=failedTransferImg 2=successTransImg	FTP Transfer Status
+fullTimeDmf	focus	choice	none	0=on 1=off	Full Time DMF
+functionRingLens	setup	choice	none	0=powerFocus 1=fullFrame 3=presetFocus 2=v2	Function Ring Lens
+gammaDispAssistTyp	setup	choice	none	0=auto 1=v1 2=v2 3=hlgBt2020 4=hlg709	Gamma Disp Assist Typ
+gammaDisplayAssist	setup	choice	none	0=on 1=off	Gamma Display Assist
+gridLineDisplay	shooting	choice	none	0=on 1=off	Shooting Display: Grid Line Display
+gridLineType	shooting	choice	none	0=ruleOf3rdsGrid 7=goldenRatioGrid 1=squareGrid 2=diagPlusSquareGrid 3=custom1 4=custom2 5=custom3 6=custom4	Grid Line Type
+guideframe	shooting	choice	none	0=off 1=on	Guideframe
+hdmiInfoDisplay	setup	choice	none	0=on 1=off 2=v2	HDMI Info Display
+hdmiOutput	shooting	choice	none	0=crop 1=doNotCrop	HDMI Output
+hdmiResolution	setup	choice	none	0=auto 1=s4320p2160p 2=s2160p 3=s2160p1080p 4=s1080p 5=s1080i 6=s720p480p 7=s480p 8=s576p 9=s480i 10=s576i	HDMI Resolution
+heifImageSize	shooting	choice	none	0=ohneText 1=v1 2=v2 3=vga	Image Quality Rec: Image Quality Settings: HEIF Image Size
+heifQuality	shooting	choice	none	0=extraFine 1=fine 2=standard 3=light 4=v4	Image Quality Rec: Image Quality Settings: HEIF Quality
+hfrSettingsFrameRate	shooting	choice	none	0=s240fps 1=s250fps 2=s480fps 3=s500fps 4=s960fps 5=s1000fps	HFR Settings: Frame Rate
+highIsoNr	shooting	choice	none	0=high 1=normal 2=low 3=off 4=v4	High ISO NR
+hlgStillImage	shooting	choice	none	0=on 1=off	HLG Still Image
+homeButton	setup	number	none		Operation Customize: Custom Key Dial Set: HOME Button
+homeLowerLeft	setup	choice	none	0=ndFilter 1=aperture	Home Lower Left
+iconTouchFunction	setup	choice	none	0=on 1=off	Icon Touch Function
+imageIndex	playback	choice	none	0=s9Images 1=s25Images 2=s12Images 3=s30Images	Image Index
+imageJumpMethod	playback	choice	none	0=oneByOne 1=by10Images 2=by100Images 26=topImage 3=by3Minutes 4=by5Minutes 5=by10Minutes 6=by30Minutes 7=by1Hour 8=by3Hours 9=by6Hours 10=by12Hours 11=by24Hours 12=protectOnly 13=ratingOnly 14=v14 15=v15 16=v16 17=v17 18=v18 19=wORatingOnly 20=shotMarkOnly 21=shotMark1Only 22=shotMark2Only 23=noShotMark 24=dividerFrameOnly 25=imageAfterDivider	Image Jump Method
+imageJumpSettingFrontDial	playback	choice	none	0=oneByOne 1=by10Images 2=by100Images 26=topImage 3=by3Minutes 4=by5Minutes 5=by10Minutes 6=by30Minutes 7=by1Hour 8=by3Hours 9=by6Hours 10=by12Hours 11=by24Hours 12=protectOnly 13=ratingOnly 14=v14 15=v15 16=v16 17=v17 18=v18 19=wORatingOnly 20=shotMarkOnly 21=shotMark1Only 22=shotMark2Only 23=noShotMark 24=dividerFrameOnly 25=imageAfterDivider	Image Jump Setting: Front dial
+imageJumpSettingRearDial	playback	choice	none	0=oneByOne 1=by10Images 2=by100Images 26=topImage 3=by3Minutes 4=by5Minutes 5=by10Minutes 6=by30Minutes 7=by1Hour 8=by3Hours 9=by6Hours 10=by12Hours 11=by24Hours 12=protectOnly 13=ratingOnly 14=v14 15=v15 16=v16 17=v17 18=v18 19=wORatingOnly 20=shotMarkOnly 21=shotMark1Only 22=shotMark2Only 23=noShotMark 24=dividerFrameOnly 25=imageAfterDivider	Image Jump Setting: Rear dial
+imageJumpSettingRearDialR	playback	choice	none	0=oneByOne 1=by10Images 2=by100Images 26=topImage 3=by3Minutes 4=by5Minutes 5=by10Minutes 6=by30Minutes 7=by1Hour 8=by3Hours 9=by6Hours 10=by12Hours 11=by24Hours 12=protectOnly 13=ratingOnly 14=v14 15=v15 16=v16 17=v17 18=v18 19=wORatingOnly 20=shotMarkOnly 21=shotMark1Only 22=shotMark2Only 23=noShotMark 24=dividerFrameOnly 25=imageAfterDivider	Image Jump Setting: Rear Dial R
+imageOrder	playback	choice	none	0=dateOrder 1=folderOrder	Image Order
+imageQualityRecFileFormat	shooting	choice	none	0=xavcS4k 1=xavcSHd 2=xavcS 3=avchd 4=mp4 5=xavcHs8k 6=xavcHs4k 7=v7 8=v8 9=xavcSI4k 10=xavcSIHd 12=xavcSIDci4k 11=v11	Image Quality Rec: File Format
+imageQualityRecImageQualitySettingsFileFormat	shooting	choice	none	0=raw 1=jpeg 2=heif	Image Quality Rec: Image Quality Settings: File Format
+imageQualityRecImageQualitySettingsHeifImageSize	shooting	choice	none	0=ohneText 1=v1 2=v2 3=vga	Image Quality Rec: Image Quality Settings: HEIF Image Size
+imageQualityRecImageQualitySettingsHeifQuality	shooting	choice	none	0=extraFine 1=fine 2=standard 3=light 4=v4	Image Quality Rec: Image Quality Settings: HEIF Quality
+imageQualityRecImageQualitySettingsJpegImageSize	shooting	choice	none	0=ohneText 1=v1 2=v2 3=vga	Image Quality Rec: Image Quality Settings: JPEG Image Size
+imageQualityRecImageQualitySettingsJpegQuality	shooting	choice	none	0=extraFine 1=fine 2=standard 3=light 4=v4	Image Quality Rec: Image Quality Settings: JPEG Quality
+imageQualityRecImageQualitySettingsRawFileType	shooting	choice	none	0=uncompressed 1=losslessComp 2=losslessCompL 3=losslessCompM 4=losslessCompS 6=compressedHq 7=compressed 5=v5	Image Quality Rec: Image Quality Settings: RAW File Type
+imageQualityRecMovieSettingsRecFrameRate	shooting	choice	none	0=s60p 1=s50p 2=s30p 3=s25p 4=s24p 5=s120p 6=s100p 7=v7	Image Quality Rec: Movie Settings: Rec Frame Rate
+imageQualityRecMovieSettingsRecordSetting	shooting	choice	none	16=s100m42210bit 17=s100m42010bit 23=s50m42210bit 24=s50m42010bit 27=s30m42010bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+imageQualityRecSQSettingsFrameRate	shooting	choice	none	0=s48fps 1=s24fps 2=s12fps 3=s6fps 4=s3fps 5=s2fps 6=s1fps 7=v7	Image Quality Rec: S Q Settings: Frame Rate
+imageQualityRecSQSettingsRecFrameRate	shooting	choice	none	2=s30p 3=s25p 4=s24p 7=v7	Image Quality Rec: S Q Settings: Rec Frame Rate
+imageQualityRecSQSettingsRecordSetting	shooting	choice	none	16=s100m42210bit 17=s100m42010bit 23=s50m42210bit 24=s50m42010bit 28=s30m42010bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+imageQualityRecTimeLapseSettingsRecFrameRate	shooting	choice	none	0=s60p 1=s50p 2=s30p 3=s25p 4=s24p 5=v5	Image Quality Rec: Time lapse Settings: Rec Frame Rate
+imageQualityRecTimeLapseSettingsRecordSetting	shooting	choice	none	6=s200m42210bit 8=s150m42010bit 12=s100m42210bit 17=s75m42010bit 22=s45m42010bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+imageQualitySettingsFileFormat	shooting	choice	none	0=raw 1=rawJpeg 2=rawHeif 3=jpeg 4=heif	Image Quality Rec: Image Quality Settings: File Format
+imageQualitySettingsHeifImageSize	shooting	choice	none	0=ohneText 1=v1 2=v2 3=vga	Image Quality Rec: Image Quality Settings: HEIF Image Size
+imageQualitySettingsHeifQuality	shooting	choice	none	0=extraFine 1=fine 2=standard 3=light 4=v4	Image Quality Rec: Image Quality Settings: HEIF Quality
+imageQualitySettingsJpegImageSize	shooting	choice	none	0=ohneText 1=v1 2=v2 3=vga	Image Quality Rec: Image Quality Settings: JPEG Image Size
+imageQualitySettingsJpegQuality	shooting	choice	none	0=extraFine 1=fine 2=standard 3=light 4=v4	Image Quality Rec: Image Quality Settings: JPEG Quality
+imageQualitySettingsRawFileType	shooting	choice	none	0=uncompressed 1=losslessComp 2=losslessCompL 3=losslessCompM 4=losslessCompS 5=compressed 6=compressedHq 7=v7	Image Quality Rec: Image Quality Settings: RAW File Type
+imageStabilizationSteadyshot	shooting	choice	none	0=on 1=off 2=v2	Image Stabilization: SteadyShot
+initialFocusMag	focus	choice	none	0=x10 1=x40	Focus Assistant: Initial Focus Mag
+initialPosWhenExec	playback	choice	none	0=thisImage 1=v1 2=cancel	Initial Pos When Exec
+intervalShootFuncShutterTypeInInterval	shooting	choice	none	0=mechanicalShutter 1=electronicShutter	Drive Mode: Interval Shoot Func: Shutter Type in Interval
+intervalShooting	shooting	choice	none	0=off 1=on	Interval Shooting
+intervalTime	shooting	choice	none	14=s60S 13=s50S 12=s40S 11=s30S 10=s20S 9=s10S 8=s9S 7=s8S 6=s7S 5=s6S 4=s5S 3=s4S 2=s3S 1=s2S 0=s1S	Interval Time
+ipAddressSetting	network	choice	none	0=auto 1=manual	IP Address Setting
+irRemoteCtrl	setup	choice	none	0=on 1=off	IR Remote Ctrl
+isoAutoManualSet	exposureColor	choice	none	0=auto 1=manual 2=v2	ISO Auto Manual Set
+isoAutoMinSs	exposureColor	choice	none	0=ohneText 23=s180000 1=s164000 2=s132000 3=s116000 4=s18000 5=s14000 6=s12000 7=s11000 8=s1500 9=s1250 10=s1125 11=s160 12=s130 13=s115 14=s18 15=s14 16=s05 17=s1 18=s2 19=s4 20=s8 21=s15 22=s30	ISO AUTO Min SS
+jpegHeifSwitch	shooting	choice	none	0=jpeg 1=heif420 2=heif422	Image Quality Rec: JPEG HEIF Switch
+jpegImageSize	shooting	choice	none	0=ohneText 1=v1 2=v2 3=vga	Image Quality Rec: Image Quality Settings: JPEG Image Size
+jpegQuality	shooting	choice	none	0=extraFine 1=fine 2=standard 3=light 4=v4	Image Quality Rec: Image Quality Settings: JPEG Quality
+leftButton	setup	number	none		Operation Customize: Custom Key Dial Set: Left Button
+liveViewDisplay	shooting	choice	none	0=settingEffectOn 1=settingEffectOff	Live View Display
+locationInfoLink	network	choice	none	0=on 1=off	Location Info Link
+lockOperationParts	setup	choice	none	0=off 1=multiSelectorOnly 2=dialPlusWheel 3=all	Lock Operation Parts
+logShooting	shooting	choice	none	0=off 1=onFlexibleIso 2=cineEiQuick 3=cineEi	Image Quality Rec: Log Shooting Setting: Log Shooting
+logShootingSettingColorGamut	shooting	choice	none	0=v0 1=v1 2=v2	Image Quality Rec: Log Shooting Setting: Color Gamut
+logShootingSettingLogShooting	shooting	choice	none	0=off 1=flexibleIso	Image Quality Rec: Log Shooting Setting: Log Shooting
+longExposureNr	shooting	choice	none	0=on 1=off	Long Exposure NR
+longPressToSwitch	setup	choice	none	0=on 1=off	Long Press to Switch
+markerDisplay	shooting	choice	none	0=on 1=off	Marker Display
+markerDisplayAspectMarker	shooting	choice	none	0=off 1=s916 2=s45 3=s11 4=s43 5=s139 6=s149 7=s159 15=s169 8=s179 9=s1661 10=s1851 11=s1911 12=s21 13=s2351 14=s2391	Marker Display: Aspect Marker
+markerDisplayAspectMarkerLevel	shooting	choice	none	0=s0 1=s1 2=s2 3=s3 4=s4 5=s5 6=s6 7=s7 8=s8 9=s9 10=s10 11=s11 12=s12 13=s13 14=s14 15=s15	Marker Display: Aspect Marker Level
+memoryRecallMedia	shooting	choice	none	0=slot1 1=slot2	Memory Recall Media
+menuScreen	setup	choice	none	0=on 1=off	Menu Screen
+meteringMode	exposureColor	choice	none	0=multi 1=center 2=spot 3=entireScreenAvg 4=highlight	Metering Mode
+microphoneDirectivity	shooting	choice	none	0=auto 1=front 2=allDirections 3=rear	Microphone Directivity
+modeDialGuide	setup	choice	none	0=on 1=off	Mode Dial Guide
+monitorDispQuality	setup	choice	none	0=high 1=standard 2=v2	Monitor Disp Quality
+monitorFlipDirection	setup	choice	none	0=auto 1=horizontalFlip 2=s180DegreeFlip 3=noFlip 4=mirrorFlip 5=v5 6=v6	Monitor Flip Direction
+monitorLowBright	setup	choice	none	0=doesNotTurnOff 1=s2Sec 2=s5Sec 3=s10Sec 4=s15Sec 5=s20Sec 6=s25Sec 7=s30Sec 8=s1Min	Monitor Low Bright
+monitorOffDurRec	shooting	choice	none	0=on 1=off	Monitor Off dur REC
+movieButton	setup	number	none		Operation Customize: Custom Key Dial Set: MOVIE Button
+movieRecDuringStreaming	network	choice	none	0=enable 1=disable	Movie Rec During Streaming
+movieRecording	shooting	choice	none	0=enable 1=disable	Movie Recording
+movieRecStreaming	shooting	choice	none	0=crop 1=doNotCrop	Movie Rec Streaming
+movieSettingsRecFrameRate	shooting	choice	none	2=s30p 3=s25p 4=s24p 7=v7	Image Quality Rec: Movie Settings: Rec Frame Rate
+movieSettingsRecordSetting	shooting	choice	none	4=s280m42210bit 9=s200m42010bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+movieWithShotMark	network	choice	none	0=cutTo60Seconds 1=cutTo30Seconds 2=cutTo15Seconds 3=donTCut	Movie with Shot Mark
+multiSlcCenterBtn	setup	number	none		Operation Customize: Custom Key Dial Set: Multi Slc Center Btn
+ndFilter	exposureColor	choice	none	0=auto 1=on 2=off	Exposure: ND Filter
+networkStreamingQuality	network	choice	none	0=high 1=standard 2=low 3=custom	Network Streaming: Quality
+networkStreamingResolution	network	choice	none	0=s4k2160p 1=s2k1440p 2=hd1080p 3=hd720p	Network Streaming: Resolution
+networkStreamingStreaming	network	choice	none	0=on 1=off	Network Streaming: Streaming
+noiseCutExtMic	shooting	choice	none	0=on 1=off	Noise Cut Ext Mic
+noiseCutIntMic	shooting	choice	none	0=on 1=off	Noise Cut Int Mic
+nrShooting	shooting	choice	none	0=on 1=off	NR Shooting
+numberOfShots	shooting	choice	none	0=s4Shots 1=s8Shots 2=s16Shots 3=s32Shots	Number of Shots
+operationArea	setup	choice	none	0=wholeScreen 1=right12 2=right14 3=upperRight 4=lowerRight 5=left12 6=left14 7=upperLeft 8=lowerLeft	Operation Area
+operationCustomizeCustomKeyDialSetButton	setup	number	none		Operation Customize: Custom Key Dial Set: Button
+operationCustomizeCustomKeyDialSetCenterButton	setup	number	none		Operation Customize: Custom Key Dial Set: Center Button
+operationCustomizeCustomKeyDialSetControlWheel	setup	number	none		Operation Customize: Custom Key Dial Set: Control Wheel
+operationCustomizeCustomKeyDialSetFrontDial	setup	number	none		Operation Customize: Custom Key Dial Set: Front dial
+operationCustomizeCustomKeyDialSetRearDial	setup	number	none		Operation Customize: Custom Key Dial Set: Rear dial
+operationCustomizeCustomKeyDialSetRearDialR	setup	number	none		Operation Customize: Custom Key Dial Set: Rear Dial R
+operationInVerticalOrientation	setup	choice	none	0=on 1=off	Operation in Vertical Orientation
+outputResolution	setup	choice	none	0=auto 1=s4320p2160p 2=s2160p 3=s2160p1080p 4=s1080p 5=s1080i 6=s720p480p 7=s480p 8=s576p 9=s480i 10=s576i 11=v11	Output Resolution
+pcRemoteCnctMethod	network	choice	none	0=usb 1=wiredLan 2=wirelanUsbLan 3=wiFiDirect 4=wiFiAccessPoint	PC Remote Cnct Method
+pcSaveHeifSize	network	choice	none	0=largeSize 1=smallSize	PC Save HEIF Size
+pcSaveImageSize	network	choice	none	0=original 1=s2m	PC Save Image Size
+pcSaveJpegSize	network	choice	none	0=largeSize 1=smallSize	PC Save JPEG Size
+peakingColor	focus	choice	none	0=red 1=yellow 2=blue 3=white	Peaking Color
+peakingDisplay	focus	choice	none	0=off 1=on	Peaking Display
+peakingLevel	focus	choice	none	0=high 1=mid 2=low	Peaking Level
+phaseDetectArea	focus	choice	none	0=on 1=off	Phase Detect Area
+photoCropping	shooting	choice	none	0=on 1=off	Photo Cropping
+pictureEffect	exposureColor	choice	none	0=off 1=toyCamera 2=popColor 3=posterization 4=retroPhoto 5=softHighKey 6=partialColor 7=highContrastMono	Picture Effect
+pictureProfile	exposureColor	choice	none	0=off 1=pp1 2=pp2 3=pp3 4=pp4 5=pp5 6=pp6 7=pp7 8=pp8 9=pp9 10=pp10 11=pp11 12=pplutV1 13=v13 14=v14 15=v15	Picture Profile
+pixelMapNotification	setup	choice	none	0=on 1=off	Pixel Map Notification
+pixelShiftMultiShoot	shooting	choice	none	0=off 1=shoot4Shots 2=shoot16Shots	Pixel Shift Multi Shoot
+playbackFilterConditionFileFormat	playback	choice	none	0=xavcHs8k 1=xavcHs4k 2=xavcS4k 3=xavcSHd 4=xavcSI4k 5=xavcSIHd 6=xavcSIDci4k	Playback Target: Playback Filter Condition: File Format
+playbackFilterConditionProtect	playback	choice	none	0=yes 1=no	Playback Filter Condition: Protect
+playbackFilterConditionStillImagesMovies	playback	choice	none	0=stillImage 1=movie	Playback Filter Condition: Still Images Movies
+playbackMonitorVol	setup	choice	none	0=s15 1=s14 2=s13 3=s12 4=s11 5=s10 6=s9 7=s8 8=s7 9=s6 10=s5 11=s4 12=s3 13=s2 14=s1 15=s0	Playback Monitor Vol
+playbackOptionGridLineDisplay	playback	choice	none	0=off 1=on	Playback Option: Grid Line Display
+playbackScreen	setup	choice	none	0=on 1=off	Playback Screen
+playbackTargetPlaybackFilterConditionFileFormat	playback	choice	none	0=raw 1=jpeg 2=heif 3=rawJpeg 4=rawHeif 5=rawRawJpeg 6=rawRawHeif 7=imagesInclRaw	Playback Target: Playback Filter Condition: File Format
+playSpeedForInterval	playback	choice	none	0=s9Fast 1=s8 2=s7 3=s6 4=s5 5=s4 6=s3 7=s2 8=s1Slow	Play Speed for Interval
+powerOffWMonitor	setup	choice	none	0=powerOff 1=notPowerOff	Power OFF w monitor
+powerRatio	exposureColor	choice	none	0=s11 1=s12 2=s14 3=s18 4=s116	Power ratio
+powerSaveByMonitor	setup	choice	none	0=bothLinked 1=openReturn 2=closePowerSave 3=doesNotLink	Power Save by Monitor
+powerSaveStartTime	setup	choice	none	0=off 1=s30Min 2=s5Min 3=s2Min 4=s1Min 5=s20Sec 6=s10Sec 7=noLimit 8=s15Sec 9=s30Sec 10=s3Min 11=s10Min	Power Save Start Time
+preCaptrStartTrigger	shooting	choice	none	0=shutterHalfPress 1=afAssignBtn 2=bothValid	Pre Captr Start Trigger
+preCapture	shooting	choice	none	0=on 1=off	Pre Capture
+preCaptureRecTime	shooting	choice	none	0=s0005Seconds 1=s001Seconds 2=s002Seconds 3=s003Seconds 4=s004Seconds 5=s005Seconds 6=s006Seconds 7=s007Seconds 8=s008Seconds 9=s009Seconds 10=s01Seconds 11=s02Seconds 12=s03Seconds 13=s04Seconds 14=s05Seconds 15=s06Seconds 16=s07Seconds 17=s08Seconds 18=s09Seconds 19=s10Second	Pre Capture Rec Time
+preCaptureShutterRel	shooting	choice	none	0=off 1=rating 2=v2 3=v3 4=v4 5=v5	Pre Capture Shutter Rel
+priorityConnection	network	choice	none	0=off 1=on	Priority Connection
+prioritySetInAfC	focus	choice	none	0=af 1=release 2=balancedEmphasis	Priority Set in AF C
+prioritySetInAfS	focus	choice	none	0=af 1=release 2=balancedEmphasis	Priority Set in AF S
+prioritySetInAwb	exposureColor	choice	none	0=standard 1=ambience 2=white	Priority Set in AWB
+prioritySetting	shooting	choice	none	0=qualityPriority 1=shootTimePriority	Priority Setting
+productScSet	shooting	choice	none	0=on 1=off	Product SC Set
+protectImageInFtpTransfer	network	choice	none	0=on 1=off	Protect Image in FTP transfer
+proxyFileFormat	shooting	choice	none	0=xavcHsHd 1=xavcSHd 2=v2	Proxy File Format
+proxyRecording	shooting	choice	none	0=on 1=off 2=v2	Proxy Recording
+proxyRecSettings	shooting	choice	none	0=s16m42010bit 1=s9m42010bit 2=registering 3=s6m4208bit 4=v4	Proxy Rec Settings
+rawFileType	shooting	choice	none	0=uncompressed 1=losslessComp 2=compressedHq 3=compressed 4=v4	NR Shooting Settings: RAW File Type
+rawFileType2	shooting	choice	none	0=uncompressed 1=losslessComp 2=losslessCompL 3=losslessCompM 4=losslessCompS 6=compressedHq 7=compressed 5=v5	Image Quality Rec: Image Quality Settings: RAW File Type
+rawOutput	setup	choice	none	0=on 1=off	RAW Output
+rawOutputSetting	setup	choice	none	0=s60p 1=s50p 2=s30p 3=s25p 4=s24p 6=s2400p 5=v5	RAW Output Setting
+rawPlusHPcSaveImage	network	choice	none	0=rawHeif 1=heifOnly 2=rawOnly 3=v3	RAW Plus H PC Save Image
+rawPlusHSaveImage	network	choice	none	0=rawHeif 1=heifOnly 2=rawOnly 3=v3	RAW Plus H Save Image
+rawPlusJHSendTarget	network	choice	none	0=jpegHeif 1=raw 2=rawPlusJRawPlusH	RAW Plus J H Send Target
+rawPlusJHTransferTarget	network	choice	none	0=jpegHeif 1=raw 2=rawPlusJRawPlusH	RAW Plus J H Transfer Target
+rawPlusJPcSaveImg	network	choice	none	0=rawJpeg 1=jpegOnly 2=rawOnly 3=v3	RAW Plus J PC Save Img
+rawPlusJSaveImage	network	choice	none	0=rawJpeg 1=jpegOnly 2=rawOnly 3=v3	RAW Plus J Save Image
+rawPlusJTransTrgt	network	choice	none	0=jpegOnly 1=rawOnly 2=rawJpeg	RAW Plus J Trans Trgt
+rearDial	setup	number	none		Operation Customize: Custom Key Dial Set: Rear dial
+rearDial2	setup	number	none		Operation Customize: Custom Key Dial Set: Rear dial
+rearDialR	setup	number	none		Operation Customize: Custom Key Dial Set: Rear Dial R
+rearDialR2	setup	number	none		Operation Customize: Custom Key Dial Set: Rear Dial R
+recallCameraSetting	shooting	choice	none	0=camSet1 1=camSet2 2=camSet3 3=camSetM1 4=camSetM2 5=camSetM3 6=camSetM4 7=v7	Recall Camera Setting
+recControl	setup	choice	none	0=on 1=off 2=v2	REC Control
+recFrameRate	shooting	choice	none	0=s60p 1=s50p 4=s24p 5=s120p 6=s100p 7=v7	Image Quality Rec: Movie Settings: Rec Frame Rate
+recFrameRate10	shooting	choice	none	0=s60p 1=s50p 2=s30p 3=s25p 4=s24p 7=v7	Image Quality Rec: S Q Settings: Rec Frame Rate
+recFrameRate11	shooting	choice	none	0=s60p 1=s50p 2=s30p 3=s25p 4=s24p 5=v5	Image Quality Rec: Time lapse Settings: Rec Frame Rate
+recFrameRate12	shooting	choice	none	0=s60p 1=s50p 2=s30p 3=s25p 4=s24p 5=v5	Image Quality Rec: Time lapse Settings: Rec Frame Rate
+recFrameRate13	shooting	choice	none	0=s60p 1=s50p 2=s30p 3=s25p 4=s24p 6=s2400p 5=v5	Image Quality Rec: Time lapse Settings: Rec Frame Rate
+recFrameRate14	shooting	choice	none	0=s60p 1=s50p 2=s30p 3=s25p 4=s24p 5=v5	Image Quality Rec: Time lapse Settings: Rec Frame Rate
+recFrameRate2	shooting	choice	none	0=s60p 1=s50p 2=s30p 3=s25p 4=s24p 5=s120p 6=s100p 7=v7	Image Quality Rec: Movie Settings: Rec Frame Rate
+recFrameRate3	shooting	choice	none	0=s60p 1=s50p 2=s30p 3=s25p 4=s24p 7=v7	Image Quality Rec: Movie Settings: Rec Frame Rate
+recFrameRate4	shooting	choice	none	0=s60p 1=s50p 2=s30p 3=s25p 4=s24p 8=s2400p 7=v7	Image Quality Rec: Movie Settings: Rec Frame Rate
+recFrameRate5	shooting	choice	none	0=s60p 1=s50p 2=s30p 3=s25p 4=s24p 7=v7	Image Quality Rec: Movie Settings: Rec Frame Rate
+recFrameRate6	shooting	choice	none	0=s60p 1=s50p 2=s30p 3=s25p 4=s24p 5=s120p 6=s100p 7=v7	Image Quality Rec: S Q Settings: Rec Frame Rate
+recFrameRate7	shooting	choice	none	0=s60p 1=s50p 2=s30p 3=s25p 4=s24p 5=s120p 6=s100p 7=v7	Image Quality Rec: S Q Settings: Rec Frame Rate
+recFrameRate8	shooting	choice	none	0=s60p 1=s50p 2=s30p 3=s25p 4=s24p 7=v7	Image Quality Rec: S Q Settings: Rec Frame Rate
+recFrameRate9	shooting	choice	none	0=s60p 1=s50p 2=s30p 3=s25p 4=s24p 8=s2400p 7=v7	Image Quality Rec: S Q Settings: Rec Frame Rate
+recLamp	setup	choice	none	0=on 1=off 2=allOn 3=onlyRearLampOn 4=onlyFrontOff 5=allOff	REC Lamp
+recMediaDurHdmiOutput	setup	choice	none	0=on 1=offHdmiOnly 2=v2	Rec Media dur HDMI Output
+recMediaSettingsRecordingMedia	shooting	choice	none	0=slot1 1=slot2 2=simultRecording 3=sortRecording	Media: Rec Media Settings: Recording Media
+recognitionTarget	focus	choice	none	7=auto 0=human 1=animalBird 2=animal 3=bird 4=insect 5=carTrain 6=airplane	Recognition Target
+recordingMedia	shooting	choice	none	0=slot1 1=slot2 2=simultRecording	Media: Rec Media Settings: Recording Media
+recordSetting	shooting	choice	none	0=s60p50m 1=s50p50m 2=s30p50m 3=s25p50m 4=s24p50m 5=s30p16m 6=s25p16m 7=s24p12m	HFR Settings: Record Setting
+recordSetting10	shooting	choice	none	23=s50m42210bit 25=s50m4208bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting11	shooting	choice	none	23=s50m42210bit 25=s50m4208bit 29=s16m4208bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting12	shooting	choice	none	23=s50m42210bit 25=s50m4208bit 28=s25m4208bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting13	shooting	choice	none	6=s240m42210bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting14	shooting	choice	none	5=s250m42210bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting15	shooting	choice	none	3=s300m42210bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting16	shooting	choice	none	1=s500m42210bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting17	shooting	choice	none	0=s600m42210bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting18	shooting	choice	none	6=s240m42210bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting19	shooting	choice	none	6=s240m42210bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting2	shooting	choice	none	8=s200m42210bit 12=s150m42010bit 16=s100m42210bit 21=s75m42010bit 26=s45m42010bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting20	shooting	choice	none	5=s250m42210bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting21	shooting	choice	none	3=s300m42210bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting22	shooting	choice	none	1=s500m42210bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting23	shooting	choice	none	0=s600m42210bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting24	shooting	choice	none	20=s89m42210bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting25	shooting	choice	none	19=s93m42210bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting26	shooting	choice	none	15=s111m42210bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting27	shooting	choice	none	11=s185m42210bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting28	shooting	choice	none	7=s222m42210bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting29	shooting	choice	none	8=s200m42210bit 12=s150m42010bit 16=s100m42210bit 21=s75m42010bit 26=s45m42010bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting3	shooting	choice	none	31=s520m42210bit 2=s400m42010bit 32=s260m42210bit 9=s200m42010bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting30	shooting	choice	none	2=s400m42010bit 9=s200m42010bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting31	shooting	choice	none	2=s400m42010bit 9=s200m42010bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting32	shooting	choice	none	4=s280m42210bit 10=s200m4208bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting33	shooting	choice	none	16=s100m42210bit 18=s100m4208bit 22=s60m4208bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting34	shooting	choice	none	14=s140m42210bit 18=s100m4208bit 22=s60m4208bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting35	shooting	choice	none	8=s200m42210bit 13=s150m4208bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting36	shooting	choice	none	18=s100m4208bit 22=s60m4208bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting37	shooting	choice	none	23=s50m42210bit 25=s50m4208bit 27=s40m4208bit 30=s21m4208bit 32=s12m4208bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting38	shooting	choice	none	23=s50m42210bit 25=s50m4208bit 29=s25m4208bit 31=s16m4208bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting39	shooting	choice	none	23=s50m42210bit 25=s50m4208bit 29=s25m4208bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting4	shooting	choice	none	31=s520m42210bit 2=s400m42010bit 32=s260m42210bit 9=s200m42010bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting40	shooting	choice	none	6=s240m42210bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting41	shooting	choice	none	5=s250m42210bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting42	shooting	choice	none	3=s300m42210bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting43	shooting	choice	none	1=s500m42210bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting44	shooting	choice	none	0=s600m42210bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting45	shooting	choice	none	6=s240m42210bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting46	shooting	choice	none	6=s240m42210bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting47	shooting	choice	none	5=s250m42210bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting48	shooting	choice	none	3=s300m42210bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting49	shooting	choice	none	1=s500m42210bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting5	shooting	choice	none	4=s280m42210bit 10=s200m4208bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting50	shooting	choice	none	0=s600m42210bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting51	shooting	choice	none	20=s89m42210bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting52	shooting	choice	none	19=s93m42210bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting53	shooting	choice	none	15=s111m42210bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting54	shooting	choice	none	11=s185m42210bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting55	shooting	choice	none	7=s222m42210bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+recordSetting56	shooting	choice	none	12=s100m42210bit 14=s100m4208bit 18=s60m4208bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+recordSetting57	shooting	choice	none	10=s140m42210bit 14=s100m4208bit 18=s60m4208bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+recordSetting58	shooting	choice	none	6=s200m42210bit 9=s150m4208bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+recordSetting59	shooting	choice	none	19=s50m42210bit 21=s50m4208bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+recordSetting6	shooting	choice	none	16=s100m42210bit 18=s100m4208bit 22=s60m4208bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting60	shooting	choice	none	19=s50m42210bit 21=s50m4208bit 25=s16m4208bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+recordSetting61	shooting	choice	none	19=s50m42210bit 21=s50m4208bit 24=s25m4208bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+recordSetting62	shooting	choice	none	4=s240m42210bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+recordSetting63	shooting	choice	none	3=s250m42210bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+recordSetting64	shooting	choice	none	2=s300m42210bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+recordSetting65	shooting	choice	none	1=s500m42210bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+recordSetting66	shooting	choice	none	0=s600m42210bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+recordSetting67	shooting	choice	none	4=s240m42210bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+recordSetting68	shooting	choice	none	4=s240m42210bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+recordSetting69	shooting	choice	none	3=s250m42210bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+recordSetting7	shooting	choice	none	14=s140m42210bit 18=s100m4208bit 22=s60m4208bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting70	shooting	choice	none	2=s300m42210bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+recordSetting71	shooting	choice	none	1=s500m42210bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+recordSetting72	shooting	choice	none	0=s600m42210bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+recordSetting73	shooting	choice	none	16=s89m42210bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+recordSetting74	shooting	choice	none	15=s93m42210bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+recordSetting75	shooting	choice	none	11=s111m42210bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+recordSetting76	shooting	choice	none	7=s185m42210bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+recordSetting77	shooting	choice	none	5=s222m42210bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+recordSetting8	shooting	choice	none	8=s200m42210bit 13=s150m4208bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recordSetting9	shooting	choice	none	18=s100m4208bit 22=s60m4208bit 30=v30	Image Quality Rec: Movie Settings: Record Setting
+recTiming	shooting	choice	none	0=startTrigger 1=endTrigger 2=endTriggerHalf	REC Timing
+recWShutter	setup	choice	none	0=on 1=off	REC w Shutter
+redEyeReduction	exposureColor	choice	none	0=on 1=off	Red Eye Reduction
+registering	shooting	choice	none	0=off 1=sQMotion 2=timeLapseSettings	Registering
+registFacePriority	focus	choice	none	0=on 1=off	Regist Face Priority
+registFacesPriority	focus	choice	none	0=on 1=off	Regist Faces Priority
+releaseLagStartDisp	shooting	choice	none	0=fastestReleaseOn 1=stableReleaseOn 2=autoOff	Release Lag Start Disp
+releaseWOCard	shooting	choice	none	0=enable 1=disable	Release w o Card
+releaseWOLens	shooting	choice	none	0=enable 1=disable	Release w o Lens
+remainShootDisplay	setup	choice	none	0=alwaysDisplay 1=shootOnlyDisplay 2=notDisplayed	Remain Shoot Display
+remoteShootFunctionStillImgSaveDest	network	choice	none	0=pcOnly 1=pcPlusCamera 2=cameraOnly	Remote Shoot Function: Still Img Save Dest
+remoteShooting	network	choice	none	0=on 1=off	Remote Shooting
+remoteZoomSpeedFixedSpeed	shooting	choice	none	0=s1Slow 1=s2 2=s3 3=s4 4=s5 5=s6 6=s7 7=s8Fast	Zoom: Remote Zoom Speed: Fixed Speed
+resetEvComp	exposureColor	choice	none	0=maintain 1=reset	Reset EV Comp
+resFrameRate	shooting	choice	none	8=s4k2160p30p 9=s4k2160p25p 0=s4k2160p15p 1=s4k2160p125p 2=hd1080p60p 3=hd1080p50p 4=hd1080p30p 5=hd1080p25p 6=hd720p30p 7=hd720p25p	Res Frame Rate
+rightButton	setup	number	none		Operation Customize: Custom Key Dial Set: Right Button
+rightLeftEyeSelect	focus	choice	none	0=auto 1=rightEye 2=leftEye	Right Left Eye Select
+rootCertificateError	network	choice	none	0=connect 1=doesNotConnect	Root Certificate Error
+s1stZoomSpd	shooting	choice	none	0=s1Slow 1=s2 2=s3 3=s4 4=s5 5=s6 6=s7 7=s8Fast	Zoom: Zoom Lever Speed: 1st Zoom Spd
+s2ndZoomSpd	shooting	choice	none	0=s1Slow 1=s2 2=s3 3=s4 4=s5 5=s6 6=s7 7=s8Fast	Zoom: Zoom Lever Speed: 2nd Zoom Spd
+s4chAudioMonitoring	setup	choice	none	0=ch1Ch2 1=ch3Ch4 2=ch1Plus3Ch2Plus4 3=ch1Ch1 4=ch2Ch2	4ch Audio Monitoring
+s4chAudioOutput	setup	choice	none	0=ch1Ch2 1=ch3Ch4	4ch Audio Output
+s4kAngleOfViewPriority	shooting	choice	none	0=on 1=off 2=v2	4K angle of view Priority
+s4kOutputSetHdmiOnly	setup	choice	none	0=s60p10bit 1=s50p10bit 2=s30p10bit 3=s25p10bit 4=s24p10bit 6=s2400p10bit 5=v5	4K Output Set HDMI Only
+safetyZone	shooting	choice	none	0=off 1=s80 2=s90	Safety Zone
+saveHeifSize	network	choice	none	0=largeSize 1=smallSize	Save HEIF Size
+saveImageSize	network	choice	none	0=original 1=s2m	Save Image Size
+saveJpegSize	network	choice	none	0=largeSize 1=smallSize	Save JPEG Size
+sbjRecogFrmDisp	focus	choice	none	0=on 1=off	Subject Recognition: Sbj Recog Frm Disp
+sbjRecogFrmDisp2	focus	choice	none	0=on 1=off	Subject Recognition: Sbj Recog Frm Disp
+sceneSelection	shooting	choice	none	0=portrait 1=softSnap 2=sportsAction 3=advancedSports 4=macro 5=landscape 6=sunset 7=nightScene 8=handHeldTwilight 9=nightPortrait 10=antiMotionBlur 11=backlightCorrHdr 12=pet 13=gourmet 14=beach 15=snow 16=fireworks 17=softSkin 18=backgroundDefocus 19=highSensitivity	Scene Selection
+screenReader	setup	choice	none	0=on 1=off	Screen Reader
+screenReaderSpeed	setup	choice	none	0=fast4 1=fast3 2=fast2 3=fast1 4=standard 5=slow1 6=slow2	Screen Reader: Speed
+screenReaderVolume	setup	choice	none	0=s15 1=s14 2=s13 3=s12 4=s11 5=s10 6=s9 7=s8 8=s7 9=s6 10=s5 11=s4 12=s3 13=s2 14=s1 15=s0	Screen Reader: Volume
+selectFinderMonitor	setup	choice	none	0=auto 6=auto1 7=auto2 1=manual 2=viewfinder 3=monitor 4=vfManual 5=monitorManual	Select Finder Monitor
+selectImageJumpDial	playback	choice	none	0=frontDial 1=rearDial 2=dial 3=controlWheel	Select Image Jump Dial
+selectLut	exposureColor	choice	none	0=sLog3 1=s709 2=s709800 3=userV1 4=v4 5=v5 6=v6 7=v7 8=v8 9=v9 10=v10 11=v11 12=v12 13=v13 14=v14 15=v15 16=v16 17=v17 18=v18	Select LUT
+selectOnCamSendSendingTarget	network	choice	none	0=proxyOnly 1=originalOnly 2=proxyOriginal	Select on Cam Send: Sending Target
+selfPortraitTimer	shooting	choice	none	0=on 1=off	Self portrait timer
+selfTimer	shooting	choice	none	0=on 1=off	Self timer
+selftimerDuringBracket	shooting	choice	none	0=off 1=s2Sec 2=s5Sec 3=s10Sec	Selftimer during Bracket
+selfTimerType	shooting	choice	none	0=selfTimerSingle 1=selfTimerCont	Self timer Type
+sendingTarget	network	choice	none	0=proxyOnly 1=originalOnly 2=proxyOriginal	Transfer Remote: Sending Target
+serverSetting	network	choice	none	0=server1 1=server2 2=server3 3=server4 4=server5 5=server6 6=server7 7=server8 8=server9	Server Setting
+setupOptionDigitalSignatureWriteDigitalSignature	setup	choice	none	0=on 1=off	Setup Option: Digital Signature: Write Digital Signature
+shadingComp	shooting	choice	none	0=auto 1=low 2=off	Shading Comp
+shocklessWb	exposureColor	choice	none	0=off 1=s1Fast 2=s2 3=s3Slow	Shockless WB
+shoeAudioSet	shooting	choice	none	0=v0 1=v1 2=v2 3=v3	Shoe Audio Set
+shooting	shooting	choice	none	0=on 1=auto 2=off	Shooting
+shootingForHdr	shooting	choice	none	0=on 1=off	Shooting for HDR
+shootingForHdrSetRawFileType	shooting	choice	none	0=losslessComp 1=compressedHq 2=compressed	Shooting for HDR Set: RAW File Type
+shootingInterval	shooting	choice	none	0=shortest 1=s1Sec 2=s2Sec 3=s3Sec 4=s5Sec 5=s10Sec 6=s15Sec 7=s30Sec	Shooting Interval
+shootingModeDial	setup	choice	none	0=setWithDial 1=setWithMenu	Shooting Mode Dial
+shootingModeExposureMode	shooting	choice	none	0=intelligentAuto 1=programAuto 2=aperturePriority 3=shutterPriority 4=manualExposure 5=flexibleExpMode 6=memoryRecall 7=v7	Shooting Mode: Exposure Mode
+shootingModeShootMode	shooting	choice	none	0=sQMotion 1=timeLapse 2=v2	Shooting Mode: Shoot Mode
+shootingModeShootModeLimit	shooting	choice	none	0=intelligentAuto 1=v1 2=programAuto 3=aperturePriority 4=shutterPriority 5=manualExposure 6=camSet1 7=camSet2 8=camSet3 9=registering 10=v10 11=v11 12=v12 13=v13 14=v14 15=v15	Shooting Mode: Shoot Mode Limit
+shootingOptionAfterStillImgCrt	shooting	choice	none	0=autoDelete 1=maintain	Shooting Option: after still img crt
+shootingScreen	setup	choice	none	0=on 1=off	Shooting Screen
+shootIntervalPriority	shooting	choice	none	0=off 1=on	Shoot Interval Priority
+shootMode	shooting	choice	none	0=intelligentAuto 1=superiorAuto 2=autoMode 3=programAuto 4=aperturePriority 5=shutterPriority 6=manualExposure 7=memoryRecall 8=movie 9=v9 10=v10 11=aperturePrio 12=v12 13=manualExp 14=sQMotion 15=ohneText 16=v16 17=v17 18=sweepPanorama 19=v19 20=v20 21=v21 22=v22 23=v23 24=sceneSelection	Shooting Mode: Shoot Mode
+shootMode2	shooting	choice	none	0=shootMode 1=v1 2=v2 3=v3 4=v4	Shooting Mode: Shoot Mode
+shootMode3	shooting	choice	none	0=intelligentAuto 1=programAuto 2=aperturePriority 3=shutterPriority 4=manualExposure 5=memoryRecall 6=sceneSelection	Shooting Mode: Shoot Mode
+shootModeLimit	shooting	choice	none	0=intelligentAuto 1=v1 2=programAuto 3=aperturePriority 4=shutterPriority 5=manualExposure 6=camSet1 7=camSet2 8=camSet3 9=registering 10=v10 11=v11 12=v12 13=v13 14=v14 15=v15	Shooting Mode: Shoot Mode Limit
+shootModeLimit2	shooting	choice	none	0=intelligentAuto 1=v1 2=programAuto 3=aperturePriority 4=shutterPriority 5=manualExposure 6=camSet1 7=camSet2 8=camSet3 9=registering 10=v10 11=v11 12=v12 13=v13 14=v14 15=v15 16=portrait 17=sportsAction 18=macro 19=landscape 20=sunset 21=nightScene 22=nightPortrait	Shooting Mode: Shoot Mode Limit
+shootModeLimit3	shooting	choice	none	0=intelligentAuto 1=v1 2=programAuto 3=aperturePriority 4=shutterPriority 5=manualExposure 6=camSet1 7=camSet2 8=camSet3 9=registering 10=v10 11=v11 12=v12 13=v13 14=v14 15=v15	Shooting Mode: Shoot Mode Limit
+shootModeSelScreen	setup	choice	none	0=display 1=notDisplayed	Shoot Mode Sel Screen
+shootStartDisplay	setup	choice	none	0=on 1=off	Display Option: Shoot Start Display
+shootTimingDisplay	setup	choice	none	0=onType1 1=onType2 2=onType3 3=onType4 4=onType5 5=onType6 6=off	Shoot Timing Display
+shotMark	playback	choice	none	0=yes 1=shotMark1Only 2=shotMark2Only 3=no	Shot Mark
+shutterAwbLock	exposureColor	choice	none	0=shutterHalfPress 1=contShooting 2=off	Shutter AWB Lock
+shutterMode	exposureColor	choice	none	0=speed 1=angle	Shutter Mode
+shutterSilentShootStartDisplay	shooting	choice	none	0=on 1=off	Shutter Silent: Shoot Start Display
+shutterSilentShutterType	shooting	choice	none	0=auto 1=mechanicalShutter 2=electronicShutter 3=v3	Shutter Silent: Shutter Type
+shutterSpeed	exposureColor	choice	none	0=s30 1=s25 2=s20 3=s15 4=s13 5=s10 6=s8 7=s6 8=s5 9=s4 10=s32 11=s3 12=v12 13=s2 14=s16 15=v15 16=v16 17=s1 18=s08 19=s07 20=s06 21=s05 22=s04 23=v23 24=s14 25=v25 26=v26 27=s18 28=s110 29=s113 30=s115 31=s120 32=s125 33=s130 34=s140 35=s145 36=s150 37=s160 38=s180 39=s190 40=s1100 41=s1125 42=s1160 43=s1200 44=s1250 45=s1320 46=s1350 47=s1400 48=s1500 49=s1640 50=s1750 51=s1800 52=s11000 53=s11250 54=s11500 55=s11600 56=s12000 57=s12500 58=s13000 59=s13200 60=s14000 61=s15000 62=s16000 63=s16400 64=s18000 65=s110000 66=s112000 67=s112800 68=s116000 69=s120000 70=s124000 71=s125600 72=s132000	Shutter Speed
+shutterType	shooting	choice	none	0=mechanicalShutter 1=electronicShutter 2=v2	Shutter Silent: Shutter Type
+shutterTypeInInterval	shooting	choice	none	0=mechanicalShutter 1=electronicShutter	Drive Mode: Interval Shoot Func: Shutter Type in Interval
+shutterWhenPwrOff	setup	choice	none	0=on 1=off	Anti dust Function: Shutter When Pwr OFF
+silentMode	shooting	choice	none	0=on 1=off	Silent Mode
+silentModeSettingsAutoPixelMapping	shooting	choice	none	0=notTarget 1=off	Silent Mode Settings: Auto Pixel Mapping
+silentModeSettingsShutterWhenPwrOff	shooting	choice	none	0=notTarget 1=off	Silent Mode Settings: Shutter When Pwr OFF
+silentShootInInterval	shooting	choice	none	0=on 1=off	Silent Shoot in Interval
+sizeOfSendingImage	network	choice	none	0=original 1=s2m	Size of Sending Image
+slideShowInterval	playback	choice	none	0=s1Sec 1=s3Sec 2=s5Sec 3=s10Sec 4=s30Sec	Slide Show: Interval
+slideShowRepeat	playback	choice	none	0=on 1=off	Slide Show: Repeat
+smartphoneTransState	playback	choice	none	0=nonTransferred 1=successTransImg	Smartphone Trans State
+softSkinEffect	exposureColor	choice	none	0=off 1=on	Soft Skin Effect
+speedType	shooting	choice	none	0=variable 1=fix	Speed Type
+spotMeteringPoint	exposureColor	choice	none	0=center 1=focusPointLink	Spot Metering Point
+sQSettingsFrameRate	shooting	choice	none	0=s240fps 1=s200fps 2=s120fps 3=s100fps 4=s60fps 5=s50fps 6=s30fps 7=s25fps 8=s15fps 9=s12fps 10=s8fps 11=s6fps 12=s4fps 13=s3fps 14=s2fps 15=s1fps 16=v16	Image Quality Rec: S Q Settings: Frame Rate
+sQSettingsRecFrameRate	shooting	choice	none	0=s60p 1=s50p 4=s24p 5=s120p 6=s100p 7=v7	Image Quality Rec: S Q Settings: Rec Frame Rate
+sQSettingsRecordSetting	shooting	choice	none	4=s280m42210bit 9=s200m42010bit 33=v33	Image Quality Rec: S Q Settings: Record Setting
+sQSettingsRegistering	shooting	choice	none	0=on 1=off	S Q Settings: Registering
+stbyRecTouchIcon	setup	choice	none	0=on 1=off	STBY REC Touch Icon
+steadyshot	shooting	choice	none	5=on 0=dynamicActive 1=active 2=standard 3=off 4=v4	Image Stabilization: SteadyShot
+steadyshot2	shooting	choice	none	0=on 1=off 2=v2	Image Stabilization: SteadyShot
+steadyshotAdjust	shooting	choice	none	0=auto 1=manual 2=v2	SteadyShot Adjust
+stepCropShooting	shooting	choice	none	0=s35mmOff 1=s50mm 2=s70mm	Step Crop Shooting
+stillImagesMovies	playback	choice	none	0=all 1=onlyStillImages 2=onlyMovies	Copy: Still Images Movies
+stillImgSaveDest	network	choice	none	0=smartphoneOnly 1=smartphonePlusCam 2=cameraOnly	Remote Shoot Setting: Still Img Save Dest
+streamingConnectMethod	network	choice	none	0=wiredLan 1=wirelanUsbLan 2=usbTethering 3=wiFi	Streaming Connect Method
+streamingOutputControl	network	choice	none	0=linkage 1=manual	Streaming Output Control
+subjectRecogInAf	focus	choice	none	0=on 1=off 2=v2	Subject Recog in AF
+subjectRecognitionSbjRecogFrmDisp	focus	choice	none	0=on 1=off	Subject Recognition: Sbj Recog Frm Disp
+swipeDown	setup	choice	none	0=openHomeScreen 1=off	Swipe Down
+swipeLeft	setup	choice	none	0=iconDisplayRight 1=iconDisplayLR 2=off	Swipe Left
+swipeRight	setup	choice	none	0=iconDisplayLeft 1=iconDisplayLR 2=off	Swipe Right
+swipeUp	setup	choice	none	0=openTheFnMenu 1=off	Swipe Up
+switchVHAfArea	focus	choice	none	0=off 1=afPointOnly 2=afPointPlusAfArea	Switch V H AF Area
+syncTerminalSettings	exposureColor	choice	none	0=auto 1=always	Sync Terminal Settings
+targetGroup	playback	choice	none	0=thisDate 1=thisFolder 2=thisMedia 3=allMedia 4=allFiltered	Target Group
+targetImgProtect	playback	choice	none	0=all 1=onlyProtectedImg	Target Img Protect
+targetMovie	playback	choice	none	0=all 1=onlyShotMarkMov	Target Movie
+tcUbDispSetting	setup	choice	none	0=counter 1=tc 2=uBit	TC UB Disp Setting
+timeCodeFormat	shooting	choice	none	0=df 1=ndf 2=v2	Time Code Format
+timeCodeMake	shooting	choice	none	0=preset 1=regenerate	Time Code Make
+timeCodeOutput	setup	choice	none	0=on 1=off	Time Code Output
+timeCodeRun	shooting	choice	none	0=recRun 1=freeRun	Time Code Run
+timeLapseSettingsRecFrameRate	shooting	choice	none	0=s60p 1=s50p 4=s24p 5=v5	Image Quality Rec: Time lapse Settings: Rec Frame Rate
+timeLapseSettingsRecordSetting	shooting	choice	none	12=s100m42210bit 13=s100m42010bit 19=s50m42210bit 20=s50m42010bit 23=s30m42010bit 26=v26	Image Quality Rec: Time lapse Settings: Record Setting
+topImage	shooting	choice	none	0=off 1=dividerFrame 2=rating 3=v3 4=v4 5=v5 6=v6	Top Image
+touchFuncInShooting	setup	choice	none	0=touchFocus 1=touchTracking 2=touchShutter 3=touchAe 4=off 5=v5	Touch Func in Shooting
+touchOperation	setup	choice	none	0=on 1=onPlaybackOnly 2=off	Touch Operation
+touchPanelPad	setup	choice	none	0=bothValid 1=touchPanelOnly 2=touchPadOnly	Touch Panel Pad
+touchPositionMode	setup	choice	none	0=absolutePosition 1=relativePosition	Touch Position Mode
+touchSensitivity	setup	choice	none	0=sensitive 1=standard	Touch Sensitivity
+transferHeifSize	network	choice	none	0=largeSize 1=smallSize	Transfer HEIF Size
+transferJpegSize	network	choice	none	0=largeSize 1=smallSize	Transfer JPEG Size
+transferTarget	network	choice	none	0=proxyOnly 1=originalOnly 2=proxyOriginal	Transfer Target
+tvAutoManualSwitch	exposureColor	choice	none	0=auto 1=manual 2=v2	Tv Auto Manual Switch
+uniqueIdDisplay	shooting	choice	none	0=on 1=off	Unique ID Display
+usbCnctModePort1	setup	choice	none	0=selWhenConnect 1=usbStreaming 2=massstorageMsc 3=mtp 4=remoteShootTrn 5=v5	USB Cnct Mode PORT1
+usbCnctModePort2	setup	choice	none	0=selWhenConnect 1=usbStreaming 2=massstorageMsc 3=mtp 4=remoteShootTrn 5=v5	USB Cnct Mode PORT2
+usbConnectionMode	setup	choice	none	0=selWhenConnect 1=usbStreaming 2=autoMscMtp 3=massstorageMsc 4=mtp 5=remoteShooting 6=v6	USB Connection Mode
+usbLanCnctLaunch	network	choice	none	0=on 1=off	USB LAN Cnct Launch
+usbLanTethCnct	setup	choice	none	0=port1 1=port2	USB LAN Teth Cnct
+usbLunSetting	setup	choice	none	0=multi 1=single	USB LUN Setting
+usbPowerSupply	setup	choice	none	0=on 2=auto 3=port1 4=port2 1=off	USB Power Supply
+userBitTimeRec	shooting	choice	none	0=on 1=off	User Bit Time Rec
+variableZoomSpeedForRemotecontrol	shooting	choice	none	0=normal 1=fast	VARIABLE ZOOM SPEED FOR REMOTECONTROL
+varShutter	shooting	choice	none	0=on 1=off	Var Shutter
+verticalDisplay	setup	choice	none	0=on 1=off	Vertical Display
+vfDisplayQuality	setup	choice	none	0=high 1=standard 2=v2	VF Display Quality
+vfHdrDisplay	setup	choice	none	0=auto 1=off	VF HDR Display
+videoLightMode	setup	choice	none	0=powerLink 1=recLink 2=recLinkStby 3=auto	Video Light Mode
+videoLightSetting	shooting	choice	none	0=off 1=s2Sec 2=s5Sec 3=s10Sec	Video Light Setting
+viewfinderBrightBrightnessSetup	setup	choice	none	0=auto 1=manual	Viewfinder Bright: Brightness Setup
+viewfinderMagnifi	setup	choice	none	0=standard 1=zoomOut	Viewfinder Magnifi
+viewMode	playback	choice	none	0=dateView 1=folderViewStill 2=xavcSView 3=xavcSHdView 4=xavcS4kView 5=movieView	View Mode
+voiceMemo	playback	choice	none	0=yes 1=no	Voice Memo
+voiceMemoPlayVol	playback	choice	none	0=s15 1=s14 2=s13 3=s12 4=s11 5=s10 6=s9 7=s8 8=s7 9=s6 10=s5 11=s4 12=s3 13=s2 14=s1 15=s0	Voice Memo Play Vol
+wakeOnLan	network	choice	none	0=enable 1=disable	Wake On LAN
+wbCaptFrameSize	exposureColor	choice	none	0=large 1=medium 2=small	WB Capt Frame Size
+whiteBalance	exposureColor	choice	none	0=auto 1=daylight 2=shade 3=cloudy 4=incandescent 5=fluorWarmWhite 6=fluorCoolWhite 7=fluorDayWhite 8=fluorDaylight 9=flash 10=underwaterAuto 11=cTempFilter 12=custom 13=custom1 14=custom2 15=custom3 16=customSetup	White Balance
+wiFiConnect	network	choice	none	0=on 1=off	Wi Fi Connect
+wiFiDirectSettings	network	choice	none	0=type1Standard 1=type2	Wi Fi Direct Settings
+wiFiFrequencyBand	network	choice	none	0=s24ghz 1=s5ghz	Wi Fi Frequency Band
+windNoiseReduct	shooting	choice	none	0=auto 1=on 2=v2 3=off 4=v4	Wind Noise Reduct
+windNrExtMic	shooting	choice	none	0=on 1=off	Wind NR Ext Mic
+windNrIntMic	shooting	choice	none	0=auto 1=on 2=off	Wind NR Int Mic
+wiredLanConnect	network	choice	none	0=on 1=off	Wired LAN Connect
+wirelessFlash	exposureColor	choice	none	0=off 1=on	Wireless Flash
+withShutterButton	setup	choice	none	0=addShotMark1 1=addShotMark2 2=doNotAdd	with Shutter Button
+writeCopyrightInfo	shooting	choice	none	0=on 1=off	Write Copyright Info
+writeDigitalSignature	shooting	choice	none	0=on 1=off	File: Digital Signature: Write Digital Signature
+writeIptcInfo	shooting	choice	none	0=on 1=off 2=iptcV1 3=v3 4=v4 5=v5 6=v6 7=v7 8=v8 9=v9 10=v10 11=v11 12=v12 13=v13 14=v14 15=v15 16=v16 17=v17 18=v18 19=v19 20=v20 21=v21	Write IPTC Info
+writeSerialNumber	shooting	choice	none	0=on 1=off	File: Write Serial Number
+zebraDisplay	exposureColor	choice	none	0=off 1=on	Zebra Display
+zebraLevel	exposureColor	choice	none	0=s70 1=s75 2=s80 3=s85 4=s90 5=s95 6=s100 7=s100Plus 8=custom1 9=custom2	Zebra Level
+zoomLeverSpeed1stZoomSpd	shooting	choice	none	0=s1Slow 1=s2 2=s3 3=s4 4=s5 5=s6 6=s7 7=s8Fast	Zoom: Zoom Lever Speed: 1st Zoom Spd
+zoomLeverSpeed2ndZoomSpd	shooting	choice	none	0=s1Slow 1=s2 2=s3 3=s4 4=s5 5=s6 6=s7 7=s8Fast	Zoom: Zoom Lever Speed: 2nd Zoom Spd
+zoomRange	shooting	choice	none	0=opticalZoomOnly 1=smartZoomOnly 2=clearImageZoom 3=digitalZoom	Zoom Range
+zoomRemoteZoomSpeedFixedSpeed	shooting	choice	none	0=s1Slow 1=s2 2=s3 3=s4 4=s5 5=s6 6=s7 7=s8Fast	Zoom: Remote Zoom Speed: Fixed Speed
+zoomRingRotate	setup	choice	none	0=leftWRightT 1=rightWLeftT 2=v2	Zoom Ring Rotate
+zoomSpeed	shooting	choice	none	0=slow 1=normal 2=fast	Zoom Speed

@@ -814,6 +814,13 @@ setting-category-system = Systém
 setting-category-apps = Aplikace
 setting-category-still = Foto
 setting-category-owner = Vlastník
+setting-category-shooting = Snímání
+setting-category-setup = Nastavení
+setting-category-network = Síť
+setting-category-exposure-color = Expozice/Barva
+setting-category-focus = Ostření
+setting-category-playback = Přehrávání
+setting-category-my-menu = Moje nabídka
 
 # Postup při úpravách
 tweaks-warning = Varování: použití úprav přepisuje zálohovací paměť fotoaparátu. Přerušený zápis může fotoaparát trvale poškodit.
@@ -1938,6 +1945,7 @@ memory-detail-origin-method-camset = Soubor nastavení
 memory-detail-origin-method-community = Veřejné hlášení
 memory-detail-origin-method-checked = Ověřeno na mnoha modelech
 memory-detail-origin-method-assumed = Příbuzný model
+memory-detail-origin-method-derived = Zjištěno analýzou
 memory-detail-views = Čteno jako
 btn-memory-copy-id = Kopírovat adresu
 memory-own-heading = Vlastní název

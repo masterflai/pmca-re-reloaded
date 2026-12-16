@@ -816,6 +816,13 @@ setting-category-system = Systeem
 setting-category-apps = Apps
 setting-category-still = Foto
 setting-category-owner = Eigenaar
+setting-category-shooting = Opnemen
+setting-category-setup = Instellingen
+setting-category-network = Netwerk
+setting-category-exposure-color = Belichting/Kleur
+setting-category-focus = Scherpstelling
+setting-category-playback = Weergave
+setting-category-my-menu = Mijn menu
 
 # Verloop van de aanpassingen
 tweaks-warning = Waarschuwing: het toepassen van aanpassingen herschrijft het back-upgeheugen van de camera. Een onderbroken schrijfactie kan uw camera blijvend beschadigen.
@@ -1941,6 +1948,7 @@ memory-detail-origin-method-camset = Instellingenbestand
 memory-detail-origin-method-community = Openbaar verslag
 memory-detail-origin-method-checked = Op veel modellen gecontroleerd
 memory-detail-origin-method-assumed = Verwant model
+memory-detail-origin-method-derived = Bepaald door analyse
 memory-detail-views = Gelezen als
 btn-memory-copy-id = Adres kopiëren
 memory-own-heading = Eigen naam

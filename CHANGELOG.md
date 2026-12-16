@@ -56,6 +56,11 @@ All notable changes to this project are documented here. The format follows
   that is settled for this camera, and what it rests on.
 - Sensitive values: serial number, photographer and copyright holder are
   recognised from the catalogue rather than from a fixed list.
+- Settings catalogue: 674 menu settings of 16 newer models (BIONZ XR and
+  related, 23 firmware versions) with their place per model and firmware
+  version, determined by analysis and labelled with the camera's English menu
+  wording. The memory view, the comparison and dumps name them per camera; a
+  setting that moved between firmware versions follows the version.
 - Name tables: which array holds a setting's memory sets, and which property
   the camera changes whenever it is read over USB, are now stated in the table
   itself (rows `=pair` and `=flag`) rather than inferred from the shape of

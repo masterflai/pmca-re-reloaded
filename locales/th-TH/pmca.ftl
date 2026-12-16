@@ -826,6 +826,13 @@ setting-category-system = ระบบ
 setting-category-apps = แอป
 setting-category-still = ภาพถ่าย
 setting-category-owner = เจ้าของ
+setting-category-shooting = การถ่ายภาพ
+setting-category-setup = การตั้งค่า
+setting-category-network = เครือข่าย
+setting-category-exposure-color = การรับแสง/สี
+setting-category-focus = โฟกัส
+setting-category-playback = การเล่น
+setting-category-my-menu = เมนูของฉัน
 
 # ขั้นตอนการปรับแต่ง
 tweaks-warning = คำเตือน: การนำการปรับแต่งไปใช้จะเขียนหน่วยความจำแบ็กอัปของกล้องใหม่ การเขียนที่ถูกขัดจังหวะอาจทำให้กล้องของคุณเสียหายถาวร
@@ -1950,6 +1957,7 @@ memory-detail-origin-method-camset = ไฟล์การตั้งค่า
 memory-detail-origin-method-community = รายงานสาธารณะ
 memory-detail-origin-method-checked = ตรวจสอบกับหลายรุ่น
 memory-detail-origin-method-assumed = รุ่นใกล้เคียง
+memory-detail-origin-method-derived = ระบุโดยการวิเคราะห์
 memory-detail-views = อ่านเป็น
 btn-memory-copy-id = คัดลอกที่อยู่
 memory-own-heading = ชื่อของคุณเอง

@@ -814,6 +814,13 @@ setting-category-system = Sustav
 setting-category-apps = Aplikacije
 setting-category-still = Fotografija
 setting-category-owner = Vlasnik
+setting-category-shooting = Snimanje
+setting-category-setup = Postavke
+setting-category-network = Mreža
+setting-category-exposure-color = Ekspozicija/Boja
+setting-category-focus = Fokus
+setting-category-playback = Reprodukcija
+setting-category-my-menu = Moj izbornik
 
 # Tijek primjene prilagodbi
 tweaks-warning = Upozorenje: primjena prilagodbi ponovno zapisuje memoriju sigurnosne kopije fotoaparata. Prekinuto zapisivanje može trajno oštetiti fotoaparat.
@@ -1938,6 +1945,7 @@ memory-detail-origin-method-camset = Datoteka postavki
 memory-detail-origin-method-community = Javno izvješće
 memory-detail-origin-method-checked = Provjereno na mnogim modelima
 memory-detail-origin-method-assumed = Srodan model
+memory-detail-origin-method-derived = Utvrđeno analizom
 memory-detail-views = Pročitano kao
 btn-memory-copy-id = Kopiraj adresu
 memory-own-heading = Vlastiti naziv
