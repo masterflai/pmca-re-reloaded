@@ -1295,6 +1295,7 @@ camset-no-changes = Os dois arquivos contêm os mesmos valores.
 # Não existe `err-operation` de propósito: esse código marca uma mensagem que o
 # backend já traduziu e que deve ser exibida literalmente.
 err-usb-no-device = Nenhuma câmera encontrada. Conecte uma câmera e ligue-a. Se a tela da câmera continua dizendo que está conectando, o computador não está recebendo: use um cabo de dados em vez de um cabo apenas para carregamento, conecte a câmera diretamente sem um hub ou adaptador, e desligue-a e ligue-a novamente; se isso não ajudar, remova brevemente a bateria. Com um cabo de dados, até uma câmera desligada é detectada e informada como não pronta; se esta mensagem aparecer também com a câmera desligada, o cabo provavelmente não transmite dados.
+err-usb-enumeration-failed = Um dispositivo USB está conectado, mas o Windows não conseguiu configurá-lo. Provavelmente é a câmera: após uma conexão interrompida, o Windows pode bloquear a porta USB. Desconecte a câmera e conecte-a a outra porta USB; se isso não ajudar, reinicie o Windows.
 err-usb-camera-not-ready = A câmera está conectada, mas não está pronta: está desligada ou aguarda na tela a escolha do modo USB. Ligue-a ou escolha “Armazenamento em massa (MSC)” na câmera.
 camera-choose-usb-mode = A câmera aguarda a escolha do modo USB. Escolha “Armazenamento em massa (MSC)” na câmera.
 err-usb-too-many-devices = Há mais de uma câmera conectada. Desconecte todas, menos a que você quer usar.

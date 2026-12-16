@@ -71,6 +71,12 @@ pub fn device_present(_hardware_id: &str) -> bool {
     false
 }
 
+/// USB devices the OS could not set up. Always empty here: only Windows
+/// reports them as device nodes of their own.
+pub fn failed_enumerations() -> Vec<String> {
+    Vec::new()
+}
+
 /// Removes every driver package this crate staged. Nothing to do here.
 pub fn unbind_all() -> Result<Cleanup> {
     Ok(Cleanup::default())

@@ -225,6 +225,15 @@ pub enum Error {
     /// No matching device was found.
     #[error("no device found")]
     NoDevice,
+    /// No camera was found, but Windows lists a USB device it could not set up.
+    ///
+    /// A camera that stops answering mid-session can leave its port in this
+    /// state; it then shows as an unknown device with vendor id 0000 instead
+    /// of a Sony device. Kept apart from [`Error::NoDevice`], whose advice
+    /// (cable, power cycle) does not help: the port stays blocked until the
+    /// camera moves to another port or Windows restarts.
+    #[error("a USB device is connected but Windows could not set it up: {0}")]
+    EnumerationFailed(String),
     /// A camera is connected but in no USB data mode: switched off and
     /// charging, or waiting on its display for the USB mode to be chosen.
     #[error("the camera is connected but not in a USB data mode")]
@@ -267,6 +276,7 @@ impl Error {
             Error::UpdaterStatus(_) => "usb-updater-status",
             Error::Senser(_) => "usb-senser",
             Error::NoDevice => "usb-no-device",
+            Error::EnumerationFailed(_) => "usb-enumeration-failed",
             Error::CameraNotReady => "usb-camera-not-ready",
             Error::TooManyDevices => "usb-too-many-devices",
             Error::MissingKeys => "missing-keys",
@@ -285,7 +295,8 @@ impl Error {
             | Error::Senser(s)
             | Error::Driver(s)
             | Error::Permission(s)
-            | Error::Busy(s) => Some(s.clone()),
+            | Error::Busy(s)
+            | Error::EnumerationFailed(s) => Some(s.clone()),
             Error::Protocol(s) => Some((*s).to_string()),
             Error::MscStatus { status } => Some(status.to_string()),
             Error::MscSense { key, asc, ascq } => {
