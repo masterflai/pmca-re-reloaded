@@ -341,48 +341,46 @@ impl GroupRun {
     }
 
     /// The consistent places of every setting in the catalogue's formats,
-    /// ready to contribute; `None` until every snapshot is taken.
+    /// ready to contribute, under one observation for the whole run; `None`
+    /// until every snapshot is taken.
     #[must_use]
     pub fn contribution(&self) -> Option<String> {
         let view = self.evaluate()?;
-        let mut out = String::new();
+        let mut ids = Vec::new();
+        let mut notes = Vec::new();
+        let mut found = Vec::new();
         for result in &view.settings {
             let places: Vec<&GroupPlace> = result.places.iter().filter(|p| p.consistent).collect();
-            let ids: Vec<u32> = places
-                .iter()
-                .filter_map(|p| u32::from_str_radix(p.id.trim_start_matches("0x"), 16).ok())
-                .collect();
-            if ids.is_empty() {
+            if places.is_empty() {
                 continue;
             }
+            found.push(result.setting.as_str());
+            ids.extend(
+                places
+                    .iter()
+                    .filter_map(|p| u32::from_str_radix(p.id.trim_start_matches("0x"), 16).ok()),
+            );
             let setting = self.settings.iter().find(|s| s.name == result.setting);
-            let notes: Vec<String> = places
-                .iter()
-                .filter(|p| p.catalog.is_none())
-                .map(|p| {
-                    let values = match (setting, &p.first, &p.second) {
-                        (Some(s), Some(a), Some(b)) => {
-                            format!("{}={a}, {}={b}", s.first, s.second)
-                        }
-                        _ => "too large to list".to_string(),
-                    };
-                    format!("{} size {} ({}): {values}", p.id, p.size, result.setting)
-                })
-                .collect();
-            let source = format!("group analysis: {}", result.setting);
-            if !out.is_empty() {
-                out.push('\n');
-            }
-            out.push_str(&crate::contribution::render(&crate::contribution::Finding {
-                kind: "group",
-                camera: &self.camera,
-                source: &source,
-                text: "Switched between two menu values together with other settings, this value changed in exactly the snapshots this setting was switched in, and came back with it.",
-                ids: &ids,
-                notes: &notes,
+            notes.extend(places.iter().filter(|p| p.catalog.is_none()).map(|p| {
+                let values = match (setting, &p.first, &p.second) {
+                    (Some(s), Some(a), Some(b)) => format!("{}={a}, {}={b}", s.first, s.second),
+                    _ => "too large to list".to_string(),
+                };
+                format!("{} size {} ({}): {values}", p.id, p.size, result.setting)
             }));
         }
-        Some(out)
+        if ids.is_empty() {
+            return Some(String::new());
+        }
+        let source = format!("group analysis: {}", found.join(", "));
+        Some(crate::contribution::render(&crate::contribution::Finding {
+            kind: "group",
+            camera: &self.camera,
+            source: &source,
+            text: "Each setting was switched between two menu values together with the others; each value changed in exactly the snapshots its setting was switched in, and came back with it.",
+            ids: &ids,
+            notes: &notes,
+        }))
     }
 
     /// The report as pretty-printed JSON. Like the function analysis's, it
@@ -518,6 +516,9 @@ mod tests {
         let text = run.contribution().unwrap();
         assert!(text.contains("# confirmed.tsv\nfileFormat\tILCE-6000\t\tgroup-ILCE-6000-"));
         assert!(text.contains("# 0x00020001 size 1 (Grid): Off=00, On=01\n"));
+        // One observation for the whole run, so its record id is unique.
+        assert_eq!(text.matches("# observations.tsv").count(), 1);
+        assert!(text.contains("\tgroup analysis: File format, Grid, Peaking\t"));
         assert!(run.report_json().unwrap().contains(GROUP_REPORT_SCHEMA));
     }
 }
