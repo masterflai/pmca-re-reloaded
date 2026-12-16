@@ -1298,7 +1298,7 @@ camset-no-changes = Oba soubory obsahují stejné hodnoty.
 # Záměrně zde není `err-operation`: tento kód označuje zprávu, kterou backend
 # již přeložil a která se musí zobrazit doslovně.
 err-usb-no-device = Nebyl nalezen žádný fotoaparát. Připojte fotoaparát a zapněte jej. Pokud fotoaparát na displeji stále ukazuje, že se připojuje, nepřichází do počítače: místo čistě nabíjecího kabelu použijte kabel na přenos dat, fotoaparát připojte přímo bez hubu nebo adaptéru a vypněte jej a znovu jej zapněte; pokud to nepomůže, krátce vyjměte baterii. Přes datový kabel se rozpozná i vypnutý fotoaparát a hlásí se jako nepřipravený; objeví-li se tato zpráva i u vypnutého fotoaparátu, kabel pravděpodobně nepřenáší data.
-err-usb-enumeration-failed = Je připojeno zařízení USB, ale Windows ho nedokázal nastavit. Pravděpodobně jde o fotoaparát: po přerušeném spojení může Windows port USB zablokovat. Odpojte fotoaparát a připojte ho k jinému portu USB; pokud to nepomůže, restartujte Windows.
+err-usb-enumeration-failed = Je připojeno zařízení USB, ale Windows ho nedokázal nastavit. Pravděpodobně jde o fotoaparát, který po přerušeném spojení může přestat odpovídat. Odpojte ho, vypněte a na několik sekund vyjměte baterii; poté ho znovu připojte. Pokud to nepomůže, použijte jiný port USB nebo restartujte Windows.
 err-usb-camera-not-ready = Fotoaparát je připojen, ale není připraven: je vypnutý, nebo na displeji čeká na volbu režimu USB. Zapněte ho, nebo na fotoaparátu zvolte „Hromadné ukládání (MSC)“.
 camera-choose-usb-mode = Fotoaparát čeká na volbu režimu USB. Na fotoaparátu zvolte „Hromadné ukládání (MSC)“.
 err-usb-too-many-devices = Je připojen více než jeden fotoaparát. Odpojte všechny kromě toho, se kterým chcete pracovat.
