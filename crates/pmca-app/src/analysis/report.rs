@@ -50,8 +50,8 @@ impl AnalysisRun {
     }
 
     /// The places that followed the menu, in the settings catalogue's formats,
-    /// ready to contribute (see `contribution.rs`). `None` until every
-    /// snapshot is taken.
+    /// ready to contribute (see `contribution.rs`), followed by those read on
+    /// other cameras. `None` until every snapshot is taken.
     pub fn contribution(&self) -> Option<String> {
         if !self.complete() {
             return None;
@@ -79,14 +79,56 @@ impl AnalysisRun {
             })
             .collect();
         let source = format!("function analysis: {}", self.setting);
-        Some(crate::contribution::render(&crate::contribution::Finding {
+        let mut out = crate::contribution::render(&crate::contribution::Finding {
             kind: "analysis",
             camera: &self.catalog_camera,
             source: &source,
             text: "Each value of the setting in the camera menu stored a value of its own here, and the first value came back with the first.",
             ids: &ids,
             notes: &notes,
-        }))
+        });
+        let source = format!("function analysis cross-check: {}", self.setting);
+        for (camera, checks) in self.cross_cameras() {
+            let (ids, notes) = cross_places(&followed, &checks, &self.values, &self.setting);
+            if ids.is_empty() {
+                continue;
+            }
+            let notes: Vec<String> = ids
+                .iter()
+                .zip(notes)
+                .filter(|(id, _)| pmca_platform::catalog::catalog().at(**id, &camera).is_none())
+                .map(|(_, note)| note)
+                .collect();
+            out.push('\n');
+            out.push_str(&crate::contribution::render(&crate::contribution::Finding {
+                kind: "cross",
+                camera: &camera,
+                source: &source,
+                text: "Read on this camera at several menu values, this value took every value the analysed camera stored for the setting, and no other.",
+                ids: &ids,
+                notes: &notes,
+            }));
+        }
+        Some(out)
+    }
+
+    /// The cross-checks, grouped by the other camera's model and firmware.
+    fn cross_cameras(&self) -> Vec<(pmca_platform::catalog::CameraKey, Vec<&CrossCheckView>)> {
+        let mut groups: Vec<(pmca_platform::catalog::CameraKey, Vec<&CrossCheckView>)> = Vec::new();
+        for check in &self.cross_checks {
+            let model = check.camera.model_name.clone();
+            let camera = pmca_platform::catalog::CameraKey {
+                platform: model.as_deref().and_then(crate::devices::arch_of).map(String::from),
+                model,
+                firmware: check.camera.firmware.clone(),
+                build: None,
+            };
+            match groups.iter_mut().find(|(c, _)| *c == camera) {
+                Some((_, list)) => list.push(check),
+                None => groups.push((camera, vec![check])),
+            }
+        }
+        groups
     }
 
     /// The report as pretty-printed JSON.
@@ -160,4 +202,32 @@ pub(crate) fn format_utc(secs: u64) -> String {
         rest % 3600 / 60,
         rest % 60
     )
+}
+
+/// The candidates another camera showed taking every menu value: each
+/// reading matched one, and each was read at least once. With a note per
+/// place listing the readings.
+fn cross_places(
+    followed: &[&Candidate],
+    checks: &[&CrossCheckView],
+    values: &[String],
+    setting: &str,
+) -> (Vec<u32>, Vec<String>) {
+    let mut ids = Vec::new();
+    let mut notes = Vec::new();
+    for c in followed {
+        let id = format!("{:#010x}", c.id);
+        let readings: Vec<&CrossValue> =
+            checks.iter().filter_map(|k| k.values.iter().find(|v| v.id == id)).collect();
+        let all_matched = !readings.is_empty() && readings.iter().all(|r| r.matches.is_some());
+        let every_value =
+            values.iter().all(|v| readings.iter().any(|r| r.matches.as_deref() == Some(v)));
+        if all_matched && every_value {
+            ids.push(c.id);
+            let shown: Vec<String> =
+                readings.iter().map(|r| r.hex.clone().unwrap_or_else(|| "?".into())).collect();
+            notes.push(format!("{id} size {} ({setting}): read {}", c.size(), shown.join(", ")));
+        }
+    }
+    (ids, notes)
 }
