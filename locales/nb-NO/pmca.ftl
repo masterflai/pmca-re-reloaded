@@ -1736,6 +1736,7 @@ analysis-confirm-word = ja
 analysis-cli-confirm = Skriv «{ $word }» for å bekrefte:
 analysis-write-declined = Ikke bekreftet. Ingenting ble skrevet.
 analysis-aborted = Avbrutt. Ingenting ble skrevet.
+analysis-retry = Kameraet kunne ikke leses. Avlesningene så langt beholdes. 1. Slå kameraet av og på igjen; viser det fortsatt «Kontroller den tilkoblede enheten», ta ut batteriet et øyeblikk. 2. Kontroller at menyen fortsatt viser «{ $value }». 3. Koble til kabelen og velg «Masselagring (MSC)».
 analysis-snapshot-done = Øyeblikksbilde lest. Kameraet har forlatt servicemodus.
 analysis-result = Verdier sammenlignet: { $compared }. Kandidater: { $count }. Verdier endret av seg selv: { $running }.
 analysis-candidate-consistent = passer entydig til menyen

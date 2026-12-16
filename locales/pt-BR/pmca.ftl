@@ -1736,6 +1736,7 @@ analysis-confirm-word = sim
 analysis-cli-confirm = Digite “{ $word }” para confirmar:
 analysis-write-declined = Não confirmado. Nada foi gravado.
 analysis-aborted = Cancelado. Nada foi gravado.
+analysis-retry = Não foi possível ler a câmera. As leituras feitas até agora são mantidas. 1. Desligue e ligue a câmera; se ainda mostrar “Verifique o dispositivo conectado”, retire a bateria por um instante. 2. Confira se o menu ainda mostra “{ $value }”. 3. Conecte o cabo e escolha “Armazenamento em massa (MSC)”.
 analysis-snapshot-done = Captura lida. A câmera saiu do modo de serviço.
 analysis-result = Valores comparados: { $compared }. Candidatos: { $count }. Mudados sozinhos: { $running }.
 analysis-candidate-consistent = corresponde claramente ao menu

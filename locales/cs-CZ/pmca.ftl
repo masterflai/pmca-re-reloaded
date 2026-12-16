@@ -1735,6 +1735,7 @@ analysis-confirm-word = ano
 analysis-cli-confirm = Pro potvrzení napište „{ $word }“:
 analysis-write-declined = Nepotvrzeno. Nic nebylo zapsáno.
 analysis-aborted = Zrušeno. Nic nebylo zapsáno.
+analysis-retry = Fotoaparát se nepodařilo přečíst. Dosavadní snímky zůstávají zachovány. 1. Fotoaparát vypněte a znovu zapněte; pokud stále hlásí „Zkontrolujte připojené zařízení“, na chvíli vyjměte baterii. 2. Ověřte, že nabídka stále ukazuje „{ $value }“. 3. Připojte kabel a zvolte „Hromadné ukládání (MSC)“.
 analysis-snapshot-done = Snímek stavu přečten. Fotoaparát opustil servisní režim.
 analysis-result = Porovnáno hodnot: { $compared }. Kandidátů: { $count }. Samo se změnilo: { $running }.
 analysis-candidate-consistent = jednoznačně odpovídá nabídce
