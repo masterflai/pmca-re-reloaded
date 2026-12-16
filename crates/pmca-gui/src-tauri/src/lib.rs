@@ -582,6 +582,8 @@ pub fn run() {
             fonts_inspect,
             catalog_check_camera,
             catalog_check_file,
+            catalog_check_remote,
+            catalog_remote_contribution,
             fonts_restore,
             list_wifi,
             save_wifi,

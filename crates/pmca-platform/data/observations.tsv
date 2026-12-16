@@ -13,3 +13,4 @@ hw-5.46	DSC-RX1RM2		2026-12-15	camera	hardware test 5.46	The recording limit rea
 hw-5.49	ILCE-6000	3.21	2026-12-15	camera	hardware test 5.49	Quality Fine, RAW and RAW & JPEG read 00, 01 and 02.
 checked	*			checked		Size and factory value checked on many models.
 assumed-raw-jpeg	*			assumed		Same platform as the DSC-HX400; not tried on this model.
+hw-5.52	ILCE-7CR	2.01	2026-12-16	camera	hardware test 5.52	Changing the setting through the camera's remote interface changed this value; it was set back afterwards.
