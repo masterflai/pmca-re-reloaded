@@ -17,3 +17,5 @@ hw-5.52	ILCE-7CR	2.01	2026-12-16	camera	hardware test 5.52	Changing the setting 
 hw-5.53	ILCE-7CR	2.01	2026-12-16	camera	hardware test 5.53	Changing the setting through the camera's remote interface changed this value; it was set back afterwards.
 hw-5.54	ILCE-6000	3.21	2026-12-16	camera	hardware test 5.54	The function analysis followed the menu's file format: JPEG, RAW and RAW+JPEG stored 00, 01 and 02 here.
 hw-5.54-rx1rm2	DSC-RX1RM2	1.00	2026-12-16	camera	hardware test 5.54	Read with the menu on RAW+JPEG, Fine, RAW, Extra fine and Standard: 02, 00, 01, 00, 00. The JPEG quality is stored elsewhere.
+hw-5.55-rx1rm2	DSC-RX1RM2	1.00	2026-12-16	camera	hardware test 5.55	The function analysis followed the menu's JPEG quality: Fine, Extra fine and Standard stored 01, 02 and 00 here, and 0x01070aaa held the same values. The camera stopped answering before the last reading.
+hw-5.55-a6000	ILCE-6000	3.21	2026-12-16	camera	hardware test 5.55	Read with the menu on Fine and Standard: 01 and 00, at 0x01070aaa as well. The menu offers no Extra fine.

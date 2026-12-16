@@ -16,6 +16,7 @@ appMenu	0x010709ed	1	1	models:DSC-HX400,DSC-HX60,DSC-QX10,DSC-QX100,DSC-RX0,DSC-
 fileFormat	0x01070013	1	1	models:DSC-HX400,ILCE-6000		00		issue-37,hw-5.49
 fileFormat	0x01070013	1	1	models:DSC-RX1RM2				hw-5.54-rx1rm2
 fileFormat	0x01070013	1	1	models:DSC-HX20,DSC-HX60,DSC-QX10,DSC-QX100,DSC-WX220,DSC-WX350		00		assumed-raw-jpeg
+jpegQualityBionzX	0x01070014	1	1	models:DSC-RX1RM2,ILCE-6000				hw-5.55-rx1rm2,hw-5.55-a6000
 photographer1	0x02cf0bd1	1	47	all				lak132
 photographer2	0x02cf0c11	1	47	all				lak132
 copyright1	0x02cf0bd2	1	47	all				lak132
