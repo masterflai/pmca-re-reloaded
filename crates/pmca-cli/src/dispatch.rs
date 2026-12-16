@@ -15,7 +15,7 @@ pub(crate) fn uses_camera(cmd: &Command) -> bool {
         | Command::Analyze { .. }
         | Command::Backup { .. }
         | Command::Fonts { .. }
-        | Command::CatalogCheck { file: None, .. }
+        | Command::CatalogCheck { file: None, remote: false, .. }
         | Command::Reference { .. }
         | Command::Gps { .. }
         | Command::Wifi { .. }
@@ -25,6 +25,7 @@ pub(crate) fn uses_camera(cmd: &Command) -> bool {
             matches!(action, Some(AppsAction::Backup { .. } | AppsAction::Installed { .. }))
         }
         Command::CatalogCheck { file: Some(_), .. }
+        | Command::CatalogCheck { remote: true, .. }
         | Command::License { .. }
         | Command::Apk2spk { .. }
         | Command::Spk2apk { .. }
@@ -381,7 +382,10 @@ pub(crate) fn run(
         Command::Fonts { restore, .. } => {
             fonts_command(l, restore.as_deref())?;
         }
-        Command::CatalogCheck { file, firmware, all, out } => {
+        Command::CatalogCheck { remote: true, extended, out, observations, .. } => {
+            remote_check_command(l, *extended, out.as_deref(), observations.as_deref())?;
+        }
+        Command::CatalogCheck { file, firmware, all, out, .. } => {
             catalog_check_command(l, file.as_deref(), firmware.clone(), *all, out.as_deref())?;
         }
         Command::Gps { file } => {

@@ -37,6 +37,8 @@ pub struct MtpDeviceInfo {
     pub manufacturer: String,
     /// Model string.
     pub model: String,
+    /// Device version string; Sony cameras report their firmware version here.
+    pub device_version: String,
     /// Serial number string.
     pub serial_number: String,
     /// Set of supported PTP operation codes.
@@ -136,6 +138,7 @@ mod tests {
         let ok = MtpDeviceInfo {
             manufacturer: SONY_MANUFACTURER.into(),
             model: "ILCE".into(),
+            device_version: String::new(),
             serial_number: "123".into(),
             operations_supported: vec![0x9280, 0x9281, 0x9282, 0x1001],
             vendor_extension: String::new(),
@@ -151,6 +154,7 @@ mod tests {
         let info = MtpDeviceInfo {
             manufacturer: SONY_MANUFACTURER.into(),
             model: "ILCE".into(),
+            device_version: String::new(),
             serial_number: "1".into(),
             operations_supported: vec![0x9488, 0x9489, 0x948c, 0x948d],
             vendor_extension: "sony.net/SEN_PRXY_MSG: 1.0".into(),
