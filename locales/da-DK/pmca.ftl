@@ -1351,6 +1351,7 @@ group-none = { $setting }: ingen værdi fulgte denne indstilling.
 group-inconsistent = værdier ikke ensartede
 group-catalog = katalog: { $key }
 group-unmatched = { $id } ændrede sig, men i intet indstillingsmønster.
+group-shared = { $id } følger flere indstillinger på én gang: { $settings }.
 group-hint = Måske blev „{ $setting }“ ikke skiftet som ønsket før aflæsning { $snapshot }.
 group-invalid-settings = Angiv 1 til { $max } indstillinger, hver som Navn=første værdi,anden værdi, med forskellige navne og to forskellige værdier.
 analysis-own-hardware = Brug den kun på dit eget kamera. Selve servicetilstanden er allerede et indgreb, som Sony ikke har tiltænkt; ansvaret er dit.

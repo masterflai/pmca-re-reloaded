@@ -492,6 +492,13 @@ fn group_steps(
         }
     }
     for u in &view.unmatched {
+        if !u.shared.is_empty() {
+            println!(
+                "  {}",
+                l.tr_args("group-shared", &[("id", &u.id), ("settings", &u.shared.join(", "))])
+            );
+            continue;
+        }
         println!("  {}", l.tr_arg("group-unmatched", "id", &u.id));
         for h in &u.hints {
             println!(

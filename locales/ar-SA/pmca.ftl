@@ -1350,6 +1350,7 @@ group-none = { $setting }: لم تتبع أي قيمة هذا الإعداد.
 group-inconsistent = القيم غير متسقة
 group-catalog = الفهرس: { $key }
 group-unmatched = تغيّرت { $id } لكن ليس وفق نمط أي إعداد.
+group-shared = تتبع { $id } عدة إعدادات معًا: { $settings }.
 group-hint = ربما لم يُبدَّل «{ $setting }» كما طُلب قبل القراءة { $snapshot }.
 group-invalid-settings = أدخل من 1 إلى { $max } إعدادات، كلًّا بالصيغة الاسم=القيمة الأولى,القيمة الثانية، بأسماء مختلفة وقيمتين مختلفتين.
 analysis-own-hardware = استخدمها على كاميرتك فقط. وضع الخدمة بحد ذاته تدخّل لا تقصده Sony؛ والمسؤولية تقع عليك.

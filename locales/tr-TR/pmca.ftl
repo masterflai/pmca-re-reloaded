@@ -1352,6 +1352,7 @@ group-none = { $setting }: hiçbir değer bu ayarı izlemedi.
 group-inconsistent = değerler tutarlı değil
 group-catalog = katalog: { $key }
 group-unmatched = { $id } değişti, ancak hiçbir ayarın düzeninde değil.
+group-shared = { $id } birden fazla ayarı birlikte izliyor: { $settings }.
 group-hint = “{ $setting }” { $snapshot }. okumadan önce istendiği gibi değiştirilmemiş olabilir.
 group-invalid-settings = 1 ile { $max } arasında ayar verin, her biri Ad=birinci değer,ikinci değer biçiminde, farklı adlarla ve iki farklı değerle.
 analysis-own-hardware = Yalnızca kendi kameranızda kullanın. Servis kipi bile Sony’nin öngörmediği bir müdahaledir; sorumluluk size aittir.

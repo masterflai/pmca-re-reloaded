@@ -1352,6 +1352,7 @@ group-none = { $setting }: tidak ada nilai yang mengikuti pengaturan ini.
 group-inconsistent = nilai tidak seragam
 group-catalog = katalog: { $key }
 group-unmatched = { $id } berubah, tetapi tidak dalam pola pengaturan mana pun.
+group-shared = { $id } mengikuti beberapa pengaturan sekaligus: { $settings }.
 group-hint = Mungkin “{ $setting }” tidak dialihkan sesuai permintaan sebelum pembacaan { $snapshot }.
 group-invalid-settings = Berikan 1 hingga { $max } pengaturan, masing-masing sebagai Nama=nilai pertama,nilai kedua, dengan nama berbeda dan dua nilai berbeda.
 analysis-own-hardware = Gunakan hanya pada kamera Anda sendiri. Mode servis saja sudah merupakan campur tangan yang tidak dimaksudkan Sony; tanggung jawab ada pada Anda.

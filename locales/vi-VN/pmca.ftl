@@ -1363,6 +1363,7 @@ group-none = { $setting }: không có giá trị nào theo thiết lập này.
 group-inconsistent = giá trị không đồng nhất
 group-catalog = danh mục: { $key }
 group-unmatched = { $id } đã thay đổi, nhưng không theo mẫu của thiết lập nào.
+group-shared = { $id } thay đổi theo nhiều thiết lập cùng lúc: { $settings }.
 group-hint = Có thể “{ $setting }” chưa được chuyển như yêu cầu trước lần đọc { $snapshot }.
 group-invalid-settings = Hãy nhập 1 đến { $max } thiết lập, mỗi thiết lập dạng Tên=giá trị thứ nhất,giá trị thứ hai, với tên khác nhau và hai giá trị khác nhau.
 analysis-own-hardware = Chỉ sử dụng trên máy ảnh của chính bạn. Bản thân chế độ dịch vụ đã là một can thiệp mà Sony không dự định; bạn chịu trách nhiệm.

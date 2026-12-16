@@ -1352,6 +1352,7 @@ group-none = { $setting }: nenhum valor acompanhou esta configuração.
 group-inconsistent = valores não uniformes
 group-catalog = catálogo: { $key }
 group-unmatched = { $id } mudou, mas em nenhum padrão de configuração.
+group-shared = { $id } acompanha várias configurações ao mesmo tempo: { $settings }.
 group-hint = Talvez “{ $setting }” não tenha sido trocado como pedido antes da leitura { $snapshot }.
 group-invalid-settings = Informe de 1 a { $max } configurações, cada uma como Nome=primeiro valor,segundo valor, com nomes diferentes e dois valores diferentes.
 analysis-own-hardware = Use somente na sua própria câmera. O próprio modo de serviço já é uma intervenção que a Sony não prevê; a responsabilidade é sua.
