@@ -1299,7 +1299,7 @@ camset-no-changes = İki dosya da aynı değerleri içeriyor.
 # `err-operation` bilerek yoktur: o kod, arka ucun zaten çevirdiği ve
 # olduğu gibi gösterilmesi gereken bir iletiyi işaretler.
 err-usb-no-device = Kamera bulunamadı. Bir kamera bağlayın ve açın. Kameranın ekranı bağlanmakta olduğunu göstermeye devam ederse, bilgisayar onu algılamıyor: yalnızca şarj kablosu yerine veri kablosu kullanın, kamerayı hub veya adaptör olmadan doğrudan bağlayın ve kapatıp açın; bu işe yaramazsa, pili kısaca çıkarın. Veri kablosuyla kapalı bir kamera bile algılanır ve hazır değil olarak bildirilir; bu mesaj kamera kapalıyken de görünüyorsa, kablo büyük olasılıkla veri aktarmıyordur.
-err-usb-enumeration-failed = Bir USB aygıtı bağlı, ancak Windows onu kuramadı. Büyük olasılıkla bu kamera: kesilen bir bağlantıdan sonra Windows USB bağlantı noktasını engelleyebilir. Kamerayı çıkarın ve başka bir USB bağlantı noktasına takın; bu işe yaramazsa Windows'u yeniden başlatın.
+err-usb-enumeration-failed = Bir USB aygıtı bağlı, ancak Windows onu kuramadı. Büyük olasılıkla bu, kesilen bir bağlantıdan sonra yanıt vermeyi bırakabilen kameradır. Kamerayı çıkarın, kapatın ve pilini birkaç saniyeliğine çıkarın; ardından yeniden bağlayın. Bu işe yaramazsa başka bir USB bağlantı noktası kullanın veya Windows'u yeniden başlatın.
 err-usb-camera-not-ready = Kamera bağlı ama hazır değil: kapalı ya da ekranında USB kipinin seçilmesini bekliyor. Kamerayı açın veya kamerada “Yığın Depolama (MSC)” seçin.
 camera-choose-usb-mode = Kamera USB kipinin seçilmesini bekliyor. Lütfen kamerada “Yığın Depolama (MSC)” seçin.
 err-usb-too-many-devices = Birden fazla kamera bağlı. Kullanmak istediğiniz dışındakileri çıkarın.

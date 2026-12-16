@@ -227,11 +227,12 @@ pub enum Error {
     NoDevice,
     /// No camera was found, but Windows lists a USB device it could not set up.
     ///
-    /// A camera that stops answering mid-session can leave its port in this
-    /// state; it then shows as an unknown device with vendor id 0000 instead
-    /// of a Sony device. Kept apart from [`Error::NoDevice`], whose advice
-    /// (cable, power cycle) does not help: the port stays blocked until the
-    /// camera moves to another port or Windows restarts.
+    /// A camera that stops answering mid-session can be left in this state;
+    /// it then shows as an unknown device with vendor id 0000 instead of a
+    /// Sony device. Kept apart from [`Error::NoDevice`], whose advice (cable,
+    /// switching it off and on) does not help: the camera recovers once its
+    /// battery is out for a moment, and a port left blocked once another port
+    /// is used or Windows restarts.
     #[error("a USB device is connected but Windows could not set it up: {0}")]
     EnumerationFailed(String),
     /// A camera is connected but in no USB data mode: switched off and
