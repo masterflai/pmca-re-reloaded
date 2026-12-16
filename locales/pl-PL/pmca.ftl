@@ -1351,6 +1351,7 @@ group-none = { $setting }: żadna wartość nie podążała za tym ustawieniem.
 group-inconsistent = wartości niejednolite
 group-catalog = katalog: { $key }
 group-unmatched = { $id } zmieniła się, ale według żadnego wzorca ustawienia.
+group-shared = { $id } podąża za kilkoma ustawieniami naraz: { $settings }.
 group-hint = Możliwe, że „{ $setting }” nie zostało przełączone zgodnie z poleceniem przed odczytem { $snapshot }.
 group-invalid-settings = Podaj od 1 do { $max } ustawień, każde jako Nazwa=pierwsza wartość,druga wartość, o różnych nazwach i dwóch różnych wartościach.
 analysis-own-hardware = Używaj jej tylko na własnym aparacie. Już sam tryb serwisowy jest ingerencją, której Sony nie przewiduje; odpowiedzialność spoczywa na Tobie.

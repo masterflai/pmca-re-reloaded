@@ -1363,6 +1363,7 @@ group-none = { $setting }: no place followed this setting.
 group-inconsistent = values not uniform
 group-catalog = catalogue: { $key }
 group-unmatched = { $id } changed, but in no setting's pattern.
+group-shared = { $id } follows several settings together: { $settings }.
 group-hint = Possibly “{ $setting }” was not switched as asked before snapshot { $snapshot }.
 group-invalid-settings = Give 1 to { $max } settings, each as Name=first value,second value, with different names and two different values.
 analysis-own-hardware = Use it on your own camera only. Service mode itself is an intervention Sony does not intend; the responsibility is yours.

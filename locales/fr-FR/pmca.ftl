@@ -1352,6 +1352,7 @@ group-none = { $setting } : aucune valeur n'a suivi ce réglage.
 group-inconsistent = valeurs non uniformes
 group-catalog = catalogue : { $key }
 group-unmatched = { $id } a changé, mais selon aucun motif de réglage.
+group-shared = { $id } suit plusieurs réglages à la fois : { $settings }.
 group-hint = « { $setting } » n'a peut-être pas été basculé comme demandé avant le relevé { $snapshot }.
 group-invalid-settings = Indiquez 1 à { $max } réglages, chacun sous la forme Nom=première valeur,seconde valeur, avec des noms différents et deux valeurs différentes.
 analysis-own-hardware = À utiliser uniquement sur votre propre appareil. Le mode service est déjà une intervention que Sony ne prévoit pas ; la responsabilité vous incombe.

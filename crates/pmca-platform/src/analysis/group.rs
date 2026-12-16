@@ -97,8 +97,13 @@ pub struct Unmatched {
     /// The snapshots it differed from the first in, as a code.
     pub pattern: u32,
     /// Settings one snapshot away from this pattern, with that snapshot
-    /// (counted from 0): likely switched wrongly there.
+    /// (counted from 0): likely switched wrongly there. Only for a pattern
+    /// with fewer changes than a code.
     pub near: Vec<(usize, usize)>,
+    /// Settings whose codes together make up this pattern: the property
+    /// follows more than one of them. Only for a pattern with more changes
+    /// than a code.
+    pub shared: Vec<usize>,
 }
 
 /// What a group run showed.
@@ -155,14 +160,31 @@ pub fn evaluate(plan: &Plan, snapshots: &[Snapshot]) -> Evaluation {
                 out.assigned.push(Assigned { setting, candidate: candidate(one_second) });
             }
             None => {
-                let near = plan
-                    .codes
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, c)| (*c ^ pattern).count_ones() == 1)
-                    .map(|(i, c)| (i, (c ^ pattern).trailing_zeros() as usize + 1))
-                    .collect();
-                out.unmatched.push(Unmatched { candidate: candidate(false), pattern, near });
+                let weight = plan.codes.first().map_or(0, |c| c.count_ones());
+                let near = if pattern.count_ones() < weight {
+                    plan.codes
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, c)| (*c ^ pattern).count_ones() == 1)
+                        .map(|(i, c)| (i, (c ^ pattern).trailing_zeros() as usize + 1))
+                        .collect()
+                } else {
+                    Vec::new()
+                };
+                let inside: Vec<usize> =
+                    (0..plan.codes.len()).filter(|&i| plan.codes[i] & !pattern == 0).collect();
+                let union = inside.iter().fold(0, |u, &i| u | plan.codes[i]);
+                let shared = if pattern.count_ones() > weight && union == pattern {
+                    inside
+                } else {
+                    Vec::new()
+                };
+                out.unmatched.push(Unmatched {
+                    candidate: candidate(false),
+                    pattern,
+                    near,
+                    shared,
+                });
             }
         }
     }
@@ -262,6 +284,21 @@ mod tests {
             evaluate(&plan, &run(&plan, &[A], |_, s| plan.second(0, s) || plan.second(1, s)));
         assert!(eval.assigned.is_empty());
         assert_eq!(eval.unmatched.len(), 1);
+        let u = &eval.unmatched[0];
+        assert!(u.near.is_empty(), "not a forgotten switch");
+        assert!(u.shared.contains(&0) && u.shared.contains(&1));
+    }
+
+    #[test]
+    fn the_shape_measured_on_an_ilce_6000_names_the_settings_it_follows() {
+        // Test 5.58: six settings, two places changed with three of them.
+        let plan = Plan::new(6).unwrap();
+        assert_eq!(plan.codes, [3, 5, 6, 9, 10, 12]);
+        let eval = evaluate(
+            &plan,
+            &run(&plan, &[A], |_, s| plan.second(0, s) || plan.second(3, s) || plan.second(4, s)),
+        );
+        assert_eq!(eval.unmatched[0].shared, [0, 3, 4]);
     }
 
     #[test]

@@ -1344,6 +1344,7 @@ group-none = { $setting }：没有值随此设置变化。
 group-inconsistent = 值不一致
 group-catalog = 目录：{ $key }
 group-unmatched = { $id } 发生了变化，但不符合任何设置的模式。
+group-shared = { $id } 同时随多项设置变化：{ $settings }。
 group-hint = 可能在第 { $snapshot } 次读取前没有按要求切换“{ $setting }”。
 group-invalid-settings = 请提供 1 到 { $max } 项设置，每项写成 名称=第一个值,第二个值，名称各不相同，两个值也不同。
 analysis-own-hardware = 仅在您自己的相机上使用。服务模式本身就是 Sony 未预期的操作；责任由您承担。

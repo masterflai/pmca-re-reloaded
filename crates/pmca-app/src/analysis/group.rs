@@ -98,6 +98,10 @@ pub struct GroupUnmatched {
     /// Settings likely switched wrongly before one snapshot (counted from 1),
     /// which would explain the pattern.
     pub hints: Vec<GroupHint>,
+    /// Settings the place seems to follow together.
+    pub shared: Vec<String>,
+    /// The value in every snapshot, for small values.
+    pub values: Vec<String>,
 }
 
 /// See [`GroupUnmatched::hints`].
@@ -320,6 +324,12 @@ impl GroupRun {
                         snapshot: s + 1,
                     })
                     .collect(),
+                shared: u.shared.iter().map(|&i| self.settings[i].name.clone()).collect(),
+                values: if u.candidate.size() <= MAX_WRITE_SIZE {
+                    u.candidate.values.iter().map(|v| hex(v)).collect()
+                } else {
+                    Vec::new()
+                },
             })
             .collect();
         Some(GroupView {

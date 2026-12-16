@@ -1358,6 +1358,7 @@ group-none = { $setting }: Keine Stelle ist dieser Einstellung gefolgt.
 group-inconsistent = Werte nicht einheitlich
 group-catalog = Katalog: { $key }
 group-unmatched = { $id } hat sich geändert, aber in keinem Muster einer Einstellung.
+group-shared = { $id } folgt mehreren Einstellungen zugleich: { $settings }.
 group-hint = Möglicherweise wurde „{ $setting }“ vor Abzug { $snapshot } nicht wie verlangt umgestellt.
 group-invalid-settings = Bitte 1 bis { $max } Einstellungen angeben, jede als Name=erster Wert,zweiter Wert, mit verschiedenen Namen und zwei verschiedenen Werten.
 analysis-own-hardware = Nur an der eigenen Kamera verwenden. Schon der Servicemodus ist ein Eingriff, den Sony nicht vorsieht; die Verantwortung liegt bei Ihnen.

@@ -1363,6 +1363,7 @@ group-none = { $setting }: 이 설정을 따른 값이 없습니다.
 group-inconsistent = 값이 일정하지 않음
 group-catalog = 카탈로그: { $key }
 group-unmatched = { $id }이(가) 바뀌었지만 어떤 설정의 패턴과도 맞지 않습니다.
+group-shared = { $id }은(는) 여러 설정을 함께 따릅니다: { $settings }.
 group-hint = 읽기 { $snapshot } 전에 “{ $setting }”이(가) 요청대로 전환되지 않았을 수 있습니다.
 group-invalid-settings = 설정을 1~{ $max }개 입력하십시오. 각각 이름=첫 번째 값,두 번째 값 형식이며 이름은 서로 다르고 두 값도 달라야 합니다.
 analysis-own-hardware = 본인 소유의 카메라에서만 사용하십시오. 서비스 모드 자체가 Sony가 의도하지 않은 개입이며, 책임은 사용자에게 있습니다.

@@ -1351,6 +1351,7 @@ group-none = { $setting }: nijedna vrijednost nije pratila ovu postavku.
 group-inconsistent = vrijednosti nisu ujednačene
 group-catalog = katalog: { $key }
 group-unmatched = { $id } se promijenila, ali ni po jednom uzorku postavke.
+group-shared = { $id } prati nekoliko postavki odjednom: { $settings }.
 group-hint = Možda „{ $setting }“ nije prebačena kako je traženo prije očitanja { $snapshot }.
 group-invalid-settings = Navedite od 1 do { $max } postavki, svaku kao Naziv=prva vrijednost,druga vrijednost, s različitim nazivima i dvije različite vrijednosti.
 analysis-own-hardware = Koristite je samo na vlastitom fotoaparatu. Već je servisni način zahvat koji Sony ne predviđa; odgovornost je vaša.

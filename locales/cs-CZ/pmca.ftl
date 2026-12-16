@@ -1351,6 +1351,7 @@ group-none = { $setting }: tomuto nastavení nesledovala žádná hodnota.
 group-inconsistent = hodnoty nejsou jednotné
 group-catalog = katalog: { $key }
 group-unmatched = { $id } se změnila, ale podle žádného vzoru nastavení.
+group-shared = { $id } sleduje několik nastavení zároveň: { $settings }.
 group-hint = Možná nebylo „{ $setting }“ před snímkem { $snapshot } přepnuto podle pokynu.
 group-invalid-settings = Zadejte 1 až { $max } nastavení, každé jako Název=první hodnota,druhá hodnota, s různými názvy a dvěma různými hodnotami.
 analysis-own-hardware = Používejte ji jen na vlastním fotoaparátu. Už samotný servisní režim je zásah, se kterým Sony nepočítá; odpovědnost nesete vy.
