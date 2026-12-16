@@ -134,6 +134,8 @@ pub fn check_image(
     let patch = pmca_platform::BackupPatch::new(image.to_vec())
         .map_err(|e| Error::Operation(e.to_string()))?;
     let model = pmca_platform::Settings::camera(&patch).model.clone();
+    // Without a version from the camera, the image's build string tells it.
+    let firmware = firmware.or_else(|| pmca_platform::Settings::camera(&patch).firmware.clone());
     let platform =
         platform.or_else(|| model.as_deref().and_then(crate::devices::arch_of).map(String::from));
     let camera =

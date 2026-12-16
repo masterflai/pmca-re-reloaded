@@ -134,10 +134,18 @@ pub fn camera_key_of(
     firmware: Option<&str>,
     build: Option<&str>,
 ) -> CameraKey {
+    let build = build.filter(|b| !b.is_empty());
+    // Without a version from the camera, the build string tells it where known.
+    let firmware = firmware.map(str::to_string).or_else(|| {
+        model
+            .zip(build)
+            .and_then(|(m, b)| pmca_platform::catalog::catalog().firmware_of_build(m, b))
+            .map(str::to_string)
+    });
     CameraKey {
         model: model.map(str::to_string),
-        firmware: firmware.map(str::to_string),
-        build: build.filter(|b| !b.is_empty()).map(str::to_string),
+        firmware,
+        build: build.map(str::to_string),
         platform: model.and_then(crate::devices::arch_of).map(str::to_string),
     }
 }

@@ -137,7 +137,15 @@ impl BackupPatch {
     pub fn new(image: Vec<u8>) -> Result<Self> {
         let file = BackupFile::new(&image[..])?;
         let region = file.region();
-        let camera = catalog::CameraKey { model: model_of(&file), ..Default::default() };
+        let model = model_of(&file);
+        let build = Some(file.build()).filter(|b| !b.is_empty());
+        // The image says which build it is; the catalogue knows which version that is.
+        let firmware = model
+            .as_deref()
+            .zip(build.as_deref())
+            .and_then(|(m, b)| catalog::catalog().firmware_of_build(m, b))
+            .map(str::to_string);
+        let camera = catalog::CameraKey { model, firmware, build, platform: None };
         Ok(Self { image, region, camera, patch: BTreeMap::new() })
     }
 
@@ -145,7 +153,11 @@ impl BackupPatch {
     /// which the image itself does not say. Where a setting sits can depend
     /// on both.
     pub fn set_camera(&mut self, firmware: Option<String>, platform: Option<String>) {
-        self.camera.firmware = firmware;
+        // The camera's own answer wins; without one, the version told by the
+        // image's build string stays.
+        if firmware.is_some() {
+            self.camera.firmware = firmware;
+        }
         self.camera.platform = platform;
     }
 
