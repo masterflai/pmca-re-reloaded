@@ -268,6 +268,10 @@ pub struct SettingOrigin {
     pub key: String,
     /// Fluent id of its label.
     pub label_key: String,
+    /// The English label, for settings without a translated one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
+    pub label: Option<String>,
     /// Why the place is not settled for this camera (`notTried`,
     /// `firmwareUnknown`, `firmwareOutside`), or `None` when it is.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -308,6 +312,7 @@ fn origin(dump: &DumpFile, id: u32) -> Option<SettingOrigin> {
     Some(SettingOrigin {
         key: r.location.key.clone(),
         label_key: catalog::label_key(&r.location.key),
+        label: c.setting(&r.location.key).and_then(|s| s.label.clone()),
         doubt: r.doubt.map(|d| {
             match d {
                 Doubt::NotTried => "notTried",

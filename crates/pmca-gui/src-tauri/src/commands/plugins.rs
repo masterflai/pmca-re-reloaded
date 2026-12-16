@@ -67,6 +67,12 @@ pub(crate) fn names_tables(model: Option<String>) -> Vec<pmca_app::names::NameTa
     pmca_app::names::table_infos(names_camera(model).as_ref())
 }
 
+/// English labels of catalogued settings that have no translated one, by key.
+#[tauri::command]
+pub(crate) fn catalog_labels() -> std::collections::BTreeMap<String, String> {
+    pmca_app::names::setting_labels()
+}
+
 /// The result of a plugin tool, with where its output went, if anywhere.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]

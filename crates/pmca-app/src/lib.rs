@@ -748,8 +748,12 @@ mod tests {
         for locale in localizer().available() {
             let l = Localizer::new(&locale);
             for s in catalog::catalog().settings.values() {
-                let mut ids = vec![label_key(&s.key), category_key(&s.category)];
-                ids.extend(s.values.values().map(|v| value_key(&s.key, v)));
+                // Settings that bring an English label are translated as needed.
+                let mut ids = vec![category_key(&s.category)];
+                if s.label.is_none() {
+                    ids.push(label_key(&s.key));
+                    ids.extend(s.values.values().map(|v| value_key(&s.key, v)));
+                }
                 for id in ids {
                     let text = l.tr(&id);
                     assert!(text != id && !text.contains('{'), "{locale}: {id} -> {text}");

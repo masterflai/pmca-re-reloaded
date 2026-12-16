@@ -185,8 +185,8 @@ The program names settings with its own keys and words. Where a setting is
 stored on which models, and on which firmware versions where that matters, is
 kept in a catalogue ([`crates/pmca-platform/data`](crates/pmca-platform/data));
 every entry cites what it rests on: a test on a real camera, the function
-analysis, a camera's settings file, or a public report such as an issue or
-another project. A place seen only on a related body is marked as such. See
+analysis, a camera's settings file, a public report such as an issue or
+another project, or an analysis that can be checked on the camera. A place seen only on a related body is marked as such. See
 [CONTRIBUTING](CONTRIBUTING.md#report-where-a-setting-is-stored) to add one.
 Tweaks are offered where the catalogue knows the place; where it was seen only
 on a related model or on other firmware versions, the program asks before

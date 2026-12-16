@@ -813,6 +813,13 @@ setting-category-system = システム
 setting-category-apps = アプリ
 setting-category-still = 写真
 setting-category-owner = 所有者
+setting-category-shooting = 撮影
+setting-category-setup = セットアップ
+setting-category-network = ネットワーク
+setting-category-exposure-color = 露出/色
+setting-category-focus = フォーカス
+setting-category-playback = 再生
+setting-category-my-menu = マイメニュー
 
 # 調整の流れ
 tweaks-warning = 警告: 調整の適用はカメラのバックアップメモリーを書き換えます。書き込みが中断されるとカメラが恒久的に損傷する可能性があります。
@@ -1937,6 +1944,7 @@ memory-detail-origin-method-camset = 設定ファイル
 memory-detail-origin-method-community = 公開レポート
 memory-detail-origin-method-checked = 多数の機種で確認
 memory-detail-origin-method-assumed = 関連機種
+memory-detail-origin-method-derived = 分析により特定
 memory-detail-views = 読み方
 btn-memory-copy-id = アドレスをコピー
 memory-own-heading = 独自の名前

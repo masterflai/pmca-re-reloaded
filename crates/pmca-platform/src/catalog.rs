@@ -14,7 +14,7 @@
 //! The catalogue ships as three tab-separated files under `data/`, embedded
 //! at build time and checked by the tests below.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::OnceLock;
 
 pub use crate::names::CameraKey;
@@ -84,6 +84,8 @@ pub struct Setting {
     pub sensitive: Option<String>,
     /// Own names for stored values, by value (choice settings).
     pub values: BTreeMap<u64, String>,
+    /// An English label for settings that have no translated one.
+    pub label: Option<String>,
 }
 
 /// How an observation was made.
@@ -93,6 +95,8 @@ pub enum Method {
     Assumed,
     /// Size and factory value checked on many models.
     Checked,
+    /// Determined by analysis; can be checked on the camera.
+    Derived,
     /// A public report: an issue, a discussion or another project.
     Community,
     /// A settings file and a backup of the same camera.
@@ -108,6 +112,7 @@ impl Method {
         Some(match text {
             "assumed" => Self::Assumed,
             "checked" => Self::Checked,
+            "derived" => Self::Derived,
             "community" => Self::Community,
             "camset" => Self::Camset,
             "analysis" => Self::Analysis,
@@ -122,6 +127,7 @@ impl Method {
         match self {
             Self::Assumed => "assumed",
             Self::Checked => "checked",
+            Self::Derived => "derived",
             Self::Community => "community",
             Self::Camset => "camset",
             Self::Analysis => "analysis",
@@ -250,6 +256,10 @@ pub struct Catalog {
     pub locations: Vec<Location>,
     /// Observations by record id.
     pub observations: BTreeMap<String, Observation>,
+    /// Locations by setting key, as positions in [`Catalog::locations`].
+    by_key: HashMap<String, Vec<usize>>,
+    /// Locations by every property id they cover.
+    by_id: HashMap<u32, Vec<usize>>,
 }
 
 /// Why a location that fits a camera is not taken as settled.
@@ -349,8 +359,29 @@ fn parse_range(text: &str) -> Option<FirmwareRange> {
 
 /// Parse and cross-check the three files.
 pub fn parse(settings: &str, locations: &str, observations: &str) -> Result<Catalog, String> {
+    parse_sets(&[(settings, locations, observations)])
+}
+
+/// Parse several sets of the three files into one catalogue and cross-check
+/// it as a whole: a key, a record or a place may not be claimed twice.
+pub fn parse_sets(sets: &[(&str, &str, &str)]) -> Result<Catalog, String> {
     let mut catalog = Catalog::default();
-    for (row, f) in rows(observations, OBSERVATIONS_HEADER)? {
+    for (_, _, observations) in sets {
+        parse_observations(&mut catalog, observations)?;
+    }
+    for (settings, _, _) in sets {
+        parse_settings(&mut catalog, settings)?;
+    }
+    for (_, locations, _) in sets {
+        parse_locations(&mut catalog, locations)?;
+    }
+    catalog.index();
+    check_overlaps(&catalog)?;
+    Ok(catalog)
+}
+
+fn parse_observations(catalog: &mut Catalog, text: &str) -> Result<(), String> {
+    for (row, f) in rows(text, OBSERVATIONS_HEADER)? {
         let err = |what: &str| format!("observations row {row}: {what}");
         let [record, model, firmware, date, method, source, text] = f[..] else {
             return Err(err("expected 7 fields"));
@@ -375,10 +406,16 @@ pub fn parse(settings: &str, locations: &str, observations: &str) -> Result<Cata
             return Err(err("record listed twice"));
         }
     }
-    for (row, f) in rows(settings, SETTINGS_HEADER)? {
+    Ok(())
+}
+
+fn parse_settings(catalog: &mut Catalog, text: &str) -> Result<(), String> {
+    for (row, f) in rows(text, SETTINGS_HEADER)? {
         let err = |what: &str| format!("settings row {row}: {what}");
-        let [key, category, kind, sensitive, values] = f[..] else {
-            return Err(err("expected 5 fields"));
+        let (key, category, kind, sensitive, values, label) = match f[..] {
+            [k, c, kind, s, v] => (k, c, kind, s, v, ""),
+            [k, c, kind, s, v, l] => (k, c, kind, s, v, l),
+            _ => return Err(err("expected 5 or 6 fields")),
         };
         if !is_key(key) || !is_key(category) {
             return Err(err("key and category must be camelCase words"));
@@ -400,18 +437,26 @@ pub fn parse(settings: &str, locations: &str, observations: &str) -> Result<Cata
         if (kind == Kind::Choice) == named.is_empty() {
             return Err(err("choice settings, and only they, name their values"));
         }
+        if label.chars().count() > 80 || label.chars().any(char::is_control) {
+            return Err(err("the label is too long or holds control characters"));
+        }
         let s = Setting {
             key: key.to_string(),
             category: category.to_string(),
             kind,
             sensitive,
             values: named,
+            label: (!label.is_empty()).then(|| label.to_string()),
         };
         if catalog.settings.insert(key.to_string(), s).is_some() {
             return Err(err("key listed twice"));
         }
     }
-    for (row, f) in rows(locations, LOCATIONS_HEADER)? {
+    Ok(())
+}
+
+fn parse_locations(catalog: &mut Catalog, text: &str) -> Result<(), String> {
+    for (row, f) in rows(text, LOCATIONS_HEADER)? {
         let err = |what: &str| format!("locations row {row}: {what}");
         let [key, id, count, part_size, scope, firmware, factory, memory_set, records] = f[..]
         else {
@@ -461,8 +506,7 @@ pub fn parse(settings: &str, locations: &str, observations: &str) -> Result<Cata
             records,
         });
     }
-    check_overlaps(&catalog)?;
-    Ok(catalog)
+    Ok(())
 }
 
 fn scopes_meet(a: &Scope, b: &Scope) -> bool {
@@ -477,39 +521,50 @@ fn scopes_meet(a: &Scope, b: &Scope) -> bool {
 }
 
 /// Two locations must not claim the same id for the same camera, and one
-/// setting must not have two places for the same camera.
+/// setting must not have two places for the same camera. Only locations that
+/// share a key or an id can clash, so only those are compared.
 fn check_overlaps(catalog: &Catalog) -> Result<(), String> {
     let all = &catalog.locations;
-    for (i, a) in all.iter().enumerate() {
-        for b in &all[i + 1..] {
-            if !scopes_meet(&a.scope, &b.scope) || !a.firmware.overlaps(&b.firmware) {
-                continue;
-            }
-            let ids_meet = a.ids().any(|id| b.covers(id));
-            if a.key == b.key || ids_meet {
-                return Err(format!(
-                    "`{}` at {:#010x} and `{}` at {:#010x} claim the same camera",
-                    a.key, a.id, b.key, b.id
-                ));
+    let clash = |i: usize, j: usize| -> Result<(), String> {
+        let (a, b) = (&all[i], &all[j]);
+        if scopes_meet(&a.scope, &b.scope) && a.firmware.overlaps(&b.firmware) {
+            return Err(format!(
+                "`{}` at {:#010x} and `{}` at {:#010x} claim the same camera",
+                a.key, a.id, b.key, b.id
+            ));
+        }
+        Ok(())
+    };
+    for group in catalog.by_key.values().chain(catalog.by_id.values()) {
+        for (n, &i) in group.iter().enumerate() {
+            for &j in &group[n + 1..] {
+                clash(i, j)?;
             }
         }
     }
     Ok(())
 }
 
-/// The catalogue the program ships.
+/// The catalogue the program ships: the curated entries and those determined
+/// by analysis.
 pub fn catalog() -> &'static Catalog {
     static CATALOG: OnceLock<Catalog> = OnceLock::new();
     CATALOG.get_or_init(|| {
-        parse(
-            include_str!("../data/settings.tsv"),
-            include_str!("../data/locations.tsv"),
-            include_str!("../data/observations.tsv"),
-        )
+        parse_sets(&[
+            (
+                include_str!("../data/settings.tsv"),
+                include_str!("../data/locations.tsv"),
+                include_str!("../data/observations.tsv"),
+            ),
+            (
+                include_str!("../data/derived/settings.tsv"),
+                include_str!("../data/derived/locations.tsv"),
+                include_str!("../data/derived/observations.tsv"),
+            ),
+        ])
         .expect("the shipped catalogue is checked by the tests")
     })
 }
-
 /// `recLimit4k` as `rec-limit4k`, `palNtscSelectorXR` as `pal-ntsc-selector-xr`.
 fn kebab(key: &str) -> String {
     let mut out = String::with_capacity(key.len() + 4);
@@ -547,6 +602,23 @@ pub fn category_key(category: &str) -> String {
 }
 
 impl Catalog {
+    /// Build the lookups by key and by id.
+    fn index(&mut self) {
+        self.by_key.clear();
+        self.by_id.clear();
+        for (i, l) in self.locations.iter().enumerate() {
+            self.by_key.entry(l.key.clone()).or_default().push(i);
+            for id in l.ids() {
+                self.by_id.entry(id).or_default().push(i);
+            }
+        }
+    }
+
+    /// Every location that covers property `id`, on any camera.
+    pub fn covering(&self, id: u32) -> impl Iterator<Item = &Location> + '_ {
+        self.by_id.get(&id).into_iter().flatten().map(|&i| &self.locations[i])
+    }
+
     /// A setting by key.
     #[must_use]
     pub fn setting(&self, key: &str) -> Option<&Setting> {
@@ -591,9 +663,11 @@ impl Catalog {
     /// settled one ahead of a doubtful one.
     #[must_use]
     pub fn resolve(&self, key: &str, camera: &CameraKey) -> Option<Resolved<'_>> {
-        self.locations
-            .iter()
-            .filter(|l| l.key == key)
+        self.by_key
+            .get(key)
+            .into_iter()
+            .flatten()
+            .map(|&i| &self.locations[i])
             .filter_map(|l| Some((Self::rank(l, camera)?, l)))
             .map(|(rank, l)| (rank, Resolved { location: l, doubt: self.doubt(l, camera) }))
             .max_by_key(|(rank, r)| (*rank, r.doubt.is_none()))
@@ -603,8 +677,7 @@ impl Catalog {
     /// The setting stored at property `id` on `camera`, with its location.
     #[must_use]
     pub fn at(&self, id: u32, camera: &CameraKey) -> Option<Resolved<'_>> {
-        let keys: BTreeSet<&str> =
-            self.locations.iter().filter(|l| l.covers(id)).map(|l| l.key.as_str()).collect();
+        let keys: BTreeSet<&str> = self.covering(id).map(|l| l.key.as_str()).collect();
         keys.into_iter().filter_map(|k| self.resolve(k, camera)).find(|r| r.location.covers(id))
     }
 }
@@ -661,6 +734,19 @@ mod tests {
             assert_eq!(r.doubt.is_none(), *m == "DSC-HX400", "{m}");
         }
     }
+    #[test]
+    fn a_shipped_setting_that_moved_between_firmware_versions_follows_the_version() {
+        let c = catalog();
+        let at = |fw: &str| c.resolve("gridLineDisplay", &camera("ILCE-7M4", Some(fw))).unwrap();
+        assert_eq!((at("1.05").location.id, at("1.05").doubt), (0x02cf_02b1, None));
+        assert_eq!((at("6.02").location.id, at("6.02").doubt), (0x02cf_0068, None));
+        assert_eq!(at("6.02").location.memory_set, Some(0x02cf_0069));
+        assert_eq!(at("3.00").doubt, Some(Doubt::FirmwareOutside));
+        let s = c.setting("gridLineDisplay").unwrap();
+        assert!(s.label.as_deref().is_some_and(|l| l.ends_with("Grid Line Display")));
+        assert!(c.observations_of(at("6.02").location).all(|o| o.method == Method::Derived));
+    }
+
     #[test]
     fn keys_turn_into_fluent_ids() {
         assert_eq!(label_key("recLimit4k"), "setting-rec-limit4k");

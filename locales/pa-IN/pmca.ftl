@@ -813,6 +813,13 @@ setting-category-system = ਸਿਸਟਮ
 setting-category-apps = ਐਪਾਂ
 setting-category-still = ਫ਼ੋਟੋ
 setting-category-owner = ਮਾਲਕ
+setting-category-shooting = ਸ਼ੂਟਿੰਗ
+setting-category-setup = ਸੈੱਟਅੱਪ
+setting-category-network = ਨੈੱਟਵਰਕ
+setting-category-exposure-color = ਐਕਸਪੋਜ਼ਰ/ਰੰਗ
+setting-category-focus = ਫੋਕਸ
+setting-category-playback = ਪਲੇਬੈਕ
+setting-category-my-menu = ਮੇਰਾ ਮੀਨੂ
 
 # ਟਵੀਕ ਪ੍ਰਕਿਰਿਆ
 tweaks-warning = ਚੇਤਾਵਨੀ: ਟਵੀਕ ਲਾਗੂ ਕਰਨ ਨਾਲ ਕੈਮਰੇ ਦੀ ਬੈਕਅੱਪ ਮੈਮਰੀ ਮੁੜ ਲਿਖੀ ਜਾਂਦੀ ਹੈ। ਲਿਖਣ ਦਾ ਕੰਮ ਵਿਚਾਲੇ ਰੁਕ ਜਾਵੇ ਤਾਂ ਕੈਮਰੇ ਨੂੰ ਪੱਕਾ ਨੁਕਸਾਨ ਹੋ ਸਕਦਾ ਹੈ।
@@ -1937,6 +1944,7 @@ memory-detail-origin-method-camset = ਸੈਟਿੰਗ ਫ਼ਾਈਲ
 memory-detail-origin-method-community = ਜਨਤਕ ਰਿਪੋਰਟ
 memory-detail-origin-method-checked = ਕਈ ਮਾਡਲਾਂ ਉੱਤੇ ਜਾਂਚਿਆ
 memory-detail-origin-method-assumed = ਸੰਬੰਧਿਤ ਮਾਡਲ
+memory-detail-origin-method-derived = ਵਿਸ਼ਲੇਸ਼ਣ ਨਾਲ ਨਿਰਧਾਰਤ
 memory-detail-views = ਇਸ ਰੂਪ ਵਿੱਚ ਪੜ੍ਹਿਆ
 btn-memory-copy-id = ਪਤਾ ਕਾਪੀ ਕਰੋ
 memory-own-heading = ਆਪਣਾ ਨਾਮ
