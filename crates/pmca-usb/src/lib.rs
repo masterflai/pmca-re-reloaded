@@ -154,6 +154,14 @@ pub enum Error {
     /// (assign WinUSB) would send the user off in the wrong direction.
     #[error("the camera is still in application-install mode")]
     AppInstallMode,
+    /// The camera is in the USB mode "PC Remote" and cannot be switched to
+    /// mass storage from there.
+    ///
+    /// The mode answers Sony's remote-control extension but not the request
+    /// that makes MTP mode reconnect as mass storage. Kept apart from
+    /// [`Error::Driver`]: the remedy is the camera's USB setting, not a driver.
+    #[error("the camera is in the USB mode \"PC Remote\", which cannot switch to mass storage")]
+    RemoteMode,
     /// A bulk endpoint returned a STALL / halt condition.
     ///
     /// For mass-storage transfers this is an expected part of the Bulk-Only
@@ -268,6 +276,7 @@ impl Error {
             Error::NeedsRoot => "usb-needs-root",
             Error::NoMassStorageVolume => "usb-no-mass-storage-volume",
             Error::AppInstallMode => "usb-app-install-mode",
+            Error::RemoteMode => "usb-remote-mode",
             Error::Stall => "usb-stall",
             Error::Protocol(_) => "usb-protocol",
             Error::MscStatus { .. } => "usb-msc-status",
@@ -311,6 +320,7 @@ impl Error {
             | Error::CameraNotReady
             | Error::NoMassStorageVolume
             | Error::AppInstallMode
+            | Error::RemoteMode
             | Error::TooManyDevices
             | Error::MissingKeys
             | Error::SenserV2Unsupported => None,

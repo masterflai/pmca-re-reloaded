@@ -239,6 +239,7 @@ install-switching = 正在切換至應用程式安裝模式…
 install-disabled = 相機拒絕進入應用程式安裝模式。這通常與「啟用 USB 應用程式安裝程式」設定有關：必須在「調整」中將其開啟。
 install-stays-app-mode = 相機會保持在應用程式安裝模式，可繼續安裝其他應用程式。如要使用所有其他功能，請拔除 USB 線，然後將相機關機再開機。
 err-usb-app-install-mode = 相機仍處於應用程式安裝模式，此模式下只接受應用程式安裝。請拔除 USB 線，然後將相機關機再開機——如在仍然連接時重新啟動，相機會直接返回此模式。
+err-usb-remote-mode = 相機處於 USB 模式「PC 遙控」，無法從此模式切換以執行此操作。請在相機上將 USB 連接設為「自動」，然後拔下傳輸線並重新連接。
 install-switch-wait = 正在等待相機以應用程式安裝模式重新連接…
 install-switch-timeout = 等待相機進入應用程式安裝模式逾時。請在相機重新連接後再次執行指令。
 install-bad-mode = 相機無法在此模式下使用。請將其切換至 MTP 或大容量儲存模式。

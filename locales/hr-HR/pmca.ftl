@@ -230,6 +230,7 @@ install-switching = Prebacivanje u način instalacije aplikacija…
 install-disabled = Fotoaparat je odbio prijeći u način instalacije aplikacija. Uzrok je obično postavka „Omogući USB instalaciju aplikacija”: mora biti uključena pod „Prilagodbe”.
 install-stays-app-mode = Fotoaparat ostaje u načinu instalacije aplikacija, u kojem se mogu instalirati daljnje aplikacije. Za sve ostale funkcije odspojite USB kabel, a zatim isključite i ponovno uključite fotoaparat.
 err-usb-app-install-mode = Fotoaparat je još uvijek u načinu instalacije aplikacija i u njemu prihvaća samo instalacije aplikacija. Odspojite USB kabel, a zatim isključite i ponovno uključite fotoaparat — ponovno pokretanje dok je priključen vraća ga izravno u ovaj način.
+err-usb-remote-mode = Fotoaparat je u USB načinu „Daljinsko upravljanje s računala”, iz kojeg se za ovo ne može prebaciti. Na fotoaparatu postavite USB vezu na „Auto”, zatim odspojite kabel i ponovno ga priključite.
 install-switch-wait = Čeka se ponovno povezivanje fotoaparata u načinu instalacije aplikacija…
 install-switch-timeout = Isteklo je vrijeme čekanja da fotoaparat prijeđe u način instalacije aplikacija. Pokrenite naredbu ponovno kada se fotoaparat ponovno poveže.
 install-bad-mode = Fotoaparat se ne može koristiti u ovom načinu rada. Prebacite ga u MTP način ili način masovne pohrane.
