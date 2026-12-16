@@ -94,6 +94,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Cameras that report a variant of their model name, such as a DSC-HX400V,
+  an SLT-A99V or an FDR-AXP35, are now matched like the model they share
+  their firmware with. The RAW+JPEG tweak, the factory language tables, the
+  settings catalogue and name tables left them out before; the DSC-HX400V
+  did not get the RAW+JPEG tweak it was found on. The names that belong
+  together are checked on many models.
 - Windows: when a camera stops answering mid-session, Windows can block its
   USB port until it restarts; the camera then shows up only as an unknown USB
   device. Instead of "No camera found", the console and the app now say that
