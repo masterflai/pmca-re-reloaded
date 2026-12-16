@@ -25,6 +25,14 @@ is enough for the setting to be added to the program's catalogue
 ([`crates/pmca-platform/data`](crates/pmca-platform/data)), credited to you.
 Describe what you observed in your own words.
 
+Cameras with a "PC Remote" USB mode can do much of this on their own:
+*Analysis → Check the settings catalogue → Check through the remote interface*
+changes picture settings one by one and sets them back, and *Copy
+contribution* puts the places it confirmed on the clipboard, in the
+catalogue's format (console: `pmca-console catalog-check --remote --confirm
+--observations contribution.tsv`). Paste that into an issue, with the model
+and firmware version.
+
 ## Improve a translation
 
 Every text of the program lives in one file per language:

@@ -85,6 +85,8 @@ pub struct PropInfo {
     pub enabled: u8,
     /// The current value, little-endian as sent.
     pub current: Vec<u8>,
+    /// The values the camera takes, for an enumeration; empty otherwise.
+    pub values: Vec<Vec<u8>>,
 }
 
 impl PropInfo {
@@ -183,6 +185,19 @@ pub fn object<D: PtpCommands + ?Sized>(dev: &mut D, handle: u32) -> Result<Vec<u
 /// card. The camera has to be in its "PC Remote" USB mode; a camera that does
 /// not offer the file answers [`Error::Unsupported`].
 pub fn read_settings<D: PtpCommands + ?Sized>(dev: &mut D) -> Result<Vec<u8>> {
+    open_remote(dev)?;
+    // Measured on an ILCE-7CR: u8. The description says so where it can be read.
+    let data_type = all_prop_info_raw(dev)
+        .ok()
+        .and_then(|raw| parse_all_prop_info(&raw).ok())
+        .and_then(|props| props.into_iter().find(|p| p.code == prop::SETTINGS_SAVE_ENABLE))
+        .map_or(0x0002, |p| p.data_type);
+    fetch_settings(dev, data_type)
+}
+
+/// The three phases of SDIO_Connect, on a camera that hands out its settings
+/// file. After this, properties can be read and set and the file fetched.
+pub fn open_remote<D: PtpCommands + ?Sized>(dev: &mut D) -> Result<ExtDeviceInfo> {
     for phase in [1, 2] {
         check(connect(dev, phase)?, "SDIO_Connect failed")?;
     }
@@ -191,12 +206,12 @@ pub fn read_settings<D: PtpCommands + ?Sized>(dev: &mut D) -> Result<Vec<u8>> {
         return Err(Error::Unsupported);
     }
     check(connect(dev, 3)?, "SDIO_Connect failed")?;
-    // Measured on an ILCE-7CR: u8. The description says so where it can be read.
-    let data_type = all_prop_info_raw(dev)
-        .ok()
-        .and_then(|raw| parse_all_prop_info(&raw).ok())
-        .and_then(|props| props.into_iter().find(|p| p.code == prop::SETTINGS_SAVE_ENABLE))
-        .map_or(0x0002, |p| p.data_type);
+    Ok(ext)
+}
+
+/// Ask an opened camera for its settings file as it is now, and read it.
+/// `data_type` is that of `SettingsSaveEnable`. Can be repeated.
+pub fn fetch_settings<D: PtpCommands + ?Sized>(dev: &mut D, data_type: u16) -> Result<Vec<u8>> {
     set_prop(dev, prop::SETTINGS_SAVE_ENABLE, data_type, 1)?;
     let start = Instant::now();
     loop {
@@ -303,6 +318,7 @@ fn walk_props(data: &[u8], count: usize, enum_lists: usize) -> Result<Vec<PropIn
         at += current_len;
         let form = *data.get(at).ok_or(Error::Protocol("short PTP dataset"))?;
         at += 1;
+        let mut values = Vec::new();
         match form {
             0 => {}
             1 => {
@@ -311,11 +327,20 @@ fn walk_props(data: &[u8], count: usize, enum_lists: usize) -> Result<Vec<PropIn
                 }
             }
             2 => {
-                for _ in 0..enum_lists {
+                // The first list holds the values that can be set.
+                for list in 0..enum_lists {
                     let n = u16_at(data, at)?;
                     at += 2;
                     for _ in 0..n {
-                        at += value_len(data, at, data_type)?;
+                        let len = value_len(data, at, data_type)?;
+                        if list == 0 {
+                            values.push(
+                                data.get(at..at + len)
+                                    .ok_or(Error::Protocol("short PTP dataset"))?
+                                    .to_vec(),
+                            );
+                        }
+                        at += len;
                     }
                 }
             }
@@ -324,7 +349,7 @@ fn walk_props(data: &[u8], count: usize, enum_lists: usize) -> Result<Vec<PropIn
         if at > data.len() {
             return Err(Error::Protocol("short PTP dataset"));
         }
-        props.push(PropInfo { code, data_type, get_set, enabled, current });
+        props.push(PropInfo { code, data_type, get_set, enabled, current, values });
     }
     if at != data.len() {
         return Err(Error::Protocol("property descriptions do not fill the answer"));
@@ -524,7 +549,10 @@ mod tests {
         let props = parse_all_prop_info(&data).unwrap();
         assert_eq!(props.len(), 2);
         assert_eq!((props[0].code, props[0].data_type, props[0].value()), (0xD271, 4, Some(1)));
+        // Only the settable list is kept.
+        assert_eq!(props[0].values, vec![vec![1, 0], vec![2, 0]]);
         assert_eq!((props[1].code, props[1].value()), (0xD273, Some(7)));
+        assert!(props[1].values.is_empty());
     }
 
     #[test]

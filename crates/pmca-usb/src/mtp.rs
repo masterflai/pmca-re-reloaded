@@ -348,13 +348,14 @@ pub fn parse_device_info(data: &[u8]) -> Result<crate::sony::MtpDeviceInfo> {
     offset = o;
     let (o, model) = parse_string(data, offset)?;
     offset = o;
-    let (o, _version) = parse_string(data, offset)?;
+    let (o, device_version) = parse_string(data, offset)?;
     offset = o;
     let (_o, serial) = parse_string(data, offset)?;
 
     Ok(crate::sony::MtpDeviceInfo {
         manufacturer,
         model,
+        device_version,
         serial_number: serial,
         operations_supported,
         vendor_extension,

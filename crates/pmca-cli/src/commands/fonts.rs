@@ -3,6 +3,26 @@
 
 use crate::*;
 
+/// Check the catalogue through the remote interface of the connected camera.
+pub(crate) fn remote_check_command(
+    l: &Localizer,
+    extended: bool,
+    out: Option<&std::path::Path>,
+    observations: Option<&std::path::Path>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let mut sink = |event: pmca_app::ProgressEvent| println!("{}", event.message);
+    println!("{}", l.tr("remote-check-running"));
+    let report = pmca_app::remote_check::run(l, &mut sink, extended)?;
+    print!("{}", pmca_app::remote_check::report_text(l, &report));
+    if let Some(out) = out {
+        std::fs::write(out, serde_json::to_vec_pretty(&report)?)?;
+    }
+    if let Some(path) = observations {
+        std::fs::write(path, pmca_app::remote_check::contribution(&report))?;
+    }
+    Ok(())
+}
+
 /// Check the catalogue against the connected camera or a backup file.
 pub(crate) fn catalog_check_command(
     l: &Localizer,

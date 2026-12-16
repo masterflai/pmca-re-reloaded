@@ -398,10 +398,29 @@ pub(crate) enum Command {
     /// backup must hold the property, with the expected size, factory value
     /// and a value the setting can take. Shows the places that do not fit;
     /// `--all` shows every one.
+    ///
+    /// `--remote` checks through the camera's remote interface instead (USB
+    /// mode "PC Remote"): it changes picture settings one at a time, reads
+    /// which record of the settings file changed, and sets each back. Needs
+    /// `--confirm`.
     CatalogCheck {
         /// A `Backup.bin` to check instead of the connected camera.
-        #[arg(long, value_name = "FILE")]
+        #[arg(long, value_name = "FILE", conflicts_with = "remote")]
         file: Option<PathBuf>,
+        /// Check through the remote interface, changing settings for a moment.
+        #[arg(long, requires = "confirm")]
+        remote: bool,
+        /// With `--remote`: try every setting the camera offers, not only
+        /// picture settings (never connection, storage or lens).
+        #[arg(long, requires = "remote")]
+        extended: bool,
+        /// Confirm changing settings for a moment.
+        #[arg(long)]
+        confirm: bool,
+        /// With `--remote`: write the confirmed places in the catalogue's
+        /// formats, to contribute them.
+        #[arg(long, value_name = "FILE", requires = "remote")]
+        observations: Option<PathBuf>,
         /// The firmware version the backup is from, when checking a file.
         #[arg(long, value_name = "VERSION", requires = "file")]
         firmware: Option<String>,

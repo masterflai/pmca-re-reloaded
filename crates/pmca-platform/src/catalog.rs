@@ -23,6 +23,43 @@ const SETTINGS_HEADER: &str = "#pmca-settings/1";
 const LOCATIONS_HEADER: &str = "#pmca-locations/1";
 const OBSERVATIONS_HEADER: &str = "#pmca-observations/1";
 const BUILDS_HEADER: &str = "#pmca-builds/1";
+const CONFIRMED_HEADER: &str = "#pmca-confirmed/1";
+
+/// Add observations to places already in the catalogue:
+/// `key<TAB>model<TAB>firmware<TAB>record`. The place is the one the catalogue
+/// resolves for that model and version; there has to be one, and the record
+/// has to be an observation the catalogue holds.
+pub fn parse_confirmed(catalog: &mut Catalog, text: &str) -> Result<(), String> {
+    for (row, f) in rows(text, CONFIRMED_HEADER)? {
+        let err = |what: &str| format!("confirmed row {row}: {what}");
+        let [key, model, firmware, record] = f[..] else {
+            return Err(err("expected 4 fields"));
+        };
+        if !catalog.observations.contains_key(record) {
+            return Err(err(&format!("unknown observation `{record}`")));
+        }
+        let camera = CameraKey {
+            model: Some(model.to_string()),
+            firmware: Some(firmware.to_string()),
+            build: None,
+            platform: None,
+        };
+        let at = catalog
+            .resolve(key, &camera)
+            .filter(|r| r.doubt.is_none())
+            .map(|r| std::ptr::from_ref(r.location))
+            .ok_or_else(|| err("no settled place for this model and version"))?;
+        let location = catalog
+            .locations
+            .iter_mut()
+            .find(|l| std::ptr::eq(*l, at))
+            .ok_or_else(|| err("place not found"))?;
+        if !location.records.iter().any(|r| r == record) {
+            location.records.push(record.to_string());
+        }
+    }
+    Ok(())
+}
 
 /// Read the table of build strings: `model<TAB>build<TAB>firmware`.
 pub fn parse_builds(catalog: &mut Catalog, text: &str) -> Result<(), String> {
@@ -586,6 +623,7 @@ pub fn catalog() -> &'static Catalog {
         ])
         .and_then(|mut c| {
             parse_builds(&mut c, include_str!("../data/derived/builds.tsv"))?;
+            parse_confirmed(&mut c, include_str!("../data/confirmed.tsv"))?;
             Ok(c)
         })
         .expect("the shipped catalogue is checked by the tests")
@@ -780,6 +818,16 @@ mod tests {
         let s = c.setting("gridLineDisplay").unwrap();
         assert!(s.label.as_deref().is_some_and(|l| l.ends_with("Grid Line Display")));
         assert!(c.observations_of(at("6.02").location).all(|o| o.method == Method::Derived));
+    }
+
+    #[test]
+    fn a_place_confirmed_on_the_camera_cites_that_test() {
+        let c = catalog();
+        let r = c.resolve("whiteBalance", &camera("ILCE-7CR", Some("2.01"))).unwrap();
+        let methods: Vec<Method> = c.observations_of(r.location).map(|o| o.method).collect();
+        assert!(methods.contains(&Method::Derived) && methods.contains(&Method::Camera));
+        let other = c.resolve("whiteBalance", &camera("ILCE-7M4", Some("6.02"))).unwrap();
+        assert!(c.observations_of(other.location).all(|o| o.method == Method::Derived));
     }
 
     #[test]
