@@ -566,6 +566,7 @@ pub fn run() {
             analysis_restore,
             analysis_cross_check,
             analysis_export,
+            analysis_contribution,
             analysis_discard,
             analysis_pending,
             analysis_restore_pending,

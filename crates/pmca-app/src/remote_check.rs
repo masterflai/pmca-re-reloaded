@@ -296,33 +296,32 @@ pub fn run(l: &Localizer, sink: &mut dyn ProgressSink, extended: bool) -> Result
     Ok(RemoteCheck { model: parsed.model, firmware, rows })
 }
 
-/// The confirmed places in the catalogue's formats, ready to contribute: one
-/// observation row, then one `confirmed` row per setting whose place the
-/// camera showed, dated today.
+/// The places the camera showed, in the catalogue's formats, ready to
+/// contribute (see `contribution.rs`), dated today.
 #[must_use]
 pub fn contribution(report: &RemoteCheck) -> String {
-    let stamp = crate::analysis::report::timestamp();
-    let date = stamp.get(..10).unwrap_or(&stamp);
-    let record = format!("remote-{}-{}-{date}", report.model, report.firmware);
-    let mut keys: Vec<&str> = report
+    let camera = pmca_platform::catalog::CameraKey {
+        model: Some(report.model.clone()),
+        firmware: Some(report.firmware.clone()).filter(|f| !f.is_empty() && f != "?"),
+        build: None,
+        platform: crate::devices::arch_of(&report.model).map(String::from),
+    };
+    // Only places the catalogue names: the others change with many settings.
+    let ids: Vec<u32> = report
         .rows
         .iter()
-        .flat_map(|r| r.changed.iter().filter_map(|c| c.key.as_deref()))
+        .flat_map(|r| r.changed.iter().filter(|c| c.key.is_some()))
+        .filter_map(|c| u32::from_str_radix(c.id.trim_start_matches("0x"), 16).ok())
         .collect();
-    keys.sort_unstable();
-    keys.dedup();
-    let mut out = format!(
-        "# observations.tsv\n{record}\t{}\t{}\t{date}\tcamera\tcatalogue check over the remote interface\t\
-         Changing the setting through the camera's remote interface changed this value; it was set back afterwards.\n\
-         # confirmed.tsv\n",
-        report.model, report.firmware
-    );
-    for key in keys {
-        out.push_str(&format!("{key}\t{}\t{}\t{record}\n", report.model, report.firmware));
-    }
-    out
+    crate::contribution::render(&crate::contribution::Finding {
+        kind: "remote",
+        camera: &camera,
+        source: "catalogue check over the remote interface",
+        text: "Changing the setting through the camera's remote interface changed this value; it was set back afterwards.",
+        ids: &ids,
+        notes: &[],
+    })
 }
-
 /// The report as text.
 #[must_use]
 pub fn report_text(l: &Localizer, report: &RemoteCheck) -> String {
@@ -417,7 +416,7 @@ mod tests {
         };
         let text = contribution(&report);
         assert_eq!(text.matches("whiteBalance\tILCE-7CR\t2.01\tremote-ILCE-7CR-2.01-").count(), 1);
-        assert!(text.contains("\tcamera\t"));
+        assert!(text.contains("\tanalysis\t"));
     }
 
     #[test]

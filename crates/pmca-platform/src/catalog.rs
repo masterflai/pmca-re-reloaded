@@ -158,7 +158,7 @@ pub enum Method {
     Community,
     /// A settings file and a backup of the same camera.
     Camset,
-    /// The toolkit's function analysis.
+    /// The toolkit's function analysis or remote check, run by anyone.
     Analysis,
     /// Our own hardware test.
     Camera,

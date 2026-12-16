@@ -199,7 +199,9 @@ value the setting can take. With the camera's USB mode on "PC Remote", *Check
 through the remote interface* (console: `pmca-console catalog-check --remote
 --confirm`) goes further: it changes picture settings such as white balance
 or ISO one by one through Sony's remote interface, sees which place in the
-camera's settings changes, and sets each back.
+camera's settings changes, and sets each back. The function analysis names,
+for every place that followed the menu, the setting the catalogue places
+there and whether that is settled for this camera.
 
 **Chinese menu fonts** — many Japanese-region cameras lack the two fonts the
 menu draws Chinese in, and restart when the language list scrolls to Chinese.

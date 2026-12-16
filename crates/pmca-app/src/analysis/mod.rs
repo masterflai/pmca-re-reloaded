@@ -142,6 +142,10 @@ pub struct CandidateView {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[cfg_attr(test, ts(optional))]
     pub fw_name: Option<crate::names::FwName>,
+    /// The setting the program's catalogue places here on this camera.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
+    pub origin: Option<crate::memory::SettingOrigin>,
     /// Reset value as hex, for small values that have one.
     pub reset: Option<String>,
     /// Whether menu values and property values correspond one to one.
@@ -407,6 +411,8 @@ pub struct AnalysisRun {
     key: Option<String>,
     /// What firmware name tables need to know about the camera.
     names: Option<crate::names::CameraKey>,
+    /// The camera as the settings catalogue tells cameras apart.
+    catalog_camera: pmca_platform::catalog::CameraKey,
     steps: Vec<StepRecord>,
     write: Option<WriteTest>,
     cross_checks: Vec<CrossCheckView>,
@@ -574,6 +580,36 @@ mod tests {
         assert_eq!(preview.id, "0x00020001");
         assert_eq!((preview.old_hex.as_str(), preview.new_hex.as_str()), ("00", "01"));
         assert_eq!(preview.new_label, "High");
+    }
+
+    #[test]
+    fn a_contribution_confirms_a_known_place_and_lists_an_unknown_one() {
+        let l = Localizer::new("en-US");
+        let values = vec!["JPEG".to_string(), "RAW".to_string(), "RAW+JPEG".to_string()];
+        let mut r = AnalysisRun::new(&l, "File format", &values, false).unwrap();
+        assert!(r.contribution().is_none());
+        for v in [0u8, 1, 2, 0] {
+            r.add_image(
+                &l,
+                image(&[
+                    (0x003e_0005, 0x01, b"ILCE-6000\0\0\0\0\0\0\0"),
+                    (0x0107_0013, 0x40, &[v]),
+                    (SETTING, 0x40, &[v + 4]),
+                ]),
+                None,
+            )
+            .unwrap();
+        }
+        let eval = r.evaluate(&l);
+        let known = eval.candidates.iter().find(|c| c.id == "0x01070013").unwrap();
+        assert_eq!(known.origin.as_ref().map(|o| o.key.as_str()), Some("fileFormat"));
+
+        let text = r.contribution().unwrap();
+        assert!(text.contains("\tanalysis\tfunction analysis: File format\t"));
+        assert!(text.contains("# confirmed.tsv\nfileFormat\tILCE-6000\t\tanalysis-ILCE-6000-"));
+        assert!(text.contains(
+            "# 0x00020001 size 1 (File format): JPEG=04, RAW=05, RAW+JPEG=06, JPEG=04\n"
+        ));
     }
 
     #[test]

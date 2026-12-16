@@ -95,6 +95,7 @@ pub(crate) fn analyze_command(
     values: &[String],
     write_test: bool,
     out: Option<&std::path::Path>,
+    observations: Option<&std::path::Path>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let mut run = pmca_app::analysis::AnalysisRun::new(l, setting, values, write_test)?;
 
@@ -124,6 +125,13 @@ pub(crate) fn analyze_command(
     if let Some(out) = out {
         std::fs::write(out, run.report_json()?)?;
         println!("{}", l.tr_arg("analysis-report-saved", "path", &out.display().to_string()));
+    }
+    if let (Some(path), Some(text)) = (observations, run.contribution()) {
+        std::fs::write(path, text)?;
+        println!(
+            "{}",
+            l.tr_arg("analysis-contribution-saved", "path", &path.display().to_string())
+        );
     }
     match saved {
         Ok(path) => {
@@ -186,6 +194,7 @@ pub(crate) fn analyze_steps(
             "analysis-candidate-inconsistent"
         });
         print_analysis_values(c, &fit);
+        print_origin(l, c);
     }
     if eval.candidates.is_empty() && !eval.changed.is_empty() {
         println!("{}", l.tr("analysis-changed-hint"));
@@ -311,6 +320,34 @@ pub(crate) fn print_analysis_values(c: &pmca_app::analysis::CandidateView, note:
         };
         println!("      {:<24} {shown}", v.label);
     }
+}
+
+/// What the settings catalogue places at a candidate on this camera.
+fn print_origin(l: &Localizer, c: &pmca_app::analysis::CandidateView) {
+    let Some(origin) = &c.origin else { return };
+    let translated = l.tr(&origin.label_key);
+    let label = if translated == origin.label_key {
+        origin.label.as_deref().unwrap_or(&origin.key)
+    } else {
+        &translated
+    };
+    let state = match origin.doubt.as_deref() {
+        None => l.tr("memory-detail-origin-settled"),
+        Some(d) => {
+            let kebab: String = d
+                .chars()
+                .flat_map(|ch| {
+                    if ch.is_ascii_uppercase() {
+                        vec!['-', ch.to_ascii_lowercase()]
+                    } else {
+                        vec![ch]
+                    }
+                })
+                .collect();
+            l.tr(&format!("memory-detail-origin-doubt-{kebab}"))
+        }
+    };
+    println!("      {}: {label} ({state})", l.tr("memory-detail-origin"));
 }
 
 /// Write back what an interrupted write test left on the camera.

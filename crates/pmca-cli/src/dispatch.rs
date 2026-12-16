@@ -347,12 +347,19 @@ pub(crate) fn run(
             };
             tweaks_command(l, enable, disable, set, *accept_caution, write)?;
         }
-        Command::Analyze { setting, values, write_test, out, restore } => {
+        Command::Analyze { setting, values, write_test, out, observations, restore } => {
             if *restore {
                 analyze_restore_command(l)?;
             } else {
                 let setting = setting.as_deref().unwrap_or_default();
-                analyze_command(l, setting, values, *write_test, out.as_deref())?;
+                analyze_command(
+                    l,
+                    setting,
+                    values,
+                    *write_test,
+                    out.as_deref(),
+                    observations.as_deref(),
+                )?;
             }
         }
         Command::Backup { save, restore, other_camera, .. } => {
