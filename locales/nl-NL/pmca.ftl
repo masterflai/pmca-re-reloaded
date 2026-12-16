@@ -232,6 +232,7 @@ install-switching = Overschakelen naar de app-installatiemodus…
 install-disabled = De camera weigerde de app-installatiemodus te openen. Meestal ligt dat aan de instelling „USB-app-installatieprogramma inschakelen”: die moet onder „Aanpassingen” worden ingeschakeld.
 install-stays-app-mode = De camera blijft in de app-installatiemodus, waarin nog meer apps geïnstalleerd kunnen worden. Maak voor alle andere functies de USB-kabel los en schakel de camera uit en weer in.
 err-usb-app-install-mode = De camera staat nog in de app-installatiemodus en accepteert daarin alleen app-installaties. Maak de USB-kabel los en schakel de camera daarna uit en weer in — opnieuw starten met de kabel aangesloten brengt het toestel meteen terug in deze modus.
+err-usb-remote-mode = De camera staat in de USB-modus „PC-afstandsbediening”, van waaruit ze hiervoor niet kan worden omgeschakeld. Zet op de camera USB-verbinding op „Auto”, koppel daarna de kabel los en sluit hem opnieuw aan.
 install-switch-wait = Wachten tot de camera opnieuw verbinding maakt in de app-installatiemodus…
 install-switch-timeout = Time-out tijdens het wachten tot de camera de app-installatiemodus opent. Voer de opdracht opnieuw uit zodra het toestel weer verbonden is.
 install-bad-mode = De camera kan in deze modus niet worden gebruikt. Schakel het toestel naar de MTP- of massaopslagmodus.

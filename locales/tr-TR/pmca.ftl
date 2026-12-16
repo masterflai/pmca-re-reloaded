@@ -230,6 +230,7 @@ install-switching = Uygulama kurulum kipine geçiliyor…
 install-disabled = Kamera uygulama kurulum kipine girmeyi reddetti. Bunun nedeni genellikle “USB uygulama kurucusunu etkinleştir” ayarıdır: bu ayarın “İnce ayarlar” altında açık olması gerekir.
 install-stays-app-mode = Kamera, başka uygulamaların da kurulabildiği uygulama kurulum kipinde kalır. Diğer tüm işlevler için USB kablosunu çıkarın, ardından kamerayı kapatıp yeniden açın.
 err-usb-app-install-mode = Kamera hâlâ uygulama kurulum kipinde ve bu kipte yalnızca uygulama kurulumlarını kabul ediyor. USB kablosunu çıkarın, ardından kamerayı kapatıp yeniden açın — kablo takılıyken yeniden başlatılırsa doğrudan bu kipe geri döner.
+err-usb-remote-mode = Kamera, bunun için geçiş yapılamayan “PC Uzaktan Kumanda” USB kipinde. Kamerada USB Bağlantısı'nı “Otomatik” olarak ayarlayın, ardından kabloyu çıkarıp yeniden takın.
 install-switch-wait = Kameranın uygulama kurulum kipinde yeniden bağlanması bekleniyor…
 install-switch-timeout = Kameranın uygulama kurulum kipine girmesi beklenirken süre doldu. Kamera yeniden bağlandıktan sonra komutu tekrar çalıştırın.
 install-bad-mode = Kamera bu kipte kullanılamaz. Lütfen MTP ya da yığın depolama kipine geçirin.
