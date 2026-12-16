@@ -16,6 +16,7 @@ language	system	array	none
 usbAppInstaller	apps	flag	none	
 appMenu	apps	flag	none	
 fileFormat	still	choice	none	0=jpeg 1=raw 2=rawJpeg
+jpegQualityBionzX	still	choice	none	0=standard 1=fine 2=extraFine
 photographer1	owner	text	owner	
 photographer2	owner	text	owner	
 copyright1	owner	text	owner	
