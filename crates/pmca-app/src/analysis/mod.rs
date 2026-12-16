@@ -420,6 +420,7 @@ pub struct AnalysisRun {
 }
 
 mod cross_check;
+pub mod group;
 mod permission;
 mod reference;
 pub(crate) mod report;
@@ -442,7 +443,7 @@ mod tests {
     use super::*;
 
     /// A minimal backup image holding the given properties.
-    fn image(entries: &[(u32, u16, &[u8])]) -> Vec<u8> {
+    pub(super) fn image(entries: &[(u32, u16, &[u8])]) -> Vec<u8> {
         let num_subsystems: usize =
             entries.iter().map(|(id, ..)| (id >> 16) as usize + 1).max().unwrap_or(1);
         let mut counts = vec![0u16; num_subsystems];

@@ -24,7 +24,9 @@ for each menu choice, and what the menu calls them. At the end of a function
 analysis, *Copy contribution* (console: `pmca-console analyze ...
 --observations contribution.tsv`) gives all of that in the catalogue's
 format; check first that a place the catalogue names is the setting you
-changed. A public report like this
+changed. To find many settings at once, `pmca-console analyze-group
+--setting "Name=first,second" … --observations contribution.tsv` switches
+up to 20 of them in at most eight snapshots. A public report like this
 is enough for the setting to be added to the program's catalogue
 ([`crates/pmca-platform/data`](crates/pmca-platform/data)), credited to you.
 Describe what you observed in your own words.

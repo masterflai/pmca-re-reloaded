@@ -1342,6 +1342,18 @@ err-internal = Ocorreu um erro interno. Isso é um defeito do aplicativo.
 ## Function analysis
 nav-analysis = Análise
 analysis-title = Análise de funções
+group-title = Análise em grupo
+group-plan = { $count } configurações, { $total } leituras. Cada configuração alterna entre seus dois valores; antes de cada leitura é indicado quais trocar.
+group-do-prepare = PREPARAÇÃO: 1. No menu da câmera, ajuste cada configuração abaixo para o valor indicado e saia do menu com o botão MENU. 2. Deixe a câmera ligada. 3. Conecte o cabo e escolha “Armazenamento em massa (MSC)” na câmera.
+group-do-change = SUA VEZ: 1. Desconecte o cabo. 2. No menu da câmera, ajuste exatamente estas configurações para os valores indicados, não mude mais nada e saia do menu com o botão MENU. 3. Conecte o cabo novamente e escolha “Armazenamento em massa (MSC)”.
+group-retry = Não foi possível ler a câmera. As leituras já feitas são mantidas. 1. Desligue e ligue a câmera; se ela ainda mostrar “Verifique o dispositivo conectado”, retire a bateria por um instante. 2. Verifique se as configurações ainda mostram os últimos valores pedidos. 3. Conecte o cabo, escolha “Armazenamento em massa (MSC)” e pressione Enter.
+group-result = Valores comparados: { $compared }. Alterados sozinhos: { $running }.
+group-none = { $setting }: nenhum valor acompanhou esta configuração.
+group-inconsistent = valores não uniformes
+group-catalog = catálogo: { $key }
+group-unmatched = { $id } mudou, mas em nenhum padrão de configuração.
+group-hint = Talvez “{ $setting }” não tenha sido trocado como pedido antes da leitura { $snapshot }.
+group-invalid-settings = Informe de 1 a { $max } configurações, cada uma como Nome=primeiro valor,segundo valor, com nomes diferentes e dois valores diferentes.
 analysis-own-hardware = Use somente na sua própria câmera. O próprio modo de serviço já é uma intervenção que a Sony não prevê; a responsabilidade é sua.
 analysis-explanation-toggle = Explicação: finalidade, procedimento, riscos
 analysis-purpose-heading = Para que serve?

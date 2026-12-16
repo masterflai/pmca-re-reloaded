@@ -1342,6 +1342,18 @@ err-internal = Se produjo un error interno. Se trata de un fallo de la aplicaci�
 ## Function analysis
 nav-analysis = Análisis
 analysis-title = Análisis de funciones
+group-title = Análisis en grupo
+group-plan = { $count } ajustes, { $total } lecturas. Cada ajuste se alterna entre sus dos valores; antes de cada lectura se indica cuáles cambiar.
+group-do-prepare = PREPARACIÓN: 1. En el menú de la cámara, ponga cada ajuste de abajo en el valor indicado y salga del menú con el botón MENU. 2. Deje la cámara encendida. 3. Conecte el cable y elija «Almacenamiento masivo (MSC)» en la cámara.
+group-do-change = SU TURNO: 1. Desconecte el cable. 2. En el menú de la cámara, ponga exactamente estos ajustes en los valores indicados, no cambie nada más y salga del menú con el botón MENU. 3. Vuelva a conectar el cable y elija «Almacenamiento masivo (MSC)».
+group-retry = No se pudo leer la cámara. Las lecturas hechas se conservan. 1. Apague y encienda la cámara; si sigue mostrando «Compruebe el dispositivo conectado», quite la batería un momento. 2. Compruebe que los ajustes siguen mostrando los últimos valores pedidos. 3. Conecte el cable, elija «Almacenamiento masivo (MSC)» y pulse Intro.
+group-result = Valores comparados: { $compared }. Cambiados por sí solos: { $running }.
+group-none = { $setting }: ningún valor siguió este ajuste.
+group-inconsistent = valores no uniformes
+group-catalog = catálogo: { $key }
+group-unmatched = { $id } cambió, pero en ningún patrón de ajuste.
+group-hint = Quizá «{ $setting }» no se cambió como se pidió antes de la lectura { $snapshot }.
+group-invalid-settings = Indique de 1 a { $max } ajustes, cada uno como Nombre=primer valor,segundo valor, con nombres distintos y dos valores distintos.
 analysis-own-hardware = Úsela solo en su propia cámara. El modo de servicio ya es una intervención que Sony no prevé; la responsabilidad es suya.
 analysis-explanation-toggle = Explicación: finalidad, procedimiento, riesgos
 analysis-purpose-heading = ¿Para qué sirve?

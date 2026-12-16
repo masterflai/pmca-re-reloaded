@@ -1341,6 +1341,18 @@ err-internal = Došlo k vnitřní chybě. Jde o chybu v aplikaci.
 ## Function analysis
 nav-analysis = Analýza
 analysis-title = Analýza funkcí
+group-title = Skupinová analýza
+group-plan = { $count } nastavení, { $total } snímků paměti. Každé nastavení se přepíná mezi svými dvěma hodnotami; před každým snímkem uvidíte, která přepnout.
+group-do-prepare = PŘÍPRAVA: 1. V nabídce fotoaparátu nastavte každé nastavení níže na uvedenou hodnotu a nabídku opusťte tlačítkem MENU. 2. Nechte fotoaparát zapnutý. 3. Připojte kabel a na fotoaparátu zvolte „Hromadné ukládání (MSC)“.
+group-do-change = VÁŠ KROK: 1. Odpojte kabel. 2. V nabídce fotoaparátu nastavte právě tato nastavení na uvedené hodnoty, nic jiného neměňte a nabídku opusťte tlačítkem MENU. 3. Kabel znovu připojte a zvolte „Hromadné ukládání (MSC)“.
+group-retry = Fotoaparát se nepodařilo načíst. Dosavadní snímky zůstávají zachovány. 1. Vypněte a znovu zapněte fotoaparát; pokud stále ukazuje „Zkontrolujte připojené zařízení“, na chvíli vyjměte baterii. 2. Zkontrolujte, že nastavení stále ukazují naposledy požadované hodnoty. 3. Připojte kabel, zvolte „Hromadné ukládání (MSC)“ a stiskněte Enter.
+group-result = Porovnané hodnoty: { $compared }. Změněné samy od sebe: { $running }.
+group-none = { $setting }: tomuto nastavení nesledovala žádná hodnota.
+group-inconsistent = hodnoty nejsou jednotné
+group-catalog = katalog: { $key }
+group-unmatched = { $id } se změnila, ale podle žádného vzoru nastavení.
+group-hint = Možná nebylo „{ $setting }“ před snímkem { $snapshot } přepnuto podle pokynu.
+group-invalid-settings = Zadejte 1 až { $max } nastavení, každé jako Název=první hodnota,druhá hodnota, s různými názvy a dvěma různými hodnotami.
 analysis-own-hardware = Používejte ji jen na vlastním fotoaparátu. Už samotný servisní režim je zásah, se kterým Sony nepočítá; odpovědnost nesete vy.
 analysis-explanation-toggle = Vysvětlení: účel, průběh, rizika
 analysis-purpose-heading = K čemu slouží?

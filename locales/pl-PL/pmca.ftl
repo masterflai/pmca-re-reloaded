@@ -1341,6 +1341,18 @@ err-internal = Wystąpił błąd wewnętrzny. To jest błąd w aplikacji.
 ## Function analysis
 nav-analysis = Analiza
 analysis-title = Analiza funkcji
+group-title = Analiza grupowa
+group-plan = { $count } ustawień, { $total } odczytów. Każde ustawienie jest przełączane między swoimi dwiema wartościami; przed każdym odczytem zobaczysz, które przełączyć.
+group-do-prepare = PRZYGOTOWANIE: 1. W menu aparatu ustaw każde poniższe ustawienie na podaną wartość i opuść menu przyciskiem MENU. 2. Pozostaw aparat włączony. 3. Podłącz kabel i wybierz w aparacie „Pamięć masowa (MSC)”.
+group-do-change = TWOJA KOLEJ: 1. Odłącz kabel. 2. W menu aparatu ustaw dokładnie te ustawienia na podane wartości, nic innego nie zmieniaj i opuść menu przyciskiem MENU. 3. Podłącz kabel ponownie i wybierz „Pamięć masowa (MSC)”.
+group-retry = Nie udało się odczytać aparatu. Dotychczasowe odczyty zostają zachowane. 1. Wyłącz i włącz aparat; jeśli nadal pokazuje „Sprawdź podłączone urządzenie”, wyjmij na chwilę akumulator. 2. Sprawdź, czy ustawienia nadal pokazują ostatnio wymagane wartości. 3. Podłącz kabel, wybierz „Pamięć masowa (MSC)” i naciśnij Enter.
+group-result = Porównane wartości: { $compared }. Zmienione samoczynnie: { $running }.
+group-none = { $setting }: żadna wartość nie podążała za tym ustawieniem.
+group-inconsistent = wartości niejednolite
+group-catalog = katalog: { $key }
+group-unmatched = { $id } zmieniła się, ale według żadnego wzorca ustawienia.
+group-hint = Możliwe, że „{ $setting }” nie zostało przełączone zgodnie z poleceniem przed odczytem { $snapshot }.
+group-invalid-settings = Podaj od 1 do { $max } ustawień, każde jako Nazwa=pierwsza wartość,druga wartość, o różnych nazwach i dwóch różnych wartościach.
 analysis-own-hardware = Używaj jej tylko na własnym aparacie. Już sam tryb serwisowy jest ingerencją, której Sony nie przewiduje; odpowiedzialność spoczywa na Tobie.
 analysis-explanation-toggle = Wyjaśnienie: cel, przebieg, ryzyko
 analysis-purpose-heading = Do czego służy?

@@ -1334,6 +1334,18 @@ err-internal = 发生内部错误。这是应用程序的缺陷。
 ## Function analysis
 nav-analysis = 分析
 analysis-title = 功能分析
+group-title = 分组分析
+group-plan = { $count } 项设置，读取 { $total } 次。每项设置在两个值之间切换；每次读取前会提示要切换哪些设置。
+group-do-prepare = 准备：1. 在相机菜单中将下面每项设置调到所示的值，然后用 MENU 按钮退出菜单。2. 保持相机开机。3. 连接数据线，并在相机上选择“大容量存储 (MSC)”。
+group-do-change = 轮到您：1. 拔下数据线。2. 在相机菜单中只把这些设置调到所示的值，不要改动其他设置，然后用 MENU 按钮退出菜单。3. 重新连接数据线并选择“大容量存储 (MSC)”。
+group-retry = 无法读取相机。已完成的读取会保留。1. 关闭相机再重新开机；如果仍显示“请检查连接的设备”，请短暂取出电池。2. 检查各项设置是否仍为上次要求的值。3. 连接数据线，选择“大容量存储 (MSC)”，然后按 Enter。
+group-result = 已比较的值：{ $compared }。自行变化的值：{ $running }。
+group-none = { $setting }：没有值随此设置变化。
+group-inconsistent = 值不一致
+group-catalog = 目录：{ $key }
+group-unmatched = { $id } 发生了变化，但不符合任何设置的模式。
+group-hint = 可能在第 { $snapshot } 次读取前没有按要求切换“{ $setting }”。
+group-invalid-settings = 请提供 1 到 { $max } 项设置，每项写成 名称=第一个值,第二个值，名称各不相同，两个值也不同。
 analysis-own-hardware = 仅在您自己的相机上使用。服务模式本身就是 Sony 未预期的操作；责任由您承担。
 analysis-explanation-toggle = 说明：用途、流程、风险
 analysis-purpose-heading = 用途是什么？

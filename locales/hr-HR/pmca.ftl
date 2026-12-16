@@ -1341,6 +1341,18 @@ err-internal = Došlo je do interne pogreške. Riječ je o programskoj pogrešci
 ## Function analysis
 nav-analysis = Analiza
 analysis-title = Analiza funkcija
+group-title = Grupna analiza
+group-plan = { $count } postavki, { $total } očitanja. Svaka se postavka prebacuje između svoje dvije vrijednosti; prije svakog očitanja vidjet ćete koje prebaciti.
+group-do-prepare = PRIPREMA: 1. U izborniku fotoaparata postavite svaku postavku ispod na navedenu vrijednost i izađite iz izbornika tipkom MENU. 2. Ostavite fotoaparat uključen. 3. Priključite kabel i na fotoaparatu odaberite „Masovna pohrana (MSC)“.
+group-do-change = VAŠ KORAK: 1. Odspojite kabel. 2. U izborniku fotoaparata postavite točno ove postavke na navedene vrijednosti, ništa drugo ne mijenjajte i izađite iz izbornika tipkom MENU. 3. Ponovno priključite kabel i odaberite „Masovna pohrana (MSC)“.
+group-retry = Fotoaparat se nije mogao očitati. Dosadašnja očitanja ostaju sačuvana. 1. Isključite i ponovno uključite fotoaparat; ako i dalje prikazuje „Provjerite priključeni uređaj“, nakratko izvadite bateriju. 2. Provjerite prikazuju li postavke još zadnje tražene vrijednosti. 3. Priključite kabel, odaberite „Masovna pohrana (MSC)“ i pritisnite Enter.
+group-result = Uspoređene vrijednosti: { $compared }. Promijenjene same od sebe: { $running }.
+group-none = { $setting }: nijedna vrijednost nije pratila ovu postavku.
+group-inconsistent = vrijednosti nisu ujednačene
+group-catalog = katalog: { $key }
+group-unmatched = { $id } se promijenila, ali ni po jednom uzorku postavke.
+group-hint = Možda „{ $setting }“ nije prebačena kako je traženo prije očitanja { $snapshot }.
+group-invalid-settings = Navedite od 1 do { $max } postavki, svaku kao Naziv=prva vrijednost,druga vrijednost, s različitim nazivima i dvije različite vrijednosti.
 analysis-own-hardware = Koristite je samo na vlastitom fotoaparatu. Već je servisni način zahvat koji Sony ne predviđa; odgovornost je vaša.
 analysis-explanation-toggle = Objašnjenje: svrha, tijek, rizici
 analysis-purpose-heading = Čemu služi?
