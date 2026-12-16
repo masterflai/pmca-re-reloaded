@@ -92,6 +92,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Windows: when a camera stops answering mid-session, Windows can block its
+  USB port until it restarts; the camera then shows up only as an unknown USB
+  device. Instead of "No camera found", the console and the app now say that
+  Windows could not set up a connected USB device and advise another USB port
+  or a restart of Windows. The device's instance id and problem code are
+  appended.
+
 - Tweaks: on such cameras, the language switch now confirms the Chinese fonts
   are present and then offers Chinese without the precaution; the check never
   got an answer there before.

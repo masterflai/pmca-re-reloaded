@@ -159,6 +159,14 @@ pub fn device_present(hardware_id: &str) -> bool {
     }
 }
 
+/// Plugged-in USB devices Windows could not set up, possibly the camera.
+///
+/// Each entry is the placeholder node's instance id with its problem code.
+/// Needs no rights.
+pub fn failed_enumerations() -> Vec<String> {
+    setup::failed_enumerations()
+}
+
 /// Whether a device has to be rebound before raw USB transfers reach it.
 ///
 /// `current_driver` is the lower-cased OS driver name, as
