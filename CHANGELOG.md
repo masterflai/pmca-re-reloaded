@@ -100,12 +100,13 @@ All notable changes to this project are documented here. The format follows
   settings catalogue and name tables left them out before; the DSC-HX400V
   did not get the RAW+JPEG tweak it was found on. The names that belong
   together are checked on many models.
-- Windows: when a camera stops answering mid-session, Windows can block its
-  USB port until it restarts; the camera then shows up only as an unknown USB
-  device. Instead of "No camera found", the console and the app now say that
-  Windows could not set up a connected USB device and advise another USB port
-  or a restart of Windows. The device's instance id and problem code are
-  appended.
+- Windows: when a camera drops off the bus by itself, for example after an
+  interrupted session, it can stop answering until its battery is taken out;
+  Windows then shows only an unknown USB device. Instead of "No camera
+  found", the console and the app now say that Windows could not set up a
+  connected USB device and advise taking out the camera's battery for a few
+  seconds, then another USB port or a restart of Windows. The device's
+  instance id and problem code are appended.
 - Function analysis in the console: when the camera stops answering at a
   snapshot (it then often shows "Check the connected device"), the run is no
   longer lost. The console explains how to restart the camera and reads that

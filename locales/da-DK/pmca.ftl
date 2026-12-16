@@ -1298,7 +1298,7 @@ camset-no-changes = Begge filer indeholder de samme værdier.
 # Der findes bevidst ingen `err-operation`: den kode markerer en meddelelse,
 # som backenden allerede har oversat, og som skal vises uændret.
 err-usb-no-device = Intet kamera fundet. Tilslut et kamera, og tænd det. Bliver kameraets display ved med at vise, at det opretter forbindelse, når kameraet ikke frem til computeren: Brug et datakabel i stedet for et rent opladerkabel, tilslut kameraet direkte uden hub eller adapter, og sluk og tænd det igen; hjælper det ikke, så tag batteriet ud et øjeblik. Via et datakabel registreres også et slukket kamera og meldes som ikke klar; vises denne meddelelse også, når kameraet er slukket, overfører kablet sandsynligvis ikke data.
-err-usb-enumeration-failed = En USB-enhed er tilsluttet, men Windows kunne ikke konfigurere den. Det er sandsynligvis kameraet: Efter en afbrudt forbindelse kan Windows blokere USB-porten. Tag kameraet ud, og slut det til en anden USB-port; hjælper det ikke, så genstart Windows.
+err-usb-enumeration-failed = En USB-enhed er tilsluttet, men Windows kunne ikke konfigurere den. Det er sandsynligvis kameraet, som kan holde op med at svare efter en afbrudt forbindelse. Tag det ud, sluk det, og tag batteriet ud i nogle sekunder; tilslut det derefter igen. Hjælper det ikke, så brug en anden USB-port eller genstart Windows.
 err-usb-camera-not-ready = Kameraet er tilsluttet, men ikke klar: Det er slukket eller venter på skærmen på, at USB-tilstanden vælges. Tænd det, eller vælg „Masselager (MSC)“ på kameraet.
 camera-choose-usb-mode = Kameraet venter på, at USB-tilstanden vælges. Vælg „Masselager (MSC)“ på kameraet.
 err-usb-too-many-devices = Der er tilsluttet mere end ét kamera. Frakobl alle undtagen det, du vil arbejde med.
