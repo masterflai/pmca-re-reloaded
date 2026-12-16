@@ -276,10 +276,10 @@ fn split_multi_sz(buffer: &[u16]) -> Vec<String> {
 ///
 /// A device that does not answer its descriptor requests gets a placeholder
 /// node with vendor id 0000 ("Unknown USB Device (Device Descriptor Request
-/// Failed)"). Measured after an interrupted DSC-RX1RM2 session: the port then
-/// refused every camera, even after a power cycle, a port cycle and removing
-/// the node; only a restart of Windows freed it. The camera never appears as a
-/// Sony device then, so without this check the user is told no camera is
+/// Failed)"). Seen twice on an ILCE-6000 and a DSC-RX1RM2 after the camera
+/// dropped off the bus by itself: switching the camera off and on did not
+/// help, taking out its battery did. The camera never appears as a Sony
+/// device then, so without this check the user is told no camera is
 /// connected.
 pub(super) fn failed_enumerations() -> Vec<String> {
     present_ids("USB")
