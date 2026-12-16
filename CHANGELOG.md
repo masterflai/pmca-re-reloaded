@@ -8,6 +8,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - Console: `pmca-console reference <file>` checks known findings — a shared
   analysis report or a list of property ids and values — against the connected
   camera, as the window's *Check a known finding* does; `--write N --value V`
@@ -136,6 +143,13 @@ set (#30), and the macOS administrator helper hands files back safely.
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - Compatibility: a model can carry notes beyond the list's columns, such as
   a community finding. The row shows "▸ Notes: 1"; a click opens the notes
   beneath it, with what they describe, its risk, who reported it with which
@@ -410,6 +424,13 @@ set (#30), and the macOS administrator helper hands files back safely.
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - A library: one folder for firmware and updaters, settings files (CAMSET),
   backups, apps, memory images, logs and key files. Every file is recognised
   by its own bytes (only the first 64 KiB of a large file are read), and a
@@ -516,6 +537,13 @@ set (#30), and the macOS administrator helper hands files back safely.
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - A `palNtscSelectorXR` tweak unlocks the PAL/NTSC selector on BIONZ XR
   bodies, independent of the older selector already supported. Found by
   SHop4R (ma1co/Sony-PMCA-RE#756), carried in LAK132's fork.
@@ -538,6 +566,13 @@ set (#30), and the macOS administrator helper hands files back safely.
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - An Extensions page, split out of Settings, gathers sources, installed
   plugins, available plugins and publishing in one place; Settings keeps the
   translation editor, the update check, advanced mode and write tests.
@@ -582,6 +617,13 @@ set (#30), and the macOS administrator helper hands files back safely.
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - The shutter count shows when the photo was evaluated and the camera's
   serial number, taken from the photo or, for the same model, from the
   camera read above. The result can be saved as a one-page report in PDF,
@@ -613,6 +655,13 @@ to your report.
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - macOS: each attempt to reach service mode writes one line to
   `~/Library/Application Support/PMCA-RE-RELOADED/macos-usb.txt`, naming the
   way the program reached the camera and whether the camera answered. It
@@ -657,6 +706,13 @@ diagnostic runs that led there.
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - Values that may be sensitive are recognised in one place and replaced by
   default wherever a camera's settings leave the program: serial number,
   photographer and copyright, passwords and keys, network and device names,
@@ -842,6 +898,13 @@ diagnostic runs that led there.
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - The desktop app can update itself. When a newer version is announced, a
   *Download and install* button fetches that release, checks its signature
   against a key built into the program and, on your word, installs it — either
@@ -893,6 +956,13 @@ diagnostic runs that led there.
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - A *Projects* page under *Applications*, and `pmca-console projects`, to
   follow independent projects by others on GitHub. Search for repositories with
   the topic `pmca-project`, pin the interesting ones, and *Refresh* shows what
@@ -1041,6 +1111,13 @@ diagnostic runs that led there.
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - A camera's whole settings store can be written out as a JSON dump and two or
   more of those can be compared. The new "Camera comparison" page collects dumps
   three ways — read one from a connected camera, turn a backup image you
@@ -1123,6 +1200,13 @@ reorganised so related pages sit together.
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - *Check a finding* on the Analysis page: enter the memory location and the
   value variants that were observed on another camera, and the program reports
   whether your own camera holds a matching value there — with an optional,
@@ -1151,6 +1235,13 @@ otherwise refuse runs in two steps and restores the genuine version afterwards.
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - Flash an official Sony firmware image onto the camera, with a read-only check
   before anything is written and a confirmation that names the exact version
   transition.
@@ -1184,6 +1275,13 @@ AppImageUpdate.
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - *Search GitHub* on the Apps page as well, next to *Load available apps*. It
   shows only sources not added yet, or says that every repository GitHub knows
   is already there; an added source's apps join the list at once.
@@ -1225,6 +1323,13 @@ their projects are marked as such.
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - An app whose GitHub repository its developer has archived is marked
   *archived* in the app list. Its details explain that the developer no longer
   works on it actively and that it may not work fully on every camera.
@@ -1269,6 +1374,13 @@ switched.
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - The key-material card on the Welcome page has a folded section that lists
   which features need which key material: camera info none, app installation
   the XPD checksum key (and SPK for an app), service mode the service-mode
@@ -1307,6 +1419,13 @@ app list can be narrowed to one source.
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - Sources can name an app's release through a JSON document of the author's
   own: `release: type: json` with the document's `url` and a `download` address
   containing `{version}` and `{build}`. Authors who already publish such a
@@ -1354,6 +1473,13 @@ make backups from Windows or Linux.
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - App backup: the apps installed on a camera are copied to this computer
   (Apps page, `pmca-console apps backup --confirm`), one `.apk` per app with a
   checksum, in a folder per camera. The camera restarts into updater mode for
@@ -1401,6 +1527,13 @@ updater shell need, has not yet been confirmed on macOS 26.
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - App and plugin sources. Apps and plugins from other developers now come from
   sources you add yourself: public GitHub repositories with a
   `pmca-source.yaml` (format in `docs/app-sources.md`, compatible with the
@@ -1490,6 +1623,13 @@ worked.
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - Settings: an update notification, off by default. When you switch it on, the
   app asks GitHub at every start whether a newer release exists and, if so,
   shows its version and download address at the top of the window.
@@ -1524,6 +1664,13 @@ know how to recover the camera.
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - macOS: the tweaks, the service shell, the function analysis, firmware
   updates and the updater shell work in the app. macOS hands the camera's
   mass-storage connection only to a program with administrator rights, so the
@@ -1577,6 +1724,13 @@ know how to recover the camera.
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - Service mode now offers the camera's interactive serial console (a root
   BusyBox shell over USB on modern Linux models). In `pmca-console` type `term`
   in the service shell; in the app a console panel sits on the service page.
@@ -1634,6 +1788,13 @@ know how to recover the camera.
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - Windows: drivers that Zadig or a similar tool left for Sony cameras — as
   the original Sony-PMCA-RE had users install — are found at start, and the
   app offers to remove them. They took the camera before this program's own
@@ -1655,6 +1816,13 @@ and Linux.
 
 ### Added
 
+- Catalogue check: *Analysis → Check the settings catalogue* and
+  `pmca-console catalog-check` read the camera's settings, or a backup, and
+  check every place the catalogue gives for the model: present, of the
+  expected size and factory value, and holding a value the setting can take.
+  Read-only. The firmware version comes from the camera where it answers, and
+  otherwise from the build string every backup carries, for 101 known
+  firmware versions; backups, dumps and the memory view use it too.
 - **Desktop app** for Windows, macOS and Linux, with light and dark theme and
   21 languages, each editable from within the app.
 - **Command line** `pmca-console` with the same functions, for scripts and

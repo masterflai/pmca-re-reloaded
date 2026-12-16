@@ -580,6 +580,8 @@ pub fn run() {
             backup_save,
             backup_restore,
             fonts_inspect,
+            catalog_check_camera,
+            catalog_check_file,
             fonts_restore,
             list_wifi,
             save_wifi,

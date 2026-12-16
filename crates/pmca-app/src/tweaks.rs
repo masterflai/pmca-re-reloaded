@@ -540,6 +540,26 @@ pub(crate) fn download<B: UsbBackend>(
     Ok(patch)
 }
 
+/// The connected camera's whole backup image and its firmware version, in a
+/// service-mode session of its own. Only reads.
+pub(crate) fn read_image_and_firmware(
+    l: &Localizer,
+    sink: &mut dyn ProgressSink,
+) -> Result<(Vec<u8>, Option<String>)> {
+    let mut session = TweakSession::open(l, sink)?;
+    sink.emit(ProgressEvent::step(ProgressKind::Info, l.tr("tweaks-reading")));
+    let read = session.cam.get_backup_preset_data(true).map_err(|e| {
+        Error::Operation(l.tr_arg("tweaks-full-read-failed", "detail", &e.to_string()))
+    });
+    let result = read.map(|image| {
+        let model = BackupPatch::new(image.clone()).ok().and_then(|p| p.camera().model.clone());
+        let (firmware, _) = identify(&mut session.cam, model.as_deref());
+        (image, firmware)
+    });
+    session.close();
+    result
+}
+
 /// Read the settings one property at a time, telling the result what the
 /// values do not say: the firmware version and the processor family.
 fn read_direct(

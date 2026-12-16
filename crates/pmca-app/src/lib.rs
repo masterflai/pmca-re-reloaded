@@ -23,6 +23,7 @@ pub mod backup;
 pub mod broker;
 pub mod camsets;
 pub mod card;
+pub mod catalog_check;
 pub mod compare;
 pub mod devices;
 mod direct;
