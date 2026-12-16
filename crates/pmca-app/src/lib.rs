@@ -45,6 +45,7 @@ pub mod ownership;
 pub mod plugins;
 pub mod projects;
 pub mod proxy;
+pub mod remote_check;
 pub mod report;
 pub mod risk;
 pub mod sensitive;
