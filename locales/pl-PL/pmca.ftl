@@ -1735,6 +1735,7 @@ analysis-confirm-word = tak
 analysis-cli-confirm = Wpisz „{ $word }”, aby potwierdzić:
 analysis-write-declined = Nie potwierdzono. Nic nie zostało zapisane.
 analysis-aborted = Anulowano. Nic nie zostało zapisane.
+analysis-retry = Nie udało się odczytać aparatu. Dotychczasowe odczyty zostają zachowane. 1. Wyłącz i włącz aparat; jeśli nadal pokazuje „Sprawdź podłączone urządzenie”, wyjmij na chwilę akumulator. 2. Sprawdź, czy menu nadal pokazuje „{ $value }”. 3. Podłącz kabel i wybierz „Pamięć masowa (MSC)”.
 analysis-snapshot-done = Migawka odczytana. Aparat opuścił tryb serwisowy.
 analysis-result = Porównane wartości: { $compared }. Kandydaci: { $count }. Zmienione samoczynnie: { $running }.
 analysis-candidate-consistent = jednoznacznie pasuje do menu

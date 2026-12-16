@@ -1734,6 +1734,7 @@ analysis-confirm-word = はい
 analysis-cli-confirm = 確認するには「{ $word }」と入力してください:
 analysis-write-declined = 確認されませんでした。何も書き込まれていません。
 analysis-aborted = 中止しました。何も書き込まれていません。
+analysis-retry = カメラを読み取れませんでした。ここまでの読み取り結果は保持されます。1. カメラの電源を切ってから入れ直します。それでも「接続機器を確認してください」と表示される場合は、バッテリーを一度取り外します。2. メニューが「{ $value }」のままか確認します。3. ケーブルを接続し、「マスストレージ (MSC)」を選びます。
 analysis-snapshot-done = スナップショットを読み取りました。カメラはサービスモードを終了しました。
 analysis-result = 比較した値: { $compared }、候補: { $count }、勝手に変わった値: { $running }。
 analysis-candidate-consistent = メニューと明確に一致

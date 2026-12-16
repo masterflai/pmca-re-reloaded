@@ -1734,6 +1734,7 @@ analysis-confirm-word = نعم
 analysis-cli-confirm = اكتب «{ $word }» للتأكيد:
 analysis-write-declined = لم يتم التأكيد. لم يُكتب شيء.
 analysis-aborted = أُلغي. لم يُكتب شيء.
+analysis-retry = تعذّرت قراءة الكاميرا. تبقى القراءات التي أُخذت حتى الآن محفوظة. 1. أطفئ الكاميرا ثم شغّلها؛ وإن ظلت تعرض «تحقق من الجهاز المتصل» فأخرج البطارية لحظة. 2. تحقق من أن القائمة ما زالت تعرض «{ $value }». 3. صِل الكابل واختر «التخزين الشامل (MSC)».
 analysis-snapshot-done = قُرئت اللقطة. خرجت الكاميرا من وضع الخدمة.
 analysis-result = قيم تمت مقارنتها: { $compared }؛ مرشّحات: { $count }؛ قيم تغيّرت من تلقاء نفسها: { $running }.
 analysis-candidate-consistent = يطابق القائمة بوضوح

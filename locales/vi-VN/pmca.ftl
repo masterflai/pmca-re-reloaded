@@ -1747,6 +1747,7 @@ analysis-confirm-word = có
 analysis-cli-confirm = Gõ “{ $word }” để xác nhận:
 analysis-write-declined = Chưa xác nhận. Không có gì được ghi.
 analysis-aborted = Đã hủy. Không có gì được ghi.
+analysis-retry = Không đọc được máy ảnh. Các lần đọc đến giờ vẫn được giữ lại. 1. Tắt rồi bật lại máy ảnh; nếu vẫn hiện “Kiểm tra thiết bị đã kết nối”, hãy tháo pin ra một lát. 2. Kiểm tra menu vẫn hiển thị “{ $value }”. 3. Cắm cáp và chọn “Lưu trữ dung lượng lớn (MSC)”.
 analysis-snapshot-done = Đã đọc bản chụp nhanh. Máy ảnh đã thoát khỏi chế độ dịch vụ.
 analysis-result = Đã so sánh { $compared } giá trị: { $count } ứng viên, { $running } giá trị tự thay đổi.
 analysis-candidate-consistent = khớp rõ ràng với menu
