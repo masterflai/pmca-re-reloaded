@@ -29,7 +29,9 @@ All notable changes to this project are documented here. The format follows
   gives the finding in the catalogue's format: a confirmation for a settled
   place, a place of its own for this model and firmware version where the
   catalogue had it only from a related model or other versions, and the
-  values of places it does not know.
+  values of places it does not know. Cross-checks count for the other
+  camera's model too, once every menu value was read there and every reading
+  matched one.
 - Console: `pmca-console reference <file>` checks known findings — a shared
   analysis report or a list of property ids and values — against the connected
   camera, as the window's *Check a known finding* does; `--write N --value V`
