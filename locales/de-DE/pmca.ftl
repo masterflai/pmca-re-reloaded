@@ -1742,6 +1742,7 @@ analysis-confirm-word = ja
 analysis-cli-confirm = Zum Bestätigen „{ $word }“ eingeben:
 analysis-write-declined = Nicht bestätigt. Es wurde nichts geschrieben.
 analysis-aborted = Abgebrochen. Es wurde nichts geschrieben.
+analysis-retry = Die Kamera ließ sich nicht lesen. Die bisherigen Abzüge bleiben erhalten. 1. Die Kamera aus- und wieder einschalten; zeigt sie weiter „Überprüfen Sie das angeschlossene Gerät“, kurz den Akku entnehmen. 2. Prüfen, ob das Menü noch „{ $value }“ zeigt. 3. Kabel stecken und „Bildübertragung (MSC)“ wählen.
 analysis-snapshot-done = Abzug gelesen. Die Kamera hat den Servicemodus verlassen.
 analysis-result = Verglichene Werte: { $compared }. Kandidaten: { $count }. Von selbst geändert: { $running }.
 analysis-candidate-consistent = passt eindeutig zum Menü

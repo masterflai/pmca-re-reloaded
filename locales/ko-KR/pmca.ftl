@@ -1747,6 +1747,7 @@ analysis-confirm-word = 예
 analysis-cli-confirm = 확인하려면 “{ $word }”을(를) 입력하십시오:
 analysis-write-declined = 확인되지 않았습니다. 아무것도 기록하지 않았습니다.
 analysis-aborted = 취소되었습니다. 아무것도 기록하지 않았습니다.
+analysis-retry = 카메라를 읽지 못했습니다. 지금까지 읽은 내용은 유지됩니다. 1. 카메라를 껐다가 다시 켭니다. 계속 “연결된 장치를 확인하십시오”가 표시되면 배터리를 잠시 뺍니다. 2. 메뉴가 여전히 “{ $value }”인지 확인합니다. 3. 케이블을 연결하고 “대용량 저장장치(MSC)”을 선택합니다.
 analysis-snapshot-done = 스냅샷을 읽었습니다. 카메라가 서비스 모드를 종료했습니다.
 analysis-result = 값 { $compared }개 비교: 후보 { $count }개, 스스로 바뀐 값 { $running }개.
 analysis-candidate-consistent = 메뉴와 명확하게 일치함

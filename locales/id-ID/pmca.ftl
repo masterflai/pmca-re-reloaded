@@ -1736,6 +1736,7 @@ analysis-confirm-word = ya
 analysis-cli-confirm = Ketik “{ $word }” untuk mengonfirmasi:
 analysis-write-declined = Tidak dikonfirmasi. Tidak ada yang ditulis.
 analysis-aborted = Dibatalkan. Tidak ada yang ditulis.
+analysis-retry = Kamera tidak dapat dibaca. Pembacaan sejauh ini tetap disimpan. 1. Matikan lalu nyalakan kamera; jika masih menampilkan “Periksa perangkat yang tersambung”, lepas baterai sebentar. 2. Periksa bahwa menu masih menampilkan “{ $value }”. 3. Sambungkan kabel dan pilih “Penyimpanan Massal (MSC)”.
 analysis-snapshot-done = Cuplikan terbaca. Kamera telah keluar dari mode servis.
 analysis-result = { $compared } nilai dibandingkan: { $count } kandidat, { $running } nilai berubah sendiri.
 analysis-candidate-consistent = cocok dengan menu secara jelas

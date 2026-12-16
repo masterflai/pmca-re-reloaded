@@ -1736,6 +1736,7 @@ analysis-confirm-word = evet
 analysis-cli-confirm = Onaylamak için “{ $word }” yazın:
 analysis-write-declined = Onaylanmadı. Hiçbir şey yazılmadı.
 analysis-aborted = İptal edildi. Hiçbir şey yazılmadı.
+analysis-retry = Fotoğraf makinesi okunamadı. Şimdiye kadarki okumalar korunur. 1. Makineyi kapatıp yeniden açın; hâlâ “Bağlı aygıtı kontrol edin” gösteriyorsa pili kısa süre çıkarın. 2. Menünün hâlâ “{ $value }” gösterdiğini kontrol edin. 3. Kabloyu takın ve “Yığın Depolama (MSC)” seçin.
 analysis-snapshot-done = Anlık görüntü okundu. Kamera servis kipinden çıktı.
 analysis-result = { $compared } değer karşılaştırıldı: { $count } aday, { $running } değer kendiliğinden değişti.
 analysis-candidate-consistent = menüyle açıkça eşleşiyor

@@ -1735,6 +1735,7 @@ analysis-confirm-word = da
 analysis-cli-confirm = Za potvrdu upišite „{ $word }“:
 analysis-write-declined = Nije potvrđeno. Ništa nije upisano.
 analysis-aborted = Prekinuto. Ništa nije upisano.
+analysis-retry = Fotoaparat se nije mogao očitati. Dosadašnja očitanja ostaju sačuvana. 1. Isključite i ponovno uključite fotoaparat; ako i dalje prikazuje „Provjerite priključeni uređaj”, nakratko izvadite bateriju. 2. Provjerite prikazuje li izbornik još „{ $value }”. 3. Priključite kabel i odaberite „Masovna pohrana (MSC)“.
 analysis-snapshot-done = Snimka stanja pročitana. Fotoaparat je napustio servisni način.
 analysis-result = Uspoređeno vrijednosti: { $compared }; kandidata: { $count }; vrijednosti promijenjenih samih od sebe: { $running }.
 analysis-candidate-consistent = jednoznačno odgovara izborniku
