@@ -17,6 +17,12 @@ usbAppInstaller	apps	flag	none
 appMenu	apps	flag	none	
 fileFormat	still	choice	none	0=jpeg 1=raw 2=rawJpeg
 jpegQualityBionzX	still	choice	none	0=standard 1=fine 2=extraFine
+gridLineBionzX	shooting	choice	none	0=off 1=ruleOf3rds 3=square
+autoReviewBionzX	setup	choice	none	0=off 1=s2Sec 2=s5Sec
+whiteBalanceBionzX	exposureColor	choice	none	1=auto 2=daylight 4=shade
+peakingDisplayBionzX	focus	choice	none	0=off 1=on
+peakingColorBionzX	focus	choice	none	0=white 1=red
+afIlluminatorBionzX	focus	choice	none	0=auto 1=off
 photographer1	owner	text	owner	
 photographer2	owner	text	owner	
 copyright1	owner	text	owner	
