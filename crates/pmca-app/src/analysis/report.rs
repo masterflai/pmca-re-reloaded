@@ -89,7 +89,7 @@ impl AnalysisRun {
         });
         let source = format!("function analysis cross-check: {}", self.setting);
         for (camera, checks) in self.cross_cameras() {
-            let (ids, notes) = cross_places(&followed, &checks, &self.values, &self.setting);
+            let (ids, notes) = cross_places(&followed, &checks, &self.setting);
             if ids.is_empty() {
                 continue;
             }
@@ -104,7 +104,7 @@ impl AnalysisRun {
                 kind: "cross",
                 camera: &camera,
                 source: &source,
-                text: "Read on this camera at several menu values, this value took every value the analysed camera stored for the setting, and no other.",
+                text: "Read on this camera at several menu values, this value took only values the analysed camera stored for the setting, at least two different ones.",
                 ids: &ids,
                 notes: &notes,
             }));
@@ -204,13 +204,13 @@ pub(crate) fn format_utc(secs: u64) -> String {
     )
 }
 
-/// The candidates another camera showed taking every menu value: each
-/// reading matched one, and each was read at least once. With a note per
-/// place listing the readings.
+/// The candidates another camera showed following the menu: each reading
+/// matched a value the analysed camera stored, and at least two different
+/// values were read. Not every value has to be: the other camera's menu may
+/// not offer them all. With a note per place listing the readings.
 fn cross_places(
     followed: &[&Candidate],
     checks: &[&CrossCheckView],
-    values: &[String],
     setting: &str,
 ) -> (Vec<u32>, Vec<String>) {
     let mut ids = Vec::new();
@@ -220,9 +220,10 @@ fn cross_places(
         let readings: Vec<&CrossValue> =
             checks.iter().filter_map(|k| k.values.iter().find(|v| v.id == id)).collect();
         let all_matched = !readings.is_empty() && readings.iter().all(|r| r.matches.is_some());
-        let every_value =
-            values.iter().all(|v| readings.iter().any(|r| r.matches.as_deref() == Some(v)));
-        if all_matched && every_value {
+        let mut seen: Vec<&str> = readings.iter().filter_map(|r| r.matches.as_deref()).collect();
+        seen.sort_unstable();
+        seen.dedup();
+        if all_matched && seen.len() >= 2 {
             ids.push(c.id);
             let shown: Vec<String> =
                 readings.iter().map(|r| r.hex.clone().unwrap_or_else(|| "?".into())).collect();

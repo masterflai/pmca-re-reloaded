@@ -612,8 +612,10 @@ mod tests {
         ));
         assert!(!text.contains("cross-"));
 
-        // Another camera counts once every menu value was read there, and
-        // every reading matched one; a camera read only once does not.
+        // Another camera counts once at least two different menu values were
+        // read there, and every reading matched one; not every value has to
+        // be read, as its menu may lack some. A camera read only once, or
+        // only at one value, does not count.
         let reading = |model: &str, file: &str, label: &str| CrossCheckView {
             at: String::new(),
             camera: CrossCamera { model_name: Some(model.into()), ..CrossCamera::default() },
@@ -638,10 +640,18 @@ mod tests {
             r.cross_checks.push(reading("DSC-HX400", file, label));
         }
         r.cross_checks.push(reading("DSC-WX350", "00", "JPEG"));
+        for (file, label) in [("00", "JPEG"), ("02", "RAW+JPEG")] {
+            r.cross_checks.push(reading("ILCE-6000", file, label));
+        }
+        for _ in 0..2 {
+            r.cross_checks.push(reading("DSC-RX100M3", "00", "JPEG"));
+        }
         let text = r.contribution().unwrap();
         assert!(text.contains("\tanalysis\tfunction analysis cross-check: File format\t"));
         assert!(text.contains("# confirmed.tsv\nfileFormat\tDSC-HX400\t\tcross-DSC-HX400-"));
+        assert!(text.contains("\tILCE-6000\t"));
         assert!(!text.contains("DSC-WX350"));
+        assert!(!text.contains("DSC-RX100M3"));
         assert!(!text.contains("0x00020001 size 1 (File format): read"));
     }
 
