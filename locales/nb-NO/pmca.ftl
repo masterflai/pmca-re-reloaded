@@ -1342,6 +1342,19 @@ err-internal = Det oppsto en intern feil. Dette er en feil i programmet.
 ## Function analysis
 nav-analysis = Analyse
 analysis-title = Funksjonsanalyse
+group-title = Gruppeanalyse
+group-plan = { $count } innstillinger, { $total } avlesninger. Hver innstilling byttes mellom sine to verdier; før hver avlesning står det her hvilke som skal byttes.
+group-do-prepare = FORBEREDELSE: 1. Sett hver innstilling nedenfor til verdien som vises i kameramenyen, og gå ut av menyen med MENU-knappen. 2. La kameraet være på. 3. Koble til kabelen og velg «Masselagring (MSC)» på kameraet.
+group-do-change = DIN TUR: 1. Koble fra kabelen. 2. Sett nøyaktig disse innstillingene til verdiene som vises i kameramenyen, endre ikke noe annet, og gå ut av menyen med MENU-knappen. 3. Koble til kabelen igjen og velg «Masselagring (MSC)».
+group-retry = Kameraet kunne ikke leses. Avlesningene så langt beholdes. 1. Slå kameraet av og på; viser det fortsatt «Kontroller den tilkoblede enheten», ta ut batteriet et øyeblikk. 2. Kontroller at innstillingene fortsatt viser de sist ønskede verdiene. 3. Koble til kabelen, velg «Masselagring (MSC)» og trykk Enter.
+group-result = Sammenlignede verdier: { $compared }. Endret av seg selv: { $running }.
+group-none = { $setting }: ingen verdi fulgte denne innstillingen.
+group-inconsistent = verdier ikke ensartede
+group-catalog = katalog: { $key }
+group-unmatched = { $id } endret seg, men i ingen innstillings mønster.
+group-shared = { $id } følger flere innstillinger samtidig: { $settings }.
+group-hint = Kanskje «{ $setting }» ikke ble byttet som ønsket før avlesning { $snapshot }.
+group-invalid-settings = Oppgi 1 til { $max } innstillinger, hver som Navn=første verdi,andre verdi, med ulike navn og to ulike verdier.
 analysis-own-hardware = Bruk den bare på ditt eget kamera. Servicemodus i seg selv er et inngrep Sony ikke har tiltenkt; ansvaret er ditt.
 analysis-explanation-toggle = Forklaring: formål, forløp, risikoer
 analysis-purpose-heading = Hva er den til?

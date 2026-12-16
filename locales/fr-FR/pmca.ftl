@@ -1342,6 +1342,19 @@ err-internal = Une erreur interne s'est produite. Il s'agit d'un bogue de l'appl
 ## Function analysis
 nav-analysis = Analyse
 analysis-title = Analyse des fonctions
+group-title = Analyse groupée
+group-plan = { $count } réglages, { $total } relevés. Chaque réglage est basculé entre ses deux valeurs ; avant chaque relevé, vous voyez lesquels basculer.
+group-do-prepare = PRÉPARATION : 1. Dans le menu de l'appareil, réglez chaque réglage ci-dessous sur la valeur indiquée et quittez le menu avec la touche MENU. 2. Laissez l'appareil allumé. 3. Branchez le câble et choisissez « Stockage de masse (MSC) » sur l'appareil.
+group-do-change = À VOUS : 1. Débranchez le câble. 2. Dans le menu de l'appareil, réglez exactement ces réglages sur les valeurs indiquées, ne changez rien d'autre et quittez le menu avec la touche MENU. 3. Rebranchez le câble et choisissez « Stockage de masse (MSC) ».
+group-retry = L'appareil n'a pas pu être lu. Les relevés déjà faits sont conservés. 1. Éteignez et rallumez l'appareil ; s'il affiche toujours « Vérifiez l'appareil connecté », retirez la batterie un instant. 2. Vérifiez que les réglages affichent toujours les dernières valeurs demandées. 3. Branchez le câble, choisissez « Stockage de masse (MSC) » et appuyez sur Entrée.
+group-result = Valeurs comparées : { $compared }. Modifiées d'elles-mêmes : { $running }.
+group-none = { $setting } : aucune valeur n'a suivi ce réglage.
+group-inconsistent = valeurs non uniformes
+group-catalog = catalogue : { $key }
+group-unmatched = { $id } a changé, mais selon aucun motif de réglage.
+group-shared = { $id } suit plusieurs réglages à la fois : { $settings }.
+group-hint = « { $setting } » n'a peut-être pas été basculé comme demandé avant le relevé { $snapshot }.
+group-invalid-settings = Indiquez 1 à { $max } réglages, chacun sous la forme Nom=première valeur,seconde valeur, avec des noms différents et deux valeurs différentes.
 analysis-own-hardware = À utiliser uniquement sur votre propre appareil. Le mode service est déjà une intervention que Sony ne prévoit pas ; la responsabilité vous incombe.
 analysis-explanation-toggle = Explication : but, déroulement, risques
 analysis-purpose-heading = À quoi sert-elle ?

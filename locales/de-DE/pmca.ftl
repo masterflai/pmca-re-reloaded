@@ -1348,6 +1348,19 @@ err-internal = Es ist ein interner Fehler aufgetreten. Das ist ein Programmfehle
 ## Funktionsanalyse
 nav-analysis = Analyse
 analysis-title = Funktionsanalyse
+group-title = Gruppen-Analyse
+group-plan = { $count } Einstellungen, { $total } Abzüge. Jede Einstellung wird zwischen ihren zwei Werten umgestellt; vor jedem Abzug steht hier, welche umzustellen sind.
+group-do-prepare = VORBEREITUNG: 1. Im Kameramenü jede der folgenden Einstellungen auf den angegebenen Wert stellen und das Menü mit der MENU-Taste verlassen. 2. Die Kamera eingeschaltet lassen. 3. Kabel einstecken und an der Kamera „Bildübertragung (MSC)“ bzw. „Massenspeicher“ wählen.
+group-do-change = IHR SCHRITT: 1. Kabel abziehen. 2. Im Kameramenü genau diese Einstellungen auf die angegebenen Werte stellen, sonst nichts ändern, und das Menü mit der MENU-Taste verlassen. 3. Kabel wieder einstecken und „Bildübertragung (MSC)“ bzw. „Massenspeicher“ wählen.
+group-retry = Die Kamera ließ sich nicht lesen. Die bisherigen Abzüge bleiben erhalten. 1. Kamera aus- und wieder einschalten; zeigt sie weiter „Überprüfen Sie das angeschlossene Gerät“, kurz den Akku herausnehmen. 2. Prüfen, ob die Einstellungen noch die zuletzt verlangten Werte zeigen. 3. Kabel einstecken, „Bildübertragung (MSC)“ bzw. „Massenspeicher“ wählen und Enter drücken.
+group-result = Verglichene Werte: { $compared }. Von selbst geändert: { $running }.
+group-none = { $setting }: Keine Stelle ist dieser Einstellung gefolgt.
+group-inconsistent = Werte nicht einheitlich
+group-catalog = Katalog: { $key }
+group-unmatched = { $id } hat sich geändert, aber in keinem Muster einer Einstellung.
+group-shared = { $id } folgt mehreren Einstellungen zugleich: { $settings }.
+group-hint = Möglicherweise wurde „{ $setting }“ vor Abzug { $snapshot } nicht wie verlangt umgestellt.
+group-invalid-settings = Bitte 1 bis { $max } Einstellungen angeben, jede als Name=erster Wert,zweiter Wert, mit verschiedenen Namen und zwei verschiedenen Werten.
 analysis-own-hardware = Nur an der eigenen Kamera verwenden. Schon der Servicemodus ist ein Eingriff, den Sony nicht vorsieht; die Verantwortung liegt bei Ihnen.
 analysis-explanation-toggle = Erklärung: Zweck, Ablauf, Risiken
 analysis-purpose-heading = Wofür?

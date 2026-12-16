@@ -1344,6 +1344,19 @@ err-internal = Er is een interne fout opgetreden. Dit is een fout in de toepassi
 ## Function analysis
 nav-analysis = Analyse
 analysis-title = Functieanalyse
+group-title = Groepsanalyse
+group-plan = { $count } instellingen, { $total } opnamen. Elke instelling wordt tussen haar twee waarden omgezet; vóór elke opname staat hier welke om te zetten.
+group-do-prepare = VOORBEREIDING: 1. Zet in het cameramenu elke instelling hieronder op de aangegeven waarde en verlaat het menu met de MENU-knop. 2. Laat de camera aan. 3. Sluit de kabel aan en kies „Massaopslag (MSC)” op de camera.
+group-do-change = UW BEURT: 1. Koppel de kabel los. 2. Zet in het cameramenu precies deze instellingen op de aangegeven waarden, verander verder niets en verlaat het menu met de MENU-knop. 3. Sluit de kabel weer aan en kies „Massaopslag (MSC)”.
+group-retry = De camera kon niet worden gelezen. De opnamen tot nu toe blijven bewaard. 1. Zet de camera uit en weer aan; toont ze nog „Controleer het aangesloten apparaat”, haal dan de accu even uit. 2. Controleer of de instellingen nog de laatst gevraagde waarden tonen. 3. Sluit de kabel aan, kies „Massaopslag (MSC)” en druk op Enter.
+group-result = Vergeleken waarden: { $compared }. Vanzelf veranderd: { $running }.
+group-none = { $setting }: geen waarde volgde deze instelling.
+group-inconsistent = waarden niet eenduidig
+group-catalog = catalogus: { $key }
+group-unmatched = { $id } veranderde, maar in geen enkel patroon van een instelling.
+group-shared = { $id } volgt meerdere instellingen tegelijk: { $settings }.
+group-hint = Mogelijk is „{ $setting }” vóór opname { $snapshot } niet omgezet zoals gevraagd.
+group-invalid-settings = Geef 1 tot { $max } instellingen op, elk als Naam=eerste waarde,tweede waarde, met verschillende namen en twee verschillende waarden.
 analysis-own-hardware = Alleen op uw eigen camera gebruiken. De servicemodus is al een ingreep die Sony niet voorziet; de verantwoordelijkheid ligt bij u.
 analysis-explanation-toggle = Uitleg: doel, verloop, risico's
 analysis-purpose-heading = Waarvoor dient het?

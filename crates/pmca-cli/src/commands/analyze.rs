@@ -366,3 +366,149 @@ pub(crate) fn analyze_restore_command(l: &Localizer) -> Result<(), Box<dyn std::
     pmca_app::analysis::restore_pending(l, &mut sink).map_err(|e| app_driver_hint(l, e))?;
     Ok(())
 }
+
+/// Find where several settings are stored in one run, interactively.
+///
+/// The report is saved whatever happens, so an aborted run still says how far
+/// it got.
+pub(crate) fn analyze_group_command(
+    l: &Localizer,
+    specs: &[String],
+    out: Option<&std::path::Path>,
+    observations: Option<&std::path::Path>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    use pmca_app::analysis::group::{GroupRun, GroupSetting, MAX_SETTINGS};
+    let invalid = || l.tr_arg("group-invalid-settings", "max", &MAX_SETTINGS.to_string());
+    let settings: Vec<GroupSetting> =
+        specs.iter().map(|s| GroupSetting::parse(s)).collect::<Option<_>>().ok_or_else(invalid)?;
+    let mut run = GroupRun::new(l, settings)?;
+
+    println!("{}", l.tr("group-title"));
+    println!("{}", l.tr("analysis-purpose"));
+    println!("{}", l.tr("analysis-own-hardware"));
+    println!(
+        "{}",
+        l.tr_args(
+            "group-plan",
+            &[("count", &run.settings().len().to_string()), ("total", &run.total().to_string())]
+        )
+    );
+    eprintln!("{}", l.tr("usb-mode-advice"));
+
+    let result = group_steps(l, &mut run);
+
+    let saved = run.save_report();
+    if let Some(out) = out {
+        std::fs::write(out, run.report_json()?)?;
+        println!("{}", l.tr_arg("analysis-report-saved", "path", &out.display().to_string()));
+    }
+    if let (Some(path), Some(text)) = (observations, run.contribution()) {
+        std::fs::write(path, text)?;
+        println!(
+            "{}",
+            l.tr_arg("analysis-contribution-saved", "path", &path.display().to_string())
+        );
+    }
+    match saved {
+        Ok(path) => {
+            println!("{}", l.tr_arg("analysis-report-saved", "path", &path.display().to_string()))
+        }
+        Err(e) => eprintln!("{}: {}", l.tr("cli-error-prefix"), error_text(&e, l)),
+    }
+    result
+}
+
+/// The camera part of [`analyze_group_command`]: snapshots and evaluation.
+fn group_steps(
+    l: &Localizer,
+    run: &mut pmca_app::analysis::group::GroupRun,
+) -> Result<(), Box<dyn std::error::Error>> {
+    use pmca_app::analysis::Access;
+    let mut sink = |event: pmca_app::ProgressEvent| println!("{}", event.message);
+
+    while !run.complete() {
+        let (key, list): (&str, Vec<String>) = if run.taken() == 0 {
+            let all = run.settings().iter().map(|s| format!("• {}: {}", s.name, s.first)).collect();
+            ("group-do-prepare", all)
+        } else {
+            let changes =
+                run.changes().iter().map(|c| format!("• {}: {}", c.setting, c.value)).collect();
+            ("group-do-change", changes)
+        };
+        print_box(&format!("{}\n{}", l.tr(key), list.join("\n")));
+        if !wait_enter(l) {
+            println!("{}", l.tr("analysis-aborted"));
+            return Ok(());
+        }
+        let (index, total) = (run.taken() + 1, run.total());
+        println!(
+            "{} {}",
+            access_tag(l, Access::Read),
+            l.tr_args(
+                "analysis-reading",
+                &[("index", &index.to_string()), ("total", &total.to_string())]
+            )
+        );
+        while let Err(e) = run.take_snapshot(l, &mut sink) {
+            eprintln!("{}: {}", l.tr("cli-error-prefix"), error_text(&e, l));
+            print_box(&l.tr("group-retry"));
+            if !wait_enter(l) {
+                return Err(app_driver_hint(l, e));
+            }
+        }
+    }
+
+    let Some(view) = run.evaluate() else { return Ok(()) };
+    println!();
+    println!(
+        "{}",
+        l.tr_args(
+            "group-result",
+            &[("compared", &view.compared.to_string()), ("running", &view.running.to_string())]
+        )
+    );
+    for result in &view.settings {
+        if result.places.is_empty() {
+            println!("  {}", l.tr_arg("group-none", "setting", &result.setting));
+            continue;
+        }
+        println!("  {}:", result.setting);
+        for p in &result.places {
+            let values = match (&p.first, &p.second) {
+                (Some(a), Some(b)) => format!("{a} -> {b}"),
+                _ => format!("{} B", p.size),
+            };
+            let fit = if p.consistent {
+                String::new()
+            } else {
+                format!(", {}", l.tr("group-inconsistent"))
+            };
+            let known = p
+                .catalog
+                .as_deref()
+                .map(|k| format!(", {}", l.tr_arg("group-catalog", "key", k)))
+                .unwrap_or_default();
+            println!("    {}  {values}{fit}{known}", p.id);
+        }
+    }
+    for u in &view.unmatched {
+        if !u.shared.is_empty() {
+            println!(
+                "  {}",
+                l.tr_args("group-shared", &[("id", &u.id), ("settings", &u.shared.join(", "))])
+            );
+            continue;
+        }
+        println!("  {}", l.tr_arg("group-unmatched", "id", &u.id));
+        for h in &u.hints {
+            println!(
+                "    {}",
+                l.tr_args(
+                    "group-hint",
+                    &[("setting", &h.setting), ("snapshot", &h.snapshot.to_string())]
+                )
+            );
+        }
+    }
+    Ok(())
+}

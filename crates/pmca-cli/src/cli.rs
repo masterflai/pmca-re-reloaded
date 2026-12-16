@@ -346,6 +346,25 @@ pub(crate) enum Command {
         #[arg(long, conflicts_with_all = ["setting", "values", "write_test", "out", "observations"])]
         restore: bool,
     },
+    /// Find where several menu settings are stored, in one run.
+    ///
+    /// Each setting is switched between two values, as `--setting
+    /// "Name=first,second"`; up to 20 settings take at most eight snapshots,
+    /// where the function analysis takes three per setting. Before every
+    /// snapshot the console says which settings to switch. Reads only.
+    AnalyzeGroup {
+        /// A setting and its two values, `Name=first,second`; the first is the
+        /// one set now. Give it once per setting.
+        #[arg(long = "setting", required = true)]
+        settings: Vec<String>,
+        /// Also save the report to this file.
+        #[arg(long)]
+        out: Option<PathBuf>,
+        /// Write the places found in the settings catalogue's formats to this
+        /// file, to contribute them.
+        #[arg(long, value_name = "FILE")]
+        observations: Option<PathBuf>,
+    },
     /// Save the camera's whole backup image to a file, or write one back.
     ///
     /// `Backup.bin` is the camera's raw settings memory, not a firmware `.dat`.

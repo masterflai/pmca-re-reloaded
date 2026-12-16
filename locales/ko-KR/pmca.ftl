@@ -1353,6 +1353,19 @@ err-internal = 내부 오류가 발생했습니다. 애플리케이션의 버그
 ## 기능 분석
 nav-analysis = 분석
 analysis-title = 기능 분석
+group-title = 그룹 분석
+group-plan = 설정 { $count }개, 읽기 { $total }회. 각 설정은 두 값 사이에서 전환됩니다. 읽기 전마다 전환할 설정이 여기에 표시됩니다.
+group-do-prepare = 준비: 1. 카메라 메뉴에서 아래의 각 설정을 표시된 값으로 맞추고 MENU 버튼으로 메뉴를 나가십시오. 2. 카메라를 켠 상태로 두십시오. 3. 케이블을 연결하고 카메라에서 “대용량 저장장치(MSC)”를 선택하십시오.
+group-do-change = 사용자 차례: 1. 케이블을 분리하십시오. 2. 카메라 메뉴에서 정확히 이 설정들만 표시된 값으로 바꾸고, 다른 것은 바꾸지 말고 MENU 버튼으로 메뉴를 나가십시오. 3. 케이블을 다시 연결하고 “대용량 저장장치(MSC)”를 선택하십시오.
+group-retry = 카메라를 읽을 수 없습니다. 지금까지의 읽기는 유지됩니다. 1. 카메라를 껐다가 다시 켜십시오. 계속 “연결된 장치를 확인하십시오”가 표시되면 배터리를 잠시 빼십시오. 2. 설정이 마지막으로 요청한 값을 그대로 표시하는지 확인하십시오. 3. 케이블을 연결하고 “대용량 저장장치(MSC)”를 선택한 다음 Enter 키를 누르십시오.
+group-result = 비교한 값: { $compared }. 저절로 바뀐 값: { $running }.
+group-none = { $setting }: 이 설정을 따른 값이 없습니다.
+group-inconsistent = 값이 일정하지 않음
+group-catalog = 카탈로그: { $key }
+group-unmatched = { $id }이(가) 바뀌었지만 어떤 설정의 패턴과도 맞지 않습니다.
+group-shared = { $id }은(는) 여러 설정을 함께 따릅니다: { $settings }.
+group-hint = 읽기 { $snapshot } 전에 “{ $setting }”이(가) 요청대로 전환되지 않았을 수 있습니다.
+group-invalid-settings = 설정을 1~{ $max }개 입력하십시오. 각각 이름=첫 번째 값,두 번째 값 형식이며 이름은 서로 다르고 두 값도 달라야 합니다.
 analysis-own-hardware = 본인 소유의 카메라에서만 사용하십시오. 서비스 모드 자체가 Sony가 의도하지 않은 개입이며, 책임은 사용자에게 있습니다.
 analysis-explanation-toggle = 설명: 목적, 절차, 위험
 analysis-purpose-heading = 무엇을 위한 기능인가요?
