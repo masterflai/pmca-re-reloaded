@@ -25,6 +25,7 @@ pub mod camsets;
 pub mod card;
 pub mod catalog_check;
 pub mod compare;
+pub(crate) mod contribution;
 pub mod devices;
 mod direct;
 pub mod drivers;

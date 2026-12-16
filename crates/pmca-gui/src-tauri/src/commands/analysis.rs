@@ -261,6 +261,27 @@ pub(crate) fn analysis_export(
     Ok(Some(absolute_display(&path)))
 }
 
+/// The places the finished run found, in the settings catalogue's formats.
+/// `None` until every snapshot is taken.
+#[tauri::command(async)]
+pub(crate) fn analysis_contribution(
+    #[cfg_attr(not(target_os = "macos"), allow(unused_variables))] app: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<Option<String>, CommandError> {
+    #[cfg(target_os = "macos")]
+    {
+        let relayed = remote::call_if_running(&app, &state, remote::Request::AnalysisContribution)?
+            .ok_or_else(|| CommandError::internal("no analysis"))?;
+        serde_json::from_value(relayed).map_err(CommandError::internal)
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let guard = state.analysis.lock().map_err(CommandError::internal)?;
+        let run = guard.as_ref().ok_or_else(|| CommandError::internal("no analysis"))?;
+        Ok(run.contribution())
+    }
+}
+
 /// The report of the run under way, as JSON.
 fn report_json(
     #[cfg_attr(not(target_os = "macos"), allow(unused_variables))] app: &AppHandle,

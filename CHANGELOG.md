@@ -23,6 +23,13 @@ All notable changes to this project are documented here. The format follows
   (console: `--observations FILE`) gives the confirmed places in the
   catalogue's format. Twelve places are confirmed this way on the ILCE-7CR
   with firmware 2.01.
+- Function analysis: every place that followed the menu shows which setting
+  the catalogue places there on this camera, and whether that is settled.
+  *Copy contribution* (console: `pmca-console analyze --observations FILE`)
+  gives the finding in the catalogue's format: a confirmation for a settled
+  place, a place of its own for this model and firmware version where the
+  catalogue had it only from a related model or other versions, and the
+  values of places it does not know.
 - Console: `pmca-console reference <file>` checks known findings — a shared
   analysis report or a list of property ids and values — against the connected
   camera, as the window's *Check a known finding* does; `--write N --value V`
