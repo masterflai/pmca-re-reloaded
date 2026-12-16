@@ -264,10 +264,21 @@ pub fn find_single_camera() -> Result<DetectedCamera> {
         all.into_iter().filter(|c| c.mode != CameraMode::Unknown).collect();
     match cameras.len() {
         0 if waiting => Err(Error::CameraNotReady),
-        0 => Err(Error::NoDevice),
+        0 => Err(no_camera()),
         1 => Ok(cameras.pop().expect("length checked")),
         _ => Err(Error::TooManyDevices),
     }
+}
+
+/// The error for "no camera found": [`Error::EnumerationFailed`] when Windows
+/// lists a USB device it could not set up, which may be the camera on a
+/// blocked port, otherwise [`Error::NoDevice`].
+fn no_camera() -> Error {
+    no_camera_from(crate::winusb_install::failed_enumerations())
+}
+
+fn no_camera_from(failed: Vec<String>) -> Error {
+    if failed.is_empty() { Error::NoDevice } else { Error::EnumerationFailed(failed.join(", ")) }
 }
 
 /// [`find_single_camera`], waiting for a camera that shows its USB mode choice
@@ -778,7 +789,7 @@ pub fn wait_for_mode_or_choice(
             tries += 1;
         }
     }
-    Err(if waiting { Error::CameraNotReady } else { Error::NoDevice })
+    Err(if waiting { Error::CameraNotReady } else { no_camera() })
 }
 
 /// Asks an MTP-mode camera to reconnect as a mass-storage device.
@@ -894,6 +905,14 @@ mod tests {
         );
         assert!(matches!(found, Err(Error::CameraNotReady)));
         assert_eq!(polls, 3);
+    }
+
+    #[test]
+    fn a_device_windows_could_not_set_up_replaces_no_device() {
+        assert!(matches!(no_camera_from(Vec::new()), Error::NoDevice));
+        let e = no_camera_from(vec![r"USB\VID_0000&PID_0002\5&1&9 (problem 43)".into()]);
+        assert_eq!(e.code(), "usb-enumeration-failed");
+        assert_eq!(e.detail().as_deref(), Some(r"USB\VID_0000&PID_0002\5&1&9 (problem 43)"));
     }
 
     #[test]

@@ -1306,6 +1306,7 @@ camset-no-changes = Hai tệp chứa cùng các giá trị.
 # Cố ý không có `err-operation`: mã đó đánh dấu một thông báo mà phần phụ trợ
 # đã dịch sẵn, phải được hiển thị nguyên văn.
 err-usb-no-device = Không tìm thấy máy ảnh. Hãy kết nối máy ảnh và bật máy. Nếu màn hình máy ảnh cứ báo đang kết nối, máy tính không nhận được máy ảnh: hãy dùng cáp dữ liệu thay vì cáp chỉ sạc, kết nối máy ảnh trực tiếp không qua bộ chia hay bộ chuyển đổi, rồi tắt và bật lại máy ảnh; nếu vẫn không được, hãy tháo pin ra trong giây lát. Qua cáp dữ liệu, ngay cả máy ảnh đang tắt cũng được phát hiện và báo là chưa sẵn sàng; nếu thông báo này vẫn xuất hiện khi máy ảnh đang tắt, có thể cáp không truyền dữ liệu.
+err-usb-enumeration-failed = Có một thiết bị USB đang kết nối nhưng Windows không thể thiết lập nó. Có lẽ đó là máy ảnh: sau khi kết nối bị gián đoạn, Windows có thể chặn cổng USB. Hãy rút máy ảnh ra và cắm vào một cổng USB khác; nếu vẫn không được, hãy khởi động lại Windows.
 err-usb-camera-not-ready = Máy ảnh đã được kết nối nhưng chưa sẵn sàng: máy đang tắt, hoặc đang chờ chọn chế độ USB trên màn hình. Hãy bật máy, hoặc chọn “Lưu trữ dung lượng lớn (MSC)” trên máy ảnh.
 camera-choose-usb-mode = Máy ảnh đang chờ chọn chế độ USB. Vui lòng chọn “Lưu trữ dung lượng lớn (MSC)” trên máy ảnh.
 err-usb-too-many-devices = Có nhiều hơn một máy ảnh được kết nối. Hãy ngắt kết nối tất cả trừ máy ảnh bạn muốn làm việc cùng.
