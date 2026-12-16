@@ -23,9 +23,13 @@ impl AnalysisRun {
             complete: self.complete(),
             steps: self.steps.clone(),
             compared: evaluation.compared,
-            candidates: evaluation.candidates.iter().map(|c| view(c, &labels, &names)).collect(),
+            candidates: evaluation
+                .candidates
+                .iter()
+                .map(|c| view(c, &labels, &names, &self.catalog_camera))
+                .collect(),
             running: evaluation.running.iter().map(|c| format!("{:#010x}", c.id)).collect(),
-            running_values: small_running(evaluation, &labels, &names),
+            running_values: small_running(evaluation, &labels, &names, &self.catalog_camera),
             write_test_consent: self.write_consent.clone(),
             write_test_refusal: refusal,
             write_test: self.write.as_ref().map(|w| WriteTestReport {
@@ -43,6 +47,46 @@ impl AnalysisRun {
             privacy: "No serial number, no backup image, no values of other properties."
                 .to_string(),
         }
+    }
+
+    /// The places that followed the menu, in the settings catalogue's formats,
+    /// ready to contribute (see `contribution.rs`). `None` until every
+    /// snapshot is taken.
+    pub fn contribution(&self) -> Option<String> {
+        if !self.complete() {
+            return None;
+        }
+        let evaluation = self.evaluation();
+        let labels = self.labels();
+        let followed: Vec<&Candidate> =
+            evaluation.candidates.iter().filter(|c| c.consistent).collect();
+        let ids: Vec<u32> = followed.iter().map(|c| c.id).collect();
+        let notes: Vec<String> = followed
+            .iter()
+            .filter(|c| pmca_platform::catalog::catalog().at(c.id, &self.catalog_camera).is_none())
+            .map(|c| {
+                let values = if c.size() <= MAX_WRITE_SIZE {
+                    labels
+                        .iter()
+                        .zip(&c.values)
+                        .map(|(label, v)| format!("{label}={}", hex(v)))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                } else {
+                    "too large to list".to_string()
+                };
+                format!("{:#010x} size {} ({}): {values}", c.id, c.size(), self.setting)
+            })
+            .collect();
+        let source = format!("function analysis: {}", self.setting);
+        Some(crate::contribution::render(&crate::contribution::Finding {
+            kind: "analysis",
+            camera: &self.catalog_camera,
+            source: &source,
+            text: "Each value of the setting in the camera menu stored a value of its own here, and the first value came back with the first.",
+            ids: &ids,
+            notes: &notes,
+        }))
     }
 
     /// The report as pretty-printed JSON.

@@ -300,15 +300,23 @@ pub struct ObservationView {
 
 /// What the catalogue says about property `id` of the camera a dump describes.
 fn origin(dump: &DumpFile, id: u32) -> Option<SettingOrigin> {
-    use pmca_platform::catalog::{self, Doubt};
-    let camera = catalog::CameraKey {
+    let camera = pmca_platform::catalog::CameraKey {
         model: dump.camera.model.clone(),
         firmware: dump.camera.firmware.clone(),
         build: dump.camera.build.clone(),
         platform: dump.camera.model.as_deref().and_then(crate::devices::arch_of).map(String::from),
     };
+    origin_at(&camera, id)
+}
+
+/// What the catalogue says about property `id` of `camera`.
+pub(crate) fn origin_at(
+    camera: &pmca_platform::catalog::CameraKey,
+    id: u32,
+) -> Option<SettingOrigin> {
+    use pmca_platform::catalog::{self, Doubt};
     let c = catalog::catalog();
-    let r = c.at(id, &camera)?;
+    let r = c.at(id, camera)?;
     Some(SettingOrigin {
         key: r.location.key.clone(),
         label_key: catalog::label_key(&r.location.key),
