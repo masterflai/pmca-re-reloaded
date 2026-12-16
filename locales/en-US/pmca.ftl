@@ -239,6 +239,7 @@ install-switching = Switching to app-install mode…
 install-disabled = The camera refused to enter app-install mode. This is usually the "Enable USB app installer" setting: it has to be switched on under "Tweaks".
 install-stays-app-mode = The camera stays in app-install mode, where further apps can be installed. For all other functions, unplug the USB cable and switch the camera off and on again.
 err-usb-app-install-mode = The camera is still in app-install mode, where it accepts nothing but app installations. Unplug the USB cable, then turn the camera off and on again — restarting it while still connected puts it straight back into this mode.
+err-usb-remote-mode = The camera is in the USB mode “PC Remote”, from which it cannot be switched for this. On the camera, set USB Connection to “Auto”, then unplug the cable and connect it again.
 install-switch-wait = Waiting for the camera to reconnect in app-install mode…
 install-switch-timeout = Timed out waiting for the camera to enter app-install mode. Please run the command again once it has reconnected.
 install-bad-mode = The camera cannot be used in this mode. Please switch it to MTP or mass-storage mode.

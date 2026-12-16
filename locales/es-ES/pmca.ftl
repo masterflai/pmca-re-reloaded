@@ -230,6 +230,7 @@ install-switching = Cambiando al modo de instalación de aplicaciones…
 install-disabled = La cámara rechazó entrar en el modo de instalación de aplicaciones. Suele deberse al ajuste «Activar el instalador de aplicaciones por USB»: hay que activarlo en «Ajustes».
 install-stays-app-mode = La cámara permanece en el modo de instalación de aplicaciones, en el que se pueden instalar más aplicaciones. Para cualquier otra función, desconecte el cable USB y apague y vuelva a encender la cámara.
 err-usb-app-install-mode = La cámara sigue en el modo de instalación de aplicaciones, en el que solo acepta instalaciones de aplicaciones. Desconecte el cable USB y luego apáguela y vuélvala a encender: si se reinicia conectada, vuelve directamente a este modo.
+err-usb-remote-mode = La cámara está en el modo USB «Control remoto PC», desde el que no se puede cambiar para esto. En la cámara, ajuste Conexión USB en «Auto» y después desconecte el cable y vuelva a conectarlo.
 install-switch-wait = Esperando a que la cámara se reconecte en modo de instalación de aplicaciones…
 install-switch-timeout = Se agotó el tiempo de espera para que la cámara entrara en el modo de instalación de aplicaciones. Ejecute el comando de nuevo cuando se haya reconectado.
 install-bad-mode = La cámara no se puede usar en este modo. Cámbiela al modo MTP o de almacenamiento masivo.

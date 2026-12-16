@@ -838,6 +838,7 @@ mod tests {
             pmca_usb::Error::NeedsRoot,
             pmca_usb::Error::NoMassStorageVolume,
             pmca_usb::Error::AppInstallMode,
+            pmca_usb::Error::RemoteMode,
             pmca_usb::Error::Stall,
             pmca_usb::Error::Protocol("x"),
             pmca_usb::Error::MscStatus { status: 3 },

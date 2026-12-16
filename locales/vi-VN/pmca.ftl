@@ -239,6 +239,7 @@ install-switching = Đang chuyển sang chế độ cài đặt ứng dụng…
 install-disabled = Máy ảnh từ chối vào chế độ cài đặt ứng dụng. Nguyên nhân thường là cài đặt “Bật trình cài đặt ứng dụng qua USB”: cài đặt này phải được bật trong “Tinh chỉnh”.
 install-stays-app-mode = Máy ảnh vẫn ở chế độ cài đặt ứng dụng, nơi có thể cài đặt thêm ứng dụng. Đối với mọi chức năng khác, hãy rút cáp USB rồi tắt và bật lại máy ảnh.
 err-usb-app-install-mode = Máy ảnh vẫn đang ở chế độ cài đặt ứng dụng, chế độ chỉ chấp nhận việc cài đặt ứng dụng. Hãy rút cáp USB, sau đó tắt rồi bật lại máy ảnh — khởi động lại khi vẫn còn kết nối sẽ đưa máy trở lại ngay chế độ này.
+err-usb-remote-mode = Máy ảnh đang ở chế độ USB “Điều khiển từ xa bằng PC”, không thể chuyển sang chế độ cần thiết từ đây. Trên máy ảnh, đặt Kết nối USB thành “Tự động”, rồi rút cáp và cắm lại.
 install-switch-wait = Đang chờ máy ảnh kết nối lại ở chế độ cài đặt ứng dụng…
 install-switch-timeout = Đã hết thời gian chờ máy ảnh vào chế độ cài đặt ứng dụng. Vui lòng chạy lại lệnh khi máy ảnh đã kết nối lại.
 install-bad-mode = Không thể sử dụng máy ảnh ở chế độ này. Vui lòng chuyển máy sang chế độ MTP hoặc lưu trữ dung lượng lớn.

@@ -230,6 +230,7 @@ install-switching = Přepíná se do režimu instalace aplikací…
 install-disabled = Fotoaparát odmítl přejít do režimu instalace aplikací. Obvykle je příčinou nastavení „Povolit instalátor aplikací přes USB“: musí být zapnuté v části „Úpravy“.
 install-stays-app-mode = Fotoaparát zůstane v režimu instalace aplikací, ve kterém lze instalovat další aplikace. Pro všechny ostatní funkce odpojte kabel USB a fotoaparát vypněte a znovu zapněte.
 err-usb-app-install-mode = Fotoaparát je stále v režimu instalace aplikací a v něm přijímá pouze instalace aplikací. Odpojte kabel USB a poté fotoaparát vypněte a znovu zapněte — při restartu s připojeným kabelem se vrátí přímo do tohoto režimu.
+err-usb-remote-mode = Fotoaparát je v režimu USB „Dálkové ovládání z PC“, ze kterého jej pro tuto akci nelze přepnout. Na fotoaparátu nastavte Připojení USB na „Auto“, potom odpojte kabel a znovu jej připojte.
 install-switch-wait = Čeká se na opětovné připojení fotoaparátu v režimu instalace aplikací…
 install-switch-timeout = Vypršel časový limit čekání na přechod fotoaparátu do režimu instalace aplikací. Jakmile se znovu připojí, spusťte příkaz znovu.
 install-bad-mode = Fotoaparát nelze v tomto režimu použít. Přepněte jej do režimu MTP nebo velkokapacitního úložiště.

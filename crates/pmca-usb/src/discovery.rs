@@ -813,10 +813,21 @@ pub fn switch_to_mass_storage(camera: &DetectedCamera) -> Result<()> {
     }
     #[cfg(windows)]
     reject_app_install_over_wpd()?;
+    // "PC Remote" and similar modes: Windows binds them to WPD as well.
+    #[cfg(windows)]
+    if let Some(mut wpd) = crate::wpd::open_camera(crate::sony::is_sony_ptp_other_camera)? {
+        if !crate::sony::can_reconnect(&wpd.info) {
+            return Err(Error::RemoteMode);
+        }
+        return crate::mtp::switch_to_msc(&mut wpd.device);
+    }
 
     let (mut mtp, info) = open_raw_mtp(camera)?;
     if is_sony_mtp_app_install_camera(&info) {
         return Err(Error::AppInstallMode);
+    }
+    if crate::sony::is_sony_ptp_other_camera(&info) && !crate::sony::can_reconnect(&info) {
+        return Err(Error::RemoteMode);
     }
     mtp.open_session(1)?;
     match crate::mtp::switch_to_msc(&mut mtp) {
