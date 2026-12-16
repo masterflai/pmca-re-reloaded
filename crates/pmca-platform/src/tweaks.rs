@@ -192,7 +192,7 @@ fn model_name(patch: &(impl Settings + ?Sized)) -> Result<String> {
 fn plugin_available(t: &PluginTweak, patch: &(impl Settings + ?Sized)) -> Result<bool> {
     if !t.models.is_empty() {
         let model = model_name(patch)?;
-        if !t.models.iter().any(|m| m.eq_ignore_ascii_case(&model)) {
+        if !t.models.iter().any(|m| crate::models::same_body(m, &model)) {
             return Ok(false);
         }
     }
@@ -323,7 +323,7 @@ fn describe(d: &Def, data: &[u8], enabled: bool) -> String {
 fn is_available(d: &Def, patch: &(impl Settings + ?Sized)) -> Result<bool> {
     if !d.models.is_empty() {
         let model = model_name(patch)?;
-        if !d.models.iter().any(|m| m.eq_ignore_ascii_case(&model)) {
+        if !d.models.iter().any(|m| crate::models::same_body(m, &model)) {
             return Ok(false);
         }
     }
@@ -768,6 +768,15 @@ mod tests {
         let mut other = patch_for_region("ILCE-6000", "CX77501_CEC");
         other.write("fileFormat", &[0]).unwrap();
         assert!(list(&other).iter().all(|t| t.id != "rawJpeg"));
+    }
+
+    #[test]
+    fn raw_jpeg_is_offered_under_every_name_of_the_firmware() {
+        // The GPS variant reports its own name; it runs the same firmware.
+        let mut p = patch_for_region("DSC-HX400V", "CX63980_CA2");
+        p.write("fileFormat", &[0]).unwrap();
+        let t = list(&p).into_iter().find(|t| t.id == "rawJpeg").unwrap();
+        assert_eq!(t.caution, None);
     }
 
     #[test]

@@ -362,7 +362,11 @@ impl Scope {
         };
         let mut rank = 0;
         if !self.models.is_empty() {
-            listed(&self.models, &camera.model).filter(|m| *m)?;
+            camera
+                .model
+                .as_deref()
+                .map(|v| self.models.iter().any(|l| crate::models::same_body(l, v)))
+                .filter(|m| *m)?;
             rank += 2;
         }
         if !self.platforms.is_empty() {
