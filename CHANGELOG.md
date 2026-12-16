@@ -21,7 +21,7 @@ All notable changes to this project are documented here. The format follows
   see which places in the camera's settings change, and set each back,
   checking that the camera holds the old value again. *Copy contribution*
   (console: `--observations FILE`) gives the confirmed places in the
-  catalogue's format. Eleven places are confirmed this way on the ILCE-7CR
+  catalogue's format. Twelve places are confirmed this way on the ILCE-7CR
   with firmware 2.01.
 - Console: `pmca-console reference <file>` checks known findings — a shared
   analysis report or a list of property ids and values — against the connected
