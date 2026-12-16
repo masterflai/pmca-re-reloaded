@@ -100,6 +100,10 @@ All notable changes to this project are documented here. The format follows
   settings catalogue and name tables left them out before; the DSC-HX400V
   did not get the RAW+JPEG tweak it was found on. The names that belong
   together are checked on many models.
+- Windows: a camera in the USB mode "PC Remote" that cannot switch to mass
+  storage from there, such as an ILCE-6000, is now told apart. Instead of
+  advising a driver change, the console and the app say to set the camera's
+  USB connection to "Auto".
 - Windows: when a camera drops off the bus by itself, for example after an
   interrupted session, it can stop answering until its battery is taken out;
   Windows then shows only an unknown USB device. Instead of "No camera
