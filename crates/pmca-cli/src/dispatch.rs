@@ -15,6 +15,7 @@ pub(crate) fn uses_camera(cmd: &Command) -> bool {
         | Command::Analyze { .. }
         | Command::Backup { .. }
         | Command::Fonts { .. }
+        | Command::CatalogCheck { file: None, .. }
         | Command::Reference { .. }
         | Command::Gps { .. }
         | Command::Wifi { .. }
@@ -23,7 +24,8 @@ pub(crate) fn uses_camera(cmd: &Command) -> bool {
         Command::Apps { action } => {
             matches!(action, Some(AppsAction::Backup { .. } | AppsAction::Installed { .. }))
         }
-        Command::License { .. }
+        Command::CatalogCheck { file: Some(_), .. }
+        | Command::License { .. }
         | Command::Apk2spk { .. }
         | Command::Spk2apk { .. }
         | Command::Wbi { .. }
@@ -378,6 +380,9 @@ pub(crate) fn run(
         }
         Command::Fonts { restore, .. } => {
             fonts_command(l, restore.as_deref())?;
+        }
+        Command::CatalogCheck { file, firmware, all, out } => {
+            catalog_check_command(l, file.as_deref(), firmware.clone(), *all, out.as_deref())?;
         }
         Command::Gps { file } => {
             gps_command(l, file.as_deref())?;
