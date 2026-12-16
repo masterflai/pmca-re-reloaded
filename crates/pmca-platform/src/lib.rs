@@ -28,6 +28,7 @@ pub mod direct;
 pub mod identity;
 mod language_tables;
 pub mod languages;
+pub mod models;
 pub mod names;
 pub mod props;
 pub mod tweak_models;
