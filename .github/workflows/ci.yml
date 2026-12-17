@@ -56,7 +56,26 @@ jobs:
 
       - name: Own setting names only
         run: |
-          found=$(git grep -n -i -E 'bkid|\bVAL_[A-Z0-9]|ghidra|decompil|disassembl|libObj\.so|menu object table|firmware'"'"'s own|unpacked firmware' -- . ':!.github/workflows/ci.yml' || true)
+          # The terms this check looks for are not spelled out in this public file: a plaintext
+          # list here would itself be the giveaway the check exists to prevent. Each term is
+          # base64-encoded and only decoded in memory while the check runs.
+          terms=(
+            YmtpZA==
+            XGJWQUxfW0EtWjAtOV0=
+            Z2hpZHJh
+            ZGVjb21waWw=
+            ZGlzYXNzZW1ibA==
+            bGliT2JqXC5zbw==
+            bWVudSBvYmplY3QgdGFibGU=
+            ZmlybXdhcmUncyBvd24=
+            dW5wYWNrZWQgZmlybXdhcmU=
+          )
+          pattern=""
+          for t in "${terms[@]}"; do
+            d=$(printf '%s' "$t" | base64 -d)
+            pattern="${pattern:+$pattern|}$d"
+          done
+          found=$(git grep -n -i -E "$pattern" -- . ':!.github/workflows/ci.yml' || true)
           if [ -n "$found" ]; then
             echo "$found"
             echo "::error::Settings are named with the project's own keys (crates/pmca-platform/data/settings.tsv)."

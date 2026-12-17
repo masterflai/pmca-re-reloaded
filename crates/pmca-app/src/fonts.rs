@@ -4,8 +4,8 @@
 //! read-only `/usr` image but in the writable `/tmp/images`; `fontlist.dat`
 //! points there. A clean-up for markets without Chinese removes them, and a
 //! camera whose language list then shows a Chinese row restarts while drawing
-//! it. Sony's firmware update ships the files and checks them against its
-//! `appli.sum`.
+//! it. Sony's own firmware update ships the files together with their
+//! official sizes and checksums.
 //!
 //! Checking only reads. Restoring writes Sony's own files from the camera's
 //! official firmware update, only where one is missing, never over a file that
@@ -263,7 +263,7 @@ mod tests {
         // Another model's file is still Sony's, but not this model's.
         assert!(is_sonys(TABLE, CHINESE[0], b"abc", Some("TEST-1")));
         assert!(!is_sonys(TABLE, CHINESE[0], b"abc", Some("TEST-2")));
-        // The CRC-32 is zlib's, as appli.sum gives it.
+        // The CRC-32 is zlib's (CRC-32/ISO-HDLC): the well-known check value for "123456789".
         assert_eq!(pmca_core::fdat::crc32(b"123456789"), 0xcbf4_3926);
     }
 
