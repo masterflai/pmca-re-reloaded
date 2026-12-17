@@ -56,9 +56,18 @@ jobs:
 
       - name: Own setting names only
         run: |
-          found=$(git grep -n -i -E 'bkid|\bVAL_[A-Z0-9]' -- . ':!.github/workflows/ci.yml' || true)
+          found=$(git grep -n -i -E 'bkid|\bVAL_[A-Z0-9]|ghidra|decompil|disassembl|libObj\.so|menu object table|firmware'"'"'s own|unpacked firmware' -- . ':!.github/workflows/ci.yml' || true)
           if [ -n "$found" ]; then
             echo "$found"
+            echo "::error::Settings are named with the project's own keys (crates/pmca-platform/data/settings.tsv)."
+            exit 1
+          fi
+          # A SCREAMING_SNAKE token (two or more underscore-joined all-caps words) in a catalogue
+          # data file does not match this project's own style there (camelCase keys, hex ids,
+          # ordinary English prose) and needs a second look before it ships.
+          names=$(git grep -n -o -E '\b[A-Z][A-Z0-9]*(_[A-Z0-9]+){1,}\b' -- 'crates/pmca-platform/data/*.tsv' 'crates/pmca-platform/data/derived/*.tsv' || true)
+          if [ -n "$names" ]; then
+            echo "$names"
             echo "::error::Settings are named with the project's own keys (crates/pmca-platform/data/settings.tsv)."
             exit 1
           fi
