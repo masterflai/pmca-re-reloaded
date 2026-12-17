@@ -62,6 +62,15 @@ jobs:
             echo "::error::Settings are named with the project's own keys (crates/pmca-platform/data/settings.tsv)."
             exit 1
           fi
+          # A SCREAMING_SNAKE token (two or more underscore-joined all-caps words) in a catalogue
+          # data file does not match this project's own style there (camelCase keys, hex ids,
+          # ordinary English prose) and needs a second look before it ships.
+          names=$(git grep -n -o -E '\b[A-Z][A-Z0-9]*(_[A-Z0-9]+){1,}\b' -- 'crates/pmca-platform/data/*.tsv' 'crates/pmca-platform/data/derived/*.tsv' || true)
+          if [ -n "$names" ]; then
+            echo "$names"
+            echo "::error::Settings are named with the project's own keys (crates/pmca-platform/data/settings.tsv)."
+            exit 1
+          fi
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
