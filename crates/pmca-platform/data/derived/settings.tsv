@@ -674,3 +674,595 @@ zoomRange	shooting	choice	none	0=opticalZoomOnly 1=smartZoomOnly 2=clearImageZoo
 zoomRemoteZoomSpeedFixedSpeed	shooting	choice	none	0=s1Slow 1=s2 2=s3 3=s4 4=s5 5=s6 6=s7 7=s8Fast	Zoom: Remote Zoom Speed: Fixed Speed
 zoomRingRotate	setup	choice	none	0=leftWRightT 1=rightWLeftT 2=v2	Zoom Ring Rotate
 zoomSpeed	shooting	choice	none	0=slow 1=normal 2=fast	Zoom Speed
+irLightModeBionzX	shooting	number	none		Ir light mode
+iscnModeBionzX	shooting	number	none		Iscn mode
+afAreaModeBionzX	focus	number	none		AF area mode
+flexspotTouchPointBionzX	shooting	number	none		Flexspot touch point
+flexspotTouchPointYuvBionzX	shooting	number	none		Flexspot touch point yuv
+afLocalNumberBionzX	focus	number	none		AF local number
+afDriveSpeedBionzX	focus	number	none		AF drive speed
+wbAdjustLbBionzX	exposureColor	number	none		White balance adjust LB
+wbAdjustCcBionzX	exposureColor	number	none		White balance adjust CC
+wbColorTempBionzX	exposureColor	number	none		White balance color temp
+wbDaylightLevelBionzX	exposureColor	number	none		White balance daylight level
+wbShiftIsActiveBionzX	exposureColor	number	none		White balance shift is active
+wbShiftLbBionzX	exposureColor	number	none		White balance shift LB
+wbShiftCcBionzX	exposureColor	number	none		White balance shift CC
+dispQualityBionzX	setup	number	none		Disp quality
+ezoomModeBionzX	still	number	none		Ezoom mode
+ezoomMagnifycationBionzX	still	number	none		Ezoom magnifycation
+manualExposureModeBionzX	still	number	none		Manual exposure mode
+exposureModeBionzX	still	number	none		Exposure mode
+faceScanModeBionzX	still	number	none		Face scan mode
+focusModeBionzX	focus	number	none		Focus mode
+autoFocusTypeBionzX	shooting	number	none		Auto focus type
+eyeStartAfBionzX	focus	number	none		Eye start AF
+focusCheckExpansionBionzX	focus	number	none		Focus check expansion
+afMeterModeBionzX	focus	number	none		AF meter mode
+colorModeTypeBionzX	shooting	number	none		Color mode type
+contrastLevelBionzX	shooting	number	none		Contrast level
+saturationLevelBionzX	shooting	number	none		Saturation level
+sharpnessLevelBionzX	shooting	number	none		Sharpness level
+brightnessLevelBionzX	shooting	number	none		Brightness level
+zoneLevelBionzX	shooting	number	none		Zone level
+colorModeMemoryNumTypeBionzX	shooting	number	none		Color mode memory num type
+lowluxModeBionzX	shooting	number	none		Lowlux mode
+exposureBiasModeBionzX	still	number	none		Exposure bias mode
+exposureBiasBionzX	still	number	none		Exposure bias
+exposureBiasStepBionzX	still	number	none		Exposure bias step
+camCtlDialSpinalReflexBionzX	shooting	number	none		Cam ctl dial spinal reflex
+backlightCorrectionBionzX	shooting	number	none		Backlight correction
+videoLightModeBionzX	video	number	none		Video light mode
+videoLightLevelBionzX	video	number	none		Video light level
+ndFilterModeBionzX	shooting	number	none		Nd filter mode
+zebraBionzX	shooting	number	none		Zebra
+zebraLevelBionzX	shooting	number	none		Zebra level
+zebraOutDispBionzX	shooting	number	none		Zebra out disp
+peakingOutBionzX	focus	number	none		Peaking out
+peakingLevelBionzX	focus	number	none		Peaking level
+isoSpeedRateBionzX	still	number	none		ISO speed rate
+isoSpeedRateMinBionzX	still	number	none		ISO speed rate min
+isoSpeedRateMaxBionzX	still	number	none		ISO speed rate max
+ppNoBionzX	shooting	number	none		Pp no
+autolockModeBionzX	shooting	number	none		Autolock mode
+evStepBionzX	shooting	number	none		EV step
+expansionTimeBionzX	shooting	number	none		Expansion time
+focusCheckExpansionTimeBionzX	focus	number	none		Focus check expansion time
+autoAdvanceContModeBionzX	shooting	number	none		Auto advance cont mode
+autoAdvanceImageExtModeBionzX	shooting	number	none		Auto advance image ext mode
+pictureEffectBionzX	shooting	number	none		Picture effect
+pictureEffectToyCameraBionzX	shooting	number	none		Picture effect toy camera
+pictureEffectPosterizationBionzX	shooting	number	none		Picture effect posterization
+pictureEffectPartColorBionzX	shooting	number	none		Picture effect part color
+pictureEffectRoughMonochromeBionzX	shooting	number	none		Picture effect rough monochrome
+pictureEffectSoftFocusBionzX	shooting	number	none		Picture effect soft focus
+pictureEffectHdrArtBionzX	shooting	number	none		Picture effect hdr art
+pictureEffectMiniatureBionzX	shooting	number	none		Picture effect miniature
+afAreaSemiWidePositionBionzX	focus	number	none		AF area semi wide position
+shadingCorrectionBionzX	shooting	number	none		Shading correction
+chromaAberrCorrectionBionzX	shooting	number	none		Chroma aberr correction
+distortionCorrectionBionzX	shooting	number	none		Distortion correction
+liveviewDisplayBionzX	shooting	number	none		Liveview display
+superResolutionDualrecBionzX	shooting	number	none		Super resolution dualrec
+noLensReleaseBionzX	shooting	number	none		No lens release
+ezoomSuperResolutionModeBionzX	still	number	none		Ezoom super resolution mode
+afAreaModeAltBionzX	focus	number	none		AF area mode alt
+trackingFaceRememberExitCamModeBionzX	focus	number	none		Tracking face remember exit cam mode
+backgroundDefocusControlModeBionzX	shooting	number	none		Background defocus control mode
+camFocusCheckExpansionLineoutAspectBionzX	shooting	number	none		Cam focus check expansion lineout aspect
+mfAssistModeBionzX	shooting	number	none		Mf assist mode
+eTeleconModeBionzX	shooting	number	none		E telecon mode
+pictureEffectWatercolorBionzX	shooting	number	none		Picture effect watercolor
+pictureEffectIllustrationBionzX	shooting	number	none		Picture effect illustration
+ecoModeBionzX	shooting	number	none		Eco mode
+parallaxOnoffBionzX	shooting	number	none		Parallax onoff
+parallaxModeBionzX	shooting	number	none		Parallax mode
+fallDetectionBionzX	shooting	number	none		Fall detection
+autoFramingModeBionzX	shooting	number	none		Auto framing mode
+agcLimitValueBionzX	shooting	number	none		Agc limit value
+agcLimitModeBionzX	shooting	number	none		Agc limit mode
+facePriorityTrackingModeBionzX	still	number	none		Face priority tracking mode
+ndFilterLvlBionzX	shooting	number	none		Nd filter lvl
+faceFrameOutDispBionzX	still	number	none		Face frame out disp
+faceAutoControlBionzX	still	number	none		Face auto control
+faceCursorModeBionzX	still	number	none		Face cursor mode
+pushAutoIrisModeBionzX	shooting	number	none		Push auto iris mode
+spinalLeverZoomSpeedBionzX	shooting	number	none		Spinal lever zoom speed
+isoMenuStdRangeMinBionzX	still	number	none		ISO menu std range min
+isoMenuStdRangeMaxBionzX	still	number	none		ISO menu std range max
+pushAutoFocusModeBionzX	shooting	number	none		Push auto focus mode
+softHighKeyEffectBionzX	shooting	number	none		Soft high key effect
+pictureEffectToyCameraShadingBionzX	shooting	number	none		Picture effect toy camera shading
+frameLockSteadyShotBionzX	shooting	number	none		Frame lock steady shot
+apsCModeBionzX	shooting	number	none		Aps c mode
+hybridAfBionzX	shooting	number	none		Hybrid AF
+movieAfSensibilityBionzX	video	number	none		Movie AF sensibility
+s1AelModeBionzX	shooting	number	none		S1 AE lock mode
+afRangeLimitModeBionzX	focus	number	none		AF range limit mode
+focalPlanePhaseDetectionModeBionzX	shooting	number	none		Focal plane phase detection mode
+zoomDriveAssignBionzX	still	number	none		Zoom drive assign
+speedTypeBionzX	shooting	number	none		Speed type
+fixedSpeedDenomBionzX	shooting	number	none		Fixed speed denom
+fixedSpeedNumerBionzX	shooting	number	none		Fixed speed numer
+remoteModeBionzX	shooting	number	none		Remote mode
+irisDialNumBionzX	shooting	number	none		Iris dial num
+irisDialEnableBionzX	shooting	number	none		Iris dial enable
+irisDialBackupBionzX	shooting	number	none		Iris dial backup
+hyperGainModeBionzX	shooting	number	none		Hyper gain mode
+multiShotNrLevelBionzX	shooting	number	none		Multi shot noise reduction level
+afAreaPointCtrlBionzX	focus	number	none		AF area point ctrl
+stillAfSensibilityBionzX	still	number	none		Still AF sensibility
+afCStartTriggerBionzX	focus	number	none		AF c start trigger
+manualRingStepZoomModeBionzX	shooting	number	none		Manual ring step zoom mode
+afAreaSemiMultiNumberBionzX	focus	number	none		AF area semi multi number
+afAreaFlexibleSpotSizeBionzX	focus	number	none		AF area flexible spot size
+preAfBionzX	shooting	number	none		Pre AF
+sircsRemoteBionzX	shooting	number	none		Sircs remote
+movieAfDriveSpeedBionzX	video	number	none		Movie AF drive speed
+procolorModeBionzX	shooting	number	none		Procolor mode
+smartTeleConverterModeBionzX	shooting	number	none		Smart tele converter mode
+upDownFlipModeBionzX	shooting	number	none		Up down flip mode
+leftRightFlipModeBionzX	shooting	number	none		Left right flip mode
+lensOssModeBionzX	shooting	number	none		Lens oss mode
+droLevelBionzX	still	number	none		DRO level
+stillFormatSizeBionzX	still	number	none		Still format size
+stillFormatAspectBionzX	still	number	none		Still format aspect
+redEyeReductionBionzX	still	number	none		Red eye reduction
+antiBlinkModeBionzX	shooting	number	none		Anti blink mode
+blinkAlertModeBionzX	shooting	number	none		Blink alert mode
+driveModeBionzX	still	number	none		Drive mode
+driveBurstSpeedBionzX	still	number	none		Drive burst speed
+driveBurstMaxBionzX	still	number	none		Drive burst max
+driveCaptureStopEnableBionzX	still	number	none		Drive capture stop enable
+bracketModeBionzX	still	number	none		Bracket mode
+bracketStepBionzX	still	number	none		Bracket step
+bracketOtherStepBionzX	still	number	none		Bracket other step
+bracketOrderBionzX	still	number	none		Bracket order
+panoramaModeBionzX	still	number	none		Panorama mode
+panoramaSizeBionzX	still	number	none		Panorama size
+panoramaDirectionBionzX	still	number	none		Panorama direction
+stillColorSpaceBionzX	still	number	none		Still color space
+smileShutterModeBionzX	still	number	none		Smile shutter mode
+smileDetectionSensitivityBionzX	still	number	none		Smile detection sensitivity
+softSkinEffectLevelBionzX	still	number	none		Soft skin effect level
+nrLongExpBionzX	still	number	none		Noise reduction long exp
+nrHighIsoBionzX	still	number	none		Noise reduction high ISO
+steadyshotStillBionzX	still	number	none		Steadyshot still
+hdrLevelBionzX	still	number	none		Hdr level
+backgroundDefocusLevelBionzX	shooting	number	none		Background defocus level
+strobeEvShiftBionzX	shooting	number	none		Strobe EV shift
+strobeEvStepBionzX	shooting	number	none		Strobe EV step
+strobeModeBionzX	shooting	number	none		Strobe mode
+stillDateAddBionzX	still	number	none		Still date add
+stillDateTimeStampStyleBionzX	still	number	none		Still date time stamp style
+pantiltLimitBionzX	shooting	number	none		Pantilt limit
+pantiltFreqBionzX	shooting	number	none		Pantilt freq
+pantiltOrderBionzX	shooting	number	none		Pantilt order
+pantiltAutoreviewBionzX	shooting	number	none		Pantilt autoreview
+pantiltInteractiveBionzX	shooting	number	none		Pantilt interactive
+evShiftAffectBionzX	shooting	number	none		EV shift affect
+focusReleasePriorityBionzX	focus	number	none		Focus release priority
+s1AfBionzX	shooting	number	none		S1 AF
+frontEShutterModeBionzX	shooting	number	none		Front e shutter mode
+touchBionzX	still	number	none		Touch
+gainUpLongflashBionzX	shooting	number	none		Gain up longflash
+stillEeFrameRateBionzX	still	number	none		Still exposure frame rate
+silentShutterBionzX	still	number	none		Silent shutter
+aelBionzX	shooting	number	none		AE lock
+afAreaSemiWideNumBionzX	focus	number	none		AF area semi wide num
+extVideolightModeBionzX	shooting	number	none		Ext videolight mode
+afAreaDefinitionTrackingModeBionzX	focus	number	none		AF area definition tracking mode
+afAreaDefinitionTrackingModeAltBionzX	focus	number	none		AF area definition tracking mode alt
+s1SteadyShotModeBionzX	shooting	number	none		S1 steady shot mode
+ringZoomDirectionModeBionzX	shooting	number	none		Ring zoom direction mode
+slowShutterLiveviewModeBionzX	shooting	number	none		Slow shutter liveview mode
+isoAutoMinShutSpeedModeBionzX	still	number	none		ISO auto min shut speed mode
+isoAutoMinShutSpeedNumerBionzX	still	number	none		ISO auto min shut speed numer
+isoAutoMinShutSpeedDenomBionzX	still	number	none		ISO auto min shut speed denom
+ringZoomModeBionzX	shooting	number	none		Ring zoom mode
+shutterTypeBionzX	shooting	number	none		Shutter type
+movieProxyModeBionzX	video	number	none		Movie proxy mode
+viewAngleBionzX	shooting	number	none		View angle
+autoDualrecModeBionzX	shooting	number	none		Auto dualrec mode
+autoDualrecFrequencyBionzX	shooting	number	none		Auto dualrec frequency
+mountAdapterFocusTypeBionzX	shooting	number	none		Mount adapter focus type
+wbAdjustLbDecimalBionzX	exposureColor	number	none		White balance adjust LB decimal
+wbAdjustCcDecimalBionzX	exposureColor	number	none		White balance adjust CC decimal
+customZebraModeBionzX	shooting	number	none		Custom zebra mode
+customZebraThresUpperBionzX	shooting	number	none		Custom zebra thres upper
+customZebraThresLowerBionzX	shooting	number	none		Custom zebra thres lower
+variableOlpfModeBionzX	shooting	number	none		Variable olpf mode
+expansionAfModeBionzX	shooting	number	none		Expansion AF mode
+intervalRecAeModeBionzX	shooting	number	none		Interval rec AE mode
+vignettingPreventionModeBionzX	shooting	number	none		Vignetting prevention mode
+slowAndQuickModeBionzX	shooting	number	none		Slow and quick mode
+camCtlDialSpinalReflex2BionzX	shooting	number	none		Cam ctl dial spinal reflex2
+ringFocusDirectionBionzX	shooting	number	none		Ring focus direction
+steadyshotHighModeInvalidBionzX	still	number	none		Steadyshot high mode invalid
+zoomAssistRangeBionzX	still	number	none		Zoom assist range
+zoomAssistModeBionzX	still	number	none		Zoom assist mode
+wbAutoColorPriorityBionzX	exposureColor	number	none		White balance auto color priority
+standardExposureStepBionzX	shooting	number	none		Standard exposure step
+standardExposureShiftMultiBionzX	shooting	number	none		Standard exposure shift multi
+standardExposureShiftCenterBionzX	shooting	number	none		Standard exposure shift center
+standardExposureShiftSpotBionzX	shooting	number	none		Standard exposure shift spot
+standardExposureShiftHighlightBionzX	shooting	number	none		Standard exposure shift highlight
+standardExposureShiftAverageBionzX	shooting	number	none		Standard exposure shift average
+aeMeterSpotSizeBionzX	shooting	number	none		AE meter spot size
+flickerlessModeBionzX	shooting	number	none		Flickerless mode
+aeSpotMeteringPointBionzX	shooting	number	none		AE spot metering point
+cameraOrientationBionzX	shooting	number	none		Camera orientation
+orientationLinkedAfPointBionzX	shooting	number	none		Orientation linked AF point
+registeredAfAreaRecallModeBionzX	shooting	number	none		Registered AF area recall mode
+afAreaModeVertical90BionzX	focus	number	none		AF area mode vertical 90
+afAreaTouchPointVertical90BionzX	focus	number	none		AF area touch point vertical 90
+afAreaTouchPointYuvVertical90BionzX	focus	number	none		AF area touch point yuv vertical 90
+afAreaLocalNumberVertical90BionzX	focus	number	none		AF area local number vertical 90
+afAreaSemiWidePositionVertical90BionzX	focus	number	none		AF area semi wide position vertical 90
+afAreaModeAltVertical90BionzX	focus	number	none		AF area mode alt vertical 90
+afAreaSemiMultiNumberVertical90BionzX	focus	number	none		AF area semi multi number vertical 90
+afAreaSemiwideNumVertical90BionzX	focus	number	none		AF area semiwide num vertical 90
+afAreaFlexibleSpotSizeVertical90BionzX	focus	number	none		AF area flexible spot size vertical 90
+afAreaDefinitionTrackingModeVertical90BionzX	focus	number	none		AF area definition tracking mode vertical 90
+afAreaDefinitionTrackingModeAltVertical90BionzX	focus	number	none		AF area definition tracking mode alt vertical 90
+afAreaModeVertical270BionzX	focus	number	none		AF area mode vertical 270
+afAreaTouchPointVertical270BionzX	focus	number	none		AF area touch point vertical 270
+afAreaTouchPointYuvVertical270BionzX	focus	number	none		AF area touch point yuv vertical 270
+afAreaLocalNumberVertical270BionzX	focus	number	none		AF area local number vertical 270
+afAreaSemiWidePositionVertical270BionzX	focus	number	none		AF area semi wide position vertical 270
+afAreaModeAltVertical270BionzX	focus	number	none		AF area mode alt vertical 270
+afAreaSemiMultiNumberVertical270BionzX	focus	number	none		AF area semi multi number vertical 270
+afAreaSemiwideNumVertical270BionzX	focus	number	none		AF area semiwide num vertical 270
+afAreaFlexibleSpotSizeVertical270BionzX	focus	number	none		AF area flexible spot size vertical 270
+afAreaDefinitionTrackingModeVertical270BionzX	focus	number	none		AF area definition tracking mode vertical 270
+afAreaDefinitionTrackingModeAltVertical270BionzX	focus	number	none		AF area definition tracking mode alt vertical 270
+registeredAfAreaModeVertical270BionzX	shooting	number	none		Registered AF area mode vertical 270
+registeredAfAreaTouchPointVertical270BionzX	shooting	number	none		Registered AF area touch point vertical 270
+registeredAfAreaTouchPointYuvVertical270BionzX	shooting	number	none		Registered AF area touch point yuv vertical 270
+registeredAfAreaLocalNumberVertical270BionzX	shooting	number	none		Registered AF area local number vertical 270
+registeredAfAreaSemiWidePositionVertical270BionzX	shooting	number	none		Registered AF area semi wide position vertical 270
+registeredAfAreaModeAltVertical270BionzX	shooting	number	none		Registered AF area mode alt vertical 270
+registeredAfAreaSemiMultiNumberVertical270BionzX	shooting	number	none		Registered AF area semi multi number vertical 270
+registeredAfAreaSemiwideNumVertical270BionzX	shooting	number	none		Registered AF area semiwide num vertical 270
+registeredAfAreaFlexibleSpotSizeVertical270BionzX	shooting	number	none		Registered AF area flexible spot size vertical 270
+registeredAfAreaDefinitionTrackingModeVertical270BionzX	shooting	number	none		Registered AF area definition tracking mode vertical 270
+registeredAfAreaDefinitionTrackingModeAltVertical270BionzX	shooting	number	none		Registered AF area definition tracking mode alt vertical 270
+pushMr1ExposureModeEnabledBionzX	shooting	number	none		Push mr 1 exposure mode enabled
+pushMr1ExposureModeBionzX	shooting	number	none		Push mr 1 exposure mode
+pushMr1IrisDriveContEnabledBionzX	shooting	number	none		Push mr 1 iris drive cont enabled
+pushMr1IrisDriveContBionzX	shooting	number	none		Push mr 1 iris drive cont
+pushMr1ShutterSpeedContEnabledBionzX	shooting	number	none		Push mr 1 shutter speed cont enabled
+pushMr1ShutterSpeedContBionzX	shooting	number	none		Push mr 1 shutter speed cont
+pushMr1DriveModeEnabledBionzX	shooting	number	none		Push mr 1 drive mode enabled
+pushMr1DriveModeBionzX	shooting	number	none		Push mr 1 drive mode
+pushMr1DriveBurstMaxEnabledBionzX	shooting	number	none		Push mr 1 drive burst max enabled
+pushMr1DriveBurstMaxBionzX	shooting	number	none		Push mr 1 drive burst max
+pushMr1DriveBurstSpeedEnabledBionzX	shooting	number	none		Push mr 1 drive burst speed enabled
+pushMr1DriveBurstSpeedBionzX	shooting	number	none		Push mr 1 drive burst speed
+pushMr1DriveCaptureStopEnableEnabledBionzX	shooting	number	none		Push mr 1 drive capture stop enable enabled
+pushMr1DriveCaptureStopEnableBionzX	shooting	number	none		Push mr 1 drive capture stop enable
+pushMr1SelfTimerSettingEnabledBionzX	shooting	number	none		Push mr 1 self timer setting enabled
+pushMr1SelfTimerSettingBionzX	shooting	number	none		Push mr 1 self timer setting
+pushMr1SelfTimerIntervalEnabledBionzX	shooting	number	none		Push mr 1 self timer interval enabled
+pushMr1SelfTimerIntervalBionzX	shooting	number	none		Push mr 1 self timer interval
+pushMr1DriveBolBurstSpeedEnabledBionzX	shooting	number	none		Push mr 1 drive bol burst speed enabled
+pushMr1DriveBolBurstSpeedBionzX	shooting	number	none		Push mr 1 drive bol burst speed
+pushMr1BracketModeEnabledBionzX	shooting	number	none		Push mr 1 bracket mode enabled
+pushMr1BracketModeBionzX	shooting	number	none		Push mr 1 bracket mode
+pushMr1BracketStepEnabledBionzX	shooting	number	none		Push mr 1 bracket step enabled
+pushMr1BracketStepBionzX	shooting	number	none		Push mr 1 bracket step
+pushMr1BracketOtherStepEnabledBionzX	shooting	number	none		Push mr 1 bracket other step enabled
+pushMr1BracketOtherStepBionzX	shooting	number	none		Push mr 1 bracket other step
+pushMr1BracketOrderEnabledBionzX	shooting	number	none		Push mr 1 bracket order enabled
+pushMr1BracketOrderBionzX	shooting	number	none		Push mr 1 bracket order
+pushMr1BracketSelfTimerSettingEnabledBionzX	shooting	number	none		Push mr 1 bracket self timer setting enabled
+pushMr1BracketSelfTimerSettingBionzX	shooting	number	none		Push mr 1 bracket self timer setting
+pushMr1BracketSelfTimerIntervalEnabledBionzX	shooting	number	none		Push mr 1 bracket self timer interval enabled
+pushMr1BracketSelfTimerIntervalBionzX	shooting	number	none		Push mr 1 bracket self timer interval
+pushMr1FocusModeEnabledBionzX	shooting	number	none		Push mr 1 focus mode enabled
+pushMr1AutoFocusTypeEnabledBionzX	shooting	number	none		Push mr 1 auto focus type enabled
+pushMr1AfAreaModeEnabledBionzX	shooting	number	none		Push mr 1 AF area mode enabled
+pushMr1AfAreaModeBionzX	shooting	number	none		Push mr 1 AF area mode
+pushMr1AfAreaModeAltEnabledBionzX	shooting	number	none		Push mr 1 AF area mode alt enabled
+pushMr1AfAreaModeAltBionzX	shooting	number	none		Push mr 1 AF area mode alt
+pushMr1AfAreaFlexibleSpotSizeEnabledBionzX	shooting	number	none		Push mr 1 AF area flexible spot size enabled
+pushMr1AfAreaFlexibleSpotSizeBionzX	shooting	number	none		Push mr 1 AF area flexible spot size
+pushMr1AfAreaDefinitionTrackingModeEnabledBionzX	shooting	number	none		Push mr 1 AF area definition tracking mode enabled
+pushMr1AfAreaDefinitionTrackingModeBionzX	shooting	number	none		Push mr 1 AF area definition tracking mode
+pushMr1AfAreaDefinitionTrackingModeAltEnabledBionzX	shooting	number	none		Push mr 1 AF area definition tracking mode alt enabled
+pushMr1AfAreaDefinitionTrackingModeAltBionzX	shooting	number	none		Push mr 1 AF area definition tracking mode alt
+pushMr1RegisteredAfAreaRecallModeEnabledBionzX	shooting	number	none		Push mr 1 registered AF area recall mode enabled
+pushMr1RegisteredAfAreaRecallModeBionzX	shooting	number	none		Push mr 1 registered AF area recall mode
+pushMr1AfBehaviorEnabledBionzX	shooting	number	none		Push mr 1 AF behavior enabled
+pushMr1AfBehaviorBionzX	shooting	number	none		Push mr 1 AF behavior
+pushMr1ExposureBiasModeEnabledBionzX	shooting	number	none		Push mr 1 exposure bias mode enabled
+pushMr1ExposureBiasModeBionzX	shooting	number	none		Push mr 1 exposure bias mode
+pushMr1ExposureBiasEnabledBionzX	shooting	number	none		Push mr 1 exposure bias enabled
+pushMr1ExposureBiasBionzX	shooting	number	none		Push mr 1 exposure bias
+pushMr1ExposureBiasStepEnabledBionzX	shooting	number	none		Push mr 1 exposure bias step enabled
+pushMr1ExposureBiasStepBionzX	shooting	number	none		Push mr 1 exposure bias step
+pushMr1EvStepEnabledBionzX	shooting	number	none		Push mr 1 EV step enabled
+pushMr1EvStepBionzX	shooting	number	none		Push mr 1 EV step
+pushMr1IsoSpeedRateEnabledBionzX	shooting	number	none		Push mr 1 ISO speed rate enabled
+pushMr1IsoSpeedRateBionzX	shooting	number	none		Push mr 1 ISO speed rate
+pushMr1IsoSpeedRateMinEnabledBionzX	shooting	number	none		Push mr 1 ISO speed rate min enabled
+pushMr1IsoSpeedRateMinBionzX	shooting	number	none		Push mr 1 ISO speed rate min
+pushMr1IsoSpeedRateMaxEnabledBionzX	shooting	number	none		Push mr 1 ISO speed rate max enabled
+pushMr1IsoSpeedRateMaxBionzX	shooting	number	none		Push mr 1 ISO speed rate max
+pushMr1MultiShotNrLevelEnabledBionzX	shooting	number	none		Push mr 1 multi shot noise reduction level enabled
+pushMr1MultiShotNrLevelBionzX	shooting	number	none		Push mr 1 multi shot noise reduction level
+pushMr1AeMeterModeEnabledBionzX	shooting	number	none		Push mr 1 AE meter mode enabled
+pushMr1AeMeterModeBionzX	shooting	number	none		Push mr 1 AE meter mode
+pushMr1AeMeterSpotSizeEnabledBionzX	shooting	number	none		Push mr 1 AE meter spot size enabled
+pushMr1AeMeterSpotSizeBionzX	shooting	number	none		Push mr 1 AE meter spot size
+pushMr2ExposureModeEnabledBionzX	shooting	number	none		Push mr 2 exposure mode enabled
+pushMr2ExposureModeBionzX	shooting	number	none		Push mr 2 exposure mode
+pushMr2IrisDriveContEnabledBionzX	shooting	number	none		Push mr 2 iris drive cont enabled
+pushMr2IrisDriveContBionzX	shooting	number	none		Push mr 2 iris drive cont
+pushMr2ShutterSpeedContEnabledBionzX	shooting	number	none		Push mr 2 shutter speed cont enabled
+pushMr2ShutterSpeedContBionzX	shooting	number	none		Push mr 2 shutter speed cont
+pushMr2DriveModeEnabledBionzX	shooting	number	none		Push mr 2 drive mode enabled
+pushMr2DriveModeBionzX	shooting	number	none		Push mr 2 drive mode
+pushMr2DriveBurstMaxEnabledBionzX	shooting	number	none		Push mr 2 drive burst max enabled
+pushMr2DriveBurstMaxBionzX	shooting	number	none		Push mr 2 drive burst max
+pushMr2DriveBurstSpeedEnabledBionzX	shooting	number	none		Push mr 2 drive burst speed enabled
+pushMr2DriveBurstSpeedBionzX	shooting	number	none		Push mr 2 drive burst speed
+pushMr2DriveCaptureStopEnableEnabledBionzX	shooting	number	none		Push mr 2 drive capture stop enable enabled
+pushMr2DriveCaptureStopEnableBionzX	shooting	number	none		Push mr 2 drive capture stop enable
+pushMr2SelfTimerSettingEnabledBionzX	shooting	number	none		Push mr 2 self timer setting enabled
+pushMr2SelfTimerSettingBionzX	shooting	number	none		Push mr 2 self timer setting
+pushMr2SelfTimerIntervalEnabledBionzX	shooting	number	none		Push mr 2 self timer interval enabled
+pushMr2SelfTimerIntervalBionzX	shooting	number	none		Push mr 2 self timer interval
+pushMr2DriveBolBurstSpeedEnabledBionzX	shooting	number	none		Push mr 2 drive bol burst speed enabled
+pushMr2DriveBolBurstSpeedBionzX	shooting	number	none		Push mr 2 drive bol burst speed
+pushMr2BracketModeEnabledBionzX	shooting	number	none		Push mr 2 bracket mode enabled
+pushMr2BracketModeBionzX	shooting	number	none		Push mr 2 bracket mode
+pushMr2BracketStepEnabledBionzX	shooting	number	none		Push mr 2 bracket step enabled
+pushMr2BracketStepBionzX	shooting	number	none		Push mr 2 bracket step
+pushMr2BracketOtherStepEnabledBionzX	shooting	number	none		Push mr 2 bracket other step enabled
+pushMr2BracketOtherStepBionzX	shooting	number	none		Push mr 2 bracket other step
+pushMr2BracketOrderEnabledBionzX	shooting	number	none		Push mr 2 bracket order enabled
+pushMr2BracketOrderBionzX	shooting	number	none		Push mr 2 bracket order
+pushMr2BracketSelfTimerSettingEnabledBionzX	shooting	number	none		Push mr 2 bracket self timer setting enabled
+pushMr2BracketSelfTimerSettingBionzX	shooting	number	none		Push mr 2 bracket self timer setting
+pushMr2BracketSelfTimerIntervalEnabledBionzX	shooting	number	none		Push mr 2 bracket self timer interval enabled
+pushMr2BracketSelfTimerIntervalBionzX	shooting	number	none		Push mr 2 bracket self timer interval
+pushMr2FocusModeEnabledBionzX	shooting	number	none		Push mr 2 focus mode enabled
+pushMr2AutoFocusTypeEnabledBionzX	shooting	number	none		Push mr 2 auto focus type enabled
+pushMr2AfAreaModeEnabledBionzX	shooting	number	none		Push mr 2 AF area mode enabled
+pushMr2AfAreaModeBionzX	shooting	number	none		Push mr 2 AF area mode
+pushMr2AfAreaModeAltEnabledBionzX	shooting	number	none		Push mr 2 AF area mode alt enabled
+pushMr2AfAreaModeAltBionzX	shooting	number	none		Push mr 2 AF area mode alt
+pushMr2AfAreaFlexibleSpotSizeEnabledBionzX	shooting	number	none		Push mr 2 AF area flexible spot size enabled
+pushMr2AfAreaFlexibleSpotSizeBionzX	shooting	number	none		Push mr 2 AF area flexible spot size
+pushMr2AfAreaDefinitionTrackingModeEnabledBionzX	shooting	number	none		Push mr 2 AF area definition tracking mode enabled
+pushMr2AfAreaDefinitionTrackingModeBionzX	shooting	number	none		Push mr 2 AF area definition tracking mode
+pushMr2AfAreaDefinitionTrackingModeAltEnabledBionzX	shooting	number	none		Push mr 2 AF area definition tracking mode alt enabled
+pushMr2AfAreaDefinitionTrackingModeAltBionzX	shooting	number	none		Push mr 2 AF area definition tracking mode alt
+pushMr2RegisteredAfAreaRecallModeEnabledBionzX	shooting	number	none		Push mr 2 registered AF area recall mode enabled
+pushMr2RegisteredAfAreaRecallModeBionzX	shooting	number	none		Push mr 2 registered AF area recall mode
+pushMr2AfBehaviorEnabledBionzX	shooting	number	none		Push mr 2 AF behavior enabled
+pushMr2AfBehaviorBionzX	shooting	number	none		Push mr 2 AF behavior
+pushMr2ExposureBiasModeEnabledBionzX	shooting	number	none		Push mr 2 exposure bias mode enabled
+pushMr2ExposureBiasModeBionzX	shooting	number	none		Push mr 2 exposure bias mode
+pushMr2ExposureBiasEnabledBionzX	shooting	number	none		Push mr 2 exposure bias enabled
+pushMr2ExposureBiasBionzX	shooting	number	none		Push mr 2 exposure bias
+pushMr2ExposureBiasStepEnabledBionzX	shooting	number	none		Push mr 2 exposure bias step enabled
+pushMr2ExposureBiasStepBionzX	shooting	number	none		Push mr 2 exposure bias step
+pushMr2EvStepEnabledBionzX	shooting	number	none		Push mr 2 EV step enabled
+pushMr2EvStepBionzX	shooting	number	none		Push mr 2 EV step
+pushMr2IsoSpeedRateEnabledBionzX	shooting	number	none		Push mr 2 ISO speed rate enabled
+pushMr2IsoSpeedRateBionzX	shooting	number	none		Push mr 2 ISO speed rate
+pushMr2IsoSpeedRateMinEnabledBionzX	shooting	number	none		Push mr 2 ISO speed rate min enabled
+pushMr2IsoSpeedRateMinBionzX	shooting	number	none		Push mr 2 ISO speed rate min
+pushMr2IsoSpeedRateMaxEnabledBionzX	shooting	number	none		Push mr 2 ISO speed rate max enabled
+pushMr2IsoSpeedRateMaxBionzX	shooting	number	none		Push mr 2 ISO speed rate max
+pushMr2MultiShotNrLevelEnabledBionzX	shooting	number	none		Push mr 2 multi shot noise reduction level enabled
+pushMr2MultiShotNrLevelBionzX	shooting	number	none		Push mr 2 multi shot noise reduction level
+pushMr2AeMeterModeEnabledBionzX	shooting	number	none		Push mr 2 AE meter mode enabled
+pushMr2AeMeterModeBionzX	shooting	number	none		Push mr 2 AE meter mode
+pushMr2AeMeterSpotSizeEnabledBionzX	shooting	number	none		Push mr 2 AE meter spot size enabled
+pushMr2AeMeterSpotSizeBionzX	shooting	number	none		Push mr 2 AE meter spot size
+pushMr3ExposureModeEnabledBionzX	shooting	number	none		Push mr 3 exposure mode enabled
+pushMr3ExposureModeBionzX	shooting	number	none		Push mr 3 exposure mode
+pushMr3IrisDriveContEnabledBionzX	shooting	number	none		Push mr 3 iris drive cont enabled
+pushMr3IrisDriveContBionzX	shooting	number	none		Push mr 3 iris drive cont
+pushMr3ShutterSpeedContEnabledBionzX	shooting	number	none		Push mr 3 shutter speed cont enabled
+pushMr3ShutterSpeedContBionzX	shooting	number	none		Push mr 3 shutter speed cont
+pushMr3DriveModeEnabledBionzX	shooting	number	none		Push mr 3 drive mode enabled
+pushMr3DriveModeBionzX	shooting	number	none		Push mr 3 drive mode
+pushMr3DriveBurstMaxEnabledBionzX	shooting	number	none		Push mr 3 drive burst max enabled
+pushMr3DriveBurstMaxBionzX	shooting	number	none		Push mr 3 drive burst max
+pushMr3DriveBurstSpeedEnabledBionzX	shooting	number	none		Push mr 3 drive burst speed enabled
+pushMr3DriveBurstSpeedBionzX	shooting	number	none		Push mr 3 drive burst speed
+pushMr3DriveCaptureStopEnableEnabledBionzX	shooting	number	none		Push mr 3 drive capture stop enable enabled
+pushMr3DriveCaptureStopEnableBionzX	shooting	number	none		Push mr 3 drive capture stop enable
+pushMr3SelfTimerSettingEnabledBionzX	shooting	number	none		Push mr 3 self timer setting enabled
+pushMr3SelfTimerSettingBionzX	shooting	number	none		Push mr 3 self timer setting
+pushMr3SelfTimerIntervalEnabledBionzX	shooting	number	none		Push mr 3 self timer interval enabled
+pushMr3SelfTimerIntervalBionzX	shooting	number	none		Push mr 3 self timer interval
+pushMr3DriveBolBurstSpeedEnabledBionzX	shooting	number	none		Push mr 3 drive bol burst speed enabled
+pushMr3DriveBolBurstSpeedBionzX	shooting	number	none		Push mr 3 drive bol burst speed
+pushMr3BracketModeEnabledBionzX	shooting	number	none		Push mr 3 bracket mode enabled
+pushMr3BracketModeBionzX	shooting	number	none		Push mr 3 bracket mode
+pushMr3BracketStepEnabledBionzX	shooting	number	none		Push mr 3 bracket step enabled
+pushMr3BracketStepBionzX	shooting	number	none		Push mr 3 bracket step
+pushMr3BracketOtherStepEnabledBionzX	shooting	number	none		Push mr 3 bracket other step enabled
+pushMr3BracketOtherStepBionzX	shooting	number	none		Push mr 3 bracket other step
+pushMr3BracketOrderEnabledBionzX	shooting	number	none		Push mr 3 bracket order enabled
+pushMr3BracketOrderBionzX	shooting	number	none		Push mr 3 bracket order
+pushMr3BracketSelfTimerSettingEnabledBionzX	shooting	number	none		Push mr 3 bracket self timer setting enabled
+pushMr3BracketSelfTimerSettingBionzX	shooting	number	none		Push mr 3 bracket self timer setting
+pushMr3BracketSelfTimerIntervalEnabledBionzX	shooting	number	none		Push mr 3 bracket self timer interval enabled
+pushMr3BracketSelfTimerIntervalBionzX	shooting	number	none		Push mr 3 bracket self timer interval
+pushMr3FocusModeEnabledBionzX	shooting	number	none		Push mr 3 focus mode enabled
+pushMr3AutoFocusTypeEnabledBionzX	shooting	number	none		Push mr 3 auto focus type enabled
+pushMr3AfAreaModeEnabledBionzX	shooting	number	none		Push mr 3 AF area mode enabled
+pushMr3AfAreaModeBionzX	shooting	number	none		Push mr 3 AF area mode
+pushMr3AfAreaModeAltEnabledBionzX	shooting	number	none		Push mr 3 AF area mode alt enabled
+pushMr3AfAreaModeAltBionzX	shooting	number	none		Push mr 3 AF area mode alt
+pushMr3AfAreaFlexibleSpotSizeEnabledBionzX	shooting	number	none		Push mr 3 AF area flexible spot size enabled
+pushMr3AfAreaFlexibleSpotSizeBionzX	shooting	number	none		Push mr 3 AF area flexible spot size
+pushMr3AfAreaDefinitionTrackingModeEnabledBionzX	shooting	number	none		Push mr 3 AF area definition tracking mode enabled
+pushMr3AfAreaDefinitionTrackingModeBionzX	shooting	number	none		Push mr 3 AF area definition tracking mode
+pushMr3AfAreaDefinitionTrackingModeAltEnabledBionzX	shooting	number	none		Push mr 3 AF area definition tracking mode alt enabled
+pushMr3AfAreaDefinitionTrackingModeAltBionzX	shooting	number	none		Push mr 3 AF area definition tracking mode alt
+pushMr3RegisteredAfAreaRecallModeEnabledBionzX	shooting	number	none		Push mr 3 registered AF area recall mode enabled
+pushMr3RegisteredAfAreaRecallModeBionzX	shooting	number	none		Push mr 3 registered AF area recall mode
+pushMr3AfBehaviorEnabledBionzX	shooting	number	none		Push mr 3 AF behavior enabled
+pushMr3AfBehaviorBionzX	shooting	number	none		Push mr 3 AF behavior
+pushMr3ExposureBiasModeEnabledBionzX	shooting	number	none		Push mr 3 exposure bias mode enabled
+pushMr3ExposureBiasModeBionzX	shooting	number	none		Push mr 3 exposure bias mode
+pushMr3ExposureBiasEnabledBionzX	shooting	number	none		Push mr 3 exposure bias enabled
+pushMr3ExposureBiasBionzX	shooting	number	none		Push mr 3 exposure bias
+pushMr3ExposureBiasStepEnabledBionzX	shooting	number	none		Push mr 3 exposure bias step enabled
+pushMr3ExposureBiasStepBionzX	shooting	number	none		Push mr 3 exposure bias step
+pushMr3EvStepEnabledBionzX	shooting	number	none		Push mr 3 EV step enabled
+pushMr3EvStepBionzX	shooting	number	none		Push mr 3 EV step
+pushMr3IsoSpeedRateEnabledBionzX	shooting	number	none		Push mr 3 ISO speed rate enabled
+pushMr3IsoSpeedRateBionzX	shooting	number	none		Push mr 3 ISO speed rate
+pushMr3IsoSpeedRateMinEnabledBionzX	shooting	number	none		Push mr 3 ISO speed rate min enabled
+pushMr3IsoSpeedRateMinBionzX	shooting	number	none		Push mr 3 ISO speed rate min
+pushMr3IsoSpeedRateMaxEnabledBionzX	shooting	number	none		Push mr 3 ISO speed rate max enabled
+pushMr3IsoSpeedRateMaxBionzX	shooting	number	none		Push mr 3 ISO speed rate max
+pushMr3MultiShotNrLevelEnabledBionzX	shooting	number	none		Push mr 3 multi shot noise reduction level enabled
+pushMr3MultiShotNrLevelBionzX	shooting	number	none		Push mr 3 multi shot noise reduction level
+pushMr3AeMeterModeEnabledBionzX	shooting	number	none		Push mr 3 AE meter mode enabled
+pushMr3AeMeterModeBionzX	shooting	number	none		Push mr 3 AE meter mode
+pushMr3AeMeterSpotSizeEnabledBionzX	shooting	number	none		Push mr 3 AE meter spot size enabled
+pushMr3AeMeterSpotSizeBionzX	shooting	number	none		Push mr 3 AE meter spot size
+capTimingOutDispPanelBionzX	shooting	number	none		Cap timing out disp panel
+capTimingOutDispEvfBionzX	shooting	number	none		Cap timing out disp evf
+capTimingOutDispLineBionzX	shooting	number	none		Cap timing out disp line
+captureTimingDispTypeBionzX	shooting	number	none		Capture timing disp type
+elecCaptureStartBlackoutModeBionzX	shooting	number	none		Elec capture start blackout mode
+pfPositionBionzX	shooting	number	none		Pf position
+zoomLeverSpinalSettingBionzX	still	number	none		Zoom lever spinal setting
+zoomLeverSpeedInputLevel1BionzX	still	number	none		Zoom lever speed input level 1
+zoomLeverSpeedInputLevel2BionzX	still	number	none		Zoom lever speed input level 2
+zoomLeverSpeedInputLevel3BionzX	still	number	none		Zoom lever speed input level 3
+zoomLeverSpeedInputLevel4BionzX	still	number	none		Zoom lever speed input level 4
+zoomLeverSpeedInputLevel5BionzX	still	number	none		Zoom lever speed input level 5
+zoomLeverSpeedInputLevel6BionzX	still	number	none		Zoom lever speed input level 6
+zoomLeverSpeedInputLevel7BionzX	still	number	none		Zoom lever speed input level 7
+zoomLeverSpeedInputLevel8BionzX	still	number	none		Zoom lever speed input level 8
+focusRangeLimiterBionzX	focus	number	none		Focus range limiter
+forceApscModeBionzX	shooting	number	none		Force apsc mode
+faceAfModeBionzX	still	number	none		Face AF mode
+faceAfCursorBionzX	still	number	none		Face AF cursor
+faceAeModeBionzX	still	number	none		Face AE mode
+faceAfFrameModeBionzX	still	number	none		Face AF frame mode
+faceRecordModeBionzX	still	number	none		Face record mode
+faceFaceAfFrameAutoClearBionzX	still	number	none		Face face AF frame auto clear
+isoSpeedRateRangeLimitMinBionzX	still	number	none		ISO speed rate range limit min
+isoSpeedRateRangeLimitMaxBionzX	still	number	none		ISO speed rate range limit max
+focusAreaModeMultiWideBionzX	focus	number	none		Focus area mode multi wide
+focusAreaModeCenterBionzX	focus	number	none		Focus area mode center
+focusAreaModeCenterSpotBionzX	focus	number	none		Focus area mode center spot
+focusAreaModeFlexSpotSizeSBionzX	focus	number	none		Focus area mode flex spot size s
+focusAreaModeFlexSpotSizeMBionzX	focus	number	none		Focus area mode flex spot size m
+focusAreaModeFlexSpotSizeLBionzX	focus	number	none		Focus area mode flex spot size l
+focusAreaModeLocalBionzX	focus	number	none		Focus area mode local
+focusAreaModeSemiwideBionzX	focus	number	none		Focus area mode semiwide
+focusAreaModeSpotBionzX	focus	number	none		Focus area mode spot
+focusAreaModeSemimultiBionzX	focus	number	none		Focus area mode semimulti
+focusAreaModeExpandedLocalBionzX	focus	number	none		Focus area mode expanded local
+focusAreaModeMultiWideTrackingBionzX	focus	number	none		Focus area mode multi wide tracking
+focusAreaModeCenterTrackingBionzX	focus	number	none		Focus area mode center tracking
+focusAreaModeCenterSpotTrackingBionzX	focus	number	none		Focus area mode center spot tracking
+focusAreaModeFlexSpotSizeSTrackingBionzX	focus	number	none		Focus area mode flex spot size s tracking
+focusAreaModeFlexSpotSizeMTrackingBionzX	focus	number	none		Focus area mode flex spot size m tracking
+focusAreaModeFlexSpotSizeLTrackingBionzX	focus	number	none		Focus area mode flex spot size l tracking
+focusAreaModeLocalTrackingBionzX	focus	number	none		Focus area mode local tracking
+focusAreaModeSemiwideTrackingBionzX	focus	number	none		Focus area mode semiwide tracking
+focusAreaModeSpotTrackingBionzX	focus	number	none		Focus area mode spot tracking
+focusAreaModeSemimultiTrackingBionzX	focus	number	none		Focus area mode semimulti tracking
+focusAreaModeExpandedLocalTrackingBionzX	focus	number	none		Focus area mode expanded local tracking
+focusAreaModeAltWideBionzX	focus	number	none		Focus area mode alt wide
+focusAreaModeAltLocalBionzX	focus	number	none		Focus area mode alt local
+focusAreaModeAltSpotBionzX	focus	number	none		Focus area mode alt spot
+focusAreaModeAltWideTrackingBionzX	focus	number	none		Focus area mode alt wide tracking
+focusAreaModeAltLocalTrackingBionzX	focus	number	none		Focus area mode alt local tracking
+focusAreaModeAltSpotTrackingBionzX	focus	number	none		Focus area mode alt spot tracking
+forceTrackingModeBionzX	shooting	number	none		Force tracking mode
+lensPowerFocusFunctionBionzX	shooting	number	none		Lens power focus function
+awblockModeBionzX	shooting	number	none		Awblock mode
+shutterAwblockModeBionzX	shooting	number	none		Shutter awblock mode
+eyeSelectModeBionzX	shooting	number	none		Eye select mode
+forceEyeSelectModeBionzX	shooting	number	none		Force eye select mode
+trackingEyeSelectModeBionzX	focus	number	none		Tracking eye select mode
+afPriorityIrisDriveModeBionzX	focus	number	none		AF priority iris drive mode
+intervalShutterTypeBionzX	shooting	number	none		Interval shutter type
+detectionTargetModeBionzX	shooting	number	none		Detection target mode
+animalEyeFrameModeBionzX	shooting	number	none		Animal eye frame mode
+afSOnMovieRecordingBionzX	focus	number	none		AF s on movie recording
+intervalNumberBionzX	shooting	number	none		Interval number
+stillFormatSizeDualrecBionzX	still	number	none		Still format size dualrec
+stillFormatQualityDualrecBionzX	still	number	none		Still format quality dualrec
+selfTimerModeOffBionzX	shooting	number	none		Self timer mode off
+selfTimerIntervalBionzX	shooting	number	none		Self timer interval
+driveBolBurstSpeedBionzX	still	number	none		Drive bol burst speed
+bracketSelfTimerModeOffBionzX	still	number	none		Bracket self timer mode off
+bracketSelfTimerIntervalBionzX	still	number	none		Bracket self timer interval
+steadyshotStillInfoBionzX	still	number	none		Steadyshot still info
+steadyshotStillBodyAxisBionzX	still	number	none		Steadyshot still body axis
+steadyshotStillLensFocalLengthBionzX	still	number	none		Steadyshot still lens focal length
+motionShotBionzX	shooting	number	none		Motion shot
+copyrightInfoModeBionzX	shooting	number	none		Copyright info mode
+copyrightNameBionzX	shooting	number	none		Copyright name
+artistNameBionzX	shooting	number	none		Artist name
+focusReleasePriorityAfCBionzX	focus	number	none		Focus release priority AF c
+eeHiSpeedFrameRateBionzX	shooting	number	none		Exposure hi speed frame rate
+rawCompressModeBionzX	shooting	number	none		Raw compress mode
+pcRemoteStillFileFormatBionzX	shooting	number	none		Pc remote still file format
+keySpinalSettingKey1BionzX	shooting	number	none		Key spinal setting key1
+keySpinalSettingKey1TriggerBionzX	shooting	number	none		Key spinal setting key1 trigger
+keySpinalSettingKey2BionzX	shooting	number	none		Key spinal setting key2
+keySpinalSettingKey2TriggerBionzX	shooting	number	none		Key spinal setting key2 trigger
+strobeWirelessModeBionzX	shooting	number	none		Strobe wireless mode
+trinityModeBionzX	shooting	number	none		Trinity mode
+trinityNumBionzX	shooting	number	none		Trinity num
+trinityShootingIntervalBionzX	shooting	number	none		Trinity shooting interval
+trinityShootingInterval16BionzX	shooting	number	none		Trinity shooting interval 16
+iptcModeBionzX	shooting	number	none		Iptc mode
+intervalStandbyTimeHourBionzX	shooting	number	none		Interval standby time hour
+intervalStandbyTimeMinBionzX	shooting	number	none		Interval standby time min
+intervalStandbyTimeSecBionzX	shooting	number	none		Interval standby time sec
+intervalStandbyTimeMsecBionzX	shooting	number	none		Interval standby time msec
+capIntervalPriorityBionzX	shooting	number	none		Cap interval priority
+aeTrackingSensibilityBionzX	shooting	number	none		AE tracking sensibility
+intervalSilentShutterBionzX	shooting	number	none		Interval silent shutter
+writeSerialNoModeBionzX	shooting	number	none		Write serial no mode
+spotBurstSpeedBionzX	shooting	number	none		Spot burst speed
+spotBurstSelfTimerModeBionzX	shooting	number	none		Spot burst self timer mode
+spotBurstSelfTimerIntervalBionzX	shooting	number	none		Spot burst self timer interval
+pushMr1AfSensibilityEnabledBionzX	shooting	number	none		Push mr 1 AF sensibility enabled
+pushMr1AfSensibilityBionzX	shooting	number	none		Push mr 1 AF sensibility
+pushMr1SpotBurstSpeedEnabledBionzX	shooting	number	none		Push mr 1 spot burst speed enabled
+pushMr1SpotBurstSpeedBionzX	shooting	number	none		Push mr 1 spot burst speed
+pushMr2AfSensibilityEnabledBionzX	shooting	number	none		Push mr 2 AF sensibility enabled
+pushMr2AfSensibilityBionzX	shooting	number	none		Push mr 2 AF sensibility
+pushMr2SpotBurstSpeedEnabledBionzX	shooting	number	none		Push mr 2 spot burst speed enabled
+pushMr2SpotBurstSpeedBionzX	shooting	number	none		Push mr 2 spot burst speed
+pushMr3AfSensibilityEnabledBionzX	shooting	number	none		Push mr 3 AF sensibility enabled
+pushMr3AfSensibilityBionzX	shooting	number	none		Push mr 3 AF sensibility
+pushMr3SpotBurstSpeedEnabledBionzX	shooting	number	none		Push mr 3 spot burst speed enabled
+pushMr3SpotBurstSpeedBionzX	shooting	number	none		Push mr 3 spot burst speed
+postviewImageSizeBionzX	shooting	number	none		Postview image size
+variableNdShadingCorrectionModeBionzX	shooting	number	none		Variable nd shading correction mode
+markerBionzX	shooting	number	none		Marker
+markerAspectBionzX	shooting	number	none		Marker aspect
+movieAfLockOnRangeLevelBionzX	video	number	none		Movie AF lock on range level
+tactZoomSpeedBionzX	shooting	number	none		Tact zoom speed
+highResolutionShutterModeBionzX	shooting	number	none		High resolution shutter mode
+productReviewModeBionzX	shooting	number	none		Product review mode
+irisControlOpenCloseModeBionzX	shooting	number	none		Iris control open close mode
+zoomLeverSpeedMovieRecordingInputLevel1BionzX	still	number	none		Zoom lever speed movie recording input level 1
+zoomLeverSpeedMovieRecordingInputLevel2BionzX	still	number	none		Zoom lever speed movie recording input level 2
+zoomLeverSpeedMovieRecordingInputLevel3BionzX	still	number	none		Zoom lever speed movie recording input level 3
+zoomLeverSpeedMovieRecordingInputLevel4BionzX	still	number	none		Zoom lever speed movie recording input level 4
+zoomLeverSpeedMovieRecordingInputLevel5BionzX	still	number	none		Zoom lever speed movie recording input level 5
+zoomLeverSpeedMovieRecordingInputLevel6BionzX	still	number	none		Zoom lever speed movie recording input level 6
+zoomLeverSpeedMovieRecordingInputLevel7BionzX	still	number	none		Zoom lever speed movie recording input level 7
+zoomLeverSpeedMovieRecordingInputLevel8BionzX	still	number	none		Zoom lever speed movie recording input level 8
+beepTypeBionzX	setup	number	none		Beep type

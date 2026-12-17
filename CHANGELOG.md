@@ -8,6 +8,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Catalogue: own names for 592 backup settings of the older generation
+  (BIONZ X and earlier, CXD4132/CXD90014/CXD90045), found by reading the
+  firmware's own, undocumented menu tables; adds places for 69 models and
+  extends eight settings already named by hardware tests to every model that
+  shares the same place. Form-checked against factory templates of 12
+  diverse models (3,878 places, no mismatch); the stored meaning of most
+  values is not yet known, so these settings show as plain numbers for now.
 - Catalogue check: *Analysis → Check the settings catalogue* and
   `pmca-console catalog-check` read the camera's settings, or a backup, and
   check every place the catalogue gives for the model: present, of the
