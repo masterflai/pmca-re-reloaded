@@ -3,6 +3,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { translateElevation } from "./elevation";
 import { translateNav } from "./nav";
+import { hostPlatform } from "./platform";
 import { translateThemeSwitch } from "./preferences";
 
 // Locales shipped with the app. Extend by adding a folder under /locales and
@@ -167,8 +168,13 @@ export function isCommandError(value: unknown): value is CommandError {
 export function errorText(error: unknown): string {
   if (typeof error === "string") return error;
   if (!isCommandError(error)) return String(error);
-  const translated = activeCatalog[`err-${error.code}`] ?? fallbackCatalog[`err-${error.code}`];
+  let translated = activeCatalog[`err-${error.code}`] ?? fallbackCatalog[`err-${error.code}`];
   if (!translated) return error.message;
+  // On macOS a failed transfer can also be the system withholding mass-storage
+  // access from the launching app; the generic advice does not cover that.
+  if (error.code === "usb-transfer" && hostPlatform === "macos") {
+    translated = `${translated} ${tr("usb-transfer-macos-hint")}`;
+  }
   return error.detail ? `${translated} (${error.detail})` : translated;
 }
 

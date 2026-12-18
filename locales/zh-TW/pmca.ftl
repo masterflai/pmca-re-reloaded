@@ -1340,6 +1340,7 @@ err-usb-camera-not-ready = 相機已連接，但尚未就緒：相機已關機�
 camera-choose-usb-mode = 相機正在等待選擇 USB 模式。請在相機上選擇「大量儲存（MSC）」。
 err-usb-too-many-devices = 連接了不只一台相機。請只保留要操作的那一台，中斷其他所有相機的連接。
 err-usb-transfer = USB 傳輸失敗。請嘗試其他傳輸線或連接埠，並避免使用 USB 集線器。
+usb-transfer-macos-hint = 在 macOS 上，這也可能表示系統拒絕了啟動此程式的 App 存取相機的大量儲存連線。請嘗試直接在「終端機」中以 sudo 執行命令列程式，並在 系統設定 → 隱私權與安全性 → 檔案與資料夾 中檢查啟動它的 App 是否在列表中並獲允許使用外接式磁碟區。
 err-usb-permission = 本程式無權透過 USB 開啟相機。在 Linux 上，此權限是透過針對 Sony 廠商 ID 的 udev 規則一次性授予的；原始碼樹中的指令碼 scripts/linux-prepare.sh 會安裝該規則。然後請拔下相機再重新插上。
 err-usb-busy = 另一個程式正在使用相機，因此無法開啟。請關閉其他可能存取相機的程式；在 Linux 上，桌面環境的媒體監視器可能會占用相機，scripts/linux-prepare.sh 會將其停止。在 macOS 上，請將相機的 USB 連接設為 MTP：在大量儲存模式下，系統本身的磁碟驅動程式會占用相機。
 err-usb-needs-root = macOS 只會在程式以系統管理員權限執行時，才將相機的大量儲存連線交給該程式。請使用 sudo 啟動命令列程式，例如：sudo pmca-console tweaks。若將相機的 USB 連接設為 MTP，即使沒有系統管理員權限也能讀取相機資訊。
