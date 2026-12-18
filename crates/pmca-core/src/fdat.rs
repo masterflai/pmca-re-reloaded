@@ -499,7 +499,7 @@ fn decrypt_cbc(c1: &Aes128, key2: &[u8; 32], data: &[u8]) -> Result<Vec<u8>> {
 
     let num_blocks = body_len / CBC_BLOCK_SIZE;
     let mut out = Vec::with_capacity(body_len);
-    for (index, block) in body.chunks_exact(CBC_BLOCK_SIZE).enumerate() {
+    for (index, block) in body.as_chunks::<CBC_BLOCK_SIZE>().0.iter().enumerate() {
         out.extend_from_slice(&unpack_block(block, index == num_blocks - 1)?);
     }
     Ok(out)
