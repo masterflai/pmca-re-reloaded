@@ -208,7 +208,12 @@ pub(crate) fn driver_hint(l: &Localizer, e: pmca_usb::Error) -> Box<dyn std::err
 /// plain error says so, the rights hint would send the user the wrong way.
 fn blames_rights(e: &pmca_usb::Error, elevated: bool) -> bool {
     match e {
-        pmca_usb::Error::Transfer(_) => true,
+        // Only Windows binds a driver per device, so only there can a transfer
+        // failure mean the binding never happened. Elsewhere the same error
+        // has other, platform-specific causes (e.g. a macOS permission gate
+        // on the removable-volume access this needs) that this hint does not
+        // fit; the plain error carries those better.
+        pmca_usb::Error::Transfer(_) => cfg!(windows),
         pmca_usb::Error::NoDevice => !elevated,
         _ => false,
     }
@@ -227,5 +232,12 @@ mod tests {
             let text = crate::error_text(driver_hint(&l, pmca_usb::Error::NoDevice).as_ref(), &l);
             assert_eq!(text, l.tr("err-usb-no-device"));
         }
+    }
+
+    #[test]
+    fn a_transfer_failure_blames_the_rights_only_on_windows() {
+        let transfer = pmca_usb::Error::Transfer("bad status".into());
+        assert_eq!(blames_rights(&transfer, true), cfg!(windows));
+        assert_eq!(blames_rights(&transfer, false), cfg!(windows));
     }
 }
