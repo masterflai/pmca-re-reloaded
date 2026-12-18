@@ -100,8 +100,16 @@ pub enum KeyClass {
     Cic,
     /// The SPK key material: app installation and `apk2spk`/`spk2apk`.
     Spk,
-    /// The FDAT image keys: generating the updater-shell firmware payload.
-    Fdat,
+    /// The FDAT image keys for the chips up to and including CXD90014:
+    /// generating the updater-shell firmware payload, and re-flashing or
+    /// reinstalling an official image.
+    FdatLegacy,
+    /// The FDAT image keys for the chips after CXD90014. Decrypt-only (see
+    /// [`crate::fdat::Crypter::cbc`]): for inspecting an official firmware
+    /// file from one of these cameras. Most people never need this class, so
+    /// front-ends should not treat it like the others when deciding whether
+    /// to prompt for keys (see [`KeyClass::optional`]).
+    FdatGen4,
 }
 
 impl KeyClass {
@@ -112,14 +120,25 @@ impl KeyClass {
             KeyClass::Senser => "senser",
             KeyClass::Cic => "cic",
             KeyClass::Spk => "spk",
-            KeyClass::Fdat => "fdat",
+            KeyClass::FdatLegacy => "fdat-legacy",
+            KeyClass::FdatGen4 => "fdat-gen4",
         }
     }
 
     /// Every class, in a stable order.
     #[must_use]
-    pub fn all() -> [KeyClass; 4] {
-        [KeyClass::Senser, KeyClass::Cic, KeyClass::Spk, KeyClass::Fdat]
+    pub fn all() -> [KeyClass; 5] {
+        [KeyClass::Senser, KeyClass::Cic, KeyClass::Spk, KeyClass::FdatLegacy, KeyClass::FdatGen4]
+    }
+
+    /// Whether a front-end should leave this class out of an upfront "do you
+    /// have your keys yet" prompt. Only [`KeyClass::FdatGen4`] is optional in
+    /// this sense: a newest-generation decrypt-only feature almost nobody
+    /// uses, as opposed to the other three, each behind a mainstream feature
+    /// (service mode, app install, older-camera firmware).
+    #[must_use]
+    pub fn optional(self) -> bool {
+        matches!(self, KeyClass::FdatGen4)
     }
 
     /// The keys that make up this class.
@@ -136,13 +155,15 @@ impl KeyClass {
             ],
             KeyClass::Cic => &[KeyId::Cic],
             KeyClass::Spk => &[KeyId::SpkSampleKey, KeyId::SpkModulus],
-            KeyClass::Fdat => &[
+            KeyClass::FdatLegacy => &[
                 KeyId::FdatCxd4105,
                 KeyId::FdatCxd4115,
                 KeyId::FdatCxd4115Ilc,
                 KeyId::FdatCxd4120,
                 KeyId::FdatCxd4132,
                 KeyId::FdatCxd90014,
+            ],
+            KeyClass::FdatGen4 => &[
                 KeyId::FdatCxd90045K0,
                 KeyId::FdatCxd90045K8,
                 KeyId::FdatCxd90057K0,
@@ -175,12 +196,12 @@ impl KeyId {
             | KeyId::FdatCxd4115Ilc
             | KeyId::FdatCxd4120
             | KeyId::FdatCxd4132
-            | KeyId::FdatCxd90014
-            | KeyId::FdatCxd90045K0
+            | KeyId::FdatCxd90014 => KeyClass::FdatLegacy,
+            KeyId::FdatCxd90045K0
             | KeyId::FdatCxd90045K8
             | KeyId::FdatCxd90057K0
             | KeyId::FdatCxd90057K8
-            | KeyId::FdatCxd90201K0 => KeyClass::Fdat,
+            | KeyId::FdatCxd90201K0 => KeyClass::FdatGen4,
         }
     }
 
@@ -310,6 +331,16 @@ pub fn missing_classes() -> Vec<KeyClass> {
 #[must_use]
 pub fn complete() -> bool {
     missing_classes().is_empty()
+}
+
+/// Whether every *non-optional* class is loaded (see [`KeyClass::optional`]).
+///
+/// Unlike [`complete`], this ignores classes almost nobody uses, so a
+/// front-end can use it to decide whether to prompt at all, rather than
+/// nagging everyone about keys their features never need.
+#[must_use]
+pub fn required_complete() -> bool {
+    missing_classes().into_iter().all(KeyClass::optional)
 }
 
 /// The key `bytes` are, by length and digest, without loading it.
@@ -645,6 +676,26 @@ mod tests {
         clear();
         assert_eq!(install(&fake(KeyId::Cic)), None);
         assert!(!is_present(KeyId::Cic));
+    }
+
+    #[test]
+    fn required_complete_ignores_the_optional_class() {
+        let _g = test_guard();
+        clear();
+        install_test_keys();
+        assert!(complete());
+        assert!(required_complete());
+
+        // Removing only the optional class's keys: still required-complete,
+        // but no longer fully complete.
+        if let Ok(mut store) = STORE.write() {
+            for id in KeyClass::FdatGen4.keys() {
+                store[id.slot()] = None;
+            }
+        }
+        assert!(!complete());
+        assert!(required_complete());
+        assert_eq!(missing_classes(), vec![KeyClass::FdatGen4]);
     }
 
     #[test]

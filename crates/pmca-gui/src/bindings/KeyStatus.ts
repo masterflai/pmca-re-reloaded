@@ -10,6 +10,13 @@ export type KeyStatus = {
  */
 complete: boolean, 
 /**
+ * Whether every *non-optional* class is present. A front-end that only
+ * wants to know whether to prompt the user upfront should use this, not
+ * [`KeyStatus::complete`], so a feature almost nobody uses does not keep
+ * nagging everyone else.
+ */
+requiredComplete: boolean, 
+/**
  * One entry per class, in a stable order.
  */
 classes: Array<KeyClassStatus>, };

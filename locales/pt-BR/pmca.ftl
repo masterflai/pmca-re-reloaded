@@ -1865,7 +1865,8 @@ keys-missing = ausente
 keys-class-senser = Chaves do modo de serviço (console de serviço, ajustes, análise)
 keys-class-cic = Chave de checksum XPD (instalação de apps)
 keys-class-spk = Material de chaves SPK (instalação de apps, apk2spk)
-keys-class-fdat = Material de chaves FDAT (firmware do console do atualizador)
+keys-class-fdat-legacy = Material de chaves FDAT (firmware do console do atualizador)
+keys-class-fdat-gen4 = Material de chave FDAT para as câmeras mais recentes (inspeção de um arquivo de firmware oficial)
 plugin-heading = Plug-ins
 plugin-intro = Os plug-ins ampliam este programa com idiomas, interruptores para configurações da câmera, informações de compatibilidade, ferramentas e diagnósticos. Eles vêm de arquivos que você mesmo escolhe ou das fontes que você adicionou; este programa não os verifica. O código deles roda em uma sandbox, sem acesso aos seus arquivos, à rede ou ao material de chaves. Instale apenas plug-ins de autores em quem você confia; as alterações valem a partir da próxima inicialização.
 plugin-none = Nenhum plug-in instalado.
@@ -1928,6 +1929,7 @@ keys-law-notice = Observe as leis vigentes onde você está e trabalhe apenas co
 keys-url-label = Endereço da fonte (um por linha)
 keys-url-required = Informe ao menos um endereço de fonte.
 btn-keys-import = Importar
+btn-keys-not-now = Agora não
 btn-import-keys = Configurar o material de chaves
 
 # Reference check and backup feature.

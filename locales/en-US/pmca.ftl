@@ -1876,7 +1876,8 @@ keys-missing = missing
 keys-class-senser = Service-mode keys (service shell, tweaks, analysis)
 keys-class-cic = XPD checksum key (app installation)
 keys-class-spk = SPK key material (app installation, apk2spk)
-keys-class-fdat = FDAT key material (updater-shell firmware)
+keys-class-fdat-legacy = FDAT key material (updater-shell firmware)
+keys-class-fdat-gen4 = FDAT key material for the newest cameras (inspecting an official firmware file)
 plugin-heading = Plugins
 plugin-intro = Plugins extend this program with languages, switches for camera settings, compatibility notes, tools and diagnostics. They come from files you choose yourself or from the sources you have added; this program does not check them. Their code runs in a sandbox without access to your files, the network or the key material. Install only plugins whose author you trust; changes take effect at the next start.
 plugin-none = No plugins installed.
@@ -1939,6 +1940,7 @@ keys-law-notice = Observe the laws that apply where you are, and work only with 
 keys-url-label = Source address (one per line)
 keys-url-required = Please enter at least one source address.
 btn-keys-import = Import
+btn-keys-not-now = Not now
 btn-import-keys = Set up key material
 
 # Reference check and backup feature.

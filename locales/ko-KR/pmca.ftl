@@ -1876,7 +1876,8 @@ keys-missing = 없음
 keys-class-senser = 서비스 모드 키 (서비스 셸, 트윅, 분석)
 keys-class-cic = XPD 체크섬 키 (앱 설치)
 keys-class-spk = SPK 키 자료 (앱 설치, apk2spk)
-keys-class-fdat = FDAT 키 자료 (업데이터 셸 펌웨어)
+keys-class-fdat-legacy = FDAT 키 자료 (업데이터 셸 펌웨어)
+keys-class-fdat-gen4 = 최신 카메라용 FDAT 키 자료(공식 펌웨어 파일 확인용)
 plugin-heading = 플러그인
 plugin-intro = 플러그인은 언어, 카메라 설정용 스위치, 호환성 정보, 도구, 진단 기능으로 이 프로그램을 확장합니다. 플러그인은 사용자가 직접 선택한 파일이나 사용자가 추가한 소스에서 가져오며, 이 프로그램은 플러그인을 검사하지 않습니다. 플러그인 코드는 사용자의 파일, 네트워크, 키 자료에 접근할 수 없는 샌드박스에서 실행됩니다. 작성자를 신뢰할 수 있는 플러그인만 설치하십시오. 변경 사항은 다음 시작 시 적용됩니다.
 plugin-none = 설치된 플러그인이 없습니다.
@@ -1939,6 +1940,7 @@ keys-law-notice = 거주 지역에 적용되는 법률을 준수하고, 본인 �
 keys-url-label = 소스 주소 (한 줄에 하나씩)
 keys-url-required = 소스 주소를 하나 이상 입력하십시오.
 btn-keys-import = 가져오기
+btn-keys-not-now = 나중에
 btn-import-keys = 키 자료 설정
 
 # Reference check and backup feature.

@@ -32,8 +32,14 @@ function keyNeeds(): HTMLDetailsElement {
  *
  * No source is suggested: the user enters one they have. `onChange` lets the
  * caller (the welcome page) drop the card once every class is present.
+ * `onDismiss`, when given, adds a "not now" button: not everyone needs every
+ * feature these keys unlock, and a front-end can use it to stop offering the
+ * card again (see [`KeyStatus.requiredComplete`]).
  */
-export function keyCard(onChange?: (status: KeyStatus) => void): HTMLElement {
+export function keyCard(
+  onChange?: (status: KeyStatus) => void,
+  onDismiss?: () => void,
+): HTMLElement {
   const status = statusLine();
   const list = make("div", { className: "key-status" });
   const urls = make("textarea", {
@@ -82,6 +88,13 @@ export function keyCard(onChange?: (status: KeyStatus) => void): HTMLElement {
 
   void keyStatus().then(render).catch(() => undefined);
 
+  const buttonRow = [importButton];
+  if (onDismiss) {
+    const dismiss = make("button", { i18n: "btn-keys-not-now" });
+    dismiss.addEventListener("click", onDismiss);
+    buttonRow.push(dismiss);
+  }
+
   return card(
     make("h2", { i18n: "keys-heading" }),
     make("p", { i18n: "keys-intro" }),
@@ -90,7 +103,7 @@ export function keyCard(onChange?: (status: KeyStatus) => void): HTMLElement {
     list,
     make("label", { className: "field-label", i18n: "keys-url-label" }),
     make("div", { className: "row" }, urls),
-    make("div", { className: "row" }, importButton),
+    make("div", { className: "row" }, ...buttonRow),
     status,
   );
 }

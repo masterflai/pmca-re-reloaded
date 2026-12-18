@@ -1865,7 +1865,8 @@ keys-missing = hilang
 keys-class-senser = Kunci mode servis (shell servis, penyesuaian, analisis)
 keys-class-cic = Kunci checksum XPD (pemasangan aplikasi)
 keys-class-spk = Materi kunci SPK (pemasangan aplikasi, apk2spk)
-keys-class-fdat = Materi kunci FDAT (firmware shell updater)
+keys-class-fdat-legacy = Materi kunci FDAT (firmware shell updater)
+keys-class-fdat-gen4 = Materi kunci FDAT untuk kamera terbaru (memeriksa berkas firmware resmi)
 plugin-heading = Plugin
 plugin-intro = Plugin menambahkan bahasa, sakelar untuk pengaturan kamera, informasi kompatibilitas, alat, dan diagnostik ke program ini. Plugin berasal dari berkas yang Anda pilih sendiri atau dari sumber yang telah Anda tambahkan; program ini tidak memeriksanya. Kodenya berjalan di sandbox tanpa akses ke berkas Anda, jaringan, atau materi kunci. Pasang hanya plugin dari pembuat yang Anda percayai; perubahan berlaku pada saat program dijalankan berikutnya.
 plugin-none = Tidak ada plugin yang terpasang.
@@ -1928,6 +1929,7 @@ keys-law-notice = Patuhi hukum yang berlaku di tempat Anda, dan bekerjalah hanya
 keys-url-label = Alamat sumber (satu per baris)
 keys-url-required = Masukkan setidaknya satu alamat sumber.
 btn-keys-import = Impor
+btn-keys-not-now = Nanti saja
 btn-import-keys = Siapkan materi kunci
 
 # Reference check and backup feature.

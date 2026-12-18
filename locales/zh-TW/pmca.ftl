@@ -1876,7 +1876,8 @@ keys-missing = 缺少
 keys-class-senser = 服務模式金鑰（服務模式終端機、調整項目、分析）
 keys-class-cic = XPD 總和檢查碼金鑰（應用程式安裝）
 keys-class-spk = SPK 金鑰資料（應用程式安裝、apk2spk）
-keys-class-fdat = FDAT 金鑰資料（更新模式終端機韌體）
+keys-class-fdat-legacy = FDAT 金鑰資料（更新模式終端機韌體）
+keys-class-fdat-gen4 = 最新相機的 FDAT 金鑰材料(用於查看官方韌體檔案)
 plugin-heading = 外掛程式
 plugin-intro = 外掛程式可為本程式擴充語言、相機設定開關、相容性附註、工具與診斷功能。外掛程式來自您自行選擇的檔案，或來自您已新增的來源；本程式不會檢查它們。其程式碼在沙箱中執行，無法存取您的檔案、網路或金鑰資料。請只安裝您信任其作者的外掛程式；變更會在下次啟動時生效。
 plugin-none = 未安裝任何外掛程式。
@@ -1939,6 +1940,7 @@ keys-law-notice = 請遵守您所在地區適用的法律，並且只使用您�
 keys-url-label = 來源位址（每行一個）
 keys-url-required = 請至少輸入一個來源位址。
 btn-keys-import = 匯入
+btn-keys-not-now = 暫不
 btn-import-keys = 設定金鑰資料
 
 # Reference check and backup feature.

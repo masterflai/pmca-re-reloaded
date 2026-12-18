@@ -1865,7 +1865,8 @@ keys-missing = ausente
 keys-class-senser = Claves del modo de servicio (consola de servicio, ajustes, análisis)
 keys-class-cic = Clave de suma de comprobación XPD (instalación de apps)
 keys-class-spk = Material de claves SPK (instalación de apps, apk2spk)
-keys-class-fdat = Material de claves FDAT (firmware de la consola del actualizador)
+keys-class-fdat-legacy = Material de claves FDAT (firmware de la consola del actualizador)
+keys-class-fdat-gen4 = Material de clave FDAT para las cámaras más recientes (inspección de un archivo de firmware oficial)
 plugin-heading = Complementos
 plugin-intro = Los complementos amplían este programa con idiomas, interruptores para ajustes de la cámara, datos de compatibilidad, herramientas y diagnósticos. Proceden de archivos que usted elige o de las fuentes que ha añadido; este programa no los comprueba. Su código se ejecuta en un entorno aislado, sin acceso a sus archivos, a la red ni al material de claves. Instale solo complementos cuyo autor le merezca confianza; los cambios surten efecto en el siguiente inicio.
 plugin-none = No hay complementos instalados.
@@ -1928,6 +1929,7 @@ keys-law-notice = Respete las leyes vigentes donde se encuentre y trabaje solo c
 keys-url-label = Dirección de la fuente (una por línea)
 keys-url-required = Indique al menos una dirección de fuente.
 btn-keys-import = Importar
+btn-keys-not-now = Ahora no
 btn-import-keys = Configurar el material de claves
 
 # Reference check and backup feature.

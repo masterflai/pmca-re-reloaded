@@ -1864,7 +1864,8 @@ keys-missing = mangler
 keys-class-senser = Servicetilstandsnøgler (serviceshell, tilpasninger, analyse)
 keys-class-cic = XPD-kontrolsumsnøgle (app-installation)
 keys-class-spk = SPK-nøglemateriale (app-installation, apk2spk)
-keys-class-fdat = FDAT-nøglemateriale (updater-shell-firmware)
+keys-class-fdat-legacy = FDAT-nøglemateriale (updater-shell-firmware)
+keys-class-fdat-gen4 = FDAT-nøglemateriale til de nyeste kameraer (undersøgelse af en officiel firmwarefil)
 plugin-heading = Plugins
 plugin-intro = Plugins udvider programmet med sprog, kontakter til kameraindstillinger, kompatibilitetsoplysninger, værktøjer og diagnoser. De kommer fra filer, du selv vælger, eller fra de kilder, du har tilføjet; dette program kontrollerer dem ikke. Deres kode kører i en sandkasse uden adgang til dine filer, netværket eller nøglematerialet. Installer kun plugins fra forfattere, du stoler på; ændringer træder i kraft ved næste start.
 plugin-none = Ingen plugins installeret.
@@ -1927,6 +1928,7 @@ keys-law-notice = Overhold de love, der gælder, hvor du er, og arbejd kun med k
 keys-url-label = Kildeadresse (én pr. linje)
 keys-url-required = Angiv mindst én kildeadresse.
 btn-keys-import = Importer
+btn-keys-not-now = Ikke nu
 btn-import-keys = Konfigurer nøglemateriale
 
 # Reference check and backup feature.

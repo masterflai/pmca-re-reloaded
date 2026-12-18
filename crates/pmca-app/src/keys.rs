@@ -27,10 +27,13 @@ const MAX_ENTRY_BYTES: u64 = 8 * 1024 * 1024;
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub struct KeyClassStatus {
-    /// Stable slug of the class (`senser`, `cic`, `spk`).
+    /// Stable slug of the class (`senser`, `cic`, `spk`, `fdat-legacy`, `fdat-gen4`).
     pub slug: String,
     /// Whether every key in the class is present.
     pub present: bool,
+    /// Whether a front-end should leave this class out of an upfront prompt
+    /// (see [`pmca_core::keystore::KeyClass::optional`]).
+    pub optional: bool,
 }
 
 /// What the program holds of the key material.
@@ -40,6 +43,11 @@ pub struct KeyClassStatus {
 pub struct KeyStatus {
     /// Whether every class is present.
     pub complete: bool,
+    /// Whether every *non-optional* class is present. A front-end that only
+    /// wants to know whether to prompt the user upfront should use this, not
+    /// [`KeyStatus::complete`], so a feature almost nobody uses does not keep
+    /// nagging everyone else.
+    pub required_complete: bool,
     /// One entry per class, in a stable order.
     pub classes: Vec<KeyClassStatus>,
 }
@@ -49,11 +57,13 @@ pub struct KeyStatus {
 pub fn status() -> KeyStatus {
     KeyStatus {
         complete: keystore::complete(),
+        required_complete: keystore::required_complete(),
         classes: KeyClass::all()
             .into_iter()
             .map(|c| KeyClassStatus {
                 slug: c.slug().to_string(),
                 present: keystore::class_present(c),
+                optional: c.optional(),
             })
             .collect(),
     }
@@ -220,7 +230,9 @@ mod tests {
         keystore::clear();
         let s = status();
         assert!(!s.complete);
-        assert_eq!(s.classes.len(), 4);
+        assert!(!s.required_complete);
+        assert_eq!(s.classes.len(), 5);
         assert!(s.classes.iter().all(|c| !c.present));
+        assert_eq!(s.classes.iter().filter(|c| c.optional).count(), 1);
     }
 }
