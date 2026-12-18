@@ -124,8 +124,41 @@ fn available_crypters() -> Vec<Crypter> {
         {
             out.push(crypter);
         }
+        // 4th generation: same shared outer key, one of five chip/firmware
+        // inner keys. All five are tried; which one a given image needs is
+        // not knowable from its chip name alone (see `KeyId::FdatCxd90045K0`).
+        for inner_id in [
+            KeyId::FdatCxd90045K0,
+            KeyId::FdatCxd90045K8,
+            KeyId::FdatCxd90057K0,
+            KeyId::FdatCxd90057K8,
+            KeyId::FdatCxd90201K0,
+        ] {
+            if let Some(inner) = keystore::get(inner_id)
+                && let Ok(crypter) = Crypter::cbc(&key, &inner)
+            {
+                out.push(crypter);
+            }
+        }
     }
     out
+}
+
+/// Decrypts an arbitrary official FDAT image, trying every imported key.
+///
+/// For inspecting a firmware file on its own (model, region, version and the
+/// firmware body it carries), independent of a connected camera. Unlike
+/// [`force_version`] nothing is retargeted or re-encrypted.
+pub fn decrypt_official(
+    l: &Localizer,
+    encrypted_fdat: &[u8],
+) -> Result<(fdat::FdatHeader, Vec<u8>)> {
+    for mut crypter in available_crypters() {
+        let Ok(image) = crypter.decrypt(encrypted_fdat) else { continue };
+        let Ok(header) = fdat::read_header(&image) else { continue };
+        return Ok((header, image));
+    }
+    Err(Error::MissingKeys(l.tr("keys-not-set-up")))
 }
 
 /// An image retargeted for re-flashing, plus the version it really carries.
@@ -194,5 +227,30 @@ mod tests {
         assert_eq!(header.model, model);
         assert_eq!(header.region, region);
         assert_eq!(&restored[header.firmware_offset as usize..], &[0xab; 48]);
+    }
+
+    #[test]
+    fn decrypt_official_finds_the_right_4th_gen_key_among_several() {
+        let _g = keystore::test_guard();
+        keystore::install_test_keys();
+
+        let model = 0x0091_0300;
+        let region = 0x0001_0000;
+        let plain = fdat::assemble(&[0xee; 16], &[0x12, 0x34, 0x56], model, region, 6, 0x02);
+        // Encrypted with the K0 inner key (one of five `available_crypters`
+        // tries); decrypt_official must not need to be told which one.
+        let encrypted = Crypter::cbc(&[0x66; 16], &[0x88; 32]).unwrap().encrypt(&plain).unwrap();
+
+        let (header, image) = decrypt_official(&Localizer::new("en-US"), &encrypted).unwrap();
+        assert_eq!(header.model, model);
+        assert_eq!(header.region, region);
+        assert_eq!(&image[header.firmware_offset as usize..], &[0x12, 0x34, 0x56]);
+    }
+
+    #[test]
+    fn decrypt_official_fails_without_a_matching_key() {
+        let _g = keystore::test_guard();
+        keystore::clear();
+        assert!(decrypt_official(&Localizer::new("en-US"), &[0u8; 2048]).is_err());
     }
 }

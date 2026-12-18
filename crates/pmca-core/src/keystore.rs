@@ -47,14 +47,25 @@ pub enum KeyId {
     FdatCxd4115Ilc,
     /// FDAT image key for the CXD4120 chip (1st gen).
     FdatCxd4120,
-    /// FDAT image key for the CXD4132 chip (2nd gen, also the gen-3 outer key).
+    /// FDAT image key for the CXD4132 chip (2nd gen, also the gen-3 and gen-4
+    /// outer key).
     FdatCxd4132,
     /// FDAT image key for the CXD90014 chip (3rd gen inner key).
     FdatCxd90014,
+    /// FDAT image key for the CXD90045 chip, firmware variant K0 (4th gen inner key).
+    FdatCxd90045K0,
+    /// FDAT image key for the CXD90045 chip, firmware variant K8 (4th gen inner key).
+    FdatCxd90045K8,
+    /// FDAT image key for the CXD90057 chip, firmware variant K0 (4th gen inner key).
+    FdatCxd90057K0,
+    /// FDAT image key for the CXD90057 chip, firmware variant K8 (4th gen inner key).
+    FdatCxd90057K8,
+    /// FDAT image key for the CXD90201 chip, firmware variant K0 (4th gen inner key).
+    FdatCxd90201K0,
 }
 
 /// Number of keys the store tracks.
-pub const KEY_COUNT: usize = 15;
+pub const KEY_COUNT: usize = 20;
 
 /// Every key, in slot order.
 pub const ALL: [KeyId; KEY_COUNT] = [
@@ -73,6 +84,11 @@ pub const ALL: [KeyId; KEY_COUNT] = [
     KeyId::FdatCxd4120,
     KeyId::FdatCxd4132,
     KeyId::FdatCxd90014,
+    KeyId::FdatCxd90045K0,
+    KeyId::FdatCxd90045K8,
+    KeyId::FdatCxd90057K0,
+    KeyId::FdatCxd90057K8,
+    KeyId::FdatCxd90201K0,
 ];
 
 /// The class a key belongs to, i.e. the group of features it unlocks.
@@ -127,6 +143,11 @@ impl KeyClass {
                 KeyId::FdatCxd4120,
                 KeyId::FdatCxd4132,
                 KeyId::FdatCxd90014,
+                KeyId::FdatCxd90045K0,
+                KeyId::FdatCxd90045K8,
+                KeyId::FdatCxd90057K0,
+                KeyId::FdatCxd90057K8,
+                KeyId::FdatCxd90201K0,
             ],
         }
     }
@@ -154,7 +175,12 @@ impl KeyId {
             | KeyId::FdatCxd4115Ilc
             | KeyId::FdatCxd4120
             | KeyId::FdatCxd4132
-            | KeyId::FdatCxd90014 => KeyClass::Fdat,
+            | KeyId::FdatCxd90014
+            | KeyId::FdatCxd90045K0
+            | KeyId::FdatCxd90045K8
+            | KeyId::FdatCxd90057K0
+            | KeyId::FdatCxd90057K8
+            | KeyId::FdatCxd90201K0 => KeyClass::Fdat,
         }
     }
 
@@ -177,6 +203,11 @@ impl KeyId {
             KeyId::FdatCxd4120 => "fdat-cxd4120",
             KeyId::FdatCxd4132 => "fdat-cxd4132",
             KeyId::FdatCxd90014 => "fdat-cxd90014",
+            KeyId::FdatCxd90045K0 => "fdat-cxd90045-k0",
+            KeyId::FdatCxd90045K8 => "fdat-cxd90045-k8",
+            KeyId::FdatCxd90057K0 => "fdat-cxd90057-k0",
+            KeyId::FdatCxd90057K8 => "fdat-cxd90057-k8",
+            KeyId::FdatCxd90201K0 => "fdat-cxd90201-k0",
         }
     }
 
@@ -201,7 +232,7 @@ impl KeyId {
 
 /// Expected byte length of each key, in slot order.
 const LENGTHS: [usize; KEY_COUNT] =
-    [512, 512, 512, 512, 512, 512, 90, 256, 256, 40, 40, 40, 40, 16, 16];
+    [512, 512, 512, 512, 512, 512, 90, 256, 256, 40, 40, 40, 40, 16, 16, 32, 32, 32, 32, 32];
 
 /// SHA-256 digest of each key, in slot order. The keys themselves are not here.
 const DIGESTS: [[u8; 32]; KEY_COUNT] = [
@@ -220,6 +251,11 @@ const DIGESTS: [[u8; 32]; KEY_COUNT] = [
     hx("66584b663f6e677163eb84eaa628df1b497cfe13079a268f46f0c5b25bb24da5"),
     hx("2646036bb22781536be710245c8cbb04b92842c587f845996ce8ab542592a25e"),
     hx("830f3140dac57930eab647fe885fe76a87e807b74af8d3ad3ee90faa0d644f8a"),
+    hx("67e75028386e12209c7e67e81f07846be85dcb1dbd575808b8f7e90f00fd3809"),
+    hx("9f7fcd9bc5cfd0120ea76a92085211030de104b99cf7f597ef247ad2f1a8b7b7"),
+    hx("1fa7059869a9e20cc04b004e32d0d4ad8e0546ed5a9badca0e726714437bdacf"),
+    hx("b869168a196223e2866c570590f446ee35152090f55485c603d69c6a75a049a3"),
+    hx("1ae54d3aabb55bffb6d93d5ae1666437dae7ff105c2d5cb1f3b8a6d0a2a4d510"),
 ];
 
 /// Decode a 64-character hex string to 32 bytes at compile time.
@@ -352,6 +388,11 @@ pub fn install_test_keys() {
     }
     install_unchecked(KeyId::FdatCxd4132, vec![0x66; 16]);
     install_unchecked(KeyId::FdatCxd90014, vec![0x77; 16]);
+    install_unchecked(KeyId::FdatCxd90045K0, vec![0x88; 32]);
+    install_unchecked(KeyId::FdatCxd90045K8, vec![0x99; 32]);
+    install_unchecked(KeyId::FdatCxd90057K0, vec![0xaa; 32]);
+    install_unchecked(KeyId::FdatCxd90057K8, vec![0xbb; 32]);
+    install_unchecked(KeyId::FdatCxd90201K0, vec![0xcc; 32]);
 }
 
 /// Serialises tests that touch the shared store, since they run in parallel

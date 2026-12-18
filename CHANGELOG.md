@@ -8,6 +8,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- FDAT image decryption for the newest camera generation (the chips after
+  CXD90014): a new cipher that mixes AES-128/ECB and AES-256/CBC, so a user
+  who supplies the matching key can decrypt an official firmware file from one
+  of these cameras the same way already supported for older generations.
+  Re-encrypting with it still round-trips for testing, but the result is not
+  accepted by real hardware, which also checks a signature this program
+  cannot produce.
 - Catalogue check: *Analysis → Check the settings catalogue* and
   `pmca-console catalog-check` read the camera's settings, or a backup, and
   check every place the catalogue gives for the model: present, of the
