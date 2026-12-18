@@ -1864,7 +1864,8 @@ keys-missing = brak
 keys-class-senser = Klucze trybu serwisowego (powłoka serwisowa, modyfikacje, analiza)
 keys-class-cic = Klucz sumy kontrolnej XPD (instalacja aplikacji)
 keys-class-spk = Materiał klucza SPK (instalacja aplikacji, apk2spk)
-keys-class-fdat = Materiał klucza FDAT (oprogramowanie układowe powłoki aktualizatora)
+keys-class-fdat-legacy = Materiał klucza FDAT (oprogramowanie układowe powłoki aktualizatora)
+keys-class-fdat-gen4 = Materiał klucza FDAT dla najnowszych aparatów (sprawdzanie oficjalnego pliku oprogramowania układowego)
 plugin-heading = Wtyczki
 plugin-intro = Wtyczki rozszerzają ten program o języki, przełączniki ustawień aparatu, informacje o zgodności, narzędzia i diagnostykę. Pochodzą z plików, które sam wybierasz, albo z dodanych przez Ciebie źródeł; ten program ich nie sprawdza. Ich kod działa w piaskownicy bez dostępu do Twoich plików, sieci ani materiału kluczy. Instaluj tylko wtyczki autorów, którym ufasz; zmiany obowiązują od następnego uruchomienia.
 plugin-none = Brak zainstalowanych wtyczek.
@@ -1927,6 +1928,7 @@ keys-law-notice = Przestrzegaj przepisów obowiązujących w Twoim miejscu i pra
 keys-url-label = Adres źródła (jeden na wiersz)
 keys-url-required = Podaj co najmniej jeden adres źródła.
 btn-keys-import = Importuj
+btn-keys-not-now = Nie teraz
 btn-import-keys = Skonfiguruj materiał klucza
 
 # Reference check and backup feature.

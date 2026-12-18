@@ -1876,7 +1876,8 @@ keys-missing = thiếu
 keys-class-senser = Khóa chế độ dịch vụ (trình bao dịch vụ, tinh chỉnh, phân tích)
 keys-class-cic = Khóa tổng kiểm XPD (cài đặt ứng dụng)
 keys-class-spk = Dữ liệu khóa SPK (cài đặt ứng dụng, apk2spk)
-keys-class-fdat = Dữ liệu khóa FDAT (phần sụn của trình bao cập nhật)
+keys-class-fdat-legacy = Dữ liệu khóa FDAT (phần sụn của trình bao cập nhật)
+keys-class-fdat-gen4 = Tài liệu khóa FDAT cho các máy ảnh mới nhất (kiểm tra tệp firmware chính thức)
 plugin-heading = Plugin
 plugin-intro = Plugin mở rộng chương trình này bằng ngôn ngữ, công tắc cho cài đặt máy ảnh, ghi chú tương thích, công cụ và chẩn đoán. Plugin đến từ các tệp do chính bạn chọn hoặc từ các nguồn bạn đã thêm; chương trình này không kiểm tra chúng. Mã của plugin chạy trong môi trường cách ly, không có quyền truy cập vào tệp của bạn, mạng hay dữ liệu khóa. Chỉ cài đặt plugin có tác giả mà bạn tin tưởng; các thay đổi có hiệu lực ở lần khởi động tiếp theo.
 plugin-none = Chưa cài đặt plugin nào.
@@ -1939,6 +1940,7 @@ keys-law-notice = Hãy tuân thủ pháp luật áp dụng tại nơi bạn sinh
 keys-url-label = Địa chỉ nguồn (mỗi dòng một địa chỉ)
 keys-url-required = Vui lòng nhập ít nhất một địa chỉ nguồn.
 btn-keys-import = Nhập
+btn-keys-not-now = Chưa phải bây giờ
 btn-import-keys = Thiết lập dữ liệu khóa
 
 # Reference check and backup feature.

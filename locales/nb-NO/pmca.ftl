@@ -1865,7 +1865,8 @@ keys-missing = mangler
 keys-class-senser = Servicemodus-nøkler (servicekonsoll, tilpasninger, analyse)
 keys-class-cic = XPD-kontrollsumnøkkel (appinstallasjon)
 keys-class-spk = SPK-nøkkelmateriale (appinstallasjon, apk2spk)
-keys-class-fdat = FDAT-nøkkelmateriale (fastvare for updater-konsollen)
+keys-class-fdat-legacy = FDAT-nøkkelmateriale (fastvare for updater-konsollen)
+keys-class-fdat-gen4 = FDAT-nøkkelmateriale for de nyeste kameraene (undersøkelse av en offisiell fastvarefil)
 plugin-heading = Programtillegg
 plugin-intro = Programtillegg utvider programmet med språk, brytere for kamerainnstillinger, kompatibilitetsopplysninger, verktøy og diagnoser. De kommer fra filer du velger selv eller fra kildene du har lagt til; dette programmet kontrollerer dem ikke. Koden deres kjører i en sandkasse uten tilgang til filene dine, nettverket eller nøkkelmaterialet. Installer bare programtillegg fra forfattere du stoler på; endringer gjelder fra neste oppstart.
 plugin-none = Ingen programtillegg installert.
@@ -1928,6 +1929,7 @@ keys-law-notice = Følg lovene som gjelder der du er, og arbeid bare med kamerae
 keys-url-label = Kildeadresse (én per linje)
 keys-url-required = Oppgi minst én kildeadresse.
 btn-keys-import = Importer
+btn-keys-not-now = Ikke nå
 btn-import-keys = Sett opp nøkkelmateriale
 
 # Reference check and backup feature.

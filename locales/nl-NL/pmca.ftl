@@ -1867,7 +1867,8 @@ keys-missing = ontbreekt
 keys-class-senser = Servicemodus-sleutels (service-shell, aanpassingen, analyse)
 keys-class-cic = XPD-controlesomsleutel (app-installatie)
 keys-class-spk = SPK-sleutelmateriaal (app-installatie, apk2spk)
-keys-class-fdat = FDAT-sleutelmateriaal (updater-shell-firmware)
+keys-class-fdat-legacy = FDAT-sleutelmateriaal (updater-shell-firmware)
+keys-class-fdat-gen4 = FDAT-sleutelmateriaal voor de nieuwste camera's (een officieel firmwarebestand inspecteren)
 plugin-heading = Plug-ins
 plugin-intro = Plug-ins breiden dit programma uit met talen, schakelaars voor camera-instellingen, compatibiliteitsgegevens, hulpmiddelen en diagnoses. Ze komen uit bestanden die u zelf kiest of uit de bronnen die u hebt toegevoegd; dit programma controleert ze niet. Hun code draait in een sandbox zonder toegang tot uw bestanden, het netwerk of het sleutelmateriaal. Installeer alleen plug-ins van auteurs die u vertrouwt; wijzigingen gelden vanaf de volgende start.
 plugin-none = Geen plug-ins geïnstalleerd.
@@ -1930,6 +1931,7 @@ keys-law-notice = Houd u aan de wetten die gelden waar u bent, en werk alleen me
 keys-url-label = Bronadres (één per regel)
 keys-url-required = Voer ten minste één bronadres in.
 btn-keys-import = Importeren
+btn-keys-not-now = Niet nu
 btn-import-keys = Sleutelmateriaal instellen
 
 # Reference check and backup feature.

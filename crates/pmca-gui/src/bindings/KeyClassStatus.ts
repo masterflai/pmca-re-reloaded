@@ -5,10 +5,15 @@
  */
 export type KeyClassStatus = { 
 /**
- * Stable slug of the class (`senser`, `cic`, `spk`).
+ * Stable slug of the class (`senser`, `cic`, `spk`, `fdat-legacy`, `fdat-gen4`).
  */
 slug: string, 
 /**
  * Whether every key in the class is present.
  */
-present: boolean, };
+present: boolean, 
+/**
+ * Whether a front-end should leave this class out of an upfront prompt
+ * (see [`pmca_core::keystore::KeyClass::optional`]).
+ */
+optional: boolean, };

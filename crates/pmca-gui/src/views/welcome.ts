@@ -5,6 +5,9 @@ import { card, make } from "../dom";
 import { keyCard, keyStatus } from "../keys";
 import { hostPlatform } from "../platform";
 
+/** Set once the user has dismissed the key-import card, so it stays gone. */
+const KEY_CARD_DISMISSED = "pmca.welcome.keys-dismissed";
+
 // ---------------------------------------------------------------------------
 // Views
 // ---------------------------------------------------------------------------
@@ -35,18 +38,28 @@ export function viewWelcome(host: HTMLElement): void {
   );
 
   // The key material is the user's to supply; show the import card right after
-  // the introduction only while something is still missing. A local call, no
-  // camera involved.
+  // the introduction only while a *non-optional* class is still missing (a
+  // feature almost nobody uses, like decrypting a newest-generation firmware
+  // file on its own, must not keep nagging everyone else), and only while the
+  // user has not dismissed it. A local call, no camera involved.
+  if (localStorage.getItem(KEY_CARD_DISMISSED) === "1") return;
   void keyStatus()
     .then((status) => {
-      if (status.complete) return;
-      const section = keyCard((updated) => {
-        if (updated.complete) section.remove();
-      });
+      if (status.requiredComplete) return;
+      const section = keyCard(
+        (updated) => {
+          if (updated.requiredComplete) section.remove();
+        },
+        () => {
+          localStorage.setItem(KEY_CARD_DISMISSED, "1");
+          section.remove();
+        },
+      );
       intro.after(section);
     })
     .catch(() => undefined);
 }
+
 
 /** What to expect of a given camera, before anyone searches the full list. */
 export function viewFit(host: HTMLElement): void {

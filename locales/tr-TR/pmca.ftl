@@ -1865,7 +1865,8 @@ keys-missing = eksik
 keys-class-senser = Servis kipi anahtarları (servis kabuğu, ince ayarlar, analiz)
 keys-class-cic = XPD sağlama anahtarı (uygulama kurulumu)
 keys-class-spk = SPK anahtar malzemesi (uygulama kurulumu, apk2spk)
-keys-class-fdat = FDAT anahtar malzemesi (güncelleyici kabuğu için ürün yazılımı)
+keys-class-fdat-legacy = FDAT anahtar malzemesi (güncelleyici kabuğu için ürün yazılımı)
+keys-class-fdat-gen4 = En yeni kameralar için FDAT anahtar materyali (resmi bir aygıt yazılımı dosyasını inceleme)
 plugin-heading = Eklentiler
 plugin-intro = Eklentiler bu programa diller, kamera ayarları için geçiş düğmeleri, uyumluluk bilgileri, araçlar ve tanılamalar ekler. Kendi seçtiğiniz dosyalardan ya da eklediğiniz kaynaklardan gelirler; bu program onları denetlemez. Kodları, dosyalarınıza, ağa veya anahtar malzemesine erişimi olmayan bir korumalı alanda çalışır. Yalnızca güvendiğiniz yazarların eklentilerini kurun; değişiklikler bir sonraki başlatmada geçerli olur.
 plugin-none = Kurulu eklenti yok.
@@ -1928,6 +1929,7 @@ keys-law-notice = Bulunduğunuz yerde geçerli yasalara uyun ve yalnızca kendin
 keys-url-label = Kaynak adresi (her satıra bir tane)
 keys-url-required = Lütfen en az bir kaynak adresi girin.
 btn-keys-import = İçe aktar
+btn-keys-not-now = Şimdi değil
 btn-import-keys = Anahtar malzemesini ayarla
 
 # Reference check and backup feature.

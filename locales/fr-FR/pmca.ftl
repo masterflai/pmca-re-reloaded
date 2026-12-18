@@ -1865,7 +1865,8 @@ keys-missing = manquant
 keys-class-senser = Clés du mode service (shell de service, réglages avancés, analyse)
 keys-class-cic = Clé de somme de contrôle XPD (installation d’applications)
 keys-class-spk = Matériel de clés SPK (installation d’applications, apk2spk)
-keys-class-fdat = Matériel de clés FDAT (firmware du shell de l'updater)
+keys-class-fdat-legacy = Matériel de clés FDAT (firmware du shell de l'updater)
+keys-class-fdat-gen4 = Matériel de clé FDAT pour les appareils les plus récents (inspection d'un fichier de micrologiciel officiel)
 plugin-heading = Extensions
 plugin-intro = Les extensions ajoutent à ce programme des langues, des commutateurs de réglages de l’appareil, des indications de compatibilité, des outils et des diagnostics. Elles proviennent de fichiers que vous choisissez vous-même ou des sources que vous avez ajoutées ; ce programme ne les vérifie pas. Leur code s’exécute dans un bac à sable, sans accès à vos fichiers, au réseau ni au matériel de clés. N’installez que des extensions dont l’auteur a votre confiance ; les modifications prennent effet au prochain démarrage.
 plugin-none = Aucune extension installée.
@@ -1928,6 +1929,7 @@ keys-law-notice = Respectez les lois en vigueur là où vous êtes, et ne travai
 keys-url-label = Adresse de la source (une par ligne)
 keys-url-required = Veuillez indiquer au moins une adresse de source.
 btn-keys-import = Importer
+btn-keys-not-now = Pas maintenant
 btn-import-keys = Configurer le matériel de clés
 
 # Reference check and backup feature.

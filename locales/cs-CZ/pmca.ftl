@@ -1864,7 +1864,8 @@ keys-missing = chybí
 keys-class-senser = Klíče servisního režimu (servisní shell, úpravy, analýza)
 keys-class-cic = Klíč kontrolního součtu XPD (instalace aplikací)
 keys-class-spk = Klíčový materiál SPK (instalace aplikací, apk2spk)
-keys-class-fdat = Klíčový materiál FDAT (firmware pro shell updateru)
+keys-class-fdat-legacy = Klíčový materiál FDAT (firmware pro shell updateru)
+keys-class-fdat-gen4 = Klíčový materiál FDAT pro nejnovější fotoaparáty (kontrola souboru oficiálního firmwaru)
 plugin-heading = Zásuvné moduly
 plugin-intro = Zásuvné moduly rozšiřují tento program o jazyky, přepínače nastavení fotoaparátu, údaje o kompatibilitě, nástroje a diagnostiku. Pocházejí ze souborů, které si vyberete sami, nebo ze zdrojů, které jste přidali; tento program je nekontroluje. Jejich kód běží v izolovaném prostředí bez přístupu k vašim souborům, síti nebo klíčovému materiálu. Instalujte pouze moduly od autorů, kterým důvěřujete; změny se projeví při příštím spuštění.
 plugin-none = Nejsou nainstalovány žádné zásuvné moduly.
@@ -1927,6 +1928,7 @@ keys-law-notice = Dodržujte zákony platné tam, kde se nacházíte, a pracujte
 keys-url-label = Adresa zdroje (jedna na řádek)
 keys-url-required = Zadejte alespoň jednu adresu zdroje.
 btn-keys-import = Importovat
+btn-keys-not-now = Teď ne
 btn-import-keys = Nastavit klíčový materiál
 
 # Reference check and backup feature.

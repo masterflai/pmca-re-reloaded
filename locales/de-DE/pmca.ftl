@@ -1871,7 +1871,8 @@ keys-missing = fehlt
 keys-class-senser = Servicemodus-Schlüssel (Service-Shell, Tweaks, Analyse)
 keys-class-cic = XPD-Prüfsummenschlüssel (App-Installation)
 keys-class-spk = SPK-Schlüsselmaterial (App-Installation, apk2spk)
-keys-class-fdat = FDAT-Schlüsselmaterial (Updater-Shell-Firmware)
+keys-class-fdat-legacy = FDAT-Schlüsselmaterial (Updater-Shell-Firmware)
+keys-class-fdat-gen4 = FDAT-Schlüsselmaterial für die neuesten Kameras (zum Ansehen einer offiziellen Firmware-Datei)
 plugin-heading = Plugins
 plugin-intro = Plugins erweitern dieses Programm um Sprachen, Schalter für Kameraeinstellungen, Kompatibilitätsangaben, Werkzeuge und Diagnosen. Sie stammen aus Dateien, die Sie selbst auswählen, oder aus den Quellen, die Sie hinzugefügt haben; dieses Programm prüft sie nicht. Ihr Code läuft in einer Sandbox ohne Zugriff auf Ihre Dateien, das Netzwerk oder das Schlüsselmaterial. Installieren Sie nur Plugins, deren Autor Sie vertrauen; Änderungen wirken ab dem nächsten Start.
 plugin-none = Keine Plugins installiert.
@@ -1934,6 +1935,7 @@ keys-law-notice = Beachten Sie die in Ihrem Land geltenden Gesetze und arbeiten 
 keys-url-label = Quelladresse (eine pro Zeile)
 keys-url-required = Bitte geben Sie mindestens eine Quelladresse an.
 btn-keys-import = Importieren
+btn-keys-not-now = Nicht jetzt
 btn-import-keys = Schlüsselmaterial einrichten
 
 # Reference check and backup feature.

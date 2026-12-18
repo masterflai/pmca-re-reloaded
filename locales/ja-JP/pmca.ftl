@@ -1863,7 +1863,8 @@ keys-missing = なし
 keys-class-senser = サービスモードの鍵（サービスシェル、調整、解析）
 keys-class-cic = XPD チェックサム鍵（アプリのインストール）
 keys-class-spk = SPK 鍵データ（アプリのインストール、apk2spk）
-keys-class-fdat = FDAT 鍵データ（アップデーターシェルのファームウェア）
+keys-class-fdat-legacy = FDAT 鍵データ（アップデーターシェルのファームウェア）
+keys-class-fdat-gen4 = 最新カメラ向けのFDAT鍵情報(公式ファームウェアファイルの確認用)
 plugin-heading = プラグイン
 plugin-intro = プラグインは、言語、カメラ設定のスイッチ、互換性情報、ツール、診断をこのプログラムに追加します。プラグインはご自身で選んだファイル、または追加したソースから導入されます。このプログラムはそれらを確認しません。プラグインのコードはサンドボックス内で実行され、ファイル、ネットワーク、鍵データにはアクセスできません。信頼できる作成者のプラグインだけをインストールしてください。変更は次回の起動時に反映されます。
 plugin-none = インストールされているプラグインはありません。
@@ -1926,6 +1927,7 @@ keys-law-notice = お住まいの地域の法律を守り、ご自分のカメ�
 keys-url-label = ソースアドレス（1 行に 1 つ）
 keys-url-required = 少なくとも 1 つのソースアドレスを入力してください。
 btn-keys-import = インポート
+btn-keys-not-now = 今はしない
 btn-import-keys = 鍵データを設定
 
 # Reference check and backup feature.

@@ -1864,7 +1864,8 @@ keys-missing = nedostaje
 keys-class-senser = Ključevi servisnog načina (servisna ljuska, prilagodbe, analiza)
 keys-class-cic = Ključ kontrolnog zbroja XPD (instalacija aplikacija)
 keys-class-spk = Materijal ključeva SPK (instalacija aplikacija, apk2spk)
-keys-class-fdat = Materijal ključeva FDAT (firmver ljuske updatera)
+keys-class-fdat-legacy = Materijal ključeva FDAT (firmver ljuske updatera)
+keys-class-fdat-gen4 = FDAT ključni materijal za najnovije fotoaparate (pregled službene firmware datoteke)
 plugin-heading = Dodaci
 plugin-intro = Dodaci proširuju ovaj program jezicima, prekidačima za postavke fotoaparata, podacima o kompatibilnosti, alatima i dijagnostikom. Dolaze iz datoteka koje sami odaberete ili iz izvora koje ste dodali; ovaj ih program ne provjerava. Njihov se kod izvodi u izoliranom okruženju bez pristupa vašim datotekama, mreži ili materijalu ključeva. Instalirajte samo dodatke autora kojima vjerujete; promjene stupaju na snagu pri sljedećem pokretanju.
 plugin-none = Nema instaliranih dodataka.
@@ -1927,6 +1928,7 @@ keys-law-notice = Poštujte zakone koji vrijede ondje gdje se nalazite i radite 
 keys-url-label = Adresa izvora (jedna po retku)
 keys-url-required = Unesite barem jednu adresu izvora.
 btn-keys-import = Uvezi
+btn-keys-not-now = Ne sada
 btn-import-keys = Postavi materijal ključeva
 
 # Reference check and backup feature.
