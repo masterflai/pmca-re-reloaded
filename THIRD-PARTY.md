@@ -11,7 +11,7 @@ this file is for. It ships alongside `LICENSE.txt` in every release archive.
 The licence of this project itself is in [LICENSE.txt](LICENSE.txt) and is not
 repeated here.
 
-Generated: 2026-12-15
+Generated: 2026-12-18
 
 * Packages: **594**
 * With a copyright notice recovered from their sources: **428**
@@ -2815,7 +2815,7 @@ in executable form must tell the recipients where its source is available
 
   > Copyright (c) 2022 - Present Tauri Apps Contributors
 
-### tar 0.4.46
+### tar 0.4.47
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/composefs/tar-rs
@@ -3125,10 +3125,10 @@ in executable form must tell the recipients where its source is available
 
   > Copyright (c) 2019 Tokio Contributors
 
-### trash 5.4.0
+### trash 5.4.2
 
 * Licence: `MIT`
-* Source: https://github.com/ArturKovacs/trash
+* Source: https://github.com/Byron/trash-rs
 
   > Copyright 2019 Artúr Barnabás Kovács
 
