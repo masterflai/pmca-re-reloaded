@@ -5,7 +5,7 @@
 #         as a body where it was observed, not tried on this model)
 upstream	*			community	https://github.com/ma1co/Sony-PMCA-RE (pmca/platform/backup.py)	The original project reads and writes these settings at these places.
 lak132	*			community	https://github.com/LAK132/Sony-PMCA-RE (pmca/platform/backup.py)	The fork adds the video system, the selector of newer bodies and the photographer and copyright strings.
-shop4r-756	ILME-FX3			community	https://github.com/ma1co/Sony-PMCA-RE/issues/756	On newer bodies the PAL/NTSC menu entry appears when this reads 1 (reported for A7 IV, a7S III, FX3, ZV-E1).
+shop4r-756	ILME-FX3			community	https://github.com/ma1co/Sony-PMCA-RE/issues/756	On newer bodies the PAL/NTSC menu entry appears when this reads 1 (reported for A7 IV, a7S III, FX3, ZV-E1, ZV-E10 II and RX1R III).
 issue-7	NEX-6	1.03		community	https://github.com/masterflai/pmca-re-reloaded/issues/7	The Application menu appears only while this reads 1; also seen on the NEX-5R and NEX-5T.
 issue-37	DSC-HX400	2.10		community	https://github.com/masterflai/pmca-re-reloaded/issues/37	00 records JPEG, 02 RAW+JPEG, 01 RAW only (the camera then reports a full card); choosing a quality in the menu sets it back. Found by Major.
 hw-5.17	ILCE-7CR		2026-10-12	camera	hardware test 5.17	Photographer and copyright holder are 47-byte strings four ids before the places the fork uses; changing the photographer in the menu changed this value.
