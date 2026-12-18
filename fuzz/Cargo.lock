@@ -41,10 +41,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "block-padding"
+version = "0.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "710f1dd022ef4e93f8a438b4ba958de7f64308434fa6a87104481645cc30068b"
+dependencies = [
+ "hybrid-array",
+]
+
+[[package]]
 name = "bumpalo"
 version = "3.20.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db"
+
+[[package]]
+name = "cbc"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ce2dc9ee5f88d11e0beb842c88b33c8a5cf0d1329c4b19494af42b07dbfe8896"
+dependencies = [
+ "cipher",
+]
 
 [[package]]
 name = "cc"
@@ -306,6 +324,7 @@ version = "0.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3a580c13f0ffc335ef42dd3f6b1a41b726051c5e1656d9a3aa6fddb3c5dfbbf9"
 dependencies = [
+ "block-padding",
  "hybrid-array",
 ]
 
@@ -464,7 +483,7 @@ checksum = "04744f49eae99ab78e0d5c0b603ab218f515ea8cfe5a456d7629ad883a3b6e7d"
 
 [[package]]
 name = "pmca-apk"
-version = "1.19.0"
+version = "1.20.0"
 dependencies = [
  "num-bigint",
  "sha1",
@@ -475,10 +494,12 @@ dependencies = [
 
 [[package]]
 name = "pmca-core"
-version = "1.19.0"
+version = "1.20.0"
 dependencies = [
  "aes",
+ "cbc",
  "cipher",
+ "getrandom",
  "hmac",
  "kamadak-exif",
  "num-bigint",
@@ -499,7 +520,7 @@ dependencies = [
 
 [[package]]
 name = "pmca-i18n"
-version = "1.19.0"
+version = "1.20.0"
 dependencies = [
  "fluent",
  "fluent-langneg",
@@ -510,7 +531,7 @@ dependencies = [
 
 [[package]]
 name = "pmca-platform"
-version = "1.19.0"
+version = "1.20.0"
 dependencies = [
  "pmca-core",
  "thiserror",

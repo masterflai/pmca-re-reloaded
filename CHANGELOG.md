@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.20.0] - 2026-12-18
+
 ### Added
 
 - FDAT image decryption for the newest camera generation (the chips after
@@ -1801,6 +1803,7 @@ and Linux.
 - **Device list** in the app with the functions each known model supports,
   plus community reports for further models.
 
+[1.20.0]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.19.0...v1.20.0
 [1.19.0]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.18.2...v1.19.0
 [1.18.2]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.18.1...v1.18.2
 [1.18.1]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.18.0...v1.18.1
