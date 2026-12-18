@@ -73,6 +73,14 @@ All notable changes to this project are documented here. The format follows
   language switch of a Japanese camera; once both are confirmed, the
   precaution disappears.
 
+- Settings catalogue: the NEX-5T's My Style menu keeps contrast, saturation
+  and sharpness for each style separately, one signed byte per style in three
+  runs of 13, and does not read the places other bodies use. The catalogue
+  now gives these places, seen to change for six styles (Standard, Vivid,
+  Portrait, Landscape, Sunset, B&W) in the change lists kyeon91 reported
+  (voxivoid/recipe-lab-sony-pmca#174). The NEX-5R and NEX-6, on the same
+  platform, have them as an untried assumption.
+
 ### Changed
 
 - Settings: the program keeps its own catalogue of settings and where each is
