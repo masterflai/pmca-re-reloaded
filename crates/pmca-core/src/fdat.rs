@@ -5,15 +5,19 @@
 //! (a 16-bit checksum plus a size/last-block flag) and then run through a
 //! generation-specific cipher:
 //!
-//! | Generation | Chip family            | Block | Cipher                               |
-//! |-----------:|------------------------|------:|--------------------------------------|
-//! | 1          | CXD4105 … CXD4120      | 1000  | SHA-1 key-stream XOR ([`Crypter::sha`]) |
-//! | 2          | CXD4132                | 1024  | AES-128/ECB ([`Crypter::aes`])          |
-//! | 3          | CXD90014               | 1024  | double AES-128/ECB ([`Crypter::double_aes`]) |
+//! | Generation | Chip family                       | Block | Cipher                                  |
+//! |-----------:|------------------------------------|------:|------------------------------------------|
+//! | 1          | CXD4105 … CXD4120                  | 1000  | SHA-1 key-stream XOR ([`Crypter::sha`])   |
+//! | 2          | CXD4132                            | 1024  | AES-128/ECB ([`Crypter::aes`])            |
+//! | 3          | CXD90014                           | 1024  | double AES-128/ECB ([`Crypter::double_aes`]) |
+//! | 4          | CXD90045 / CXD90057 / CXD90201     | 1024  | AES-128/ECB + AES-256/CBC ([`Crypter::cbc`]) |
 //!
-//! Only these three generations can be *re-encrypted* by this code (and by the
-//! upstream `fwtool`); the CBC-based 4th generation (CXD90045/90057) is
-//! decrypt-only and intentionally not implemented here.
+//! Generations 1-3 can be *re-encrypted* into a file a camera of that
+//! generation accepts (and so can the upstream `fwtool`). Generation 4 adds a
+//! trailing signature this code cannot produce (see [`Crypter::cbc`]):
+//! [`Crypter::encrypt`] still round-trips against [`Crypter::decrypt`] for a
+//! 4th-generation [`Crypter`], but the result is not accepted by a camera of
+//! that generation. Decryption of a genuine image is unaffected.
 //!
 //! # Key material
 //!
@@ -28,8 +32,11 @@
 //! * No `unsafe`, no panics on malformed input – malformed images return
 //!   [`Error`] instead.
 
-use aes::cipher::{BlockCipherDecrypt, BlockCipherEncrypt, KeyInit};
-use aes::{Aes128, Block};
+use aes::cipher::block_padding::NoPadding;
+use aes::cipher::{
+    BlockCipherDecrypt, BlockCipherEncrypt, BlockModeDecrypt, BlockModeEncrypt, KeyInit, KeyIvInit,
+};
+use aes::{Aes128, Aes256, Block};
 
 use crate::sha1::sha1;
 use crate::util::{dump16le, dump32le, parse16le, parse32le};
@@ -229,16 +236,32 @@ fn write_fs_header(image: &mut [u8], index: usize, mode: u8, offset: u32, size: 
 /// A generation-specific block cipher plus the frame (un)packing shared by all
 /// generations.
 ///
-/// Construct one with [`Crypter::sha`], [`Crypter::aes`] or
-/// [`Crypter::double_aes`], then call [`Crypter::decrypt`] / [`Crypter::encrypt`].
+/// Construct one with [`Crypter::sha`], [`Crypter::aes`], [`Crypter::double_aes`]
+/// or [`Crypter::cbc`], then call [`Crypter::decrypt`] / [`Crypter::encrypt`].
 pub struct Crypter {
     cipher: Cipher,
 }
 
 enum Cipher {
-    Sha { key: [u8; 40], digest: [u8; 20] },
-    Aes { cipher: Box<Aes128> },
-    DoubleAes { c1: Box<Aes128>, c2: Box<Aes128> },
+    Sha {
+        key: [u8; 40],
+        digest: [u8; 20],
+    },
+    Aes {
+        cipher: Box<Aes128>,
+    },
+    DoubleAes {
+        c1: Box<Aes128>,
+        c2: Box<Aes128>,
+    },
+    /// 4th-generation cipher: the first 512 bytes of the first block are
+    /// ECB with `c1`; everything from byte 512 of the first block onward is
+    /// one continuous AES-256/CBC stream with `key2`, seeded from the IV
+    /// stored in the image's trailer (see [`Crypter::cbc`]).
+    Cbc {
+        c1: Box<Aes128>,
+        key2: [u8; 32],
+    },
 }
 
 impl Cipher {
@@ -246,7 +269,7 @@ impl Cipher {
     fn block_size(&self) -> usize {
         match self {
             Cipher::Sha { .. } => 1000,
-            Cipher::Aes { .. } | Cipher::DoubleAes { .. } => 1024,
+            Cipher::Aes { .. } | Cipher::DoubleAes { .. } | Cipher::Cbc { .. } => 1024,
         }
     }
 
@@ -292,6 +315,9 @@ impl Cipher {
                     aes_ecb_decrypt(c2, block);
                 }
             }
+            Cipher::Cbc { .. } => {
+                unreachable!("Crypter::decrypt/encrypt handle Cbc with a dedicated path")
+            }
         }
     }
 
@@ -315,6 +341,9 @@ impl Cipher {
                     aes_ecb_encrypt(c2, block);
                 }
                 aes_ecb_encrypt(c1, block);
+            }
+            Cipher::Cbc { .. } => {
+                unreachable!("Crypter::decrypt/encrypt handle Cbc with a dedicated path")
             }
         }
     }
@@ -364,8 +393,32 @@ impl Crypter {
         })
     }
 
+    /// 4th-generation cipher. `key1` (the AES-128/ECB key) must be 16 bytes,
+    /// `key2` (the AES-256/CBC key) must be 32 bytes.
+    ///
+    /// The on-disk image carries a 16-byte CBC initialisation vector followed
+    /// by 256 reserved bytes (a signature this code cannot produce, see below)
+    /// after the last block; [`Crypter::decrypt`] reads the IV from there and
+    /// [`Crypter::encrypt`] writes a fresh one there, with the reserved bytes
+    /// left zeroed. A genuine image's reserved bytes hold a signature over
+    /// the image, checked by the camera's bootloader before a real device
+    /// accepts the file; this code has no way to produce a valid one, so an
+    /// image built with [`Crypter::encrypt`] for this generation round-trips
+    /// through [`Crypter::decrypt`] but is not accepted by real hardware. It
+    /// is still useful for re-assembling and inspecting a genuine image's
+    /// contents, and for self-contained tests.
+    pub fn cbc(key1: &[u8], key2: &[u8]) -> Result<Self> {
+        let c1 = Box::new(aes128(key1)?);
+        let key2: [u8; 32] =
+            key2.try_into().map_err(|_| Error::Invalid("FDAT gen-4 key must be 32 bytes"))?;
+        Ok(Self { cipher: Cipher::Cbc { c1, key2 } })
+    }
+
     /// Decrypts a full encrypted FDAT image into its plaintext form.
     pub fn decrypt(&mut self, data: &[u8]) -> Result<Vec<u8>> {
+        if let Cipher::Cbc { c1, key2 } = &self.cipher {
+            return decrypt_cbc(c1, key2, data);
+        }
         let block_size = self.cipher.block_size();
         if data.is_empty() || !data.len().is_multiple_of(block_size) {
             return Err(Error::Invalid("FDAT size is not a whole number of blocks"));
@@ -384,7 +437,14 @@ impl Crypter {
     }
 
     /// Encrypts a plaintext FDAT image into its on-disk encrypted form.
+    ///
+    /// For a 4th-generation [`Crypter`] (see [`Crypter::cbc`]) the result is
+    /// not accepted by real hardware; it only round-trips through
+    /// [`Crypter::decrypt`].
     pub fn encrypt(&mut self, data: &[u8]) -> Result<Vec<u8>> {
+        if let Cipher::Cbc { c1, key2 } = &self.cipher {
+            return encrypt_cbc(c1, key2, data);
+        }
         let block_size = self.cipher.block_size();
         let payload = block_size - 4;
         if data.is_empty() {
@@ -402,6 +462,78 @@ impl Crypter {
         }
         Ok(out)
     }
+}
+
+/// Length of the 4th-generation IV stored in the image trailer.
+const CBC_IV_LEN: usize = 0x10;
+/// Length of the reserved trailer bytes after the IV (a signature this code
+/// cannot produce or verify, see [`Crypter::cbc`]).
+const CBC_RESERVED_LEN: usize = 0x100;
+/// Total trailer length: IV plus the reserved bytes.
+const CBC_TRAILER_LEN: usize = CBC_IV_LEN + CBC_RESERVED_LEN;
+
+/// 4th-generation block size (same on-disk block size as AES/double-AES).
+const CBC_BLOCK_SIZE: usize = 1024;
+/// Byte offset within the first block where the CBC portion starts; bytes
+/// before it are plain AES-128/ECB with `c1` (see [`Crypter::cbc`]).
+const CBC_ECB_PREFIX: usize = 512;
+
+fn decrypt_cbc(c1: &Aes128, key2: &[u8; 32], data: &[u8]) -> Result<Vec<u8>> {
+    if data.len() < CBC_TRAILER_LEN {
+        return Err(Error::OutOfBounds { context: "fdat cbc trailer" });
+    }
+    let body_len = data.len() - CBC_TRAILER_LEN;
+    if body_len == 0 || !body_len.is_multiple_of(CBC_BLOCK_SIZE) {
+        return Err(Error::Invalid("FDAT size is not a whole number of blocks"));
+    }
+    let iv = &data[body_len..body_len + CBC_IV_LEN];
+    let mut body = data[..body_len].to_vec();
+
+    aes_ecb_decrypt(c1, &mut body[..CBC_ECB_PREFIX]);
+    let tail = &mut body[CBC_ECB_PREFIX..];
+    let cipher = cbc::Decryptor::<Aes256>::new_from_slices(key2, iv)
+        .map_err(|_| Error::Invalid("FDAT cbc key or iv has the wrong length"))?;
+    cipher
+        .decrypt_padded::<NoPadding>(tail)
+        .map_err(|_| Error::Invalid("FDAT cbc decryption failed"))?;
+
+    let num_blocks = body_len / CBC_BLOCK_SIZE;
+    let mut out = Vec::with_capacity(body_len);
+    for (index, block) in body.as_chunks::<CBC_BLOCK_SIZE>().0.iter().enumerate() {
+        out.extend_from_slice(&unpack_block(block, index == num_blocks - 1)?);
+    }
+    Ok(out)
+}
+
+fn encrypt_cbc(c1: &Aes128, key2: &[u8; 32], data: &[u8]) -> Result<Vec<u8>> {
+    if data.is_empty() {
+        return Err(Error::Invalid("cannot encrypt an empty FDAT"));
+    }
+    let payload = CBC_BLOCK_SIZE - 4;
+    let num_blocks = data.len().div_ceil(payload);
+    let mut body = Vec::with_capacity(num_blocks * CBC_BLOCK_SIZE);
+    for (index, chunk) in data.chunks(payload).enumerate() {
+        body.extend_from_slice(&pack_block(chunk, index == num_blocks - 1, CBC_BLOCK_SIZE));
+    }
+
+    let mut iv = [0u8; CBC_IV_LEN];
+    getrandom::fill(&mut iv).map_err(|_| Error::Invalid("no randomness available"))?;
+
+    aes_ecb_encrypt(c1, &mut body[..CBC_ECB_PREFIX]);
+    let tail_len = body.len() - CBC_ECB_PREFIX;
+    let cipher = cbc::Encryptor::<Aes256>::new_from_slices(key2, &iv)
+        .map_err(|_| Error::Invalid("FDAT cbc key or iv has the wrong length"))?;
+    cipher
+        .encrypt_padded::<NoPadding>(&mut body[CBC_ECB_PREFIX..], tail_len)
+        .map_err(|_| Error::Invalid("FDAT cbc encryption failed"))?;
+
+    body.extend_from_slice(&iv);
+    // The reserved bytes hold a signature on a genuine image; this code
+    // cannot produce one, so the camera will not accept this file (see
+    // `Crypter::cbc`). Left zeroed rather than omitted, so the trailer length
+    // matches a genuine image and `decrypt_cbc` can read it back.
+    body.extend(std::iter::repeat_n(0u8, CBC_RESERVED_LEN));
+    Ok(body)
 }
 
 fn aes128(key: &[u8]) -> Result<Aes128> {
@@ -524,9 +656,57 @@ mod tests {
     }
 
     #[test]
+    fn cbc_roundtrip_single_block() {
+        let k1 = [0x55u8; 16];
+        let k2 = [0x66u8; 32];
+        roundtrip(Crypter::cbc(&k1, &k2).unwrap(), Crypter::cbc(&k1, &k2).unwrap());
+    }
+
+    #[test]
+    fn cbc_roundtrip_spans_several_blocks() {
+        // A firmware body large enough that the encrypted image needs several
+        // 1024-byte blocks, exercising the CBC chain across block boundaries
+        // (not just the first block's ECB/CBC split).
+        let k1 = [0x77u8; 16];
+        let k2 = [0x88u8; 32];
+        let fs = vec![0xCC; 64];
+        let firmware: Vec<u8> = (0..5000).map(|i| i as u8).collect();
+        let image = assemble(&fs, &firmware, 0x0050_0000, 0x0003_0000, 4, 0x01);
+
+        let mut enc = Crypter::cbc(&k1, &k2).unwrap();
+        let ciphertext = enc.encrypt(&image).unwrap();
+        assert!(ciphertext.len() > CBC_TRAILER_LEN + 4 * CBC_BLOCK_SIZE);
+
+        let mut dec = Crypter::cbc(&k1, &k2).unwrap();
+        let plaintext = dec.decrypt(&ciphertext).unwrap();
+        assert_eq!(plaintext, image);
+    }
+
+    #[test]
+    fn cbc_uses_a_fresh_iv_each_time() {
+        // The trailer IV is random, so encrypting the same plaintext twice must
+        // not produce the same ciphertext (and so must not reuse a keystream).
+        let k1 = [0x11u8; 16];
+        let k2 = [0x22u8; 32];
+        let image = sample_image();
+        let a = Crypter::cbc(&k1, &k2).unwrap().encrypt(&image).unwrap();
+        let b = Crypter::cbc(&k1, &k2).unwrap().encrypt(&image).unwrap();
+        assert_ne!(a, b);
+    }
+
+    #[test]
+    fn cbc_rejects_a_truncated_trailer() {
+        let k1 = [0x11u8; 16];
+        let k2 = [0x22u8; 32];
+        assert!(Crypter::cbc(&k1, &k2).unwrap().decrypt(&[0u8; 10]).is_err());
+    }
+
+    #[test]
     fn wrong_key_lengths_are_rejected() {
         assert!(Crypter::sha(&[0u8; 20]).is_err());
         assert!(Crypter::aes(&[0u8; 8]).is_err());
         assert!(Crypter::double_aes(&[0u8; 16], &[0u8; 4]).is_err());
+        assert!(Crypter::cbc(&[0u8; 8], &[0u8; 32]).is_err());
+        assert!(Crypter::cbc(&[0u8; 16], &[0u8; 24]).is_err());
     }
 }
