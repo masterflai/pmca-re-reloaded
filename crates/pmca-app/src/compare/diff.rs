@@ -98,6 +98,15 @@ pub(super) fn compare_with_names(
         })
         .unwrap_or_default();
     let first_flags: Vec<_> = files.iter().map(|(_, f)| flags_of(&f.properties)).collect();
+    // The name each source gives the id on its own camera; the first source that holds it decides.
+    let mut camera_names: BTreeMap<u32, Option<String>> = BTreeMap::new();
+    for (_, f) in files {
+        for p in &f.properties {
+            if let Some(id) = parse_hex_u32(&p.id) {
+                camera_names.entry(id).or_insert_with(|| p.name.clone());
+            }
+        }
+    }
     let mut rows: Vec<CompareRow> = comparison
         .rows
         .iter()
@@ -129,6 +138,9 @@ pub(super) fn compare_with_names(
                 offset: source0.and_then(|id| first_offsets.get(&id).copied()),
                 ..compare_row(r, 1)
             };
+            if let Some(name) = source0.and_then(|id| camera_names.get(&id)) {
+                row.name.clone_from(name);
+            }
             if let Some(first) = ids_by_source.iter().flatten().flatten().next() {
                 row.id = first.clone();
             }

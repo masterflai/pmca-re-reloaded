@@ -247,13 +247,26 @@ pub(super) fn property_view_at(
     entry: &DumpEntry,
     camera: &pmca_platform::catalog::CameraKey,
 ) -> PropertyView {
-    let size = entry.data.len();
-    let named = pmca_platform::catalog::catalog()
-        .at(entry.id, camera)
-        .filter(|r| r.location.part_size == size)
-        .map(|r| r.location.key.clone());
-    let view = property_view(entry);
-    PropertyView { name: named.or(view.name.clone()), ..view }
+    PropertyView { name: name_at(entry.id, entry.data.len(), camera), ..property_view(entry) }
+}
+
+/// The toolkit's name for the setting at `id`, with parts of `size` bytes, on
+/// `camera`. Of a camera whose model is known, only what the catalogue places
+/// there on that model counts: a setting the catalogue has on other cameras at
+/// the same id says nothing about this one.
+pub(super) fn name_at(
+    id: u32,
+    size: usize,
+    camera: &pmca_platform::catalog::CameraKey,
+) -> Option<String> {
+    let c = pmca_platform::catalog::catalog();
+    if let Some(r) = c.at(id, camera) {
+        return (r.location.part_size == size).then(|| r.location.key.clone());
+    }
+    if camera.model.is_none() || c.covering(id).next().is_none() {
+        return prop_name(id, size);
+    }
+    None
 }
 
 /// The toolkit's name for a setting at `id` with parts of `size` bytes: the

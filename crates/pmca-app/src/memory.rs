@@ -383,6 +383,8 @@ pub struct MemoryInfo {
     pub further: usize,
     /// Properties of the first image with a firmware name.
     pub named: usize,
+    /// Properties of the first image the program's own catalogue names.
+    pub catalogued: usize,
     /// Properties with an own name.
     pub own: usize,
     /// The installed name tables that fit the camera, best first.
@@ -451,6 +453,7 @@ pub fn info(memory: &Memory, own: &BTreeMap<String, OwnName>, path: &Path) -> Me
         properties: dump.properties.len(),
         further: dump.further_images.iter().map(|f| f.properties.len()).sum(),
         named: dump.properties.iter().filter(|p| p.fw_name.is_some()).count(),
+        catalogued: dump.properties.iter().filter(|p| p.name.is_some()).count(),
         own: own.len(),
         tables: names::table_infos(Some(&camera_key(&dump.camera))),
         changed: memory

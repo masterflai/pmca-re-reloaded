@@ -255,7 +255,9 @@ pub fn read_dump(l: &Localizer, path: &Path, privacy: Privacy) -> Result<DumpFil
 }
 
 /// Name the properties of the first image a dump made without the installed
-/// tables left unnamed.
+/// tables left unnamed, and name every setting as today's catalogue places it
+/// on the dump's camera, so a dump saved before the catalogue grew reads the
+/// same as a new one.
 pub(crate) fn fill_names(dump: &mut DumpFile, tables: &[NameTable]) {
     let camera = &dump.camera;
     let key = names::camera_key_of(
@@ -265,8 +267,12 @@ pub(crate) fn fill_names(dump: &mut DumpFile, tables: &[NameTable]) {
     );
     let view = NameView::new(tables, &key);
     for p in &mut dump.properties {
+        let id = parse_hex_u32(&p.id);
+        if let Some(id) = id {
+            p.name = name_at(id, p.size, &key);
+        }
         if p.fw_name.is_none() {
-            p.fw_name = parse_hex_u32(&p.id).and_then(|id| names::lookup(&view, id));
+            p.fw_name = id.and_then(|id| names::lookup(&view, id));
         }
     }
 }

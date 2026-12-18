@@ -1,0 +1,610 @@
+#pmca-settings/1
+# key	category	kind	sensitive	values	label
+adjustableAntiAliasingFilterBionzX	exposureColor	number	none		Adjustable anti-aliasing filter
+afBehaviourBionzX	focus	number	none		Autofocus behaviour: single, continuous or automatic
+allowStoppingBurstBionzX	shooting	number	none		Allow stopping a burst
+apertureControlDirectionBionzX	exposureColor	number	none		Aperture control direction
+apertureMovementWhileFocusingBionzX	focus	number	none		Aperture movement while focusing
+apertureRingPositionBionzX	exposureColor	number	none		Aperture ring position
+apertureRingRememberedValueBionzX	exposureColor	number	none		Aperture ring: remembered value
+apertureRingUseBionzX	exposureColor	number	none		Aperture ring in use
+assignableButton1FunctionBionzX	setup	number	none		Assignable button 1 function
+assignableButton1PressHoldBionzX	setup	number	none		Assignable button 1: press or hold
+assignableButton2FunctionBionzX	setup	number	none		Assignable button 2 function
+assignableButton2PressHoldBionzX	setup	number	none		Assignable button 2: press or hold
+attachedVideoLampBionzX	video	number	none		Attached video lamp
+audioSignalsBionzX	setup	number	none		Audio signals
+autoManualFocusBionzX	focus	number	none		Auto or manual focus
+autofocusThroughMountAdapterBionzX	focus	number	none		Autofocus through a mount adapter
+autofocusWhileMagnifiedBionzX	focus	number	none		Autofocus while magnified
+automaticAdvanceBurstsBionzX	shooting	number	none		Automatic advance in bursts
+automaticAdvanceImageExtensionBionzX	shooting	number	none		Automatic advance in image extension
+automaticControlLockBionzX	setup	number	none		Automatic control lock
+automaticIsoHighestValueBionzX	exposureColor	number	none		Automatic ISO: highest value
+automaticIsoLowestValueBionzX	exposureColor	number	none		Automatic ISO: lowest value
+automaticIsoSlowestShutterSpeedDenominatorBionzX	exposureColor	number	none		Automatic ISO: slowest shutter speed, denominator
+automaticIsoSlowestShutterSpeedNumeratorBionzX	exposureColor	number	none		Automatic ISO: slowest shutter speed, numerator
+automaticIsoSlowestShutterSpeedRuleBionzX	exposureColor	number	none		Automatic ISO: slowest shutter speed rule
+automaticPhotosWhileFilmingBionzX	video	number	none		Automatic photos while filming
+automaticPhotosWhileFilmingHowOftenBionzX	video	number	none		Automatic photos while filming: how often
+automaticSceneChoiceBionzX	shooting	number	none		Automatic scene choice
+automaticSubjectCroppingBionzX	shooting	number	none		Automatic subject cropping
+automaticWhiteBalanceKeepMoodNeutraliseBionzX	exposureColor	number	none		Automatic white balance: keep the mood or neutralise
+avoidClosedEyesBionzX	shooting	number	none		Avoid closed eyes
+avoidDarkImageCornersBionzX	exposureColor	number	none		Avoid dark image corners
+backgroundBlurAmountBionzX	shooting	number	none		Background blur amount
+backgroundBlurControlBionzX	shooting	number	none		Background blur control
+brightSoftLookBionzX	exposureColor	number	none		Bright soft look
+brightenBacklitSubjectsBionzX	exposureColor	number	none		Brighten backlit subjects
+brightenDarkLensCornersBionzX	exposureColor	number	none		Brighten dark lens corners
+burstRateBionzX	shooting	number	none		Burst rate
+burstRateSecondKindBionzX	shooting	number	none		Burst rate, second kind
+chosenShutterSpeedDenominatorBionzX	exposureColor	number	none		Chosen shutter speed, denominator
+chosenShutterSpeedNumeratorBionzX	exposureColor	number	none		Chosen shutter speed, numerator
+colourTemperatureKelvinBionzX	exposureColor	number	none		Colour temperature in kelvin
+combinedPhaseContrastAutofocusBionzX	focus	number	none		Combined phase and contrast autofocus
+computerControlledShootingFileKindBionzX	still	number	none		Computer-controlled shooting: file kind
+controlDialFunctionBionzX	setup	number	none		Control dial function
+cordlessFlashControlBionzX	shooting	number	none		Cordless flash control
+creativeFilterBionzX	exposureColor	number	none		Creative filter
+creativeFilterDrawingBionzX	exposureColor	number	none		Creative filter: drawing
+creativeFilterFlatColourBandsBionzX	exposureColor	number	none		Creative filter: flat colour bands
+creativeFilterGrainyBlackWhiteBionzX	exposureColor	number	none		Creative filter: grainy black and white
+creativeFilterModelSceneBionzX	exposureColor	number	none		Creative filter: model scene
+creativeFilterPainterlyHighDynamicRangeBionzX	exposureColor	number	none		Creative filter: painterly high dynamic range
+creativeFilterPlasticLensLookBionzX	exposureColor	number	none		Creative filter: plastic lens look
+creativeFilterPlasticLensLookDarkCornersBionzX	exposureColor	number	none		Creative filter: plastic lens look, dark corners
+creativeFilterSingleColourKeptBionzX	exposureColor	number	none		Creative filter: single colour kept
+creativeFilterSoftGlowBionzX	exposureColor	number	none		Creative filter: soft glow
+creativeFilterWatercolourBionzX	exposureColor	number	none		Creative filter: watercolour
+cropSmallerSensorFormatBionzX	shooting	number	none		Crop to the smaller sensor format
+cropSmallerSensorFormatEnforcedBionzX	shooting	number	none		Crop to the smaller sensor format, enforced
+darkenViewElectronicShotStartsBionzX	shooting	number	none		Darken the view when an electronic shot starts
+daylightWhiteBalanceStepBionzX	exposureColor	number	none		Daylight white balance step
+detectFacesBionzX	focus	number	none		Detect faces
+detectFallBionzX	setup	number	none		Detect a fall
+digitalCropMagnificationBionzX	shooting	number	none		Digital crop magnification
+digitalCropMagnificationSmartBionzX	shooting	number	none		Digital crop magnification, smart
+digitalZoomBionzX	shooting	number	none		Digital zoom
+digitalZoomDetailReconstructionBionzX	shooting	number	none		Digital zoom with detail reconstruction
+digitalZoomDetailReconstructionWhileFilmingBionzX	video	number	none		Digital zoom with detail reconstruction while filming
+digitalZoomFactorBionzX	shooting	number	none		Digital zoom factor
+electronicFirstCurtainBionzX	shooting	number	none		Electronic first curtain
+evenOutVariableNeutralDensityFilterBionzX	exposureColor	number	none		Even out the variable neutral density filter
+exposureCompensationBionzX	exposureColor	number	none		Exposure compensation
+exposureCompensationMethodBionzX	exposureColor	number	none		Exposure compensation method
+exposureCompensationStepWidthBionzX	exposureColor	number	none		Exposure compensation step width
+exposureHoldBionzX	exposureColor	number	none		Exposure hold
+exposureStepWidthBionzX	exposureColor	number	none		Exposure step width
+eyeDetectionSubjectHumanAnimalBionzX	focus	number	none		Eye detection subject: human or animal
+faceDetectionSelectionCursorBionzX	focus	number	none		Face detection selection cursor
+faceEyeSelectionCursorBionzX	focus	number	none		Face or eye selection cursor
+facesAdjustExposureFocusAutomaticallyBionzX	focus	number	none		Faces adjust exposure and focus automatically
+fasterLiveImageRefreshBionzX	setup	number	none		Faster live image refresh
+fineShutterSpeedStepsBionzX	shooting	number	none		Fine shutter speed steps
+fixedZoomSpeedBionzX	setup	number	none		Fixed zoom speed
+flashFiringModeBionzX	shooting	number	none		Flash firing mode
+flashOutputCompensationBionzX	shooting	number	none		Flash output compensation
+flashOutputCompensationStepWidthBionzX	shooting	number	none		Flash output compensation step width
+flexibleSpotPositionBionzX	focus	number	none		Flexible spot: position
+flexibleSpotPositionImgBionzX	focus	number	none		Flexible spot: position in image coordinates
+focusAreaAltBionzX	focus	number	none		Focus area, alternate set
+focusAreaAltLeftBionzX	focus	number	none		Focus area, alternate set, portrait left
+focusAreaAltRightBionzX	focus	number	none		Focus area, alternate set, portrait right
+focusAreaBionzX	focus	number	none		Focus area
+focusAreaChosenSinglePointBionzX	focus	number	none		Focus area: chosen single point
+focusAreaChosenSinglePointLeftBionzX	focus	number	none		Focus area: chosen single point, portrait left
+focusAreaChosenSinglePointRightBionzX	focus	number	none		Focus area: chosen single point, portrait right
+focusAreaChosenZoneBionzX	focus	number	none		Focus area: chosen zone
+focusAreaChosenZoneLeftBionzX	focus	number	none		Focus area: chosen zone, portrait left
+focusAreaChosenZoneRightBionzX	focus	number	none		Focus area: chosen zone, portrait right
+focusAreaFlexibleSpotSizeBionzX	focus	number	none		Focus area: flexible spot size
+focusAreaFlexibleSpotSizeLeftBionzX	focus	number	none		Focus area: flexible spot size, portrait left
+focusAreaFlexibleSpotSizeRightBionzX	focus	number	none		Focus area: flexible spot size, portrait right
+focusAreaLeftBionzX	focus	number	none		Focus area, portrait left
+focusAreaMiddleSizeFieldNumberBionzX	focus	number	none		Focus area: middle-size field number
+focusAreaMiddleSizeFieldNumberLeftBionzX	focus	number	none		Focus area: middle-size field number, portrait left
+focusAreaMiddleSizeFieldNumberRightBionzX	focus	number	none		Focus area: middle-size field number, portrait right
+focusAreaMiddleSizeFieldPositionBionzX	focus	number	none		Focus area: middle-size field position
+focusAreaMiddleSizeFieldPositionLeftBionzX	focus	number	none		Focus area: middle-size field position, portrait left
+focusAreaMiddleSizeFieldPositionRightBionzX	focus	number	none		Focus area: middle-size field position, portrait right
+focusAreaRightBionzX	focus	number	none		Focus area, portrait right
+focusAreaTouchedPositionImgLeftBionzX	focus	number	none		Focus area: touched position in image coordinates, portrait left
+focusAreaTouchedPositionImgRightBionzX	focus	number	none		Focus area: touched position in image coordinates, portrait right
+focusAreaTouchedPositionLeftBionzX	focus	number	none		Focus area: touched position, portrait left
+focusAreaTouchedPositionRightBionzX	focus	number	none		Focus area: touched position, portrait right
+focusAreaWhileTrackingAltBionzX	focus	number	none		Focus area while tracking, alternate set
+focusAreaWhileTrackingAltLeftBionzX	focus	number	none		Focus area while tracking, alternate set, portrait left
+focusAreaWhileTrackingAltRightBionzX	focus	number	none		Focus area while tracking, alternate set, portrait right
+focusAreaWhileTrackingBionzX	focus	number	none		Focus area while tracking
+focusAreaWhileTrackingLeftBionzX	focus	number	none		Focus area while tracking, portrait left
+focusAreaWhileTrackingRightBionzX	focus	number	none		Focus area while tracking, portrait right
+focusBeforeShutterHalfPressedBionzX	focus	number	none		Focus before the shutter is half-pressed
+focusDistanceLimiterBionzX	focus	number	none		Focus distance limiter
+focusEyeNearsViewfinderBionzX	focus	number	none		Focus when the eye nears the viewfinder
+focusFacesEyesFirstBionzX	focus	number	none		Focus on faces and eyes first
+focusMotorSpeedBionzX	focus	number	none		Focus motor speed
+focusOncePushButtonBionzX	focus	number	none		Focus once at the push of a button
+focusPeakingStrengthBionzX	focus	number	none		Focus peaking strength
+focusPeakingVideoOutputBionzX	focus	number	none		Focus peaking on the video output
+focusPointSteeringBionzX	focus	number	none		Focus point steering
+focusRingTurningDirectionBionzX	focus	number	none		Focus ring turning direction
+framingGuideSideRatioBionzX	video	number	none		Framing guide side ratio
+framingGuidesBionzX	video	number	none		Framing guides
+freezeAutomaticWhiteBalanceBionzX	exposureColor	number	none		Freeze automatic white balance
+freezeAutomaticWhiteBalanceHalfPressBionzX	exposureColor	number	none		Freeze automatic white balance on half-press
+gainBoostLongExposuresBionzX	exposureColor	number	none		Gain boost for long exposures
+gainLimitValueBionzX	exposureColor	number	none		Gain limit value
+halfPressLocksExposureBionzX	exposureColor	number	none		Half-press locks exposure
+halfPressStartsAutofocusBionzX	focus	number	none		Half-press starts autofocus
+halfPressStartsStabilizationBionzX	shooting	number	none		Half-press starts stabilization
+hideFaceFrameAfterWhileBionzX	focus	number	none		Hide face frame after a while
+howLongFocusCheckStaysMagnifiedBionzX	focus	number	none		How long the focus check stays magnified
+howLongManualFocusAssistStaysMagnifiedBionzX	focus	number	none		How long manual focus assist stays magnified
+howQuicklyExposureFollowsSceneBionzX	exposureColor	number	none		How quickly exposure follows the scene
+inCameraHighDynamicRangeStrengthBionzX	exposureColor	number	none		In-camera high dynamic range strength
+infraredLightDarkScenesBionzX	video	number	none		Infrared light for dark scenes
+infraredRemoteControlBionzX	setup	number	none		Infrared remote control
+isoMenuHighestOfferedValueBionzX	exposureColor	number	none		ISO menu: highest offered value
+isoMenuLowestOfferedValueBionzX	exposureColor	number	none		ISO menu: lowest offered value
+isoSensitivityBionzX	exposureColor	number	none		ISO sensitivity
+keepTrackedFaceLeavingShootingBionzX	focus	number	none		Keep the tracked face when leaving shooting
+kindSpeedSettingBionzX	shooting	number	none		Kind of speed setting
+lapseGapBetweenShotsHoursBionzX	shooting	number	none		Time-lapse: gap between shots, hours
+lapseGapBetweenShotsMillisecondsBionzX	shooting	number	none		Time-lapse: gap between shots, milliseconds
+lapseGapBetweenShotsMinutesBionzX	shooting	number	none		Time-lapse: gap between shots, minutes
+lapseGapBetweenShotsSecondsBionzX	shooting	number	none		Time-lapse: gap between shots, seconds
+lapseHowExposureFollowsBionzX	shooting	number	none		Time-lapse: how exposure follows
+lapseKeepGapExactBionzX	shooting	number	none		Time-lapse: keep the gap exact
+lapseNumberShotsBionzX	shooting	number	none		Time-lapse: number of shots
+lapseShootingBionzX	shooting	number	none		Time-lapse shooting
+lapseShutterKindBionzX	shooting	number	none		Time-lapse: shutter kind
+lapseSilentBionzX	shooting	number	none		Time-lapse: silent
+lapseWaitBeforeStartHoursBionzX	shooting	number	none		Time-lapse: wait before start, hours
+lapseWaitBeforeStartMillisecondsBionzX	shooting	number	none		Time-lapse: wait before start, milliseconds
+lapseWaitBeforeStartMinutesBionzX	shooting	number	none		Time-lapse: wait before start, minutes
+lapseWaitBeforeStartSecondsBionzX	shooting	number	none		Time-lapse: wait before start, seconds
+lastCameraOrientationBionzX	focus	number	none		Last camera orientation
+lensPoweredFocusFunctionBionzX	focus	number	none		Lens powered focus function
+lightMeteringPatternBionzX	exposureColor	number	none		Light metering pattern
+limitGainBionzX	exposureColor	number	none		Limit the gain
+limitIsoRangeLowerEndBionzX	exposureColor	number	none		Limit the ISO range: lower end
+limitIsoRangeUpperEndBionzX	exposureColor	number	none		Limit the ISO range: upper end
+liveImageRefreshRatePhotosBionzX	setup	number	none		Live image refresh rate for photos
+liveImageShowsSettingsEffectBionzX	setup	number	none		Live image shows the settings effect
+liveImageSlowShutterSpeedsBionzX	setup	number	none		Live image with slow shutter speeds
+longestBurstBionzX	shooting	number	none		Longest burst
+lowLightRecordingBionzX	exposureColor	number	none		Low light recording
+magnifiedFocusCheckVideoOutputFramingBionzX	focus	number	none		Magnified focus check on the video output: framing
+magnifyFocusCheckBionzX	focus	number	none		Magnify for focus check
+magnifyWhileTurningFocusRingBionzX	focus	number	none		Magnify while turning the focus ring
+manualExposureVariantBionzX	exposureColor	number	none		Manual exposure variant
+mechanicalElectronicShutterBionzX	shooting	number	none		Mechanical or electronic shutter
+meterDetectedFacesBionzX	exposureColor	number	none		Meter on detected faces
+meteringBaselineOffsetCentreWeightedBionzX	exposureColor	number	none		Metering baseline offset, centre weighted
+meteringBaselineOffsetFrameAverageBionzX	exposureColor	number	none		Metering baseline offset, frame average
+meteringBaselineOffsetHighlightWeightedBionzX	exposureColor	number	none		Metering baseline offset, highlight weighted
+meteringBaselineOffsetSpotBionzX	exposureColor	number	none		Metering baseline offset, spot
+meteringBaselineOffsetStepWidthBionzX	exposureColor	number	none		Metering baseline offset step width
+meteringBaselineOffsetWholeFrameBionzX	exposureColor	number	none		Metering baseline offset, whole frame
+mirrorPictureSidewaysBionzX	video	number	none		Mirror the picture sideways
+motorisedDockHowOftenShootBionzX	shooting	number	none		Motorised dock: how often to shoot
+motorisedDockReactPeopleBionzX	shooting	number	none		Motorised dock: react to people
+motorisedDockReviewBionzX	shooting	number	none		Motorised dock: review
+motorisedDockTurningOrderBionzX	shooting	number	none		Motorised dock: turning order
+motorisedDockTurningRangeBionzX	shooting	number	none		Motorised dock: turning range
+movieFocusTransitionSpeedBionzX	focus	number	none		Movie: focus transition speed
+movieHowQuicklyFocusSwitchesSubjectsBionzX	focus	number	none		Movie: how quickly focus switches subjects
+movieSubjectHoldRangeFocusBionzX	focus	number	none		Movie: subject hold range for focus
+movingSubjectTrailPictureBionzX	shooting	number	none		Moving subject trail picture
+multiFrameShootingBionzX	shooting	number	none		Multi-frame shooting
+multiFrameShootingGapBetweenFrames16FramesBionzX	shooting	number	none		Multi-frame shooting: gap between frames, 16 frames
+multiFrameShootingGapBetweenFramesBionzX	shooting	number	none		Multi-frame shooting: gap between frames
+multiFrameShootingNumberFramesBionzX	shooting	number	none		Multi-frame shooting: number of frames
+neutralDensityFilterBionzX	exposureColor	number	none		Neutral density filter
+neutralDensityFilterStrengthBionzX	exposureColor	number	none		Neutral density filter strength
+noiseReductionHighIsoBionzX	exposureColor	number	none		Noise reduction at high ISO
+noiseReductionLongExposuresBionzX	exposureColor	number	none		Noise reduction for long exposures
+noiseReductionStackingSeveralFramesBionzX	exposureColor	number	none		Noise reduction by stacking several frames
+offerFocusAreaCentreBionzX	focus	number	none		Offer focus area centre
+offerFocusAreaCentreSpotBionzX	focus	number	none		Offer focus area centre spot
+offerFocusAreaCentreSpotTrackingBionzX	focus	number	none		Offer focus area centre spot with tracking
+offerFocusAreaCentreTrackingBionzX	focus	number	none		Offer focus area centre with tracking
+offerFocusAreaEnlargedPointBionzX	focus	number	none		Offer focus area enlarged point
+offerFocusAreaEnlargedPointTrackingBionzX	focus	number	none		Offer focus area enlarged point with tracking
+offerFocusAreaLargeSpotBionzX	focus	number	none		Offer focus area large spot
+offerFocusAreaLargeSpotTrackingBionzX	focus	number	none		Offer focus area large spot with tracking
+offerFocusAreaMediumSpotBionzX	focus	number	none		Offer focus area medium spot
+offerFocusAreaMediumSpotTrackingBionzX	focus	number	none		Offer focus area medium spot with tracking
+offerFocusAreaMiddleSizeFieldBionzX	focus	number	none		Offer focus area middle-size field
+offerFocusAreaMiddleSizeFieldTrackingBionzX	focus	number	none		Offer focus area middle-size field with tracking
+offerFocusAreaSinglePointAlternateBionzX	focus	number	none		Offer focus area single point, alternate
+offerFocusAreaSinglePointAlternateTrackingBionzX	focus	number	none		Offer focus area single point, alternate with tracking
+offerFocusAreaSinglePointBionzX	focus	number	none		Offer focus area single point
+offerFocusAreaSinglePointTrackingBionzX	focus	number	none		Offer focus area single point with tracking
+offerFocusAreaSmallSpotBionzX	focus	number	none		Offer focus area small spot
+offerFocusAreaSmallSpotTrackingBionzX	focus	number	none		Offer focus area small spot with tracking
+offerFocusAreaSpotAlternateBionzX	focus	number	none		Offer focus area spot, alternate
+offerFocusAreaSpotAlternateTrackingBionzX	focus	number	none		Offer focus area spot, alternate with tracking
+offerFocusAreaSpotBionzX	focus	number	none		Offer focus area spot
+offerFocusAreaSpotTrackingBionzX	focus	number	none		Offer focus area spot with tracking
+offerFocusAreaWholeFrameAlternateBionzX	focus	number	none		Offer focus area whole frame, alternate
+offerFocusAreaWholeFrameAlternateTrackingBionzX	focus	number	none		Offer focus area whole frame, alternate with tracking
+offerFocusAreaWholeFrameBionzX	focus	number	none		Offer focus area whole frame
+offerFocusAreaWholeFrameTrackingBionzX	focus	number	none		Offer focus area whole frame with tracking
+offerFocusAreaZoneBionzX	focus	number	none		Offer focus area zone
+offerFocusAreaZoneTrackingBionzX	focus	number	none		Offer focus area zone with tracking
+overexposureStripesBionzX	exposureColor	number	none		Overexposure stripes
+overexposureStripesThresholdBionzX	exposureColor	number	none		Overexposure stripes threshold
+overexposureStripesVideoOutputBionzX	exposureColor	number	none		Overexposure stripes on the video output
+ownOverexposureStripeRangeBionzX	exposureColor	number	none		Own overexposure stripe range
+ownOverexposureStripeRangeLowerBoundBionzX	exposureColor	number	none		Own overexposure stripe range, lower bound
+ownOverexposureStripeRangeUpperBoundBionzX	exposureColor	number	none		Own overexposure stripe range, upper bound
+phaseDetectionImageSensorBionzX	focus	number	none		Phase detection on the image sensor
+photoColourSpaceBionzX	exposureColor	number	none		Photo colour space
+photoHowQuicklyFocusSwitchesSubjectsBionzX	focus	number	none		Photo: how quickly focus switches subjects
+photoPixelCountBionzX	still	number	none		Photo pixel count
+photoSideRatioBionzX	still	number	none		Photo side ratio
+photoStabilizationAxesBionzX	shooting	number	none		Photo stabilization: axes
+photoStabilizationBionzX	shooting	number	none		Photo stabilization
+photoStabilizationEnteredFocalLengthBionzX	shooting	number	none		Photo stabilization: entered focal length
+photoStabilizationWhereLensDataComesFromBionzX	shooting	number	none		Photo stabilization: where the lens data comes from
+photographerWrittenPhotosBionzX	setup	text	owner		Photographer written into photos
+photosWhileFilmingQualityBionzX	video	number	none		Photos while filming: quality
+photosWhileFilmingSizeBionzX	video	number	none		Photos while filming: size
+pictureBrightnessBionzX	exposureColor	number	none		Picture brightness
+pictureContrastBionzX	exposureColor	number	none		Picture contrast
+pictureLookBionzX	exposureColor	number	none		Picture look
+pictureLookSlotBionzX	exposureColor	number	none		Picture look slot
+pictureSaturationBionzX	exposureColor	number	none		Picture saturation
+pictureSharpnessBionzX	exposureColor	number	none		Picture sharpness
+preferFacesTrackingBionzX	focus	number	none		Prefer faces when tracking
+preferRegisteredFacesBionzX	focus	number	none		Prefer registered faces
+presetFocusPositionBionzX	focus	number	none		Preset focus position
+printDatePhotosBionzX	still	number	none		Print the date into photos
+printedDateStyleBionzX	still	number	none		Printed date style
+professionalColourHandlingBionzX	exposureColor	number	none		Professional colour handling
+rawFileCompressionBionzX	still	number	none		RAW file compression
+recall1AfBehaviourUsedBionzX	focus	number	none		Recall set 1: autofocus behaviour: single, continuous or automatic (applied)
+recall1AllowStoppingBurstBionzX	shooting	number	none		Recall set 1: allow stopping a burst
+recall1AllowStoppingBurstUsedBionzX	shooting	number	none		Recall set 1: allow stopping a burst (applied)
+recall1ApertureMovementContinuousShootingBionzX	shooting	number	none		Recall set 1: aperture movement in continuous shooting
+recall1ApertureMovementContinuousShootingUsedBionzX	shooting	number	none		Recall set 1: aperture movement in continuous shooting (applied)
+recall1AutoManualFocusUsedBionzX	focus	number	none		Recall set 1: auto or manual focus (applied)
+recall1AutofocusReactionBionzX	focus	number	none		Recall set 1: autofocus reaction
+recall1AutofocusReactionUsedBionzX	focus	number	none		Recall set 1: autofocus reaction (applied)
+recall1AutomaticIsoHighestValueBionzX	exposureColor	number	none		Recall set 1: automatic ISO: highest value
+recall1AutomaticIsoHighestValueUsedBionzX	exposureColor	number	none		Recall set 1: automatic ISO: highest value (applied)
+recall1AutomaticIsoLowestValueBionzX	exposureColor	number	none		Recall set 1: automatic ISO: lowest value
+recall1AutomaticIsoLowestValueUsedBionzX	exposureColor	number	none		Recall set 1: automatic ISO: lowest value (applied)
+recall1BurstRateBionzX	shooting	number	none		Recall set 1: burst rate
+recall1BurstRateSecondKindBionzX	shooting	number	none		Recall set 1: burst rate, second kind
+recall1BurstRateSecondKindUsedBionzX	shooting	number	none		Recall set 1: burst rate, second kind (applied)
+recall1BurstRateUsedBionzX	shooting	number	none		Recall set 1: burst rate (applied)
+recall1ExposureCompensationBionzX	exposureColor	number	none		Recall set 1: exposure compensation
+recall1ExposureCompensationMethodBionzX	exposureColor	number	none		Recall set 1: exposure compensation method
+recall1ExposureCompensationMethodUsedBionzX	exposureColor	number	none		Recall set 1: exposure compensation method (applied)
+recall1ExposureCompensationStepWidthBionzX	exposureColor	number	none		Recall set 1: exposure compensation step width
+recall1ExposureCompensationStepWidthUsedBionzX	exposureColor	number	none		Recall set 1: exposure compensation step width (applied)
+recall1ExposureCompensationUsedBionzX	exposureColor	number	none		Recall set 1: exposure compensation (applied)
+recall1ExposureSeriesBionzX	shooting	number	none		Recall set 1: exposure series
+recall1ExposureSeriesOrderBionzX	shooting	number	none		Recall set 1: exposure series order
+recall1ExposureSeriesOrderUsedBionzX	shooting	number	none		Recall set 1: exposure series order (applied)
+recall1ExposureSeriesStepBionzX	shooting	number	none		Recall set 1: exposure series step
+recall1ExposureSeriesStepOtherKindsBionzX	shooting	number	none		Recall set 1: exposure series step, other kinds
+recall1ExposureSeriesStepOtherKindsUsedBionzX	shooting	number	none		Recall set 1: exposure series step, other kinds (applied)
+recall1ExposureSeriesStepUsedBionzX	shooting	number	none		Recall set 1: exposure series step (applied)
+recall1ExposureSeriesTimerBionzX	shooting	number	none		Recall set 1: exposure series: timer
+recall1ExposureSeriesTimerDelayBionzX	shooting	number	none		Recall set 1: exposure series: timer delay
+recall1ExposureSeriesTimerDelayUsedBionzX	shooting	number	none		Recall set 1: exposure series: timer delay (applied)
+recall1ExposureSeriesTimerUsedBionzX	shooting	number	none		Recall set 1: exposure series: timer (applied)
+recall1ExposureSeriesUsedBionzX	shooting	number	none		Recall set 1: exposure series (applied)
+recall1ExposureStepWidthBionzX	exposureColor	number	none		Recall set 1: exposure step width
+recall1ExposureStepWidthUsedBionzX	exposureColor	number	none		Recall set 1: exposure step width (applied)
+recall1FocusAreaAltBionzX	focus	number	none		Recall set 1: focus area, alternate set
+recall1FocusAreaAltUsedBionzX	focus	number	none		Recall set 1: focus area, alternate set (applied)
+recall1FocusAreaBionzX	focus	number	none		Recall set 1: focus area
+recall1FocusAreaFlexibleSpotSizeBionzX	focus	number	none		Recall set 1: focus area: flexible spot size
+recall1FocusAreaFlexibleSpotSizeUsedBionzX	focus	number	none		Recall set 1: focus area: flexible spot size (applied)
+recall1FocusAreaUsedBionzX	focus	number	none		Recall set 1: focus area (applied)
+recall1FocusAreaWhileTrackingAltBionzX	focus	number	none		Recall set 1: focus area while tracking, alternate set
+recall1FocusAreaWhileTrackingAltUsedBionzX	focus	number	none		Recall set 1: focus area while tracking, alternate set (applied)
+recall1FocusAreaWhileTrackingBionzX	focus	number	none		Recall set 1: focus area while tracking
+recall1FocusAreaWhileTrackingUsedBionzX	focus	number	none		Recall set 1: focus area while tracking (applied)
+recall1IsoSensitivityBionzX	exposureColor	number	none		Recall set 1: iSO sensitivity
+recall1IsoSensitivityUsedBionzX	exposureColor	number	none		Recall set 1: iSO sensitivity (applied)
+recall1LightMeteringPatternBionzX	exposureColor	number	none		Recall set 1: light metering pattern
+recall1LightMeteringPatternUsedBionzX	exposureColor	number	none		Recall set 1: light metering pattern (applied)
+recall1LongestBurstBionzX	shooting	number	none		Recall set 1: longest burst
+recall1LongestBurstUsedBionzX	shooting	number	none		Recall set 1: longest burst (applied)
+recall1NoiseReductionStackingSeveralFramesBionzX	exposureColor	number	none		Recall set 1: noise reduction by stacking several frames
+recall1NoiseReductionStackingSeveralFramesUsedBionzX	exposureColor	number	none		Recall set 1: noise reduction by stacking several frames (applied)
+recall1RecallStoredFocusAreaBionzX	focus	number	none		Recall set 1: recall the stored focus area
+recall1RecallStoredFocusAreaUsedBionzX	focus	number	none		Recall set 1: recall the stored focus area (applied)
+recall1ShootingModeBionzX	shooting	number	none		Recall set 1: shooting mode
+recall1ShootingModeUsedBionzX	shooting	number	none		Recall set 1: shooting mode (applied)
+recall1ShortBurstRateBionzX	shooting	number	none		Recall set 1: short burst rate
+recall1ShortBurstRateUsedBionzX	shooting	number	none		Recall set 1: short burst rate (applied)
+recall1ShutterSpeedBionzX	exposureColor	number	none		Recall set 1: shutter speed
+recall1ShutterSpeedUsedBionzX	exposureColor	number	none		Recall set 1: shutter speed (applied)
+recall1SingleBurstTimerBionzX	shooting	number	none		Recall set 1: single, burst or timer
+recall1SingleBurstTimerUsedBionzX	shooting	number	none		Recall set 1: single, burst or timer (applied)
+recall1SpotMeteringSizeBionzX	exposureColor	number	none		Recall set 1: spot metering size
+recall1SpotMeteringSizeUsedBionzX	exposureColor	number	none		Recall set 1: spot metering size (applied)
+recall1SubjectTrackingSensitivityBionzX	focus	number	none		Recall set 1: subject tracking sensitivity
+recall1SubjectTrackingSensitivityUsedBionzX	focus	number	none		Recall set 1: subject tracking sensitivity (applied)
+recall1TimerBionzX	shooting	number	none		Recall set 1: timer
+recall1TimerDelayBionzX	shooting	number	none		Recall set 1: timer delay
+recall1TimerDelayUsedBionzX	shooting	number	none		Recall set 1: timer delay (applied)
+recall1TimerUsedBionzX	shooting	number	none		Recall set 1: timer (applied)
+recall2AfBehaviourUsedBionzX	focus	number	none		Recall set 2: autofocus behaviour: single, continuous or automatic (applied)
+recall2AllowStoppingBurstBionzX	shooting	number	none		Recall set 2: allow stopping a burst
+recall2AllowStoppingBurstUsedBionzX	shooting	number	none		Recall set 2: allow stopping a burst (applied)
+recall2ApertureMovementContinuousShootingBionzX	shooting	number	none		Recall set 2: aperture movement in continuous shooting
+recall2ApertureMovementContinuousShootingUsedBionzX	shooting	number	none		Recall set 2: aperture movement in continuous shooting (applied)
+recall2AutoManualFocusUsedBionzX	focus	number	none		Recall set 2: auto or manual focus (applied)
+recall2AutofocusReactionBionzX	focus	number	none		Recall set 2: autofocus reaction
+recall2AutofocusReactionUsedBionzX	focus	number	none		Recall set 2: autofocus reaction (applied)
+recall2AutomaticIsoHighestValueBionzX	exposureColor	number	none		Recall set 2: automatic ISO: highest value
+recall2AutomaticIsoHighestValueUsedBionzX	exposureColor	number	none		Recall set 2: automatic ISO: highest value (applied)
+recall2AutomaticIsoLowestValueBionzX	exposureColor	number	none		Recall set 2: automatic ISO: lowest value
+recall2AutomaticIsoLowestValueUsedBionzX	exposureColor	number	none		Recall set 2: automatic ISO: lowest value (applied)
+recall2BurstRateBionzX	shooting	number	none		Recall set 2: burst rate
+recall2BurstRateSecondKindBionzX	shooting	number	none		Recall set 2: burst rate, second kind
+recall2BurstRateSecondKindUsedBionzX	shooting	number	none		Recall set 2: burst rate, second kind (applied)
+recall2BurstRateUsedBionzX	shooting	number	none		Recall set 2: burst rate (applied)
+recall2ExposureCompensationBionzX	exposureColor	number	none		Recall set 2: exposure compensation
+recall2ExposureCompensationMethodBionzX	exposureColor	number	none		Recall set 2: exposure compensation method
+recall2ExposureCompensationMethodUsedBionzX	exposureColor	number	none		Recall set 2: exposure compensation method (applied)
+recall2ExposureCompensationStepWidthBionzX	exposureColor	number	none		Recall set 2: exposure compensation step width
+recall2ExposureCompensationStepWidthUsedBionzX	exposureColor	number	none		Recall set 2: exposure compensation step width (applied)
+recall2ExposureCompensationUsedBionzX	exposureColor	number	none		Recall set 2: exposure compensation (applied)
+recall2ExposureSeriesBionzX	shooting	number	none		Recall set 2: exposure series
+recall2ExposureSeriesOrderBionzX	shooting	number	none		Recall set 2: exposure series order
+recall2ExposureSeriesOrderUsedBionzX	shooting	number	none		Recall set 2: exposure series order (applied)
+recall2ExposureSeriesStepBionzX	shooting	number	none		Recall set 2: exposure series step
+recall2ExposureSeriesStepOtherKindsBionzX	shooting	number	none		Recall set 2: exposure series step, other kinds
+recall2ExposureSeriesStepOtherKindsUsedBionzX	shooting	number	none		Recall set 2: exposure series step, other kinds (applied)
+recall2ExposureSeriesStepUsedBionzX	shooting	number	none		Recall set 2: exposure series step (applied)
+recall2ExposureSeriesTimerBionzX	shooting	number	none		Recall set 2: exposure series: timer
+recall2ExposureSeriesTimerDelayBionzX	shooting	number	none		Recall set 2: exposure series: timer delay
+recall2ExposureSeriesTimerDelayUsedBionzX	shooting	number	none		Recall set 2: exposure series: timer delay (applied)
+recall2ExposureSeriesTimerUsedBionzX	shooting	number	none		Recall set 2: exposure series: timer (applied)
+recall2ExposureSeriesUsedBionzX	shooting	number	none		Recall set 2: exposure series (applied)
+recall2ExposureStepWidthBionzX	exposureColor	number	none		Recall set 2: exposure step width
+recall2ExposureStepWidthUsedBionzX	exposureColor	number	none		Recall set 2: exposure step width (applied)
+recall2FocusAreaAltBionzX	focus	number	none		Recall set 2: focus area, alternate set
+recall2FocusAreaAltUsedBionzX	focus	number	none		Recall set 2: focus area, alternate set (applied)
+recall2FocusAreaBionzX	focus	number	none		Recall set 2: focus area
+recall2FocusAreaFlexibleSpotSizeBionzX	focus	number	none		Recall set 2: focus area: flexible spot size
+recall2FocusAreaFlexibleSpotSizeUsedBionzX	focus	number	none		Recall set 2: focus area: flexible spot size (applied)
+recall2FocusAreaUsedBionzX	focus	number	none		Recall set 2: focus area (applied)
+recall2FocusAreaWhileTrackingAltBionzX	focus	number	none		Recall set 2: focus area while tracking, alternate set
+recall2FocusAreaWhileTrackingAltUsedBionzX	focus	number	none		Recall set 2: focus area while tracking, alternate set (applied)
+recall2FocusAreaWhileTrackingBionzX	focus	number	none		Recall set 2: focus area while tracking
+recall2FocusAreaWhileTrackingUsedBionzX	focus	number	none		Recall set 2: focus area while tracking (applied)
+recall2IsoSensitivityBionzX	exposureColor	number	none		Recall set 2: iSO sensitivity
+recall2IsoSensitivityUsedBionzX	exposureColor	number	none		Recall set 2: iSO sensitivity (applied)
+recall2LightMeteringPatternBionzX	exposureColor	number	none		Recall set 2: light metering pattern
+recall2LightMeteringPatternUsedBionzX	exposureColor	number	none		Recall set 2: light metering pattern (applied)
+recall2LongestBurstBionzX	shooting	number	none		Recall set 2: longest burst
+recall2LongestBurstUsedBionzX	shooting	number	none		Recall set 2: longest burst (applied)
+recall2NoiseReductionStackingSeveralFramesBionzX	exposureColor	number	none		Recall set 2: noise reduction by stacking several frames
+recall2NoiseReductionStackingSeveralFramesUsedBionzX	exposureColor	number	none		Recall set 2: noise reduction by stacking several frames (applied)
+recall2RecallStoredFocusAreaBionzX	focus	number	none		Recall set 2: recall the stored focus area
+recall2RecallStoredFocusAreaUsedBionzX	focus	number	none		Recall set 2: recall the stored focus area (applied)
+recall2ShootingModeBionzX	shooting	number	none		Recall set 2: shooting mode
+recall2ShootingModeUsedBionzX	shooting	number	none		Recall set 2: shooting mode (applied)
+recall2ShortBurstRateBionzX	shooting	number	none		Recall set 2: short burst rate
+recall2ShortBurstRateUsedBionzX	shooting	number	none		Recall set 2: short burst rate (applied)
+recall2ShutterSpeedBionzX	exposureColor	number	none		Recall set 2: shutter speed
+recall2ShutterSpeedUsedBionzX	exposureColor	number	none		Recall set 2: shutter speed (applied)
+recall2SingleBurstTimerBionzX	shooting	number	none		Recall set 2: single, burst or timer
+recall2SingleBurstTimerUsedBionzX	shooting	number	none		Recall set 2: single, burst or timer (applied)
+recall2SpotMeteringSizeBionzX	exposureColor	number	none		Recall set 2: spot metering size
+recall2SpotMeteringSizeUsedBionzX	exposureColor	number	none		Recall set 2: spot metering size (applied)
+recall2SubjectTrackingSensitivityBionzX	focus	number	none		Recall set 2: subject tracking sensitivity
+recall2SubjectTrackingSensitivityUsedBionzX	focus	number	none		Recall set 2: subject tracking sensitivity (applied)
+recall2TimerBionzX	shooting	number	none		Recall set 2: timer
+recall2TimerDelayBionzX	shooting	number	none		Recall set 2: timer delay
+recall2TimerDelayUsedBionzX	shooting	number	none		Recall set 2: timer delay (applied)
+recall2TimerUsedBionzX	shooting	number	none		Recall set 2: timer (applied)
+recall3AfBehaviourUsedBionzX	focus	number	none		Recall set 3: autofocus behaviour: single, continuous or automatic (applied)
+recall3AllowStoppingBurstBionzX	shooting	number	none		Recall set 3: allow stopping a burst
+recall3AllowStoppingBurstUsedBionzX	shooting	number	none		Recall set 3: allow stopping a burst (applied)
+recall3ApertureMovementContinuousShootingBionzX	shooting	number	none		Recall set 3: aperture movement in continuous shooting
+recall3ApertureMovementContinuousShootingUsedBionzX	shooting	number	none		Recall set 3: aperture movement in continuous shooting (applied)
+recall3AutoManualFocusUsedBionzX	focus	number	none		Recall set 3: auto or manual focus (applied)
+recall3AutofocusReactionBionzX	focus	number	none		Recall set 3: autofocus reaction
+recall3AutofocusReactionUsedBionzX	focus	number	none		Recall set 3: autofocus reaction (applied)
+recall3AutomaticIsoHighestValueBionzX	exposureColor	number	none		Recall set 3: automatic ISO: highest value
+recall3AutomaticIsoHighestValueUsedBionzX	exposureColor	number	none		Recall set 3: automatic ISO: highest value (applied)
+recall3AutomaticIsoLowestValueBionzX	exposureColor	number	none		Recall set 3: automatic ISO: lowest value
+recall3AutomaticIsoLowestValueUsedBionzX	exposureColor	number	none		Recall set 3: automatic ISO: lowest value (applied)
+recall3BurstRateBionzX	shooting	number	none		Recall set 3: burst rate
+recall3BurstRateSecondKindBionzX	shooting	number	none		Recall set 3: burst rate, second kind
+recall3BurstRateSecondKindUsedBionzX	shooting	number	none		Recall set 3: burst rate, second kind (applied)
+recall3BurstRateUsedBionzX	shooting	number	none		Recall set 3: burst rate (applied)
+recall3ExposureCompensationBionzX	exposureColor	number	none		Recall set 3: exposure compensation
+recall3ExposureCompensationMethodBionzX	exposureColor	number	none		Recall set 3: exposure compensation method
+recall3ExposureCompensationMethodUsedBionzX	exposureColor	number	none		Recall set 3: exposure compensation method (applied)
+recall3ExposureCompensationStepWidthBionzX	exposureColor	number	none		Recall set 3: exposure compensation step width
+recall3ExposureCompensationStepWidthUsedBionzX	exposureColor	number	none		Recall set 3: exposure compensation step width (applied)
+recall3ExposureCompensationUsedBionzX	exposureColor	number	none		Recall set 3: exposure compensation (applied)
+recall3ExposureSeriesBionzX	shooting	number	none		Recall set 3: exposure series
+recall3ExposureSeriesOrderBionzX	shooting	number	none		Recall set 3: exposure series order
+recall3ExposureSeriesOrderUsedBionzX	shooting	number	none		Recall set 3: exposure series order (applied)
+recall3ExposureSeriesStepBionzX	shooting	number	none		Recall set 3: exposure series step
+recall3ExposureSeriesStepOtherKindsBionzX	shooting	number	none		Recall set 3: exposure series step, other kinds
+recall3ExposureSeriesStepOtherKindsUsedBionzX	shooting	number	none		Recall set 3: exposure series step, other kinds (applied)
+recall3ExposureSeriesStepUsedBionzX	shooting	number	none		Recall set 3: exposure series step (applied)
+recall3ExposureSeriesTimerBionzX	shooting	number	none		Recall set 3: exposure series: timer
+recall3ExposureSeriesTimerDelayBionzX	shooting	number	none		Recall set 3: exposure series: timer delay
+recall3ExposureSeriesTimerDelayUsedBionzX	shooting	number	none		Recall set 3: exposure series: timer delay (applied)
+recall3ExposureSeriesTimerUsedBionzX	shooting	number	none		Recall set 3: exposure series: timer (applied)
+recall3ExposureSeriesUsedBionzX	shooting	number	none		Recall set 3: exposure series (applied)
+recall3ExposureStepWidthBionzX	exposureColor	number	none		Recall set 3: exposure step width
+recall3ExposureStepWidthUsedBionzX	exposureColor	number	none		Recall set 3: exposure step width (applied)
+recall3FocusAreaAltBionzX	focus	number	none		Recall set 3: focus area, alternate set
+recall3FocusAreaAltUsedBionzX	focus	number	none		Recall set 3: focus area, alternate set (applied)
+recall3FocusAreaBionzX	focus	number	none		Recall set 3: focus area
+recall3FocusAreaFlexibleSpotSizeBionzX	focus	number	none		Recall set 3: focus area: flexible spot size
+recall3FocusAreaFlexibleSpotSizeUsedBionzX	focus	number	none		Recall set 3: focus area: flexible spot size (applied)
+recall3FocusAreaUsedBionzX	focus	number	none		Recall set 3: focus area (applied)
+recall3FocusAreaWhileTrackingAltBionzX	focus	number	none		Recall set 3: focus area while tracking, alternate set
+recall3FocusAreaWhileTrackingAltUsedBionzX	focus	number	none		Recall set 3: focus area while tracking, alternate set (applied)
+recall3FocusAreaWhileTrackingBionzX	focus	number	none		Recall set 3: focus area while tracking
+recall3FocusAreaWhileTrackingUsedBionzX	focus	number	none		Recall set 3: focus area while tracking (applied)
+recall3IsoSensitivityBionzX	exposureColor	number	none		Recall set 3: iSO sensitivity
+recall3IsoSensitivityUsedBionzX	exposureColor	number	none		Recall set 3: iSO sensitivity (applied)
+recall3LightMeteringPatternBionzX	exposureColor	number	none		Recall set 3: light metering pattern
+recall3LightMeteringPatternUsedBionzX	exposureColor	number	none		Recall set 3: light metering pattern (applied)
+recall3LongestBurstBionzX	shooting	number	none		Recall set 3: longest burst
+recall3LongestBurstUsedBionzX	shooting	number	none		Recall set 3: longest burst (applied)
+recall3NoiseReductionStackingSeveralFramesBionzX	exposureColor	number	none		Recall set 3: noise reduction by stacking several frames
+recall3NoiseReductionStackingSeveralFramesUsedBionzX	exposureColor	number	none		Recall set 3: noise reduction by stacking several frames (applied)
+recall3RecallStoredFocusAreaBionzX	focus	number	none		Recall set 3: recall the stored focus area
+recall3RecallStoredFocusAreaUsedBionzX	focus	number	none		Recall set 3: recall the stored focus area (applied)
+recall3ShootingModeBionzX	shooting	number	none		Recall set 3: shooting mode
+recall3ShootingModeUsedBionzX	shooting	number	none		Recall set 3: shooting mode (applied)
+recall3ShortBurstRateBionzX	shooting	number	none		Recall set 3: short burst rate
+recall3ShortBurstRateUsedBionzX	shooting	number	none		Recall set 3: short burst rate (applied)
+recall3ShutterSpeedBionzX	exposureColor	number	none		Recall set 3: shutter speed
+recall3ShutterSpeedUsedBionzX	exposureColor	number	none		Recall set 3: shutter speed (applied)
+recall3SingleBurstTimerBionzX	shooting	number	none		Recall set 3: single, burst or timer
+recall3SingleBurstTimerUsedBionzX	shooting	number	none		Recall set 3: single, burst or timer (applied)
+recall3SpotMeteringSizeBionzX	exposureColor	number	none		Recall set 3: spot metering size
+recall3SpotMeteringSizeUsedBionzX	exposureColor	number	none		Recall set 3: spot metering size (applied)
+recall3SubjectTrackingSensitivityBionzX	focus	number	none		Recall set 3: subject tracking sensitivity
+recall3SubjectTrackingSensitivityUsedBionzX	focus	number	none		Recall set 3: subject tracking sensitivity (applied)
+recall3TimerBionzX	shooting	number	none		Recall set 3: timer
+recall3TimerDelayBionzX	shooting	number	none		Recall set 3: timer delay
+recall3TimerDelayUsedBionzX	shooting	number	none		Recall set 3: timer delay (applied)
+recall3TimerUsedBionzX	shooting	number	none		Recall set 3: timer (applied)
+recallStoredFocusAreaBionzX	focus	number	none		Recall the stored focus area
+reduceRedEyesBionzX	shooting	number	none		Reduce red eyes
+remoteControlUseBionzX	setup	number	none		Remote control use
+removeColourFringesBionzX	exposureColor	number	none		Remove colour fringes
+restrictFocusingDistanceBionzX	focus	number	none		Restrict focusing distance
+rightsHolderWrittenPhotosBionzX	setup	text	owner		Rights holder written into photos
+ringZoomsFixedStepsBionzX	setup	number	none		Ring zooms in fixed steps
+saveBatteryBionzX	setup	number	none		Save battery
+screenPictureQualityBionzX	setup	number	none		Screen picture quality
+secondControlDialFunctionBionzX	setup	number	none		Second control dial function
+separateFocusPointPortraitLandscapeBionzX	focus	number	none		Separate focus point for portrait and landscape
+seriesBionzX	shooting	number	none		Exposure series
+seriesOrderBionzX	shooting	number	none		Exposure series order
+seriesStepBionzX	shooting	number	none		Exposure series step
+seriesStepOtherKindsBionzX	shooting	number	none		Exposure series step, other kinds
+seriesTimerBionzX	shooting	number	none		Exposure series: timer
+seriesTimerDelayBionzX	shooting	number	none		Exposure series: timer delay
+setApertureOncePushButtonBionzX	exposureColor	number	none		Set aperture once at the push of a button
+shadowHighlightBalancingBionzX	exposureColor	number	none		Shadow and highlight balancing
+shootSomeoneSmilesBionzX	shooting	number	none		Shoot when someone smiles
+shootWaitFocusContinuousAutofocusBionzX	focus	number	none		Shoot or wait for focus, continuous autofocus
+shootWaitFocusSingleAutofocusBionzX	focus	number	none		Shoot or wait for focus, single autofocus
+shootWithoutLensAttachedBionzX	shooting	number	none		Shoot without a lens attached
+shootingModeBionzX	shooting	number	none		Shooting mode
+shopDisplayModeBionzX	setup	number	none		Shop display mode
+shortBurstRateBionzX	shooting	number	none		Short burst rate
+shortBurstTimerBionzX	shooting	number	none		Short burst: timer
+shortBurstTimerDelayBionzX	shooting	number	none		Short burst: timer delay
+shotMomentIndicatorBionzX	setup	number	none		Shot moment indicator
+shotMomentIndicatorScreenBionzX	setup	number	none		Shot moment indicator on the screen
+shotMomentIndicatorVideoOutputBionzX	setup	number	none		Shot moment indicator on the video output
+shotMomentIndicatorViewfinderBionzX	setup	number	none		Shot moment indicator in the viewfinder
+showAnimalEyeFrameBionzX	focus	number	none		Show animal eye frame
+showDetectedFaceFramesBionzX	focus	number	none		Show detected face frames
+showFaceEyeFramesBionzX	focus	number	none		Show face and eye frames
+silentShootingBionzX	shooting	number	none		Silent shooting
+singleAutofocusWhileRecordingMoviesBionzX	focus	number	none		Single autofocus while recording movies
+singleBurstTimerBionzX	shooting	number	none		Single, burst or timer
+sizePictureShownAfterShotBionzX	still	number	none		Size of the picture shown after a shot
+slowFastMotionRecordingBionzX	video	number	none		Slow and fast motion recording
+smallCompanionMovieFilesBionzX	video	number	none		Small companion movie files
+smileTriggerSensitivityBionzX	shooting	number	none		Smile trigger sensitivity
+smoothenSkinBionzX	exposureColor	number	none		Smoothen skin
+soundsBionzX	setup	number	none		Sounds
+spotMeteringPositionBionzX	exposureColor	number	none		Spot metering position
+spotMeteringSizeBionzX	exposureColor	number	none		Spot metering size
+stabilizationKeepsFramingBionzX	shooting	number	none		Stabilization keeps the framing
+stabilizationLensBionzX	shooting	number	none		Stabilization in the lens
+stereoDepthBionzX	shooting	number	none		Stereo depth
+stereoDepthUseBionzX	shooting	number	none		Stereo depth in use
+storedFocusAreaAltBionzX	focus	number	none		Stored: focus area, alternate set
+storedFocusAreaAltLeftBionzX	focus	number	none		Stored: focus area, alternate set, portrait left
+storedFocusAreaBionzX	focus	number	none		Stored: focus area
+storedFocusAreaChosenSinglePointBionzX	focus	number	none		Stored: focus area: chosen single point
+storedFocusAreaChosenSinglePointLeftBionzX	focus	number	none		Stored: focus area: chosen single point, portrait left
+storedFocusAreaChosenZoneBionzX	focus	number	none		Stored: focus area: chosen zone
+storedFocusAreaChosenZoneLeftBionzX	focus	number	none		Stored: focus area: chosen zone, portrait left
+storedFocusAreaFlexibleSpotSizeBionzX	focus	number	none		Stored: focus area: flexible spot size
+storedFocusAreaFlexibleSpotSizeLeftBionzX	focus	number	none		Stored: focus area: flexible spot size, portrait left
+storedFocusAreaLeftBionzX	focus	number	none		Stored: focus area, portrait left
+storedFocusAreaMiddleSizeFieldNumberBionzX	focus	number	none		Stored: focus area: middle-size field number
+storedFocusAreaMiddleSizeFieldNumberLeftBionzX	focus	number	none		Stored: focus area: middle-size field number, portrait left
+storedFocusAreaMiddleSizeFieldPositionBionzX	focus	number	none		Stored: focus area: middle-size field position
+storedFocusAreaMiddleSizeFieldPositionLeftBionzX	focus	number	none		Stored: focus area: middle-size field position, portrait left
+storedFocusAreaTouchedPositionBionzX	focus	number	none		Stored: focus area: touched position
+storedFocusAreaTouchedPositionImgBionzX	focus	number	none		Stored: focus area: touched position in image coordinates
+storedFocusAreaTouchedPositionImgLeftBionzX	focus	number	none		Stored: focus area: touched position in image coordinates, portrait left
+storedFocusAreaTouchedPositionLeftBionzX	focus	number	none		Stored: focus area: touched position, portrait left
+storedFocusAreaWhileTrackingAltBionzX	focus	number	none		Stored: focus area while tracking, alternate set
+storedFocusAreaWhileTrackingAltLeftBionzX	focus	number	none		Stored: focus area while tracking, alternate set, portrait left
+storedFocusAreaWhileTrackingBionzX	focus	number	none		Stored: focus area while tracking
+storedFocusAreaWhileTrackingLeftBionzX	focus	number	none		Stored: focus area while tracking, portrait left
+straightenLensDistortionBionzX	exposureColor	number	none		Straighten lens distortion
+strongestStabilizationUnavailableBionzX	shooting	number	none		Strongest stabilization unavailable
+sweepPanoramaBionzX	shooting	number	none		Sweep panorama
+sweepPanoramaDirectionBionzX	shooting	number	none		Sweep panorama: direction
+sweepPanoramaSizeBionzX	shooting	number	none		Sweep panorama: size
+timeShotsAgainstFlickeringLightsBionzX	shooting	number	none		Time shots against flickering lights
+timerBionzX	shooting	number	none		Timer
+timerDelayBionzX	shooting	number	none		Timer delay
+touchScreenOperationBionzX	setup	number	none		Touch screen operation
+trackingEnforcedBionzX	focus	number	none		Tracking, enforced
+turnPictureUpsideDownBionzX	video	number	none		Turn the picture upside down
+veryHighGainBionzX	exposureColor	number	none		Very high gain
+videoGammaColourProfileBionzX	video	number	none		Video gamma and colour profile
+videoLampBionzX	video	number	none		Video lamp
+videoLampBrightnessBionzX	video	number	none		Video lamp brightness
+warnAboutClosedEyesBionzX	shooting	number	none		Warn about closed eyes
+whatExposureCompensationActsBionzX	exposureColor	number	none		What exposure compensation acts on
+whenContinuousFocusingStartsBionzX	focus	number	none		When continuous focusing starts
+whichEyeFocusBionzX	focus	number	none		Which eye to focus on
+whichEyeFocusEnforcedBionzX	focus	number	none		Which eye to focus on, enforced
+whichEyeFocusWhileTrackingBionzX	focus	number	none		Which eye to focus on while tracking
+whiteBalanceFineTuningAmberBlueBionzX	exposureColor	number	none		White balance fine tuning, amber to blue
+whiteBalanceFineTuningAmberBlueFractionBionzX	exposureColor	number	none		White balance fine tuning, amber to blue, fraction
+whiteBalanceFineTuningGreenMagentaBionzX	exposureColor	number	none		White balance fine tuning, green to magenta
+whiteBalanceFineTuningGreenMagentaFractionBionzX	exposureColor	number	none		White balance fine tuning, green to magenta, fraction
+whiteBalanceOffsetAmberBlueBionzX	exposureColor	number	none		White balance offset, amber to blue
+whiteBalanceOffsetGreenMagentaBionzX	exposureColor	number	none		White balance offset, green to magenta
+whiteBalanceOffsetUseBionzX	exposureColor	number	none		White balance offset in use
+wideNarrowViewBionzX	video	number	none		Wide or narrow view
+writePressMetadataPhotosBionzX	setup	number	none		Write press metadata into photos
+writeRightsInformationPhotosBionzX	setup	number	none		Write rights information into photos
+zoneValueMeaningNotYetKnownBionzX	exposureColor	number	none		Zone value, meaning not yet known
+zoomControlAssignmentBionzX	setup	number	none		Zoom control assignment
+zoomLeverFunctionBionzX	setup	number	none		Zoom lever function
+zoomLeverSpeedBionzX	setup	number	none		Zoom lever speed
+zoomLeverSpeedPressDepth1BionzX	setup	number	none		Zoom lever speed at press depth 1
+zoomLeverSpeedPressDepth1WhileRecordingBionzX	setup	number	none		Zoom lever speed at press depth 1 while recording
+zoomLeverSpeedPressDepth2BionzX	setup	number	none		Zoom lever speed at press depth 2
+zoomLeverSpeedPressDepth2WhileRecordingBionzX	setup	number	none		Zoom lever speed at press depth 2 while recording
+zoomLeverSpeedPressDepth3BionzX	setup	number	none		Zoom lever speed at press depth 3
+zoomLeverSpeedPressDepth3WhileRecordingBionzX	setup	number	none		Zoom lever speed at press depth 3 while recording
+zoomLeverSpeedPressDepth4BionzX	setup	number	none		Zoom lever speed at press depth 4
+zoomLeverSpeedPressDepth4WhileRecordingBionzX	setup	number	none		Zoom lever speed at press depth 4 while recording
+zoomLeverSpeedPressDepth5BionzX	setup	number	none		Zoom lever speed at press depth 5
+zoomLeverSpeedPressDepth5WhileRecordingBionzX	setup	number	none		Zoom lever speed at press depth 5 while recording
+zoomLeverSpeedPressDepth6BionzX	setup	number	none		Zoom lever speed at press depth 6
+zoomLeverSpeedPressDepth6WhileRecordingBionzX	setup	number	none		Zoom lever speed at press depth 6 while recording
+zoomLeverSpeedPressDepth7BionzX	setup	number	none		Zoom lever speed at press depth 7
+zoomLeverSpeedPressDepth7WhileRecordingBionzX	setup	number	none		Zoom lever speed at press depth 7 while recording
+zoomLeverSpeedPressDepth8BionzX	setup	number	none		Zoom lever speed at press depth 8
+zoomLeverSpeedPressDepth8WhileRecordingBionzX	setup	number	none		Zoom lever speed at press depth 8 while recording
+zoomOutBrieflyFindSubjectAmountBionzX	shooting	number	none		Zoom out briefly to find the subject: amount
+zoomOutBrieflyFindSubjectBionzX	shooting	number	none		Zoom out briefly to find the subject
+zoomRingFunctionBionzX	setup	number	none		Zoom ring function
+zoomRingTurningDirectionBionzX	setup	number	none		Zoom ring turning direction

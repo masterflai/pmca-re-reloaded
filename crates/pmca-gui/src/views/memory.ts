@@ -173,11 +173,13 @@ function memoryResult(info: MemoryInfo, actions: MemoryActions, reopen: Reopen):
     .then((summary) => mapHost.replaceWith(layoutMap(summary, true)))
     .catch(() => mapHost.remove());
 
+  const tables = tablesText(info.tables);
   const head: Node[] = [
     make("h2", { textContent: title }),
     make("p", { className: "hint cmp-mono", textContent: info.file }),
-    make("p", { className: "hint", textContent: tablesText(info.tables) }),
+    make("p", { className: "hint", textContent: trFill("memory-catalogued", { count: info.catalogued, total: info.properties }) }),
   ];
+  if (tables !== null) head.push(make("p", { className: "hint", textContent: tables }));
   let ownCount = info.own;
   const ownLine = make("p", { className: "hint" });
   const clearOwn = make("button", { i18n: "btn-memory-own-clear" });
@@ -188,7 +190,7 @@ function memoryResult(info: MemoryInfo, actions: MemoryActions, reopen: Reopen):
   };
   showOwn();
   head.push(ownLine);
-  if (info.tables.length === 0) head.push(make("p", { i18n: "memory-no-names" }), fetchNames(true));
+  head.push(fetchNames());
   if (info.changed !== null) {
     head.push(make("p", { className: "memory-changed-note", textContent: trFill("memory-changed-count", { count: info.changed }) }));
     if (info.sameCamera === false) head.push(make("p", { className: "warning", i18n: "memory-other-camera" }));
@@ -781,19 +783,13 @@ function render(mode: Display, bytes: number[], row: MemoryRow, full = false): s
     case "bcd":
       return asBcd(cut) + more;
     case "auto":
-      if (row.meaning) return meaningText(row.meaning);
+      if (row.meaning) return row.meaning;
       if (row.ownValue) return row.ownValue;
       if (row.fwValue) return row.fwValue.name;
       if (looksLikeText(bytes)) return asText(bytes);
       if ([1, 2, 4].includes(bytes.length)) return asNumber(bytes, false);
       return render("hex", bytes, row);
   }
-}
-
-function meaningText(meaning: string): string {
-  if (meaning === "on") return tr("memory-meaning-on");
-  if (meaning === "off") return tr("memory-meaning-off");
-  return meaning;
 }
 
 /** 16 bytes a line: offset, hex, and the bytes as text. */

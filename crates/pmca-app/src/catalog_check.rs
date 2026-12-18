@@ -193,12 +193,14 @@ pub fn report_text(l: &Localizer, report: &CatalogCheck, all: bool) -> String {
             Outcome::FactoryDiffers => "catalog-check-factory-differs",
             Outcome::OutOfRange => "catalog-check-out-of-range",
         });
-        let translated = l.tr(&catalog::label_key(&r.key));
-        let label = r.label.as_deref().unwrap_or(if translated.starts_with("setting-") {
-            &r.key
-        } else {
-            &translated
-        });
+        let english;
+        let label = match r.label.as_deref() {
+            Some(label) => label,
+            None => {
+                english = crate::names::setting_label(&r.key);
+                &english
+            }
+        };
         let doubt = r.doubt.as_deref().map(|d| format!(" ({d})")).unwrap_or_default();
         let _ = writeln!(out, "  {} {:<34} {outcome}{doubt}", r.id, label);
     }
