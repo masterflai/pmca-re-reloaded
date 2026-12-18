@@ -23,6 +23,12 @@ whiteBalanceBionzX	0x01070019	1	1	models:ILCE-6000				hw-5.58,hw-5.59
 peakingDisplayBionzX	0x0107035f	1	1	models:ILCE-6000				hw-5.58,hw-5.59
 peakingColorBionzX	0x01070360	1	1	models:ILCE-6000				hw-5.59
 afIlluminatorBionzX	0x0107005c	1	1	models:ILCE-6000				hw-5.59
+styleContrastMyStyle	0x01070735	13	1	models:NEX-5T	1.01..1.01			issue-174-nex5t
+styleSaturationMyStyle	0x01070742	13	1	models:NEX-5T	1.01..1.01			issue-174-nex5t
+styleSharpnessMyStyle	0x0107074f	13	1	models:NEX-5T	1.01..1.01			issue-174-nex5t
+styleContrastMyStyle	0x01070735	13	1	models:NEX-5R,NEX-6				assumed-my-style
+styleSaturationMyStyle	0x01070742	13	1	models:NEX-5R,NEX-6				assumed-my-style
+styleSharpnessMyStyle	0x0107074f	13	1	models:NEX-5R,NEX-6				assumed-my-style
 photographer1	0x02cf0bd1	1	47	all				lak132
 photographer2	0x02cf0c11	1	47	all				lak132
 copyright1	0x02cf0bd2	1	47	all				lak132

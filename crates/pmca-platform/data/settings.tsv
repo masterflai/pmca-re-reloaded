@@ -23,6 +23,9 @@ whiteBalanceBionzX	exposureColor	choice	none	1=auto 2=daylight 4=shade
 peakingDisplayBionzX	focus	choice	none	0=off 1=on
 peakingColorBionzX	focus	choice	none	0=white 1=red
 afIlluminatorBionzX	focus	choice	none	0=auto 1=off
+styleContrastMyStyle	exposureColor	array	none	
+styleSaturationMyStyle	exposureColor	array	none	
+styleSharpnessMyStyle	exposureColor	array	none	
 photographer1	owner	text	owner	
 photographer2	owner	text	owner	
 copyright1	owner	text	owner	
