@@ -599,7 +599,8 @@ const MORE: &[(&str, &[More])] = &[
             ("DSLR-A700", None, Some(false), None),
             ("DSLR-A850", None, Some(false), None),
             ("DSLR-A900", None, Some(false), None),
-            ("ILCA-68", None, Some(false), None),
+            // BIONZ X; shares viewfinder and speaker parts with CXD90014 bodies of its time.
+            ("ILCA-68", Some("CXD90014"), Some(false), None),
             ("ILCE-1", Some("CXD90057"), Some(false), Some(CommunityReport::Works)),
             ("ILCE-1M2", Some("CXD90057"), Some(false), Some(CommunityReport::Works)),
             ("ILCE-3000", None, Some(false), None),

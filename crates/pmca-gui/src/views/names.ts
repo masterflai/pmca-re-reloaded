@@ -25,12 +25,7 @@ export function fwNameLabel(fw: FwName | undefined): HTMLElement | null {
   });
 }
 
-/** `palNtscSelectorXR` as `pal-ntsc-selector-xr`, the way setting labels are keyed. */
-function kebab(key: string): string {
-  return key.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
-}
-
-/** English labels of settings without a translated one, by key; loaded once at start. */
+/** English labels of the catalogue's settings, by key; loaded once at start. */
 let englishLabels: Record<string, string> = {};
 
 /** Fetch the English labels of the catalogue. */
@@ -38,16 +33,19 @@ export async function loadSettingLabels(): Promise<void> {
   englishLabels = await invoke<Record<string, string>>("catalog_labels").catch(() => ({}));
 }
 
-/** The label of one of the program's own setting keys, or the key itself where there is none. */
+/**
+ * The label of one of the program's own setting keys, or the key itself where there is none.
+ *
+ * Always English, whatever the window's language: memory cells read the same as
+ * the catalogue and the tables they are compared with.
+ */
 export function settingLabel(key: string): string {
-  const id = `setting-${kebab(key)}`;
-  const text = tr(id);
-  return text !== id ? text : (englishLabels[key] ?? key);
+  return englishLabels[key] ?? key;
 }
 
-/** Tables as one line: `plugin/table (977)`, or that there are none. */
-export function tablesText(tables: NameTableInfo[]): string {
-  if (tables.length === 0) return tr("names-line-none");
+/** Installed tables as one line, `plugin/table (977)`; none at all says nothing. */
+export function tablesText(tables: NameTableInfo[]): string | null {
+  if (tables.length === 0) return null;
   const list = tables.map((t) => `${t.plugin}/${t.id} (${t.entries})`).join(", ");
   return trFill("names-line", { tables: list });
 }
@@ -57,18 +55,21 @@ export function namesLine(): HTMLElement {
   const line = make("p", { className: "hint" });
   invoke<NameTableInfo[]>("names_tables", { model: null })
     .then((tables) => {
-      line.textContent = tablesText(tables);
+      const text = tablesText(tables);
+      if (text === null) line.remove();
+      else line.textContent = text;
     })
     .catch(() => line.remove());
   return line;
 }
 
-/** A fold-away list of the plugins the user's sources offer, for more name tables. */
+/** A fold-away, optional list of the plugins the user's sources offer, for further names. */
 export function fetchNames(open = false): HTMLDetailsElement {
   const details = make(
     "details",
     { className: "analysis-info", open },
     make("summary", { i18n: "names-fetch" }),
+    make("p", { className: "hint", i18n: "names-optional" }),
     make("p", { className: "hint", i18n: "names-fetch-hint" }),
   );
   let filled = false;

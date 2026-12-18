@@ -46,15 +46,32 @@ impl FwName {
     }
 }
 
-/// The English labels of the catalogued settings that have no translated one,
-/// by key. Front-ends show them where no `setting-<key>` message exists.
+/// The English label of every catalogued setting, by key. Memory cells are
+/// always named in English, whatever the window's language, so they read the
+/// same as the catalogue and the tables they are compared with.
 #[must_use]
 pub fn setting_labels() -> std::collections::BTreeMap<String, String> {
     pmca_platform::catalog::catalog()
         .settings
-        .values()
-        .filter_map(|s| Some((s.key.clone(), s.label.clone()?)))
+        .keys()
+        .map(|key| (key.clone(), setting_label(key)))
         .collect()
+}
+
+/// The English label of a catalogued setting; the key itself where it has none.
+#[must_use]
+pub fn setting_label(key: &str) -> String {
+    thread_local! {
+        static ENGLISH: pmca_i18n::Localizer = pmca_i18n::Localizer::new("en-US");
+    }
+    if let Some(label) =
+        pmca_platform::catalog::catalog().setting(key).and_then(|s| s.label.clone())
+    {
+        return label;
+    }
+    let id = pmca_platform::catalog::label_key(key);
+    let text = ENGLISH.with(|l| l.tr(&id));
+    if text == id { key.to_string() } else { text }
 }
 
 /// The name of property `id` in `view`, in report form.
@@ -328,6 +345,14 @@ pub fn render_fw(fw: &FwName) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn memory_cells_are_named_in_english_whatever_the_language() {
+        assert_eq!(setting_label("fileFormat"), "File format");
+        assert_eq!(setting_label("focusAreaBionzX"), "Focus area");
+        assert_eq!(setting_label("noSuchSetting"), "noSuchSetting");
+        assert_eq!(setting_labels().get("fileFormat").map(String::as_str), Some("File format"));
+    }
 
     fn table(plugin: &str, models: &[&str], rows: &str) -> NameTable {
         NameTable {

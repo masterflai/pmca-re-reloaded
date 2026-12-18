@@ -333,11 +333,13 @@ pub(crate) fn print_analysis_values(c: &pmca_app::analysis::CandidateView, note:
 /// What the settings catalogue places at a candidate on this camera.
 fn print_origin(l: &Localizer, c: &pmca_app::analysis::CandidateView) {
     let Some(origin) = &c.origin else { return };
-    let translated = l.tr(&origin.label_key);
-    let label = if translated == origin.label_key {
-        origin.label.as_deref().unwrap_or(&origin.key)
-    } else {
-        &translated
+    let english;
+    let label = match origin.label.as_deref() {
+        Some(label) => label,
+        None => {
+            english = pmca_app::names::setting_label(&origin.key);
+            &english
+        }
     };
     let state = match origin.doubt.as_deref() {
         None => l.tr("memory-detail-origin-settled"),

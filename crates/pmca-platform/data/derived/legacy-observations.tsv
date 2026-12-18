@@ -1,0 +1,5 @@
+#pmca-observations/1
+# record	model	firmware	date	method	source	observation
+legacy-direct	*		2026-12-18	derived		Determined by analysis.
+legacy-checked	*		2026-12-18	derived		Determined by analysis on bodies of the same generation; size, attributes and factory value checked on this model.
+legacy-assumed	*		2026-12-18	assumed		Same processor family as bodies where this place was determined and checked; not checked on this model.

@@ -27,6 +27,10 @@ further: number,
  */
 named: number, 
 /**
+ * Properties of the first image the program's own catalogue names.
+ */
+catalogued: number, 
+/**
  * Properties with an own name.
  */
 own: number, 

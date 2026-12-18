@@ -620,6 +620,11 @@ pub fn catalog() -> &'static Catalog {
                 include_str!("../data/derived/locations.tsv"),
                 include_str!("../data/derived/observations.tsv"),
             ),
+            (
+                include_str!("../data/derived/legacy-settings.tsv"),
+                include_str!("../data/derived/legacy-locations.tsv"),
+                include_str!("../data/derived/legacy-observations.tsv"),
+            ),
         ])
         .and_then(|mut c| {
             parse_builds(&mut c, include_str!("../data/derived/builds.tsv"))?;
@@ -821,6 +826,19 @@ mod tests {
         let s = c.setting("gridLineDisplay").unwrap();
         assert!(s.label.as_deref().is_some_and(|l| l.ends_with("Grid Line Display")));
         assert!(c.observations_of(at("6.02").location).all(|o| o.method == Method::Derived));
+    }
+
+    #[test]
+    fn an_older_body_takes_a_place_from_its_processor_family_but_not_from_another() {
+        let c = catalog();
+        let at = |m: &str| c.resolve("whiteBalanceBionzX", &camera(m, None));
+        let checked = at("SLT-A99").unwrap();
+        assert_eq!((checked.location.id, checked.doubt), (0x0107_0019, None));
+        let family = at("SLT-A58").unwrap();
+        assert_eq!((family.location.id, family.doubt), (0x0107_0019, Some(Doubt::NotTried)));
+        let bionz_x = c.resolve("autoReviewBionzX", &camera("ILCA-68", None)).unwrap();
+        assert_eq!((bionz_x.location.id, bionz_x.doubt), (0x0107_0007, Some(Doubt::NotTried)));
+        assert!(at("SLT-A33").is_none());
     }
 
     #[test]

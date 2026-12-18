@@ -48,7 +48,7 @@ pub use text::report_text;
 
 use convert::{
     add_measured_noise, camera_id, classify_view, compare_row, empty_dump, invalid, is_memory_set,
-    is_usb_read, layout_view, looks_like_json, mask, parse_hex_u32, property_view,
+    is_usb_read, layout_view, looks_like_json, mask, name_at, parse_hex_u32, property_view,
     property_view_at,
 };
 
@@ -1087,5 +1087,23 @@ mod tests {
         let err =
             compare_paths(&localizer(), &[PathBuf::from("a.json")], &CompareOptions::default());
         assert!(err.is_err());
+    }
+
+    #[test]
+    fn a_setting_only_other_models_keep_at_an_id_does_not_name_it_on_this_one() {
+        let camera = |model: Option<&str>| crate::names::camera_key_of(model, None, None);
+        let at = |model| name_at(0x0107_0735, 1, &camera(model));
+        assert_eq!(at(Some("NEX-5T")).as_deref(), Some("styleContrastMyStyle"));
+        assert_eq!(at(Some("ILCE-6000")), None);
+        assert_eq!(at(None).as_deref(), Some("styleContrastMyStyle"));
+    }
+
+    #[test]
+    fn a_saved_dump_is_named_by_todays_catalogue() {
+        let mut file = dump_image(&localizer(), &image([0; 4], 0), Privacy::Full, None).unwrap();
+        file.camera.model = Some("ILCE-6000".to_string());
+        file.properties[0].name = Some("staleName".to_string());
+        fill_names(&mut file, &[]);
+        assert_eq!(file.properties[0].name, None);
     }
 }

@@ -111,6 +111,27 @@ All notable changes to this project are documented here. The format follows
   version, determined by analysis and labelled with the camera's English menu
   wording. The memory view, the comparison and dumps name them per camera; a
   setting that moved between firmware versions follows the version.
+- Settings catalogue, older generation (CXD4132, CXD90014 and CXD90045
+  bodies): 608 further settings in the shared `0x0107` block, with English
+  labels in the program's own words, on 135 models. On 56 models they were
+  determined by analysis; on 20 more, among them the SLT-A37/A57/A65/A77/A99,
+  the NEX-5N/5R/5T/6/7/F3 and the RX100/RX100 II, each place was checked for
+  size, attributes and factory value. Models with neither, such as the
+  SLT-A58, ILCA-68, DSC-RX1/RX1R, NEX-3N and DSC-RX1R II, take the places that
+  held on every checked body of the same processor family, marked as not tried
+  on the model. The CXD4115 bodies (SLT-A33/A55, NEX-3/5/C3/VG10) keep their
+  settings elsewhere and get none of these.
+- Device list: the ILCA-68 is listed with the CXD90014 processor, the BIONZ X
+  generation of the ILCA-77M2 and ILCA-99M2 it shares parts with.
+- Memory view: the head says how many values the program names itself.
+  Further name sources, such as name-table plugins, are offered as an
+  optional, folded section instead of a notice that no name table is
+  installed.
+- Memory cells are named in English in every language: the memory view, the
+  comparison, the function analysis and the catalogue check (window and
+  console) show a setting's English label and its values unchanged ("on",
+  "off"), so they read the same as the catalogue. Before, 29 settings were
+  translated and the other 1,282 were English.
 - Name tables: which array holds a setting's memory sets, and which property
   the camera changes whenever it is read over USB, are now stated in the table
   itself (rows `=pair` and `=flag`) rather than inferred from the shape of
@@ -120,6 +141,16 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- The busy line of the memory view, the comparison, diagnosis, plugins,
+  shells, library import and tools showed the raw id `msg-working` in every
+  language; it now reads "Working…" in the chosen language. A test checks that
+  every message id the window names is in the catalogue.
+- Memory view and comparison: a value is named only by what the catalogue
+  places there on the shown camera's model. Before, a setting known at the
+  same id on another model named it too (the ILCE-6000 showed the NEX "My
+  Style" contrast, saturation and sharpness at 39 values). A saved dump is
+  named by the current catalogue when it is opened, not by the one it was
+  saved with.
 - A USB transfer failure now suggests a driver fix only on Windows, the one
   platform where raw access needs a driver assigned at all; on macOS and
   Linux it shows the plain transfer error instead. On macOS the driver hint
