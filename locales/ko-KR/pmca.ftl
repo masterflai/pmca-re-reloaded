@@ -1340,6 +1340,7 @@ err-usb-camera-not-ready = 카메라가 연결되어 있지만 준비되지 않�
 camera-choose-usb-mode = 카메라가 USB 모드 선택을 기다리고 있습니다. 카메라에서 “대용량 저장장치(MSC)”를 선택하십시오.
 err-usb-too-many-devices = 카메라가 두 대 이상 연결되어 있습니다. 작업할 카메라 한 대만 남기고 모두 분리하십시오.
 err-usb-transfer = USB 전송에 실패했습니다. 다른 케이블이나 포트를 사용해 보고, USB 허브는 피하십시오.
+usb-transfer-macos-hint = macOS에서는 시스템이 프로그램을 실행한 앱에 카메라의 대용량 저장 장치 연결을 거부했을 수도 있습니다. 명령줄 프로그램을 터미널에서 직접 sudo로 실행해 보고, System Settings → Privacy & Security → Files & Folders에서 실행한 앱이 목록에 있고 이동식 볼륨 사용이 허용되어 있는지 확인하세요.
 err-usb-permission = 프로그램에 USB로 카메라를 열 수 있는 권한이 없습니다. Linux에서는 Sony 공급업체 ID에 대한 udev 규칙으로 이 권한을 한 번 부여합니다. 소스 트리에 있는 scripts/linux-prepare.sh 스크립트가 이 규칙을 설치합니다. 그런 다음 카메라를 뽑았다가 다시 꽂으십시오.
 err-usb-busy = 다른 프로그램이 카메라를 사용 중이어서 열 수 없습니다. 카메라에 접근할 수 있는 다른 프로그램을 닫으십시오. Linux에서는 데스크톱의 미디어 모니터가 카메라를 점유할 수 있으며, scripts/linux-prepare.sh가 이를 중지합니다. macOS에서는 카메라의 USB 연결을 MTP로 설정하십시오. 대용량 저장장치 모드에서는 시스템 자체 디스크 드라이버가 카메라를 점유합니다.
 err-usb-needs-root = macOS는 관리자 권한으로 실행되는 프로그램에만 카메라의 대용량 저장장치 연결을 넘겨줍니다. 명령줄 프로그램을 sudo로 시작하십시오. 예: sudo pmca-console tweaks. 카메라 정보 읽기는 카메라의 USB 연결을 MTP로 설정하면 관리자 권한 없이도 가능합니다.

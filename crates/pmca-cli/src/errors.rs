@@ -17,9 +17,23 @@ pub(crate) fn error_text(error: &(dyn std::error::Error + 'static), l: &Localize
     if translated == key {
         return error.to_string();
     }
+    let translated = with_platform_hint(code, translated, l);
     match detail {
         Some(detail) => format!("{translated} ({detail})"),
         None => translated,
+    }
+}
+
+/// A failed USB transfer on macOS has a cause the generic advice does not
+/// cover: macOS withholds mass-storage access from a program launched through
+/// an administrator prompt unless the launching app may use removable volumes.
+/// The same program run with `sudo` in Terminal gets through. The error code
+/// alone does not prove that cause, so the text is phrased as something to try.
+fn with_platform_hint(code: &str, text: String, l: &Localizer) -> String {
+    if code == "usb-transfer" && cfg!(target_os = "macos") {
+        format!("{text} {}", l.tr("usb-transfer-macos-hint"))
+    } else {
+        text
     }
 }
 
@@ -44,4 +58,20 @@ pub(crate) fn structured_error(
         return Some((e.code(), e.detail()));
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_macos_transfer_hint_is_added_on_macos_only() {
+        let l = Localizer::new("en-US");
+        let error: Box<dyn std::error::Error> = pmca_usb::Error::Transfer("x".into()).into();
+        let text = error_text(error.as_ref(), &l);
+        assert!(text.starts_with(&l.tr("err-usb-transfer")));
+        assert_eq!(text.contains(&l.tr("usb-transfer-macos-hint")), cfg!(target_os = "macos"));
+        let other: Box<dyn std::error::Error> = pmca_usb::Error::NoDevice.into();
+        assert!(!error_text(other.as_ref(), &l).contains(&l.tr("usb-transfer-macos-hint")));
+    }
 }

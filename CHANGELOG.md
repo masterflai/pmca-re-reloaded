@@ -118,6 +118,12 @@ All notable changes to this project are documented here. The format follows
   Linux it shows the plain transfer error instead. On macOS the driver hint
   had been shown for a Removable Volumes permission denial that has nothing
   to do with a driver (reported by @xxxxxthhh, issue #76).
+- On macOS a failed USB transfer now also says what to try when the system
+  withholds mass-storage access from an app launched through an administrator
+  prompt: run the command-line program with `sudo` directly in Terminal, and
+  check Removable Volumes for the launching app under System Settings →
+  Privacy & Security → Files & Folders. Both the window and the command line
+  show it, in all languages (suggested by @xxxxxthhh, issue #76).
 - Cameras that report a variant of their model name, such as a DSC-HX400V,
   an SLT-A99V or an FDR-AXP35, are now matched like the model they share
   their firmware with. The RAW+JPEG tweak, the factory language tables, the
