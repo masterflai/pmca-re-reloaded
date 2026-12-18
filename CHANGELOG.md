@@ -59,6 +59,8 @@ All notable changes to this project are documented here. The format follows
   versions) whose updates keep these fonts in the writable part of the camera.
   It goes through the camera's "Jiritsu" file commands, which still answer on
   the ILCE-7CM2 and ILCE-7CR where the usual service-mode file access does not.
+  Traces back to Kookiejarz's research on the ILCE-7CM2
+  (ma1co/Sony-PMCA-RE#769).
 
 - Tweaks: *File format RAW+JPEG* saves a compressed ARW next to every JPEG on
   the DSC-HX400V, whose menu offers JPEG only (found by Major, issue #37). The
@@ -103,6 +105,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- A USB transfer failure now suggests a driver fix only on Windows, the one
+  platform where raw access needs a driver assigned at all; on macOS and
+  Linux it shows the plain transfer error instead. On macOS the driver hint
+  had been shown for a Removable Volumes permission denial that has nothing
+  to do with a driver (reported by @xxxxxthhh, issue #76).
 - Cameras that report a variant of their model name, such as a DSC-HX400V,
   an SLT-A99V or an FDR-AXP35, are now matched like the model they share
   their firmware with. The RAW+JPEG tweak, the factory language tables, the
