@@ -838,6 +838,9 @@ mod tests {
         assert_eq!((family.location.id, family.doubt), (0x0107_0019, Some(Doubt::NotTried)));
         let bionz_x = c.resolve("autoReviewBionzX", &camera("ILCA-68", None)).unwrap();
         assert_eq!((bionz_x.location.id, bionz_x.doubt), (0x0107_0007, Some(Doubt::NotTried)));
+        let beyond_its_table =
+            c.resolve("evenOutVariableNeutralDensityFilterBionzX", &camera("ILCA-68", None));
+        assert!(beyond_its_table.is_none());
         assert!(at("SLT-A33").is_none());
     }
 

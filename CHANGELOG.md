@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Settings catalogue: the ILCA-68 no longer lists 300 places that lie beyond
+  the end of its settings table (block `0x0107` ends at index `0x0F11` on
+  FW 1.00, as reported from three backups in discussion #90). The 181 places
+  that remain are still marked as not checked on this model.
+
 ## [1.20.0] - 2026-12-18
 
 ### Added
