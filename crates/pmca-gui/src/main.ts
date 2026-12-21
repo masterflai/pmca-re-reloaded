@@ -46,7 +46,7 @@ import { detectHostPlatform } from "./platform";
 import { applyTheme, loadWriteTests, setupThemeSwitch, storedTheme } from "./preferences";
 import { announceUpdate, checkForUpdateNow } from "./update";
 import { viewAnalysis } from "./views/analysis";
-import { viewAppBackup, viewInstall } from "./views/install";
+import { viewAppBackup, viewInstallFile, viewStore } from "./views/install";
 import { viewBackup } from "./views/backup";
 import { viewCameraInfo, viewCompatibility } from "./views/camera";
 import { viewDiagnose } from "./views/diagnose";
@@ -67,8 +67,8 @@ const VIEWS: Record<string, (host: HTMLElement) => void> = {
   welcome: viewWelcome,
   info: viewCameraInfo,
   compat: viewCompatibility,
-  store: (host) => viewInstall(host, "store"),
-  "install-file": (host) => viewInstall(host, "file"),
+  store: viewStore,
+  "install-file": viewInstallFile,
   "apk-convert": (host) => viewTools(host, "apps"),
   "app-backup": viewAppBackup,
   projects: viewProjects,

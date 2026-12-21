@@ -371,6 +371,14 @@ jobs:
           npm ci
           npm run build
 
+      - name: Test frontend behavior
+        if: runner.os == 'Windows'
+        working-directory: crates/pmca-gui
+        run: |
+          npx playwright install --only-shell chromium
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm test
+
       # tauri-build requires the broker sidecar file on macOS (tauri.macos.conf.json).
       - name: Build the macOS broker sidecar
         if: runner.os == 'macOS'

@@ -69,6 +69,10 @@ The arrows point from user to dependency. Three rules keep this shape:
 
 ## 3. How a camera operation runs
 
+The GUI's Community Store and APK file installer have separate view entry
+points. Of the two, only the file installer claims dropped files. Navigation
+clears the outgoing view's drop target before rendering the next page.
+
 ```mermaid
 sequenceDiagram
     participant U as User
