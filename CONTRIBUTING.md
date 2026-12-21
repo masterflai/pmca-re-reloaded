@@ -94,6 +94,10 @@ cargo test --workspace
 cd crates/pmca-gui && npm ci && npm run typecheck
 ```
 
+For GUI changes, run `npx playwright install --only-shell chromium` once and then `npm test`
+from `crates/pmca-gui`. These browser tests use simulated Tauri responses and
+need neither a camera nor the native app. CI runs them in the Windows GUI job.
+
 Some guidelines:
 
 * **One concern per pull request**, with a short description of what changes

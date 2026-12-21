@@ -30,6 +30,7 @@
 # GUI front-end (produced by `npm install` / `npm run build`)
 /crates/pmca-gui/dist
 /crates/pmca-gui/node_modules
+/crates/pmca-gui/test-results
 
 # Local working files, not part of the project.
 /internal/

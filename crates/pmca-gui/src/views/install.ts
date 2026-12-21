@@ -16,7 +16,7 @@ import {
   statusLine,
   withProgressTarget,
 } from "../dom";
-import { filePicker, setFileDrop } from "../drop";
+import { filePicker } from "../drop";
 import type {
   CommunityApp,
   CommunityList,
@@ -51,7 +51,7 @@ function confirmUnsafeIcon(): Promise<boolean> {
   });
 }
 
-export function viewInstall(host: HTMLElement, part: "store" | "file" = "store"): void {
+export function viewInstallFile(host: HTMLElement): void {
   const status = statusLine();
   const details = make("div");
 
@@ -90,8 +90,6 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
         allowNonBitmapIcon,
       });
       showOutcome(outcome);
-      const apps = cameraApps(outcome);
-      if (apps) showInstalled(apps);
     } catch (e) {
       showError(status, e);
       if (isCommandError(e) && e.recovery === RECOVERY_ALLOW_NON_BITMAP_ICON) {
@@ -111,11 +109,11 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
     const button = make("button", { i18n: "btn-install-anyway" });
     button.addEventListener("click", async () => {
       if (!(await confirmUnsafeIcon())) return;
-      lock(true);
+      install.disabled = true;
       try {
         await runInstall(apk, true);
       } finally {
-        lock(false);
+        install.disabled = false;
       }
     });
     status.after(make("div", { className: "recovery" }, riskAction("app-install-unsafe-icon", button)));
@@ -125,17 +123,33 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
     const apk = apkFile.path();
     const question = { message: tr("risk-install-confirm"), ok: tr("btn-install-file") };
     if (apk !== "" && !(await askRisk("app-install", question))) return;
-    lock(true);
+    install.disabled = true;
     details.replaceChildren();
     try {
       // Without a file the camera is only served an empty task: nothing to check.
       if (apk !== "" && !(await lowRiskCheck(status, "apps"))) return;
       await runInstall(apk, false);
     } finally {
-      lock(false);
+      install.disabled = false;
     }
   });
 
+  host.append(
+    card(
+      make("h2", { i18n: "install-file-heading" }),
+      officialNotice,
+      make("label", { className: "field-label", i18n: "install-apk-path" }),
+      apkFile.element,
+      libraryQuickPick(apkFile.choose),
+      make("div", { className: "row" }, riskAction("app-install", install), deviceToggle(appDevices)),
+      status,
+      details,
+      appDevices,
+    ),
+  );
+}
+
+export function viewStore(host: HTMLElement): void {
   // Community store: a table to pick any number of apps from, installed one
   // after the other with a status of its own per row.
   const storeStatus = statusLine();
@@ -387,10 +401,9 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
   };
   sourceFilter.addEventListener("change", applyFilter);
 
-  /** Block every install while one is running, in either card. */
+  /** Block conflicting store actions while an operation is running. */
   const lock = (on: boolean): void => {
     running = on;
-    install.disabled = on;
     loadCommunity.disabled = on;
     search.button.disabled = on;
     sourceFilter.disabled = on;
@@ -736,53 +749,35 @@ export function viewInstall(host: HTMLElement, part: "store" | "file" = "store")
     void runBatch(again);
   });
 
-  if (part === "store") {
-    // The file card is built but not shown; its picker must not take dropped files.
-    setFileDrop(null);
-    host.append(
-      card(
-        make("h2", { i18n: "store-heading" }),
-        make("p", { className: "hint", i18n: "store-sources-hint" }),
-        // Stays in view while the page scrolls, so no action is out of reach.
-        make(
-          "div",
-          { className: "store-actions" },
-          make(
-            "div",
-            { className: "row" },
-            loadCommunity,
-            riskAction("app-list", readApps),
-            search.button,
-            make("span", { className: "store-actions-gap" }),
-            riskAction("app-install", installSelected),
-            stop,
-            retry,
-          ),
-          storeStatus,
-        ),
-        search.status,
-        search.results,
-        readOffer,
-        failedSection.element,
-        cameraPanel.element,
-        storeDetails,
-        filterBlock,
-        make("div", { className: "store-list" }, table),
-      ),
-    );
-    return;
-  }
   host.append(
     card(
-      make("h2", { i18n: "install-file-heading" }),
-      officialNotice,
-      make("label", { className: "field-label", i18n: "install-apk-path" }),
-      apkFile.element,
-      libraryQuickPick(apkFile.choose),
-      make("div", { className: "row" }, riskAction("app-install", install), deviceToggle(appDevices)),
-      status,
-      details,
-      appDevices,
+      make("h2", { i18n: "store-heading" }),
+      make("p", { className: "hint", i18n: "store-sources-hint" }),
+      // Stays in view while the page scrolls, so no action is out of reach.
+      make(
+        "div",
+        { className: "store-actions" },
+        make(
+          "div",
+          { className: "row" },
+          loadCommunity,
+          riskAction("app-list", readApps),
+          search.button,
+          make("span", { className: "store-actions-gap" }),
+          riskAction("app-install", installSelected),
+          stop,
+          retry,
+        ),
+        storeStatus,
+      ),
+      search.status,
+      search.results,
+      readOffer,
+      failedSection.element,
+      cameraPanel.element,
+      storeDetails,
+      filterBlock,
+      make("div", { className: "store-list" }, table),
     ),
   );
 }
