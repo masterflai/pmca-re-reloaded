@@ -789,8 +789,8 @@ plugin sources*, or with `pmca-console sources add owner/repository`.
 * Two lists are offered there as suggestions you can switch on:
   [pmca-community-sources](https://github.com/masterflai/pmca-community-sources),
   kept by the author of this program, which points to the own releases of apps
-  whose authors have archived their projects, and of apps whose authors asked
-  to be listed, such as [JPEGCAM](https://jpeg.cam); and the app list of the
+  whose authors agreed to be listed but don't publish a source of their own,
+  such as [JPEGCAM](https://jpeg.cam); and the app list of the
   original project, kept by ma1co. With no source added yet, the app list asks
   for both, in this order. The community list is always listed first.
 * An app whose GitHub repository its developer has archived is marked as

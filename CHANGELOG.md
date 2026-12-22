@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Sources: the community list is described as what it now is, apps whose
+  authors agreed to be listed but don't publish a source of their own; most
+  authors do, and *Search GitHub* finds their sources.
+
 ## [1.20.1] - 2026-12-21
 
 ### Fixed
