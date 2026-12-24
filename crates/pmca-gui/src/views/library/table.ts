@@ -109,6 +109,7 @@ export function draw(page: LibraryPage): void {
         f.path.toLowerCase().includes(text) ||
         f.id.includes(text) ||
         (f.note ?? "").toLowerCase().includes(text) ||
+        Object.values(f.memoryTitles).some((t) => t?.toLowerCase().includes(text)) ||
         f.tags.some((t) => t.toLowerCase().includes(text))),
   );
   const direction = page.sort.descending ? -1 : 1;

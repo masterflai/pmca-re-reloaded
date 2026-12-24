@@ -401,6 +401,20 @@ model back to your settings.
    record, for the current settings and each memory set, and compares it with
    another one (*Only differences*). An installed name table — a plugin — names
    the records for its model and firmware.
+
+   *Titles of the memory sets* names what you registered under 1, 2 and 3 on
+   the mode dial — *Birds*, *Interview* — which most cameras cannot do
+   themselves. A file with 12, 9 or 6 memory sets shows them by shooting mode
+   (photo, movie, S&Q, time-lapse), any other by number; the order was
+   measured on an ILCE-1M2 and an ILCE-7CR and is assumed for other models. A
+   set that holds
+   what most others hold is marked as presumably unused. The titles stay in
+   the library: the camera does not show them, and the file is not changed.
+   When a new file of the same model comes in, titles go along to every memory
+   set that still holds the same; the rest, and all of them after a firmware
+   update, are offered for you to confirm. The files carry no serial number, so
+   two bodies of one model share this. M1 to M4 are on the memory card and not
+   in the file, so their titles are plain notes.
 3. **Write back.** Several files at once, each to the next free number; a
    table shows the plan and lets you choose other numbers. The ten places are
    checked first: a file without a free number is not written unless a taken
@@ -423,6 +437,7 @@ pmca-console camsets backup [--slot 1|2 | --dir <folder>] [<name>...] [--out <fo
 pmca-console camsets write  [--slot 1|2 | --dir <folder>] <file|library:<id|name>>... [--number 1..10] [--overwrite]
 pmca-console camsets delete [--slot 1|2 | --dir <folder>] <name>...
 pmca-console camsets show   <file|library:<id|name>> [--against <file>] [--differences]
+pmca-console camsets title  <id|name> [<1..12|M1..M4> [<title> | --clear]]
 pmca-console camsets read-camera
 ```
 

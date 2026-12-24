@@ -40,6 +40,8 @@ interface Source {
   firmware: string | null;
   /** SHA-256 of the content, to find the same file on the card. */
   sha256: string | null;
+  /** The titles its memory sets have in the library, in the file's order. */
+  titles: string[];
 }
 
 export function camsetSection(place: CardPlace): CardSection {
@@ -182,6 +184,7 @@ export function camsetSection(place: CardPlace): CardSection {
       });
       const facts = [source.model, source.firmware, source.saved ? savedText(source.saved) : null].filter(Boolean).join(" · ");
       const name = make("th", { scope: "row" }, make("div", { textContent: source.name }), make("div", { className: "hint", textContent: facts }));
+      if (source.titles.length > 0) name.append(make("div", { textContent: source.titles.join(" · ") }));
       // Sony: settings load only on the same model.
       const same = twin(source);
       if (!writable(source.model)) {
@@ -322,6 +325,11 @@ export function camsetSection(place: CardPlace): CardSection {
         saved: f.meta.saved,
         firmware: f.meta.firmware,
         sha256: f.sha256,
+        // M1 to M4 lie on the memory card, not in the file.
+        titles: Object.entries(f.memoryTitles)
+          .filter(([key]) => !key.startsWith("M"))
+          .sort(([a], [b]) => Number(a) - Number(b))
+          .flatMap(([, title]) => title ?? []),
       }));
     sources = [...library, ...sources.filter((s) => s.file !== null)];
     for (const key of [...ticked]) if (!sources.some((s) => s.key === key)) ticked.delete(key);
@@ -383,7 +391,7 @@ export function camsetSection(place: CardPlace): CardSection {
       for (const [path, info] of picked ?? []) {
         const key = `file:${path}`;
         if (!sources.some((s) => s.key === key)) {
-          sources.push({ key, id: null, file: path, name: path, model: info?.model ?? null, saved: info?.saved ?? null, firmware: info?.firmware ?? null, sha256: info?.sha256 ?? null });
+          sources.push({ key, id: null, file: path, name: path, model: info?.model ?? null, saved: info?.saved ?? null, firmware: info?.firmware ?? null, sha256: info?.sha256 ?? null, titles: [] });
         }
         ticked.add(key);
       }

@@ -3,8 +3,8 @@
 //!
 //! The folder stays the truth about which files exist; the index only keeps
 //! what the files cannot say about themselves: their checksum when they came
-//! in, the last one seen, and the user's note and tags. It never holds what a
-//! file's content says, so no serial number can end up here.
+//! in, the last one seen, and the user's note, tags and titles. It never holds
+//! what a file's content says, so no serial number can end up here.
 
 use std::collections::BTreeMap;
 use std::{io::Write, path::Path};
@@ -23,8 +23,13 @@ pub const FILE: &str = ".pmca-index.json";
 /// Where an unreadable index is moved, so nothing is lost silently.
 const BROKEN: &str = ".pmca-index.json.broken";
 
-/// The version of the index format this build writes.
-const SCHEMA: u32 = 1;
+/// The newest version of the index format this build reads.
+const SCHEMA: u32 = 2;
+
+/// The version written while no memory set has a title. Versions that know
+/// only this one would drop the titles on their next write; the higher number
+/// makes them leave the index alone.
+const SCHEMA_WITHOUT_TITLES: u32 = 1;
 
 /// The index as stored.
 #[derive(Debug, Default, Serialize, Deserialize)]
@@ -61,6 +66,15 @@ pub(super) struct Entry {
     /// `camera` when PMCA read the file straight from the camera.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub origin: Option<String>,
+    /// Titles of a settings file's memory sets, by [`super::MemoryPlace::key`].
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub memory_titles: BTreeMap<String, String>,
+    /// The name of the file those titles were taken over from.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub memory_titles_from: Option<String>,
+    /// Taking over titles was tried once; titles removed later stay removed.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub titles_checked: bool,
 }
 
 /// An index read from a folder.
@@ -100,7 +114,8 @@ pub(super) fn is_hex(value: &str, len: usize) -> bool {
 
 /// Write the index of `root` in one step: a crash leaves the old one or the new one.
 pub(super) fn save(root: &Path, index: &mut Index) -> std::io::Result<()> {
-    index.schema = SCHEMA;
+    let titled = index.files.values().any(|e| !e.memory_titles.is_empty());
+    index.schema = if titled { SCHEMA } else { SCHEMA_WITHOUT_TITLES };
     let data = serde_json::to_vec_pretty(index)?;
     let root = Dir::open_ambient_dir(root, ambient_authority())?;
     let mut nonce = [0u8; 16];

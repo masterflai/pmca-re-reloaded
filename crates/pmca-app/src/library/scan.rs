@@ -167,6 +167,7 @@ fn read_listing(
             dirty |= loaded.index.files.remove(&old).is_some();
         }
     }
+    dirty |= memory_titles::take_over(root, &files, &mut loaded.index);
 
     for file in &mut files {
         file.protected = is_protected(&absolute(root, file));
@@ -209,6 +210,9 @@ pub(super) fn new_entry(
         tags: Vec::new(),
         category: None,
         origin: None,
+        memory_titles: BTreeMap::new(),
+        memory_titles_from: None,
+        titles_checked: false,
     }
 }
 
@@ -229,6 +233,8 @@ fn enrich(file: &mut LibraryFile, entry: &index::Entry, fresh: bool) {
     file.tags = entry.tags.clone();
     file.category = entry.category.clone();
     file.origin = entry.origin.clone();
+    file.memory_titles = entry.memory_titles.clone();
+    file.memory_titles_from = entry.memory_titles_from.clone();
     file.known = known::lookup(&entry.sha256, file.size).cloned();
     if let Some(known) = &file.known {
         // The hash proves what the head alone could not: an updater archive, the version.

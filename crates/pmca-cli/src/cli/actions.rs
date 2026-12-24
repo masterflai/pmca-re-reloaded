@@ -442,6 +442,23 @@ pub(crate) enum CamsetsAction {
         #[arg(long, requires = "against")]
         differences: bool,
     },
+    /// Show the memory sets of a library settings file with your titles, or
+    /// give one of them a title.
+    ///
+    /// Titles are kept in the library; neither the file nor the camera changes.
+    Title {
+        /// The library file, by id or name (`library:<id|name>` works too).
+        file: String,
+        /// The place: the memory set's number, or M1 to M4 for the memory
+        /// card's. Without it, all places are listed.
+        place: Option<String>,
+        /// The new title, at most 40 characters.
+        #[arg(requires = "place", conflicts_with = "clear")]
+        text: Option<String>,
+        /// Remove the title of this place.
+        #[arg(long, requires = "place")]
+        clear: bool,
+    },
     /// Hardware probe: read the settings file from the connected camera over
     /// PTP, printing every step and saving the raw answers into `--out`.
     #[command(hide = true)]

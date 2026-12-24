@@ -546,6 +546,8 @@ pub fn run() {
             camset_backup,
             camset_delete,
             camset_contents,
+            camset_titles,
+            camset_set_titles,
             library_attachments,
             library_attach,
             library_attachment_remove,

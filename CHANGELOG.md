@@ -6,8 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Library: titles for the memory sets of a settings file, so you know what is
+  registered under 1, 2 and 3 on the mode dial. They are kept in the library
+  only, for every model that saves settings files, and shown in the file's
+  details, in the comparison, in the search and before writing to a card. A
+  new file of the same model takes over the titles of memory sets that hold
+  the same; other titles are offered. M1 to M4 on the memory card can be given
+  a title as a note. Console: `pmca-console camsets title`.
+
 ### Changed
 
+- Once a memory set has a title, the library's index is marked as newer:
+  earlier versions still list the library, but no longer change notes and tags.
 - Sources: the community list is described as what it now is, apps whose
   authors agreed to be listed but don't publish a source of their own; most
   authors do, and *Search GitHub* finds their sources.

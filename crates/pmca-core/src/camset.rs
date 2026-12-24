@@ -545,6 +545,13 @@ fn text(field: &[u8]) -> String {
 /// (`YYYYMMDD_hhmmss`), with one live record. For tests elsewhere.
 #[doc(hidden)]
 pub fn sample(model: &str, saved: &str) -> Vec<u8> {
+    sample_with_sets(model, saved, &[])
+}
+
+/// [`sample`] with one memory set per value in `sets`, each holding a single
+/// one-byte record of that value. For tests elsewhere.
+#[doc(hidden)]
+pub fn sample_with_sets(model: &str, saved: &str, sets: &[u8]) -> Vec<u8> {
     let mut data = vec![0u8; HEADER_SIZE];
     data[..5].copy_from_slice(MAGIC);
     let model = &model.as_bytes()[..model.len().min(0x10)];
@@ -554,13 +561,15 @@ pub fn sample(model: &str, saved: &str) -> Vec<u8> {
     data[0x36] = 2;
     data[0x38] = 1;
     data[HEADER_CHECKSUM_AT] = header_checksum(&data);
-    // One live record: number 0x18, one byte, value 1.
-    data.extend_from_slice(&1u32.to_le_bytes());
-    data.extend_from_slice(&0x18u16.to_le_bytes());
-    data.extend_from_slice(&RECORD_MARKER.to_le_bytes());
-    data.extend_from_slice(&1u16.to_le_bytes());
-    data.extend_from_slice(&1u16.to_le_bytes());
-    data.push(1);
+    // One record per section, the live one first: number 0x18, one byte.
+    for value in std::iter::once(&1).chain(sets) {
+        data.extend_from_slice(&1u32.to_le_bytes());
+        data.extend_from_slice(&0x18u16.to_le_bytes());
+        data.extend_from_slice(&RECORD_MARKER.to_le_bytes());
+        data.extend_from_slice(&1u16.to_le_bytes());
+        data.extend_from_slice(&1u16.to_le_bytes());
+        data.push(*value);
+    }
     let sum = body_checksum(&data[HEADER_SIZE..]);
     data.extend_from_slice(&sum.to_le_bytes());
     data

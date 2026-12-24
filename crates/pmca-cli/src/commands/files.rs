@@ -224,6 +224,17 @@ pub(crate) fn files_command(
                 println!("{}: {}", l.tr("library-field-tags"), file.tags.join(", "));
             }
             print_field(l, "library-field-note", file.note.as_deref());
+            if !file.memory_titles.is_empty() {
+                let titles: Vec<String> = library::memory_titles(l, &file.id)?
+                    .places
+                    .iter()
+                    .filter_map(|p| {
+                        let title = p.title.as_deref()?;
+                        Some(format!("{}: {title}", library::memory_place_label(l, p)))
+                    })
+                    .collect();
+                println!("{}: {}", l.tr("camset-titles-heading"), titles.join(", "));
+            }
             if let Some(category) = library::category_of(file) {
                 println!("{}: {}", l.tr("library-field-category"), category_text(l, category));
             }

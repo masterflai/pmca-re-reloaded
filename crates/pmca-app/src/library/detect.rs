@@ -114,6 +114,8 @@ pub(super) fn describe(
         newest: false,
         twins: Vec::new(),
         origin: None,
+        memory_titles: std::collections::BTreeMap::new(),
+        memory_titles_from: None,
     })
 }
 

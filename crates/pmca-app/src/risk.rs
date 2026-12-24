@@ -95,7 +95,7 @@ actions! {
     Diagnose = "diagnose" => Safe,
     /// Run a file tool or a plugin on this computer.
     FileTool = "file-tool" => Safe,
-    /// Write a note or tags about a library file into the library's index.
+    /// Write a note, tags or titles about a library file into the library's index.
     LibraryNote = "library-note" => Safe,
     /// Write-protect library files, or lift it.
     LibraryProtect = "library-protect" => Safe,

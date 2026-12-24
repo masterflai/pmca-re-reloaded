@@ -3,15 +3,17 @@
  *
  * LUTs: a preview of a test picture before and after the LUT, a camera-ready
  * copy, the user slot the user keeps it in (their own note, the camera does
- * not tell), and photos attached to it. Settings files: what they hold,
- * record by record, named where an installed name table knows the record,
- * and compared with another settings file.
+ * not tell), and photos attached to it. Settings files: titles for their
+ * memory sets, and what they hold, record by record, named where an installed
+ * name table knows the record, and compared with another settings file.
  */
 
 import { invoke } from "@tauri-apps/api/core";
 import type { Attachment } from "../../bindings/Attachment";
 import type { CamsetContents } from "../../bindings/CamsetContents";
 import type { LibraryFile } from "../../bindings/LibraryFile";
+import type { MemoryPlace } from "../../bindings/MemoryPlace";
+import type { MemoryTitles } from "../../bindings/MemoryTitles";
 import type { PreparedLut } from "../../bindings/PreparedLut";
 import { make, showDone, showError, statusLine } from "../../dom";
 import { tr, trFill } from "../../i18n";
@@ -19,6 +21,7 @@ import { riskAction } from "../../risk";
 import { load, selectFiles, working } from "./actions";
 import { savedText } from "./format";
 import type { LibraryPage } from "./state";
+import { placeLabel, titlesEditor } from "./titles";
 
 /** Size of the preview pictures the backend draws. */
 const PREVIEW = { width: 360, height: 216 };
@@ -176,9 +179,18 @@ export function lutExtras(page: LibraryPage, file: LibraryFile): HTMLElement[] {
   ];
 }
 
-/** What only a settings file's detail shows: its records, on request. */
+/** What only a settings file's detail shows: titles for its memory sets, and its records on request. */
 export function camsetExtras(page: LibraryPage, file: LibraryFile): HTMLElement[] {
   const status = statusLine();
+  const titles = make("div");
+  /** What each memory set is called, once the backend has told. */
+  let places: MemoryPlace[] = [];
+  const placesRead = invoke<MemoryTitles>("camset_titles", { id: file.id })
+    .then((seen) => {
+      places = seen.places;
+      titles.replaceChildren(titlesEditor(page, file, seen));
+    })
+    .catch((e: unknown) => showError(status, e));
   const show = make("button", { i18n: "btn-camset-contents" });
   const against = make("select", { className: "field-select" });
   against.append(make("option", { value: "", textContent: tr("camset-compare-none") }));
@@ -222,6 +234,16 @@ export function camsetExtras(page: LibraryPage, file: LibraryFile): HTMLElement[
   );
   let contents: CamsetContents | null = null;
 
+  /** `Photo 1: Birds`, and the other file's title where it is another. */
+  const sectionLabel = (n: number): string => {
+    const place = places.find((p) => p.key === String(n));
+    const name = place ? placeLabel(place) : trFill("camset-section-memory", { number: n });
+    const other = others.find((f) => f.id === against.value)?.memoryTitles[String(n)];
+    const own = place?.title ?? null;
+    const shown = [own, other && other !== own ? `↔ ${other}` : null].filter(Boolean).join(" ");
+    return shown ? `${name}: ${shown}` : name;
+  };
+
   const draw = (): void => {
     if (!contents) return;
     const wanted = Number(section.value || "0");
@@ -247,10 +269,11 @@ export function camsetExtras(page: LibraryPage, file: LibraryFile): HTMLElement[
   const read = async (): Promise<void> => {
     try {
       contents = await invoke<CamsetContents>("camset_contents", { id: file.id, against: against.value || null });
+      await placesRead;
       const keep = section.value;
       section.replaceChildren(make("option", { value: "0", textContent: tr("camset-section-live") }));
       for (let n = 1; n <= contents.memorySets; n++) {
-        section.append(make("option", { value: String(n), textContent: trFill("camset-section-memory", { number: n }) }));
+        section.append(make("option", { value: String(n), textContent: sectionLabel(n) }));
       }
       section.value = keep && [...section.options].some((o) => o.value === keep) ? keep : "0";
       const differing = contents.entries.filter((e) => e.differs).length;
@@ -276,6 +299,8 @@ export function camsetExtras(page: LibraryPage, file: LibraryFile): HTMLElement[
   for (const control of [section, onlyDiff, onlyNamed]) control.addEventListener("change", draw);
 
   return [
+    make("h4", { i18n: "camset-titles-heading" }),
+    titles,
     make("h4", { i18n: "camset-contents-heading" }),
     make("p", { className: "hint", i18n: "camset-contents-hint" }),
     make("div", { className: "row" }, show),

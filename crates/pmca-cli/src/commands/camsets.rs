@@ -170,6 +170,25 @@ pub(crate) fn camsets_command(
                 );
             }
         }
+        CamsetsAction::Title { file, place, text, clear } => {
+            let query = file.strip_prefix(pmca_app::library::PREFIX).unwrap_or(file);
+            if let Some(place) = place
+                && (*clear || text.is_some())
+            {
+                let seen = pmca_app::library::memory_titles(l, query)?;
+                let mut titles: std::collections::BTreeMap<String, String> = seen
+                    .places
+                    .into_iter()
+                    .filter(|p| !p.key.eq_ignore_ascii_case(place))
+                    .filter_map(|p| p.title.map(|title| (p.key, title)))
+                    .collect();
+                if let Some(text) = text {
+                    titles.insert(place.clone(), text.clone());
+                }
+                pmca_app::library::set_memory_titles(l, query, &titles)?;
+            }
+            print_titles(l, &pmca_app::library::memory_titles(l, query)?, place.as_deref())?;
+        }
         CamsetsAction::ProbeCamera { out } => probe_camera(out)?,
         CamsetsAction::ReadCamera => {
             println!("{}", l.tr("camset-reading-camera"));
@@ -177,6 +196,48 @@ pub(crate) fn camsets_command(
             let key = if copy.unchanged { "lut-copy-unchanged" } else { "camset-read-done" };
             println!("{}", l.tr_arg(key, "path", &copy.path));
         }
+    }
+    Ok(())
+}
+
+/// Print every place, or only `place`, with its title and what is known about it.
+fn print_titles(
+    l: &Localizer,
+    seen: &pmca_app::library::MemoryTitles,
+    place: Option<&str>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let shown: Vec<_> = seen
+        .places
+        .iter()
+        .filter(|p| place.is_none_or(|wanted| p.key.eq_ignore_ascii_case(wanted)))
+        .collect();
+    if let (Some(place), true) = (place, shown.is_empty()) {
+        let known: Vec<&str> = seen.places.iter().map(|p| p.key.as_str()).collect();
+        return Err(l
+            .tr_args("camset-title-no-place", &[("place", place), ("places", &known.join(", "))])
+            .into());
+    }
+    if !seen.readable {
+        println!("{}", l.tr("camset-titles-unread"));
+    }
+    if let Some(from) = &seen.taken_from {
+        println!("{}", l.tr_arg("camset-titles-taken", "file", from));
+    }
+    for p in shown {
+        let label = pmca_app::library::memory_place_label(l, p);
+        let suggested = match (&p.suggestion, &p.suggested_from) {
+            (Some(title), Some(file)) => l.tr_args(
+                "camset-title-suggested",
+                &[("title", title.as_str()), ("file", file.as_str())],
+            ),
+            _ => String::new(),
+        };
+        let unused = if p.unused { l.tr("camset-place-unused") } else { String::new() };
+        let facts: Vec<String> = [p.title.clone().unwrap_or_default(), unused, suggested]
+            .into_iter()
+            .filter(|s| !s.is_empty())
+            .collect();
+        println!("{:<4} {:<16} {}", p.key, label, facts.join("  |  "));
     }
     Ok(())
 }

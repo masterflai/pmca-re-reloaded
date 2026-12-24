@@ -227,7 +227,8 @@ listing, and a file's kind comes from its bytes through the parsers of
 `pmca-core`. An index in the folder (`.pmca-index.json`, `library/index.rs`)
 only remembers what a file cannot say itself: its SHA-256 when it came in and
 as last read, the result of its format's own checksums (`library/check.rs`),
-and the user's note and tags. The folder stays the truth about which files
+and the user's note, tags and titles for memory sets
+(`library/memory_titles.rs`). The folder stays the truth about which files
 exist; an unreadable index is moved aside and rebuilt. Official Sony files are
 recognised by hash from `crates/pmca-app/data/known-firmware.tsv`
 (`library/known.rs`). The console's `files` command and the window's Library

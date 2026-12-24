@@ -125,6 +125,25 @@ pub(crate) fn camset_delete(
     Ok(pmca_app::camsets::delete(&l, &source, &picks)?)
 }
 
+/// The memory sets of a library settings file with the user's titles.
+#[tauri::command(async)]
+pub(crate) fn camset_titles(
+    state: State<'_, AppState>,
+    id: String,
+) -> Result<pmca_app::library::MemoryTitles, CommandError> {
+    Ok(pmca_app::library::memory_titles(&state.localizer()?, &id)?)
+}
+
+/// Replace the titles of a library settings file's memory sets.
+#[tauri::command(async)]
+pub(crate) fn camset_set_titles(
+    state: State<'_, AppState>,
+    id: String,
+    titles: std::collections::BTreeMap<String, String>,
+) -> Result<pmca_app::library::LibraryFile, CommandError> {
+    Ok(pmca_app::library::set_memory_titles(&state.localizer()?, &id, &titles)?)
+}
+
 /// The records of a library settings file, named where a table knows them,
 /// compared with a second library file when `against` names one.
 #[tauri::command(async)]

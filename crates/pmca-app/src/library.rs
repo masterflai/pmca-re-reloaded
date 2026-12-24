@@ -8,8 +8,8 @@
 //! read.
 //!
 //! An index in the folder (`.pmca-index.json`) remembers each file's SHA-256, so a
-//! change is noticed, and the user's notes and tags. A file is read whole only
-//! when it is new or its size or time changed.
+//! change is noticed, and the user's notes, tags and titles for memory sets. A
+//! file is read whole only when it is new or its size or time changed.
 //!
 //! What a listing shows is only what the file itself proves. Serial numbers
 //! are never part of it, and of a key file only its name, size and digest.
@@ -21,6 +21,7 @@ mod detect_cache;
 mod edit;
 mod index;
 pub mod known;
+mod memory_titles;
 mod ops;
 mod scan;
 mod settings;
@@ -35,6 +36,10 @@ pub use edit::{
     BinCheck, VerifyReport, accept, bin_check, bin_check_bytes, cleanup, delete, delete_many,
     delete_many_with, document_text, duplicates, fingerprint, protect, rename, reveal,
     set_category, set_note, tag, verify,
+};
+pub use memory_titles::{
+    MEMORY_TITLE_MAX, MemoryGroup, MemoryPlace, MemoryTitles, memory_place_label, memory_titles,
+    set_memory_titles,
 };
 pub use ops::{
     BatchExport, FileImport, FolderImport, Lookup, ORIGIN_CAMERA, ORIGIN_CARD, PREFIX, Sidecar,
@@ -342,6 +347,10 @@ pub struct LibraryFile {
     /// `camera` when PMCA read the file straight from the camera; whether it is
     /// still that file says [`LibraryFile::integrity`].
     pub origin: Option<String>,
+    /// The user's titles for a settings file's memory sets, by [`MemoryPlace::key`].
+    pub memory_titles: std::collections::BTreeMap<String, String>,
+    /// The name of the file those titles were taken over from.
+    pub memory_titles_from: Option<String>,
 }
 
 /// Whether a file still is what it was when it came in.

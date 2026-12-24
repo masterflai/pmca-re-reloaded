@@ -220,7 +220,7 @@ pub fn duplicates(l: &Localizer) -> Result<Vec<Vec<String>>> {
 }
 
 /// Change the index entry of the file `query` names, and list it afresh.
-fn update_entry(
+pub(super) fn update_entry(
     l: &Localizer,
     query: &str,
     change: impl FnOnce(&mut index::Entry) -> Result<()>,

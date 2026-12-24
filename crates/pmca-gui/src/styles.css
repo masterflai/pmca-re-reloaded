@@ -2936,6 +2936,22 @@ rect.imgmap-selection {
 .library-photo-remove { position: absolute; top: 2px; right: 2px; padding: 0 6px; line-height: 1.4; }
 .library-photo-large { max-width: 100%; border-radius: var(--radius); cursor: zoom-out; margin-bottom: 8px; }
 
+/* Titles for a settings file's memory sets: one row per shooting mode. */
+.camset-title-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 12px; margin-bottom: 12px; }
+.camset-title { min-width: 0; }
+.camset-title label > span { display: block; margin-bottom: 4px; color: var(--text-muted); font-size: 0.85rem; }
+.camset-title input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-solid);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+}
+.camset-title .hint, .camset-title .link-button { display: block; margin: 4px 0 0; font-size: 0.85rem; text-align: start; overflow-wrap: anywhere; }
+
 /* What a settings file holds. */
 .camset-contents { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 .camset-contents th, .camset-contents td { padding: 4px 6px; text-align: start; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }

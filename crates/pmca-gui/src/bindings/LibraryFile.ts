@@ -108,4 +108,12 @@ twins: Array<string>,
  * `camera` when PMCA read the file straight from the camera; whether it is
  * still that file says [`LibraryFile::integrity`].
  */
-origin: string | null, };
+origin: string | null, 
+/**
+ * The user's titles for a settings file's memory sets, by [`MemoryPlace::key`].
+ */
+memoryTitles: { [key in string]: string }, 
+/**
+ * The name of the file those titles were taken over from.
+ */
+memoryTitlesFrom: string | null, };
