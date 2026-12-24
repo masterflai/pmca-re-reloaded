@@ -195,7 +195,11 @@ catalogue places there and what that rests on. *Analysis → Check the settings
 catalogue* (console: `pmca-console catalog-check [--file Backup.bin --firmware
 2.01] [--all]`) checks, read-only, whether the catalogue's places fit a camera
 or a backup: present, of the expected size and factory value, and holding a
-value the setting can take. With the camera's USB mode on "PC Remote", *Check
+value the setting can take. With `--file`, add `--within-table` to omit
+untried locations extending beyond a declared subsystem table. Missing
+entries inside the table and previously tested locations are still checked.
+Without this option the full diagnostic report is unchanged.
+With the camera's USB mode on "PC Remote", *Check
 through the remote interface* (console: `pmca-console catalog-check --remote
 --confirm`) goes further: it changes picture settings such as white balance
 or ISO one by one through Sony's remote interface, sees which place in the
@@ -244,6 +248,15 @@ settings memory: browse it by group, find out where a menu setting is stored,
 check a finding shared from another camera against yours (`pmca-console
 reference`), or lay the memory of two cameras side by side. They work on saved
 files too, and only read unless you ask for a write test.
+
+For the DSC-RX1R running 1.00, the memory view's automatic display labels
+observed image sizes, aspect ratios, JPEG qualities, grid settings, audio
+signals and stored colour temperatures. Image size depends on the aspect
+ratio. The temperature is a stored preset, not proof that manual white
+balance is active. Unrecognised values remain available as raw data.
+For the DSC-RX1RM2 running 1.00, the same view labels Fine and Standard
+on the JPEG quality field only. A second field changed in step with it
+in the menu test, but its purpose is not established.
 
 **Expert shells** — the service shell and the updater shell give direct access
 to the camera's Linux system. Hidden behind an *Advanced mode* switch in the

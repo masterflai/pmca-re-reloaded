@@ -13,7 +13,6 @@ assignableButton1PressHoldBionzX	setup	number	none		Assignable button 1: press o
 assignableButton2FunctionBionzX	setup	number	none		Assignable button 2 function
 assignableButton2PressHoldBionzX	setup	number	none		Assignable button 2: press or hold
 attachedVideoLampBionzX	video	number	none		Attached video lamp
-audioSignalsBionzX	setup	number	none		Audio signals
 autoManualFocusBionzX	focus	number	none		Auto or manual focus
 autofocusThroughMountAdapterBionzX	focus	number	none		Autofocus through a mount adapter
 autofocusWhileMagnifiedBionzX	focus	number	none		Autofocus while magnified
@@ -41,7 +40,6 @@ burstRateBionzX	shooting	number	none		Burst rate
 burstRateSecondKindBionzX	shooting	number	none		Burst rate, second kind
 chosenShutterSpeedDenominatorBionzX	exposureColor	number	none		Chosen shutter speed, denominator
 chosenShutterSpeedNumeratorBionzX	exposureColor	number	none		Chosen shutter speed, numerator
-colourTemperatureKelvinBionzX	exposureColor	number	none		Colour temperature in kelvin
 combinedPhaseContrastAutofocusBionzX	focus	number	none		Combined phase and contrast autofocus
 computerControlledShootingFileKindBionzX	still	number	none		Computer-controlled shooting: file kind
 controlDialFunctionBionzX	setup	number	none		Control dial function
@@ -243,8 +241,6 @@ ownOverexposureStripeRangeUpperBoundBionzX	exposureColor	number	none		Own overex
 phaseDetectionImageSensorBionzX	focus	number	none		Phase detection on the image sensor
 photoColourSpaceBionzX	exposureColor	number	none		Photo colour space
 photoHowQuicklyFocusSwitchesSubjectsBionzX	focus	number	none		Photo: how quickly focus switches subjects
-photoPixelCountBionzX	still	number	none		Photo pixel count
-photoSideRatioBionzX	still	number	none		Photo side ratio
 photoStabilizationAxesBionzX	shooting	number	none		Photo stabilization: axes
 photoStabilizationBionzX	shooting	number	none		Photo stabilization
 photoStabilizationEnteredFocalLengthBionzX	shooting	number	none		Photo stabilization: entered focal length

@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.21.0] - 2026-12-24
+
+🎄 *Merry Christmas! May these days bring you peace, quiet reflection and hope, and may happiness and love be with you through every frame of the new year.*
+
 ### Added
 
 - Library: titles for the memory sets of a settings file, so you know what is
@@ -15,6 +19,13 @@ All notable changes to this project are documented here. The format follows
   new file of the same model takes over the titles of memory sets that hold
   the same; other titles are offered. M1 to M4 on the memory card can be given
   a title as a note. Console: `pmca-console camsets title`.
+- `catalog-check --file Backup.bin --within-table` skips untested settings
+  beyond the backup's declared table boundaries. The default check still
+  reports every location, including missing entries.
+- The memory view recognises measured values for image size, aspect ratio,
+  JPEG quality, grid lines, audio signals and colour temperature on the
+  DSC-RX1R (1.00). On the DSC-RX1RM2 (1.00), it labels Fine and Standard
+  JPEG quality. Both models are recognised from their backup build strings.
 
 ### Changed
 
@@ -23,6 +34,12 @@ All notable changes to this project are documented here. The format follows
 - Sources: the community list is described as what it now is, apps whose
   authors agreed to be listed but don't publish a source of their own; most
   authors do, and *Search GitHub* finds their sources.
+
+### Fixed
+
+- Only the active app installer handles dropped APK files and preselected
+  apps. Switching between the Community Store and the APK file installer
+  no longer sends them to the other view (#92).
 
 ## [1.20.1] - 2026-12-21
 
@@ -1830,6 +1847,7 @@ and Linux.
 - **Device list** in the app with the functions each known model supports,
   plus community reports for further models.
 
+[1.21.0]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.20.1...v1.21.0
 [1.20.1]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.20.0...v1.20.1
 [1.20.0]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.19.0...v1.20.0
 [1.19.0]: https://github.com/masterflai/pmca-re-reloaded/compare/v1.18.2...v1.19.0

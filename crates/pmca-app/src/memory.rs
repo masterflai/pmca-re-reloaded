@@ -158,7 +158,7 @@ pub struct MemoryRow {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[cfg_attr(test, ts(optional))]
     pub own: Option<OwnName>,
-    /// What a known switch's value means: `on`, `off`, `PAL`, `NTSC`.
+    /// Meaning of a known switch or a measured camera setting.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[cfg_attr(test, ts(optional))]
     pub meaning: Option<String>,
@@ -300,13 +300,7 @@ pub struct ObservationView {
 
 /// What the catalogue says about property `id` of the camera a dump describes.
 fn origin(dump: &DumpFile, id: u32) -> Option<SettingOrigin> {
-    let camera = pmca_platform::catalog::CameraKey {
-        model: dump.camera.model.clone(),
-        firmware: dump.camera.firmware.clone(),
-        build: dump.camera.build.clone(),
-        platform: dump.camera.model.as_deref().and_then(crate::devices::arch_of).map(String::from),
-    };
-    origin_at(&camera, id)
+    origin_at(&camera_key(&dump.camera), id)
 }
 
 /// What the catalogue says about property `id` of `camera`.
@@ -504,6 +498,51 @@ fn keeps(r: &MemoryRow, query: &MemoryQuery, needle: &str) -> bool {
         || r.value.contains(needle)
 }
 
+fn measured_value(dump: &DumpFile, p: &PropertyView, data: &[u8]) -> Option<&'static str> {
+    if p.redacted || data.len() != p.size {
+        return None;
+    }
+    let key = p.name.as_deref()?;
+    match dump.camera.model.as_deref() {
+        Some("DSC-RX1R") => {}
+        Some("DSC-RX1RM2") if key == "jpegQualityBionzX" => {}
+        _ => return None,
+    }
+    let camera = camera_key(&dump.camera);
+    let place = pmca_platform::catalog::catalog().resolve(key, &camera)?;
+    if place.doubt.is_some()
+        || place.location.id != parse_id(&p.id)?
+        || place.location.part_size != p.size
+    {
+        return None;
+    }
+    match (key, data) {
+        ("photoSideRatioBionzX", [1]) => Some("3:2"),
+        ("photoSideRatioBionzX", [2]) => Some("16:9"),
+        ("jpegQualityBionzX", [0]) => Some("Standard"),
+        ("jpegQualityBionzX", [1]) => Some("Fine"),
+        ("gridLineBionzX", [0]) => Some("off"),
+        ("gridLineBionzX", [1]) => Some("3×3"),
+        ("audioSignalsBionzX", [1, 0, 0, 0]) => Some("on"),
+        ("audioSignalsBionzX", [2, 0, 0, 0]) => Some("off"),
+        ("colourTemperatureKelvinBionzX", [55]) => Some("5500 K"),
+        ("colourTemperatureKelvinBionzX", [60]) => Some("6000 K"),
+        ("photoPixelCountBionzX", [size @ 0..=2]) => {
+            let ratio = dump
+                .properties
+                .iter()
+                .find(|v| v.id == "0x01070012" && !v.redacted && v.size == 1)?;
+            let labels = match ratio.hex.as_str() {
+                "01" => ["L (24 MP)", "M (10 MP)", "S (4.6 MP)"],
+                "02" => ["L (20 MP)", "M (8.7 MP)", "S (3.9 MP)"],
+                _ => return None,
+            };
+            Some(labels[usize::from(*size)])
+        }
+        _ => None,
+    }
+}
+
 fn row(
     memory: &Memory,
     own: &BTreeMap<String, OwnName>,
@@ -529,6 +568,7 @@ fn row(
             .name
             .as_deref()
             .and_then(|n| pmca_platform::tweaks::meaning(n, &data))
+            .or_else(|| (image == 1).then(|| measured_value(&memory.dump, p, &data)).flatten())
             .map(str::to_string),
         fw_value: (image == 1 && !p.redacted).then(|| parse_id(&p.id)).flatten().and_then(|id| {
             let tables = names::tables();
@@ -817,6 +857,64 @@ mod tests {
             further_images: Vec::new(),
             privacy: String::new(),
         }
+    }
+
+    #[test]
+    fn rx1rm2_quality_follows_the_primary_field_only_on_the_measured_firmware() {
+        let mut d = dump("01");
+        d.camera.model = Some("DSC-RX1RM2".into());
+        d.camera.build = Some("25135_04.2016040803".into());
+        d.properties = vec![
+            property("0x01070014", None, "01", false),
+            property("0x01070aaa", None, "01", false),
+        ];
+        fill_names(&mut d, &[]);
+        let own = BTreeMap::new();
+        for (hex, expected) in [("01", "Fine"), ("00", "Standard"), ("01", "Fine")] {
+            for p in &mut d.properties {
+                p.hex = hex.into();
+            }
+            let m = Memory::new(d.clone());
+            let primary = detail(&m, &own, "0x01070014").unwrap();
+            assert_eq!(primary.row.meaning.as_deref(), Some(expected));
+            let origin = primary.origin.unwrap();
+            assert!(origin.doubt.is_none());
+            assert!(origin.observations.iter().all(|o| o.model == "DSC-RX1RM2"));
+            assert!(origin.observations.iter().any(|o| o.source == "Three menu readings"));
+            assert_eq!(detail(&m, &own, "0x01070aaa").unwrap().row.meaning, None);
+        }
+        d.camera.firmware = Some("1.01".into());
+        assert_eq!(measured_value(&d, &d.properties[0], &[1]), None);
+    }
+
+    #[test]
+    fn rx1r_size_depends_on_the_ratio_and_known_firmware() {
+        let mut d = dump("01");
+        d.camera.model = Some("DSC-RX1R".into());
+        d.camera.build = Some("22224_01.2013042301".into());
+        d.properties = vec![
+            property("0x01070012", None, "01", false),
+            property("0x01070015", None, "01", false),
+            property("0x01070014", None, "02", false),
+            property("0x010706db", None, "03", false),
+        ];
+        fill_names(&mut d, &[]);
+        let show = |d: &DumpFile, i| {
+            row(&Memory::new(d.clone()), &BTreeMap::new(), 1, &d.properties[i]).meaning
+        };
+        assert_eq!(show(&d, 1).as_deref(), Some("M (10 MP)"));
+        assert_eq!(show(&d, 2), None);
+        assert_eq!(show(&d, 3), None);
+        d.properties[0].hex = "02".into();
+        assert_eq!(show(&d, 1).as_deref(), Some("M (8.7 MP)"));
+        d.properties[0].redacted = true;
+        assert_eq!(measured_value(&d, &d.properties[1], &[1]), None);
+        d.properties[0].redacted = false;
+        d.camera.firmware = Some("1.01".into());
+        assert_eq!(show(&d, 1), None);
+        d.camera.firmware = Some("1.00".into());
+        d.camera.model = Some("DSC-RX1RM2".into());
+        assert_eq!(show(&d, 1), None);
     }
 
     fn query(text: &str) -> MemoryQuery {

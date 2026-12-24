@@ -3,6 +3,10 @@
 # kind: flag, choice, number, duration, text, bytes, array
 # sensitive: none or a kind from the sensitive-value catalogue
 # values: stored value=own value key, space separated (choice only)
+audioSignalsBionzX	setup	number	none		Audio signals
+colourTemperatureKelvinBionzX	exposureColor	number	none		Colour temperature in kelvin
+photoPixelCountBionzX	still	number	none		Photo pixel count
+photoSideRatioBionzX	still	number	none		Photo side ratio
 androidPlatformVersion	identity	text	none	
 modelCode	identity	bytes	none	
 modelName	identity	text	none	

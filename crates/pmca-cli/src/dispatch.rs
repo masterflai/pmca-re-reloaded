@@ -396,8 +396,15 @@ pub(crate) fn run(
         Command::CatalogCheck { remote: true, extended, out, observations, .. } => {
             remote_check_command(l, *extended, out.as_deref(), observations.as_deref())?;
         }
-        Command::CatalogCheck { file, firmware, all, out, .. } => {
-            catalog_check_command(l, file.as_deref(), firmware.clone(), *all, out.as_deref())?;
+        Command::CatalogCheck { file, firmware, all, out, within_table, .. } => {
+            catalog_check_command(
+                l,
+                file.as_deref(),
+                firmware.clone(),
+                *all,
+                out.as_deref(),
+                *within_table,
+            )?;
         }
         Command::Gps { file } => {
             gps_command(l, file.as_deref())?;

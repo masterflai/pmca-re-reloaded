@@ -1,5 +1,12 @@
 #pmca-observations/1
 # record	model	firmware	date	method	source	observation
+rx1rm2-jpeg-return	DSC-RX1RM2	1.00	2026-12-24	camera	Three menu readings	Fine, Standard and Fine again stored 01, 00 and 01. The same sequence appeared at 0x01070aaa. Its role is unknown.
+rx1r-ratio	DSC-RX1R	1.00	2026-12-23	camera	Six menu readings	3:2 stored 01 and 16:9 stored 02, returning to 01.
+rx1r-quality	DSC-RX1R	1.00	2026-12-23	camera	Six menu readings	Fine stored 01, Standard 00 and Fine again 01. Extra Fine was not tested.
+rx1r-size	DSC-RX1R	1.00	2026-12-23	camera	Four menu readings	At 3:2 with Fine JPEG, L, M, S and L stored 00, 01, 02 and 00.
+rx1r-temperature	DSC-RX1R	1.00	2026-12-23	camera	Six menu readings	With manual white balance, 5500 K stored 37 hex and 6000 K stored 3C hex.
+rx1r-sound	DSC-RX1R	1.00	2026-12-23	camera	Six menu readings	On stored 01 00 00 00 and Off stored 02 00 00 00, then On returned to the first value.
+rx1r-grid	DSC-RX1R	1.00	2026-12-23	camera	Three menu readings	Off, rule of thirds and Off stored 00, 01 and 00. Other grids were not tested.
 # method: camera (our own hardware test), analysis, camset, community (public report),
 #         checked (size and factory value checked on many models), assumed (same platform
 #         as a body where it was observed, not tried on this model)

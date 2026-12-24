@@ -329,6 +329,11 @@ impl<D: AsRef<[u8]>> BackupFile<D> {
         self.num_subsystems
     }
 
+    /// Declared slots, including empty entries, in one subsystem.
+    pub fn subsystem_slots(&self, subsystem: u32) -> Result<u16> {
+        self.read_subsystem(subsystem).map(|(slots, _)| slots)
+    }
+
     /// Number of property table entries the header declares.
     pub fn num_properties(&self) -> u32 {
         self.num_properties

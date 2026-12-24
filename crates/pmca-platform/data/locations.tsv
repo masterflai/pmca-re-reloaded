@@ -1,6 +1,12 @@
 #pmca-locations/1
 # key	id	count	part_size	scope	firmware	factory	memory_set	records
 # scope: all, models:A,B or platforms:X,Y; firmware: empty (any) or MIN..MAX, either side may be empty
+photoSideRatioBionzX	0x01070012	1	1	models:DSC-RX1R	1.00..1.00			rx1r-ratio
+jpegQualityBionzX	0x01070014	1	1	models:DSC-RX1R	1.00..1.00			rx1r-quality
+photoPixelCountBionzX	0x01070015	1	1	models:DSC-RX1R	1.00..1.00			rx1r-size
+colourTemperatureKelvinBionzX	0x01070018	1	1	models:DSC-RX1R	1.00..1.00			rx1r-temperature
+audioSignalsBionzX	0x01070026	1	4	models:DSC-RX1R	1.00..1.00			rx1r-sound
+gridLineBionzX	0x010706db	1	1	models:DSC-RX1R	1.00..1.00			rx1r-grid
 androidPlatformVersion	0x01660024	1	8	all				upstream
 modelCode	0x00e70000	1	5	all				upstream
 modelName	0x003e0005	1	16	all				upstream
@@ -16,7 +22,8 @@ appMenu	0x010709ed	1	1	models:DSC-HX400,DSC-HX60,DSC-QX10,DSC-QX100,DSC-RX0,DSC-
 fileFormat	0x01070013	1	1	models:DSC-HX400,ILCE-6000		00		issue-37,hw-5.49
 fileFormat	0x01070013	1	1	models:DSC-RX1RM2				hw-5.54-rx1rm2
 fileFormat	0x01070013	1	1	models:DSC-HX20,DSC-HX60,DSC-QX10,DSC-QX100,DSC-WX220,DSC-WX350		00		assumed-raw-jpeg
-jpegQualityBionzX	0x01070014	1	1	models:DSC-RX1RM2,ILCE-6000				hw-5.55-rx1rm2,hw-5.55-a6000
+jpegQualityBionzX	0x01070014	1	1	models:DSC-RX1RM2	1.00..1.00			hw-5.55-rx1rm2
+jpegQualityBionzX	0x01070014	1	1	models:ILCE-6000				hw-5.55-a6000
 gridLineBionzX	0x010706db	1	1	models:ILCE-6000				hw-5.58,hw-5.59
 autoReviewBionzX	0x01070007	1	1	models:ILCE-6000				hw-5.58,hw-5.59
 whiteBalanceBionzX	0x01070019	1	1	models:ILCE-6000				hw-5.58,hw-5.59

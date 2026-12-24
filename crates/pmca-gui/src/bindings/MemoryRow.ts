@@ -29,7 +29,7 @@ fwName?: FwName,
  */
 own?: OwnName, 
 /**
- * What a known switch's value means: `on`, `off`, `PAL`, `NTSC`.
+ * Meaning of a known switch or a measured camera setting.
  */
 meaning?: string, 
 /**

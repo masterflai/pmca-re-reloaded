@@ -130,6 +130,20 @@ pub fn check_image(
     firmware: Option<String>,
     platform: Option<String>,
 ) -> Result<CatalogCheck> {
+    check_image_with_bounds(image, firmware, platform, false)
+}
+
+fn outside_table(id: u32, count: u32, slots: u16) -> bool {
+    (id & 0xffff).saturating_add(count) > u32::from(slots)
+}
+
+/// Optionally omit untried locations extending beyond a declared subsystem table.
+pub fn check_image_with_bounds(
+    image: &[u8],
+    firmware: Option<String>,
+    platform: Option<String>,
+    within_table: bool,
+) -> Result<CatalogCheck> {
     let file = BackupFile::new(image).map_err(|e| Error::Operation(e.to_string()))?;
     let patch = pmca_platform::BackupPatch::new(image.to_vec())
         .map_err(|e| Error::Operation(e.to_string()))?;
@@ -146,6 +160,16 @@ pub fn check_image(
         let Some(r) = c.resolve(&setting.key, &camera) else { continue };
         if matches!(r.location.scope, catalog::Scope::All) {
             continue;
+        }
+        if within_table && r.doubt == Some(Doubt::NotTried) {
+            let subsystem = r.location.id >> 16;
+            if subsystem < file.num_subsystems() {
+                let slots =
+                    file.subsystem_slots(subsystem).map_err(|e| Error::Operation(e.to_string()))?;
+                if outside_table(r.location.id, r.location.count, slots) {
+                    continue;
+                }
+            }
         }
         rows.push(CheckRow {
             key: setting.key.clone(),
@@ -210,6 +234,15 @@ pub fn report_text(l: &Localizer, report: &CatalogCheck, all: bool) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn table_bounds_cover_the_entire_location() {
+        assert!(!outside_table(0x0107_0003, 1, 4));
+        assert!(outside_table(0x0107_0004, 1, 4));
+        assert!(outside_table(0x0107_0003, 2, 4));
+        assert!(!outside_table(0x0107_0003, 2, 5));
+        assert!(outside_table(0x0107_0000, 1, 0));
+    }
 
     #[test]
     fn values_are_checked_against_what_the_setting_can_take() {

@@ -430,6 +430,9 @@ pub(crate) enum Command {
         /// A `Backup.bin` to check instead of the connected camera.
         #[arg(long, value_name = "FILE", conflicts_with = "remote")]
         file: Option<PathBuf>,
+        /// With --file, skip untried locations beyond a declared subsystem table.
+        #[arg(long, requires = "file")]
+        within_table: bool,
         /// Check through the remote interface, changing settings for a moment.
         #[arg(long, requires = "confirm")]
         remote: bool,

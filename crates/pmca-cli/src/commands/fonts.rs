@@ -30,9 +30,15 @@ pub(crate) fn catalog_check_command(
     firmware: Option<String>,
     all: bool,
     out: Option<&std::path::Path>,
+    within_table: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let report = match file {
-        Some(path) => pmca_app::catalog_check::check_image(&std::fs::read(path)?, firmware, None)?,
+        Some(path) => pmca_app::catalog_check::check_image_with_bounds(
+            &std::fs::read(path)?,
+            firmware,
+            None,
+            within_table,
+        )?,
         None => {
             let mut sink = |event: pmca_app::ProgressEvent| println!("{}", event.message);
             eprintln!("{}", l.tr("usb-mode-advice"));
