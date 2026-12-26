@@ -11,7 +11,7 @@ this file is for. It ships alongside `LICENSE.txt` in every release archive.
 The licence of this project itself is in [LICENSE.txt](LICENSE.txt) and is not
 repeated here.
 
-Generated: 2026-12-24
+Generated: 2026-12-26
 
 * Packages: **594**
 * With a copyright notice recovered from their sources: **428**
@@ -432,7 +432,7 @@ in executable form must tell the recipients where its source is available
 
   > Copyright (c) 2014, Kang Seonghoon.
 
-### cipher 0.5.2
+### cipher 0.5.3
 
 * Licence: `MIT OR Apache-2.0`
 * Source: https://github.com/RustCrypto/traits
